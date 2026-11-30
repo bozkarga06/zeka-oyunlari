@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Zeka Oyunları - Kelime & Sudoku</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --card-bg: rgba(30, 41, 59, 0.85);
+            --accent: #38bdf8;
+            --text: #f8fafc;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg-gradient); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 10px; padding-top: env(safe-area-inset-top, 10px); }
+        
+        /* Ortak Gezinme Menüsü */
+        .hub-nav { display: flex; gap: 6px; background: rgba(15, 23, 42, 0.9); padding: 6px; border-radius: 14px; margin-bottom: 12px; width: 100%; max-width: 500px; border: 1px solid rgba(255,255,255,0.1); }
+        .hub-nav a { flex: 1; text-align: center; text-decoration: none; color: #94a3b8; font-weight: 700; font-size: 0.85rem; padding: 8px 4px; border-radius: 10px; transition: 0.2s; }
+        .hub-nav a.active { background: var(--accent); color: #0f172a; }
+
+        /* Alt Oyun Seçici */
+        .sub-tabs { display: flex; gap: 6px; margin-bottom: 12px; width: 100%; max-width: 500px; }
+        .sub-tab { flex: 1; padding: 8px; border: none; border-radius: 10px; background: var(--card-bg); color: #cbd5e1; font-weight: 600; cursor: pointer; border: 1px solid rgba(255,255,255,0.1); font-size: 0.85rem; }
+        .sub-tab.active { background: #22c55e; color: #0f172a; border-color: #22c55e; }
+
+        .game-section { display: none; width: 100%; max-width: 500px; flex-direction: column; align-items: center; }
+        .game-section.active { display: flex; }
+
+        .header-info { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 10px; font-size: 0.85rem; color: #cbd5e1; background: var(--card-bg); padding: 8px 12px; border-radius: 10px; }
+
+        /* KELİME AVI (WORDLE) */
+        .wordle-grid { display: grid; grid-template-rows: repeat(6, 1fr); gap: 6px; margin-bottom: 12px; }
+        .wordle-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+        .w-cell { width: 52px; height: 52px; border: 2px solid #475569; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 800; text-transform: uppercase; background: rgba(15, 23, 42, 0.5); transition: 0.2s; }
+        .w-cell.filled { border-color: #94a3b8; }
+        .w-cell.correct { background: #16a34a; border-color: #16a34a; color: #fff; }
+        .w-cell.present { background: #ca8a04; border-color: #ca8a04; color: #fff; }
+        .w-cell.absent { background: #334155; border-color: #334155; color: #94a3b8; }
+
+        .keyboard { display: flex; flex-direction: column; gap: 5px; width: 100%; }
+        .kb-row { display: flex; justify-content: center; gap: 4px; }
+        .kb-key { flex: 1; max-width: 38px; height: 42px; border: none; border-radius: 6px; background: #475569; color: #fff; font-weight: 700; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .kb-key.wide { max-width: 58px; font-size: 0.75rem; background: #0284c7; }
+        .kb-key.correct { background: #16a34a; }
+        .kb-key.present { background: #ca8a04; }
+        .kb-key.absent { background: #1e293b; color: #64748b; }
+
+        /* ANAGRAM */
+        .anagram-box { width: 100%; background: var(--card-bg); padding: 14px; border-radius: 14px; text-align: center; }
+        .current-word { min-height: 44px; font-size: 1.6rem; font-weight: 800; letter-spacing: 4px; background: rgba(15, 23, 42, 0.7); border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; border: 1px solid #38bdf8; color: #38bdf8; }
+        .letter-pool { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+        .l-btn { width: 46px; height: 46px; border-radius: 10px; border: none; background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; font-size: 1.3rem; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 #1d4ed8; }
+        .l-btn:disabled { opacity: 0.3; transform: translateY(2px); box-shadow: none; }
+        .ana-actions { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
+        .btn-sm { padding: 8px 12px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.82rem; color: #fff; }
+        .target-list { display: flex; flex-direction: column; gap: 6px; text-align: left; margin-bottom: 10px; }
+        .target-item { background: rgba(15, 23, 42, 0.6); padding: 8px 10px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; }
+        .bonus-area { background: rgba(15, 23, 42, 0.5); padding: 8px; border-radius: 8px; text-align: left; font-size: 0.8rem; }
+        .bonus-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+        .bonus-tag { background: #0284c7; padding: 2px 8px; border-radius: 12px; font-weight: 600; font-size: 0.75rem; }
+
+        /* SUDOKU */
+        .sudoku-grid { display: grid; grid-template-columns: repeat(9, 1fr); width: 100%; max-width: 360px; aspect-ratio: 1; background: #94a3b8; border: 3px solid #38bdf8; border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
+        .s-cell { background: #1e293b; border: 1px solid #334155; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 700; cursor: pointer; color: #38bdf8; }
+        .s-cell.fixed { color: #f8fafc; background: #0f172a; }
+        .s-cell.selected { background: #0369a1 !important; color: #fff; }
+        .s-cell.error { color: #f87171; background: rgba(239, 68, 68, 0.2); }
+        .s-cell:nth-child(3n) { border-right: 2px solid #64748b; }
+        .s-cell:nth-child(9n) { border-right: none; }
+        .s-row-border { border-bottom: 2px solid #64748b; }
+        .numpad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; max-width: 360px; }
+        .num-btn { padding: 10px; border: none; border-radius: 8px; background: #334155; color: #fff; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+
+        .toast { position: fixed; top: 65px; background: #0f172a; color: #38bdf8; border: 1px solid #38bdf8; padding: 8px 16px; border-radius: 20px; font-weight: 700; font-size: 0.85rem; z-index: 999; display: none; }
+    </style>
+</head>
+<body>
+
+    <nav class="hub-nav">
+        <a href="index.html">🧠 Hafıza</a>
+        <a href="kelime.html" class="active">📝 Kelime & Sudoku</a>
+        <a href="klasik.html">🎮 Klasik Oyunlar</a>
+    </nav>
+
+    <div class="sub-tabs">
+        <button class="sub-tab active" onclick="switchSubGame('wordle', this)">Kelime Avı</button>
+        <button class="sub-tab" onclick="switchSubGame('anagram', this)">Anagram</button>
+        <button class="sub-tab" onclick="switchSubGame('sudoku', this)">Sudoku</button>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- 1. KELİME AVI -->
+    <section id="sec-wordle" class="game-section active">
+        <div class="header-info">
+            <span>📅 Günün Kelimesi (5 Harf)</span>
+            <span id="w-status">6 Tahmin Hakkı</span>
+        </div>
+        <div id="wordle-grid" class="wordle-grid"></div>
+        <div id="wordle-kb" class="keyboard"></div>
+    </section>
+
+    <!-- 2. ANAGRAM -->
+    <section id="sec-anagram" class="game-section">
+        <div class="header-info">
+            <span>🔤 Günün Anagramı</span>
+            <span>💡 İpucu Hakkı: <strong id="ana-hints" style="color:#4ade80;">4</strong></span>
+        </div>
+        <div class="anagram-box">
+            <div id="ana-current" class="current-word"></div>
+            <div id="ana-pool" class="letter-pool"></div>
+            <div class="ana-actions">
+                <button class="btn-sm" style="background:#64748b;" onclick="anaClear()">Temizle</button>
+                <button class="btn-sm" style="background:#eab308; color:#0f172a;" onclick="anaUseHint()">💡 İpucu Al</button>
+                <button class="btn-sm" style="background:#22c55e; color:#0f172a;" onclick="anaSubmit()">Gönder (Enter)</button>
+            </div>
+            <div id="ana-targets" class="target-list"></div>
+            <div class="bonus-area">
+                <div>⭐ Bulunan Bonus Kelimeler (<span id="bonus-count">0</span>) - <em>Her 5 bonus = +1 İpucu</em></div>
+                <div id="bonus-tags" class="bonus-tags"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. SUDOKU -->
+    <section id="sec-sudoku" class="game-section">
+        <div class="header-info">
+            <span>🔢 Günün Hızlı Sudokusu</span>
+            <button class="btn-sm" style="background:#0284c7;" onclick="initSudoku()">Yeni Tablo</button>
+        </div>
+        <div id="sudoku-grid" class="sudoku-grid"></div>
+        <div class="numpad" id="sudoku-pad"></div>
+    </section>
+
+    <script>
+        // Ortak Arka Plan Senkronizasyonu
+        const savedBg = localStorage.getItem('hub_bg');
+        if (savedBg) document.documentElement.style.setProperty('--bg-gradient', savedBg);
+
+        let activeSub = 'wordle';
+        function switchSubGame(name, btn) {
+            activeSub = name;
+            document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.game-section').forEach(s => s.classList.remove('active'));
+            document.getElementById('sec-' + name).classList.add('active');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            setTimeout(() => { t.style.display = 'none'; }, 2200);
+        }
+
+        function trUpper(str) {
+            return str.replace(/i/g, 'İ').replace(/ı/g, 'I').toUpperCase();
+        }
+
+        // Tarih Bazlı Tohum (Seed)
+        const today = new Date();
+        const daySeed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+
+        // ================= 1. KELİME AVI =================
+        const WORDS = [
+            "BAHÇE","KALEM","KİTAP","DENİZ","GÜNEŞ","BULUT","ÇİÇEK","ORMAN","KÖPRÜ","ŞEHİR",
+            "YILDIZ","DÜNYA","ZAMAN","HABER","MÜZİK","RESİM","SANAT","SPORCU","OYUNCU","BİLGİ",
+            "EKMEK","MEYVE","SEBZE","KAHVE","ŞEKER","TUZLU","SICAK","SOĞUK","RÜZGAR","YAĞMUR",
+            "TOPRAK","AĞAÇLI","YAPRAK","KUŞLAR","BALIK","ASLAN","KAPLAN","KARTAL","ŞAHİN","SERÇE",
+            "OKULDA","SINIF","TAHTA","DEFTER","SILGİ","ÇANTA","ÖĞRENCİ","DOKTOR","MİMAR","AVUKAT",
+            "GEMİCİ","PİLOT","ŞOFÖR","BERBER","TERZİ","MANAV","KASAP","FIRIN","PAZAR","MARKET",
+            "SEVİNÇ","MUTLU","HUZUR","UMUTLU","SEVGİ","DOSTLUK","KARDEŞ","AİLECE","MİSAFİR","KOMŞU",
+            "SABAH","AKŞAM","GECEYİ","GÜNDÜZ","BAHAR","YAZLIK","SONBAHAR","KIŞLIK","MEVSİM","TAKVİM",
+            "KAPIYI","PENCERE","BALKON","MUTFAK","SALON","KOLTUK","PERDE","HALILAR","LAMBA","AYNAYI",
+            "GÖZLÜK","SAATİM","YÜZÜK","KOLYE","KEMER","ÇORAP","CEKET","GÖMLEK","ŞAPKA","ELDİVEN"
+        ].filter(w => w.length === 5);
+
+        const targetWord = WORDS.at(daySeed % WORDS.length);
+        let wRow = 0, wCol = 0, wOver = false;
+        const wBoard = Array.from({ length: 6 }, () => Array(5).fill(''));
+
+        const kbRows = [
+            ['E','R','T','Y','U','I','O','P','Ğ','Ü'],
+            ['A','S','D','F','G','H','J','K','L','Ş','İ'],
+            ['GİR','Z','C','V','B','N','M','Ö','Ç','SİL']
+        ];
+
+        function initWordle() {
+            const grid = document.getElementById('wordle-grid');
+            grid.innerHTML = '';
+            for (let r = 0; r < 6; r++) {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'wordle-row';
+                for (let c = 0; c < 5; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'w-cell';
+                    cell.id = `wc-${r}-${c}`;
+                    rowDiv.appendChild(cell);
+                }
+                grid.appendChild(rowDiv);
+            }
+
+            const kb = document.getElementById('wordle-kb');
+            kb.innerHTML = '';
+            kbRows.forEach(row => {
+                const rDiv = document.createElement('div');
+                rDiv.className = 'kb-row';
+                row.forEach(k => {
+                    const btn = document.createElement('button');
+                    btn.className = 'kb-key' + (k.length > 1 ? ' wide' : '');
+                    btn.textContent = k;
+                    btn.id = 'kb-' + k;
+                    btn.onclick = () => handleWordleKey(k);
+                    rDiv.appendChild(btn);
+                });
+                kb.appendChild(rDiv);
+            });
+        }
+
+        function handleWordleKey(key) {
+            if (wOver) return;
+            if (key === 'SİL') {
+                if (wCol > 0) {
+                    wCol--;
+                    wBoard.at(wRow).splice(wCol, 1, '');
+                    const cell = document.getElementById(`wc-${wRow}-${wCol}`);
+                    cell.textContent = '';
+                    cell.classList.remove('filled');
+                }
+            } else if (key === 'GİR') {
+                if (wCol < 5) { showToast('5 harf girmelisiniz!'); return; }
+                submitWordleRow();
+            } else if (wCol < 5 && key.length === 1) {
+                wBoard.at(wRow).splice(wCol, 1, key);
+                const cell = document.getElementById(`wc-${wRow}-${wCol}`);
+                cell.textContent = key;
+                cell.classList.add('filled');
+                wCol++;
+            }
+        }
+
+        function submitWordleRow() {
+            const guess = wBoard.at(wRow).join('');
+            const targetArr = targetWord.split('');
+            const guessArr = guess.split('');
+            const result = Array(5).fill('absent');
+            const stock = {};
+
+            targetArr.forEach(ch => { stock[ch] = (stock[ch] || 0) + 1; });
+
+            // 1. Aşama: Tam eşleşmeler (Yeşil)
+            for (let i = 0; i < 5; i++) {
+                if (guessArr.at(i) === targetArr.at(i)) {
+                    result.splice(i, 1, 'correct');
+                    stock[guessArr.at(i)]--;
+                }
+            }
+
+            // 2. Aşama: Yanlış yerdeki harfler (Sarı)
+            for (let i = 0; i < 5; i++) {
+                if (result.at(i) !== 'correct') {
+                    const ch = guessArr.at(i);
+                    if (stock[ch] && stock[ch] > 0) {
+                        result.splice(i, 1, 'present');
+                        stock[ch]--;
+                    }
+                }
+            }
+
+            for (let i = 0; i < 5; i++) {
+                const cell = document.getElementById(`wc-${wRow}-${i}`);
+                const st = result.at(i);
+                cell.classList.add(st);
+                const kbBtn = document.getElementById('kb-' + guessArr.at(i));
+                if (kbBtn) {
+                    if (st === 'correct') { kbBtn.classList.remove('present', 'absent'); kbBtn.classList.add('correct'); }
+                    else if (st === 'present' && !kbBtn.classList.contains('correct')) { kbBtn.classList.add('present'); }
+                    else if (st === 'absent' && !kbBtn.classList.contains('correct') && !kbBtn.classList.contains('present')) { kbBtn.classList.add('absent'); }
+                }
+            }
+
+            if (guess === targetWord) {
+                wOver = true;
+                document.getElementById('w-status').textContent = '🎉 Tebrikler! Buldunuz!';
+                showToast('Harika! Günün kelimesini buldunuz!');
+                return;
+            }
+
+            wRow++;
+            wCol = 0;
+            if (wRow === 6) {
+                wOver = true;
+                document.getElementById('w-status').textContent = 'Kelime: ' + targetWord;
+                showToast('Bilemediniz! Doğru kelime: ' + targetWord);
+            }
+        }
+
+        // ================= 2. ANAGRAM =================
+        const ANAGRAMS = [
+            {
+                letters: ['K','A','R','T','A','L'],
+                targets: [
+                    { word: 'KARTAL', hint: 'Yırtıcı büyük bir kuş' },
+                    { word: 'KART', hint: 'Oyun veya banka aracı' },
+                    { word: 'ATLA', hint: 'Yüksekten sıçrama eylemi' },
+                    { word: 'ARAK', hint: 'Çalıntı (argo)' }
+                ],
+                validBonus: ['KAR','KAT','KAL','TAK','TAL','ATA','ARA','ARK','KARA','LATA','AKAR','ALAK','TARLA']
+            },
+            {
+                letters: ['B','A','L','I','K','Ç'],
+                targets: [
+                    { word: 'BALIK', hint: 'Suda yaşayan solungaçlı canlı' },
+                    { word: 'KILIÇ', hint: 'Keskin metal savaş aleti' },
+                    { word: 'AÇLIK', hint: 'Yemek yeme isteği' },
+                    { word: 'ÇALIK', hint: 'Eğri, yana yatık' }
+                ],
+                validBonus: ['BAL','KAL','KIL','BAŞ','ÇAL','AKI','AÇI','Baki','ALIK','ÇAKI','KALIÇ','BAÇ']
+            },
+            {
+                letters: ['S','İ','N','E','M','A'],
+                targets: [
+                    { word: 'SİNEMA', hint: 'Film izlenen salon' },
+                    { word: 'MANİ', hint: 'Geleneksel halk şiiri' },
+                    { word: 'İSİM', hint: 'Ad' },
+                    { word: 'ESİN', hint: 'İlham' }
+                ],
+                validBonus: ['SEN','SEM','SİM','NEM','NAM','ANİ','İMA','ASİ','MİNE','SAMİ','EMAN','SEMA']
+            }
+        ];
+
+        const curAna = ANAGRAMS.at(daySeed % ANAGRAMS.length);
+        let anaSelectedIndices = [];
+        let anaFoundTargets = [];
+        let anaFoundBonus = [];
+        let anaHints = 4;
+        let anaRevealedCount = {};
+
+        function initAnagram() {
+            renderAnaPool();
+            renderAnaTargets();
+        }
+
+        function renderAnaPool() {
+            const pool = document.getElementById('ana-pool');
+            pool.innerHTML = '';
+            curAna.letters.forEach((ch, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'l-btn';
+                btn.textContent = ch;
+                btn.disabled = anaSelectedIndices.includes(idx);
+                btn.onclick = () => selectAnaLetter(idx);
+                pool.appendChild(btn);
+            });
+            const curWord = anaSelectedIndices.map(i => curAna.letters.at(i)).join('');
+            document.getElementById('ana-current').textContent = curWord;
+        }
+
+        function selectAnaLetter(idx) {
+            if (!anaSelectedIndices.includes(idx)) {
+                anaSelectedIndices.push(idx);
+                renderAnaPool();
+            }
+        }
+
+        function anaClear() {
+            anaSelectedIndices = [];
+            renderAnaPool();
+        }
+
+        function renderAnaTargets() {
+            const list = document.getElementById('ana-targets');
+            list.innerHTML = '';
+            curAna.targets.forEach(t => {
+                const div = document.createElement('div');
+                div.className = 'target-item';
+                const isFound = anaFoundTargets.includes(t.word);
+                const rev = anaRevealedCount[t.word] || 0;
+                let displayWord = '';
+                if (isFound) {
+                    displayWord = `<strong style="color:#4ade80; letter-spacing:2px;">${t.word}</strong>`;
+                } else {
+                    const shown = t.word.slice(0, rev);
+                    const hidden = ' _'.repeat(t.word.length - rev);
+                    displayWord = `<strong style="color:#38bdf8; letter-spacing:2px;">${shown}${hidden}</strong>`;
+                }
+                div.innerHTML = `<span>${displayWord}</span><span style="color:#94a3b8; font-size:0.78rem;">${t.hint}</span>`;
+                list.appendChild(div);
+            });
+            document.getElementById('ana-hints').textContent = anaHints;
+        }
+
+        function anaUseHint() {
+            if (anaHints <= 0) { showToast('İpucu hakkınız kalmadı!'); return; }
+            const unfound = curAna.targets.find(t => !anaFoundTargets.includes(t.word) && (anaRevealedCount[t.word] || 0) < t.word.length);
+            if (!unfound) { showToast('Açılacak harf kalmadı!'); return; }
+            anaHints--;
+            anaRevealedCount[unfound.word] = (anaRevealedCount[unfound.word] || 0) + 1;
+            if (anaRevealedCount[unfound.word] === unfound.word.length) {
+                anaFoundTargets.push(unfound.word);
+            }
+            renderAnaTargets();
+        }
+
+        function anaSubmit() {
+            const word = anaSelectedIndices.map(i => curAna.letters.at(i)).join('');
+            anaClear();
+            if (word.length < 3) { showToast('En az 3 harfli kelime girin!'); return; }
+
+            const targetObj = curAna.targets.find(t => t.word === word);
+            if (targetObj) {
+                if (anaFoundTargets.includes(word)) { showToast('Bu kelimeyi zaten buldunuz!'); return; }
+                anaFoundTargets.push(word);
+                renderAnaTargets();
+                showToast('🎉 Hedef kelime bulundu: ' + word);
+                return;
+            }
+
+            if (curAna.validBonus.includes(word)) {
+                if (anaFoundBonus.includes(word)) { showToast('Bu bonus kelime zaten listede!'); return; }
+                anaFoundBonus.push(word);
+                document.getElementById('bonus-count').textContent = anaFoundBonus.length;
+                const tag = document.createElement('span');
+                tag.className = 'bonus-tag';
+                tag.textContent = word;
+                document.getElementById('bonus-tags').appendChild(tag);
+
+                if (anaFoundBonus.length % 5 === 0) {
+                    anaHints++;
+                    renderAnaTargets();
+                    showToast('⭐ 5 Bonus Kelime! +1 İpucu Kazandınız!');
+                } else {
+                    showToast('⭐ Bonus kelime eklendi: ' + word);
+                }
+            } else {
+                showToast('Sözlükte bulunamadı veya geçersiz kelime.');
+            }
+        }
+
+        // ================= 3. SUDOKU =================
+        const SUDOKU_BASE = [
+            [5,3,4,6,7,8,9,1,2],
+            [6,7,2,1,9,5,3,4,8],
+            [1,9,8,3,4,2,5,6,7],
+            [8,5,9,7,6,1,4,2,3],
+            [4,2,6,8,5,3,7,9,1],
+            [7,1,3,9,2,4,8,5,6],
+            [9,6,1,5,3,7,2,8,4],
+            [2,8,7,4,1,9,6,3,5],
+            [3,4,5,2,8,6,1,7,9]
+        ];
+        let sBoard = [], sFixed = [], sSel = { r: 0, c: 0 };
+
+        function initSudoku() {
+            const shift = Math.floor(Math.random() * 9);
+            sBoard = SUDOKU_BASE.map(row => row.map(v => ((v + shift - 1) % 9) + 1));
+            sFixed = Array.from({ length: 9 }, () => Array(9).fill(true));
+            for (let i = 0; i < 40; i++) {
+                const r = Math.floor(Math.random() * 9);
+                const c = Math.floor(Math.random() * 9);
+                sFixed.at(r).splice(c, 1, false);
+            }
+            renderSudoku();
+        }
+
+        function renderSudoku() {
+            const grid = document.getElementById('sudoku-grid');
+            grid.innerHTML = '';
+            for (let r = 0; r < 9; r++) {
+                for (let c = 0; c < 9; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = 's-cell';
+                    if (r === 2 || r === 5) cell.classList.add('s-row-border');
+                    if (r === sSel.r && c === sSel.c) cell.classList.add('selected');
+
+                    const fixed = sFixed.at(r).at(c);
+                    const val = sBoard.at(r).at(c);
+                    if (fixed) {
+                        cell.classList.add('fixed');
+                        cell.textContent = val;
+                    } else {
+                        const userVal = cell.dataset.val || '';
+                        cell.textContent = userVal;
+                    }
+                    cell.id = `sc-${r}-${c}`;
+                    cell.onclick = () => { sSel = { r, c }; highlightSudoku(); };
+                    grid.appendChild(cell);
+                }
+            }
+
+            const pad = document.getElementById('sudoku-pad');
+            pad.innerHTML = '';
+            for (let n = 1; n <= 9; n++) {
+                const btn = document.createElement('button');
+                btn.className = 'num-btn';
+                btn.textContent = n;
+                btn.onclick = () => inputSudoku(n);
+                pad.appendChild(btn);
+            }
+            const delBtn = document.createElement('button');
+            delBtn.className = 'num-btn';
+            delBtn.style.background = '#ef4444';
+            delBtn.textContent = 'Sil';
+            delBtn.onclick = () => inputSudoku(0);
+            pad.appendChild(delBtn);
+        }
+
+        function highlightSudoku() {
+            document.querySelectorAll('.s-cell').forEach(c => c.classList.remove('selected'));
+            const el = document.getElementById(`sc-${sSel.r}-${sSel.c}`);
+            if (el) el.classList.add('selected');
+        }
+
+        function inputSudoku(num) {
+            if (sFixed.at(sSel.r).at(sSel.c)) return;
+            const el = document.getElementById(`sc-${sSel.r}-${sSel.c}`);
+            if (!el) return;
+            if (num === 0) {
+                el.textContent = '';
+                el.classList.remove('error');
+            } else {
+                el.textContent = num;
+                if (num !== sBoard.at(sSel.r).at(sSel.c)) el.classList.add('error');
+                else el.classList.remove('error');
+            }
+        }
+
+        // Merkezi Klavye Desteği (Tüm Oyunlar İçin)
+        document.addEventListener('keydown', (e) => {
+            if (activeSub === 'wordle') {
+                if (e.key === 'Enter') handleWordleKey('GİR');
+                else if (e.key === 'Backspace') handleWordleKey('SİL');
+                else if (e.key.length === 1 && /[a-zA-ZçğıöşüÇĞİÖŞÜ]/.test(e.key)) {
+                    handleWordleKey(trUpper(e.key));
+                }
+            } else if (activeSub === 'anagram') {
+                if (e.key === 'Enter') anaSubmit();
+                else if (e.key === 'Backspace') { anaSelectedIndices.pop(); renderAnaPool(); }
+                else if (e.key.length === 1 && /[a-zA-ZçğıöşüÇĞİÖŞÜ]/.test(e.key)) {
+                    const ch = trUpper(e.key);
+                    const idx = curAna.letters.findIndex((l, i) => l === ch && !anaSelectedIndices.includes(i));
+                    if (idx !== -1) selectAnaLetter(idx);
+                }
+            } else if (activeSub === 'sudoku') {
+                if (e.key >= '1' && e.key <= '9') inputSudoku(parseInt(e.key, 10));
+                else if (e.key === 'Backspace' || e.key === 'Delete') inputSudoku(0);
+                else if (e.key === 'ArrowUp' && sSel.r > 0) { sSel.r--; highlightSudoku(); }
+                else if (e.key === 'ArrowDown' && sSel.r < 8) { sSel.r++; highlightSudoku(); }
+                else if (e.key === 'ArrowLeft' && sSel.c > 0) { sSel.c--; highlightSudoku(); }
+                else if (e.key === 'ArrowRight' && sSel.c < 8) { sSel.c++; highlightSudoku(); }
+            }
+        });
+
+        initWordle();
+        initAnagram();
+        initSudoku();
+    </script>
+</body>
+</html>

@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Klasik Oyunlar - Zeka Merkezi</title>
+<style>
+  :root {
+    --bg-gradient: linear-gradient(135deg, #0f172a, #1e293b);
+    --card-bg: rgba(30, 41, 59, 0.85);
+    --accent: #38bdf8;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  body {
+    background: var(--bg-gradient);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: env(safe-area-inset-top, 10px) 12px 30px 12px;
+  }
+  .hub-nav {
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(15, 23, 42, 0.9);
+    padding: 8px 12px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+    gap: 6px;
+  }
+  .hub-links {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .hub-links a {
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 7px 11px;
+    border-radius: 9px;
+    transition: 0.2s;
+    background: rgba(255,255,255,0.04);
+  }
+  .hub-links a.active {
+    background: var(--accent);
+    color: #0f172a;
+  }
+  .user-badge {
+    font-size: 0.8rem;
+    color: #e2e8f0;
+    background: rgba(56, 189, 248, 0.15);
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    white-space: nowrap;
+  }
+  .sub-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 15px;
+    width: 100%;
+    max-width: 500px;
+    justify-content: center;
+  }
+  .sub-tab {
+    flex: 1;
+    padding: 10px 8px;
+    border: none;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.08);
+    color: var(--text-main);
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .sub-tab.active {
+    background: #22c55e;
+    color: #052e16;
+  }
+  .game-section {
+    display: none;
+    width: 100%;
+    max-width: 460px;
+    background: var(--card-bg);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,255,255,0.08);
+    flex-direction: column;
+    align-items: center;
+  }
+  .game-section.active {
+    display: flex;
+  }
+  h2 {
+    font-size: 1.35rem;
+    margin-bottom: 10px;
+    color: var(--accent);
+    text-align: center;
+  }
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 14px;
+    gap: 8px;
+  }
+  .stat-pill {
+    background: rgba(15, 23, 42, 0.7);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .btn {
+    background: #0284c7;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn-green { background: #16a34a; }
+  .btn-amber { background: #d97706; }
+
+  /* 2048 STYLES */
+  .grid-2048 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    background: #1e293b;
+    padding: 10px;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 340px;
+    aspect-ratio: 1 / 1;
+    touch-action: none;
+  }
+  .cell-2048 {
+    background: rgba(255,255,255,0.07);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #f8fafc;
+    transition: background 0.15s;
+  }
+  .val-2 { background: #334155; color: #f8fafc; }
+  .val-4 { background: #475569; color: #f8fafc; }
+  .val-8 { background: #ea580c; color: #fff; }
+  .val-16 { background: #d97706; color: #fff; }
+  .val-32 { background: #dc2626; color: #fff; }
+  .val-64 { background: #b91c1c; color: #fff; }
+  .val-128 { background: #eab308; color: #0f172a; font-size: 1.3rem; }
+  .val-256 { background: #ca8a04; color: #fff; font-size: 1.3rem; }
+  .val-512 { background: #16a34a; color: #fff; font-size: 1.3rem; }
+  .val-1024 { background: #0284c7; color: #fff; font-size: 1.1rem; }
+  .val-2048 { background: #9333ea; color: #fff; font-size: 1.1rem; box-shadow: 0 0 15px #a855f7; }
+  .hint-text {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 10px;
+    text-align: center;
+  }
+
+  /* MINESWEEPER STYLES */
+  .mine-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 4px;
+    width: 100%;
+    max-width: 360px;
+    background: #0f172a;
+    padding: 8px;
+    border-radius: 10px;
+  }
+  .mine-cell {
+    aspect-ratio: 1 / 1;
+    background: #334155;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1rem;
+    cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .mine-cell.revealed {
+    background: #1e293b;
+    cursor: default;
+  }
+  .mine-cell.mine {
+    background: #dc2626;
+  }
+  .mine-cell.flagged {
+    background: #b45309;
+  }
+  .n1 { color: #38bdf8; }
+  .n2 { color: #4ade80; }
+  .n3 { color: #f87171; }
+  .n4 { color: #c084fc; }
+  .n5 { color: #fbbf24; }
+
+  /* NUMBER GUESS STYLES */
+  .guess-display {
+    width: 100%;
+    background: #0f172a;
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: 3px;
+    margin-bottom: 10px;
+    min-height: 62px;
+  }
+  .guess-feedback {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+    text-align: center;
+    min-height: 24px;
+    color: #fbbf24;
+  }
+  .numpad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    width: 100%;
+    max-width: 280px;
+  }
+  .num-btn {
+    padding: 14px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    border: none;
+    border-radius: 10px;
+    background: #334155;
+    color: white;
+    cursor: pointer;
+  }
+  .num-btn:active { background: #475569; }
+  .guess-history {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+    justify-content: center;
+  }
+  .hist-tag {
+    background: rgba(255,255,255,0.1);
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+  }
+</style>
+</head>
+<body>
+
+  <nav class="hub-nav">
+    <div class="hub-links">
+      <a href="index.html">🧠 Hafıza</a>
+      <a href="kelime.html">🔤 Kelime & Sudoku</a>
+      <a href="klasik.html" class="active">🕹️ Klasik Oyunlar</a>
+    </div>
+    <div class="user-badge" id="nav-user">Oyuncu</div>
+  </nav>
+
+  <div class="sub-tabs">
+    <button class="sub-tab active" onclick="switchClassic('game2048', this)">🔢 2048</button>
+    <button class="sub-tab" onclick="switchClassic('mines', this)">💣 Mayın Tarlası</button>
+    <button class="sub-tab" onclick="switchClassic('guess', this)">🎯 Sayı Tahmin</button>
+  </div>
+
+  <!-- 2048 SECTION -->
+  <section id="sec-game2048" class="game-section active">
+    <h2>2048</h2>
+    <div class="top-bar">
+      <div class="stat-pill">Skor: <span id="score-2048">0</span></div>
+      <div class="stat-pill">Rekor: <span id="best-2048">0</span></div>
+      <button class="btn" onclick="init2048()">Yenile</button>
+    </div>
+    <div class="grid-2048" id="grid-2048"></div>
+    <p class="hint-text">Parmağınızla kaydırın veya klavye yön tuşlarını kullanın.</p>
+  </section>
+
+  <!-- MINESWEEPER SECTION -->
+  <section id="sec-mines" class="game-section">
+    <h2>Mayın Tarlası</h2>
+    <div class="top-bar">
+      <div class="stat-pill">💣 Mayın: <span id="mine-left">10</span></div>
+      <button class="btn btn-amber" id="flag-mode-btn" onclick="toggleFlagMode()">Mod: ⛏️ Kaz</button>
+      <button class="btn" onclick="initMines()">Yenile</button>
+    </div>
+    <div class="mine-grid" id="mine-grid"></div>
+    <p class="hint-text" id="mine-status">Güvenli kareleri açın, mayınlara bayrak dikin.</p>
+  </section>
+
+  <!-- NUMBER GUESS SECTION -->
+  <section id="sec-guess" class="game-section">
+    <h2>Sayı Tahmin (1 - 100)</h2>
+    <div class="top-bar">
+      <div class="stat-pill">Kalan Hak: <span id="guess-tries">7</span></div>
+      <button class="btn" onclick="initGuess()">Yeni Sayı</button>
+    </div>
+    <div class="guess-display" id="guess-input">-</div>
+    <div class="guess-feedback" id="guess-feedback">1 ile 100 arasında bir sayı tuttum!</div>
+    <div class="numpad">
+      <button class="num-btn" onclick="pressNum('1')">1</button>
+      <button class="num-btn" onclick="pressNum('2')">2</button>
+      <button class="num-btn" onclick="pressNum('3')">3</button>
+      <button class="num-btn" onclick="pressNum('4')">4</button>
+      <button class="num-btn" onclick="pressNum('5')">5</button>
+      <button class="num-btn" onclick="pressNum('6')">6</button>
+      <button class="num-btn" onclick="pressNum('7')">7</button>
+      <button class="num-btn" onclick="pressNum('8')">8</button>
+      <button class="num-btn" onclick="pressNum('9')">9</button>
+      <button class="num-btn" style="background:#dc2626;" onclick="clearNum()">Sil</button>
+      <button class="num-btn" onclick="pressNum('0')">0</button>
+      <button class="num-btn" style="background:#16a34a;" onclick="submitGuess()">Dene</button>
+    </div>
+    <div class="guess-history" id="guess-history"></div>
+  </section>
+
+<script>
+  // Ortak Tema ve Kullanıcı Bilgisi Senkronizasyonu
+  const savedBg = localStorage.getItem('memory_bg');
+  if (savedBg) document.documentElement.style.setProperty('--bg-gradient', savedBg);
+  const savedUser = localStorage.getItem('memory_player1') || 'Oyuncu';
+  document.getElementById('nav-user').textContent = '👤 ' + savedUser;
+
+  let activeTab = 'game2048';
+  function switchClassic(tabId, btn) {
+    activeTab = tabId;
+    document.querySelectorAll('.game-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+    document.getElementById('sec-' + tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // ==================== 1. 2048 OYUNU ====================
+  let board2048 = [];
+  let score2048 = 0;
+  let best2048 = parseInt(localStorage.getItem('best_2048') || '0', 10);
+  document.getElementById('best-2048').textContent = best2048;
+
+  function init2048() {
+    board2048 = [
+      [0,0,0,0],
+      [0,0,0,0],
+      [0,0,0,0],
+      [0,0,0,0]
+    ];
+    score2048 = 0;
+    addTile2048();
+    addTile2048();
+    render2048();
+  }
+
+  function addTile2048() {
+    let empty = [];
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        if (board2048.at(r).at(c) === 0) empty.push({r, c});
+      }
+    }
+    if (empty.length === 0) return;
+    let pick = empty.at(Math.floor(Math.random() * empty.length));
+    board2048.at(pick.r).splice(pick.c, 1, Math.random() < 0.9 ? 2 : 4);
+  }
+
+  function render2048() {
+    const grid = document.getElementById('grid-2048');
+    grid.innerHTML = '';
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        const val = board2048.at(r).at(c);
+        const cell = document.createElement('div');
+        cell.className = 'cell-2048' + (val > 0 ? ' val-' + val : '');
+        cell.textContent = val > 0 ? val : '';
+        grid.appendChild(cell);
+      }
+    }
+    document.getElementById('score-2048').textContent = score2048;
+    if (score2048 > best2048) {
+      best2048 = score2048;
+      localStorage.setItem('best_2048', best2048);
+      document.getElementById('best-2048').textContent = best2048;
+    }
+  }
+
+  function slideRow(row) {
+    let arr = row.filter(v => v !== 0);
+    for (let i = 0; i < arr.length - 1; i++) {
+      if (arr.at(i) === arr.at(i + 1)) {
+        const merged = arr.at(i) * 2;
+        arr.splice(i, 2, merged);
+        score2048 += merged;
+      }
+    }
+    while (arr.length < 4) arr.push(0);
+    return arr;
+  }
+
+  function move2048(dir) {
+    let prev = JSON.stringify(board2048);
+    if (dir === 'LEFT' || dir === 'RIGHT') {
+      for (let r = 0; r < 4; r++) {
+        let row = [...board2048.at(r)];
+        if (dir === 'RIGHT') row.reverse();
+        row = slideRow(row);
+        if (dir === 'RIGHT') row.reverse();
+        board2048.splice(r, 1, row);
+      }
+    } else {
+      for (let c = 0; c < 4; c++) {
+        let col = [board2048.at(0).at(c), board2048.at(1).at(c), board2048.at(2).at(c), board2048.at(3).at(c)];
+        if (dir === 'DOWN') col.reverse();
+        col = slideRow(col);
+        if (dir === 'DOWN') col.reverse();
+        for (let r = 0; r < 4; r++) {
+          board2048.at(r).splice(c, 1, col.at(r));
+        }
+      }
+    }
+    if (JSON.stringify(board2048) !== prev) {
+      addTile2048();
+      render2048();
+    }
+  }
+
+  // Dokunmatik Kaydırma (Swipe)
+  let touchStartX = 0, touchStartY = 0;
+  const gridEl = document.getElementById('grid-2048');
+  gridEl.addEventListener('touchstart', e => {
+    touchStartX = e.touches.item(0).clientX;
+    touchStartY = e.touches.item(0).clientY;
+  }, {passive: true});
+  gridEl.addEventListener('touchend', e => {
+    let dx = e.changedTouches.item(0).clientX - touchStartX;
+    let dy = e.changedTouches.item(0).clientY - touchStartY;
+    if (Math.abs(dx) < 25 && Math.abs(dy) < 25) return;
+    if (Math.abs(dx) > Math.abs(dy)) move2048(dx > 0 ? 'RIGHT' : 'LEFT');
+    else move2048(dy > 0 ? 'DOWN' : 'UP');
+  });
+
+  // ==================== 2. MAYIN TARLASI ====================
+  const ROWS = 9, COLS = 9, MINES = 10;
+  let mineBoard = [];
+  let flagMode = false;
+  let mineGameOver = false;
+
+  function toggleFlagMode() {
+    flagMode = !flagMode;
+    const btn = document.getElementById('flag-mode-btn');
+    btn.textContent = flagMode ? 'Mod: 🚩 Bayrak' : 'Mod: ⛏️ Kaz';
+  }
+
+  function initMines() {
+    mineGameOver = false;
+    document.getElementById('mine-status').textContent = 'Güvenli kareleri açın, mayınlara bayrak dikin.';
+    mineBoard = [];
+    for (let r = 0; r < ROWS; r++) {
+      let row = [];
+      for (let c = 0; c < COLS; c++) {
+        row.push({ mine: false, revealed: false, flagged: false, count: 0 });
+      }
+      mineBoard.push(row);
+    }
+    let placed = 0;
+    while (placed < MINES) {
+      let r = Math.floor(Math.random() * ROWS);
+      let c = Math.floor(Math.random() * COLS);
+      if (!mineBoard.at(r).at(c).mine) {
+        mineBoard.at(r).at(c).mine = true;
+        placed++;
+      }
+    }
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (mineBoard.at(r).at(c).mine) continue;
+        let cnt = 0;
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            let nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && mineBoard.at(nr).at(nc).mine) cnt++;
+          }
+        }
+        mineBoard.at(r).at(c).count = cnt;
+      }
+    }
+    renderMines();
+  }
+
+  function revealMineCell(r, c) {
+    if (mineGameOver) return;
+    let cell = mineBoard.at(r).at(c);
+    if (cell.revealed) return;
+
+    if (flagMode) {
+      cell.flagged = !cell.flagged;
+      renderMines();
+      return;
+    }
+    if (cell.flagged) return;
+
+    cell.revealed = true;
+    if (cell.mine) {
+      mineGameOver = true;
+      document.getElementById('mine-status').textContent = '💥 Mayına bastınız! Oyun bitti.';
+      for (let i = 0; i < ROWS; i++) {
+        for (let j = 0; j < COLS; j++) {
+          if (mineBoard.at(i).at(j).mine) mineBoard.at(i).at(j).revealed = true;
+        }
+      }
+      renderMines();
+      return;
+    }
+    if (cell.count === 0) {
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          let nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && !mineBoard.at(nr).at(nc).revealed) {
+            revealMineCell(nr, nc);
+          }
+        }
+      }
+    }
+    checkMineWin();
+    renderMines();
+  }
+
+  function checkMineWin() {
+    let unrevealedSafe = 0;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (!mineBoard.at(r).at(c).mine && !mineBoard.at(r).at(c).revealed) unrevealedSafe++;
+      }
+    }
+    if (unrevealedSafe === 0) {
+      mineGameOver = true;
+      document.getElementById('mine-status').textContent = '🎉 Tebrikler! Tüm mayınları temizlediniz!';
+    }
+  }
+
+  function renderMines() {
+    const grid = document.getElementById('mine-grid');
+    grid.innerHTML = '';
+    let flags = 0;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const cell = mineBoard.at(r).at(c);
+        if (cell.flagged) flags++;
+        const el = document.createElement('div');
+        el.className = 'mine-cell';
+        if (cell.revealed) {
+          el.classList.add('revealed');
+          if (cell.mine) {
+            el.classList.add('mine');
+            el.textContent = '💣';
+          } else if (cell.count > 0) {
+            el.textContent = cell.count;
+            el.classList.add('n' + cell.count);
+          }
+        } else if (cell.flagged) {
+          el.classList.add('flagged');
+          el.textContent = '🚩';
+        }
+        el.addEventListener('click', () => revealMineCell(r, c));
+        el.addEventListener('contextmenu', e => {
+          e.preventDefault();
+          if (!cell.revealed && !mineGameOver) {
+            cell.flagged = !cell.flagged;
+            renderMines();
+          }
+        });
+        grid.appendChild(el);
+      }
+    }
+    document.getElementById('mine-left').textContent = Math.max(0, MINES - flags);
+  }
+
+  // ==================== 3. SAYI TAHMİN ====================
+  let secretNumber = 50;
+  let currentGuessStr = '';
+  let triesLeft = 7;
+  let guessOver = false;
+
+  function initGuess() {
+    secretNumber = Math.floor(Math.random() * 100) + 1;
+    currentGuessStr = '';
+    triesLeft = 7;
+    guessOver = false;
+    document.getElementById('guess-tries').textContent = triesLeft;
+    document.getElementById('guess-input').textContent = '-';
+    document.getElementById('guess-feedback').textContent = '1 ile 100 arasında bir sayı tuttum!';
+    document.getElementById('guess-feedback').style.color = '#fbbf24';
+    document.getElementById('guess-history').innerHTML = '';
+  }
+
+  function pressNum(d) {
+    if (guessOver) return;
+    if (currentGuessStr.length >= 3) return;
+    if (currentGuessStr === '0') currentGuessStr = d;
+    else currentGuessStr += d;
+    if (parseInt(currentGuessStr, 10) > 100) currentGuessStr = '100';
+    document.getElementById('guess-input').textContent = currentGuessStr;
+  }
+
+  function clearNum() {
+    if (guessOver) return;
+    currentGuessStr = currentGuessStr.slice(0, -1);
+    document.getElementById('guess-input').textContent = currentGuessStr || '-';
+  }
+
+  function submitGuess() {
+    if (guessOver || !currentGuessStr) return;
+    const num = parseInt(currentGuessStr, 10);
+    if (num < 1 || num > 100) return;
+
+    triesLeft--;
+    document.getElementById('guess-tries').textContent = triesLeft;
+    const fb = document.getElementById('guess-feedback');
+    const hist = document.getElementById('guess-history');
+    const tag = document.createElement('span');
+    tag.className = 'hist-tag';
+
+    if (num === secretNumber) {
+      fb.textContent = '🎉 Doğru Bildiniz! Sayı: ' + secretNumber;
+      fb.style.color = '#4ade80';
+      tag.textContent = num + ' ✅';
+      guessOver = true;
+    } else if (triesLeft === 0) {
+      fb.textContent = '❌ Hakkınız Bitti! Doğru Sayı: ' + secretNumber;
+      fb.style.color = '#f87171';
+      tag.textContent = num + ' ❌';
+      guessOver = true;
+    } else if (num < secretNumber) {
+      fb.textContent = '⬆️ Daha BÜYÜK bir sayı söyleyin!';
+      tag.textContent = num + ' ⬆️';
+    } else {
+      fb.textContent = '⬇️ Daha KÜÇÜK bir sayı söyleyin!';
+      tag.textContent = num + ' ⬇️';
+    }
+    hist.appendChild(tag);
+    currentGuessStr = '';
+    if (!guessOver) document.getElementById('guess-input').textContent = '-';
+  }
+
+  // Merkezi Klavye Desteği
+  document.addEventListener('keydown', e => {
+    if (activeTab === 'game2048') {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); move2048('LEFT'); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); move2048('RIGHT'); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); move2048('UP'); }
+      if (e.key === 'ArrowDown') { e.preventDefault(); move2048('DOWN'); }
+    } else if (activeTab === 'guess') {
+      if (e.key >= '0' && e.key <= '9') pressNum(e.key);
+      if (e.key === 'Backspace') clearNum();
+      if (e.key === 'Enter') submitGuess();
+    }
+  });
+
+  // Başlangıç
+  init2048();
+  initMines();
+  initGuess();
+</script>
+</body>
+</html>
