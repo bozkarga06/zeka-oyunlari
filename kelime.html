@@ -406,10 +406,14 @@
 
 <!-- 1. KELİME AVI -->
 <div id="panel-wordle" class="game-panel active">
-  <div class="panel-header">
-    <h3>🟩 Günün Kelime Avı</h3>
-    <span id="wordle-status" class="badge">6 Tahmin Hakkı</span>
+    <div class="panel-header">
+    <h3>🟩 Kelime Avı</h3>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+      <span id="wordle-status" class="badge">6 Tahmin Hakkı</span>
+      <button type="button" class="btn" style="padding:5px 10px;font-size:0.8rem;background:#0284c7;" onclick="startNewWordleGame()">🔄 Yeni Oyun</button>
+    </div>
   </div>
+
   <div id="wordle-grid" class="wordle-grid"></div>
   <div id="wordle-kb"></div>
 </div>
@@ -609,7 +613,7 @@ const WORDLE_WORDS = [
   "SOKAK","CADDE","KÖPRÜ","VAPUR","RADYO","MÜZİK","RESİM"
 ].filter(w => w.length === 5);
 
-const targetWordle = WORDLE_WORDS[daySeed % WORDLE_WORDS.length];
+let targetWordle = WORDLE_WORDS[daySeed % WORDLE_WORDS.length];
 let wRow = 0, wCol = 0, wOver = false;
 const wBoard = Array.from({length: 6}, () => Array(5).fill(''));
 
@@ -648,6 +652,34 @@ function initWordle() {
     kb.appendChild(div);
   });
 }
+
+let usedWordleWords = new Set();
+
+function startNewWordleGame() {
+  const dict5 = Array.from(DICT).filter(w => w.length === 5 && /^[A-ZÇĞİÖŞÜ]+$/.test(w));
+  const pool = dict5.length > 0 ? dict5 : WORDLE_WORDS;
+
+  let candidates = pool.filter(w => !usedWordleWords.has(w) && w !== targetWordle);
+  if (candidates.length === 0) {
+    usedWordleWords.clear();
+    candidates = pool.filter(w => w !== targetWordle);
+  }
+
+  targetWordle = candidates.at(Math.floor(Math.random() * candidates.length)) || WORDLE_WORDS.at(0);
+  usedWordleWords.add(targetWordle);
+
+  wRow = 0;
+  wCol = 0;
+  wOver = false;
+  for (let r = 0; r < 6; r++) {
+    for (let c = 0; c < 5; c++) {
+      wBoard.at(r)[c] = '';
+    }
+  }
+  document.getElementById('wordle-status').textContent = '6 Tahmin Hakkı';
+  initWordle();
+}
+
 
 function handleWordleKey(key) {
   if (wOver) return;
@@ -778,6 +810,137 @@ let hintCredits = 3;
 let anagramUserTouched = false;
 let usedAnagramRoots = new Set();
 
+const KELIME_ANLAMLARI = {
+  "İSTANBUL": "İki kıtayı birleştiren tarihi metropol",
+  "SULTAN": "Padişah veya hükümdar",
+  "İNSAN": "Düşünen ve konuşan toplumsal varlık",
+  "SANAT": "Yaratıcılık ve estetik ifade biçimi",
+  "LİSAN": "İletişim kurmaya yarayan dil",
+  "ASLAN": "Ormanlar kralı yırtıcı büyük kedi",
+  "PORTAKAL": "C vitamini deposu turuncu kış meyvesi",
+  "KARTAL": "Yükseklerde uçan yırtıcı büyük kuş",
+  "ORTAK": "Bir işe birlikte katılan paydaş",
+  "OLTA": "Balık tutmaya yarayan misinalı araç",
+  "KOLA": "Asitli, koyu renkli soğuk içecek",
+  "AKTAR": "Baharat ve şifalı otlar satan esnaf",
+  "TARAK": "Saçları düzeltmeye yarayan dişli araç",
+  "KRAL": "Monarşi ile yönetilen ülkenin hükümdarı",
+  "ARKA": "Ön tarafın tersi, geri kısım",
+  "KİTAPLIK": "Kitapların dizildiği raflı mobilya",
+  "KİTAP": "Okumak için basılmış ciltli eser",
+  "PATİK": "Bebek ayağına giydirilen örgü çorap",
+  "KATİP": "Yazı işlerini yürüten görevli",
+  "ATIK": "Kullanım sonrası ortaya çıkan madde",
+  "KITA": "Yeryüzündeki büyük kara parçası",
+  "ÖĞRETMEN": "Bilgi ve beceri kazandıran eğitimci",
+  "ÖRNEK": "Benzerlerine model olan şey, misal",
+  "ÖRTME": "Üzerini kapama işi",
+  "MERDİVEN": "Basamaklarla çıkılan yapı",
+  "DERİN": "Yüzeyi tabanından uzak olan",
+  "EVRİM": "Zaman içinde yavaş yavaş değişim",
+  "DEMİR": "Dayanıklı, gri renkli metal element",
+  "VERİM": "Elde edilen olumlu sonuç, randıman",
+  "SANDALYE": "Oturmaya yarayan arkalıklı eşya",
+  "ASALET": "Soylu olma durumu, soyluluk",
+  "ADALET": "Hak ve hukuka uygunluk",
+  "SANAL": "Gerçekte olmayıp zihinde tasarlanan",
+  "ÇİKOLATA": "Kakaodan yapılan sevilen tatlı",
+  "ÇATAL": "Yemek yemeye yarayan dişli araç",
+  "OLTA": "Balık tutma aracı",
+  "KOLA": "Soğuk gazlı içecek",
+  "PATLICAN": "Mor kabuklu yaz sebzesi",
+  "KAPLAN": "Çizgili postu olan yırtıcı büyük kedi",
+  "KANAT": "Kuşların uçmasını sağlayan organ",
+  "PLAKA": "Araçların kimlik numarası levhası",
+  "ALTIN": "Değerli sarı renkli maden",
+  "ALINTI": "Başka bir eserden aktarılan söz",
+  "KELEBEK": "Renkli kanatlı zarif böcek",
+  "BEBEK": "Henüz çok küçük olan çocuk",
+  "KELEK": "Olgunlaşmamış kavun",
+  "BELEK": "Antalya'nın ünlü turizm beldesi",
+  "TELEFON": "Uzaktaki kişilerle konuşma aracı",
+  "NEFES": "Akciğerlere çekilen hava, soluk",
+  "FENER": "Yol aydınlatmaya yarayan ışık kaynağı",
+  "KARANFİL": "Güzel kokulu kırmızı veya beyaz çiçek",
+  "FİRKETE": "Saç tutturmaya yarayan ince toka",
+  "İNKAR": "Yaptığını veya bildiğini reddetme",
+  "ARİF": "Bilgili, anlayışlı ve sezgisi güçlü kimse",
+  "KAFİR": "İnanmayan kimse",
+  "ARKADAŞ": "Birbirine sevgi ve anlayış gösteren kimse",
+  "KARDAŞ": "Kardeş, yakın dost",
+  "ŞARKI": "Ezgiyle söylenen manzum eser",
+  "KARA": "Yeryüzünün denizle örtülü olmayan bölümü",
+  "ŞAKA": "Güldürmek amacıyla yapılan söz veya hareket",
+  "MÜHENDİS": "Teknik projeler tasarlayan uzman",
+  "DENİM": "Kot kumaşı",
+  "MİDE": "Sindirim sisteminin ana organı",
+  "SİNE": "Göğüs, bağır",
+  "PENCERE": "Yapılara ışık ve hava girmesini sağlayan açıklık",
+  "ÇERÇEVE": "Resim veya camı çevreleyen kenarlık",
+  "PENÇE": "Yırtıcı hayvanların tırnaklı ayağı",
+  "EREN": "Olağanüstü manevi güce ulaşmış kimse",
+  "KALEM": "Yazı yazmaya veya çizmeye yarayan araç",
+  "DEFTER": "Yazı yazmak için birleştirilmiş kağıt yapraklar",
+  "DENİZ": "Yerkürenin çoğunu kaplayan tuzlu su kütlesi",
+  "GÜNEŞ": "Dünyamıza ısı ve ışık veren yıldız",
+  "ORMAN": "Ağaçlarla kaplı geniş doğal alan",
+  "BAHÇE": "Çiçek, sebze veya meyve yetiştirilen yer",
+  "YILDIZ": "Gökyüzünde parlayan gök cismi",
+  "BULUT": "Gökyüzündeki su buharı kümesi",
+  "YAĞMUR": "Bulutlardan yeryüzüne düşen su damlaları",
+  "ÇİÇEK": "Bitkilerin renkli ve kokulu üreme organı",
+  "BALIK": "Suda yaşayan solungaçlı canlı",
+  "KEDİ": "Evcil, bıyıklı ve çevik hayvan",
+  "KÖPEK": "Sadık, koku alma duyusu güçlü evcil hayvan",
+  "EKMEK": "Undan yoğrulup pişirilen temel besin",
+  "PEYNİR": "Sütten mayalanarak yapılan besin",
+  "ZEYTİN": "Kahvaltıların vazgeçilmez yağlı meyvesi",
+  "KAHVE": "Kavrulmuş çekirdekten yapılan sıcak içecek",
+  "ELMA": "Kırmızı, sarı veya yeşil kabuklu meyve",
+  "ARMUT": "Altı geniş, sap kısmı dar sulu meyve",
+  "ÇİLEK": "Kırmızı renkli, mis kokulu bahar meyvesi",
+  "KİRAZ": "Yazın yetişen kırmızı çekirdekli meyve",
+  "KARPUZ": "İçi kırmızı ve sulu iri yaz meyvesi",
+  "KAVUN": "Sarı kabuklu, tatlı ve kokulu yaz meyvesi",
+  "LİMON": "Ekşi sulu sarı narenciye meyvesi",
+  "DOMATES": "Kırmızı renkli sulu sebze",
+  "BİBER": "Acı veya tatlı olabilen yeşil/kırmızı sebze",
+  "HAVUÇ": "Turuncu renkli, göze faydalı kök sebze",
+  "PATATES": "Toprak altında yetişen nişastalı yumru",
+  "SOĞAN": "Yemeklere lezzet veren katmanlı sebze",
+  "NOHUT": "Yuvarlak taneli besleyici baklagil",
+  "PİRİNÇ": "Pilav yapımında kullanılan tahıl",
+  "MAKARNA": "Hamurdan yapılan İtalyan kökenli yemek",
+  "BÖREK": "Yufka ile yapılan hamur işi",
+  "ÇORBA": "Kaşıkla içilen sulu sıcak yemek",
+  "KEBAP": "Ateşte veya fırında pişirilen et yemeği",
+  "KÖFTE": "Kıymadan yoğrularak pişirilen yemek",
+  "SABAH": "Günün aydınlanmaya başladığı ilk saatler",
+  "AKŞAM": "Güneşin batmaya başladığı vakit",
+  "YARIN": "Bugünden sonraki gün",
+  "BUGÜN": "İçinde bulunduğumuz gün",
+  "ŞEHİR": "Nüfusu kalabalık büyük yerleşim yeri",
+  "SOKAK": "İki yanında evler bulunan dar yol",
+  "CADDE": "Şehir içindeki geniş ana yol",
+  "KÖPRÜ": "İki yakayı birbirine bağlayan yapı",
+  "VAPUR": "Denizde yolcu taşıyan büyük gemi",
+  "RADYO": "Ses dalgalarıyla yayın yapan cihaz",
+  "MÜZİK": "Seslerin uyumlu düzenlenmesi sanatı",
+  "RESİM": "Çizgi ve renklerle yapılan görsel sanat",
+  "ŞİİR": "Duygu ve düşüncelerin dizelerle anlatımı"
+};
+
+function getAnagramClue(word, isRoot) {
+  const clean = toTrUpper(word);
+  if (KELIME_ANLAMLARI[clean]) {
+    return `${clean.length} harf • ${KELIME_ANLAMLARI[clean]}`;
+  }
+  return isRoot
+    ? `${clean.length} harfli ana kelime (${clean[0]} ile başlar)`
+    : `${clean.length} harf • "${clean[0]}" harfiyle başlar`;
+}
+
+
 function generateAnagramFromDict(seedValue) {
   const allWords = Array.from(DICT).filter(w => /^[A-ZÇĞİÖŞÜ]+$/.test(w));
   const roots = allWords.filter(w => w.length >= 7 && w.length <= 8 && !usedAnagramRoots.has(w));
@@ -801,10 +964,37 @@ function generateAnagramFromDict(seedValue) {
 
     if (subWords.length >= 4) {
       usedAnagramRoots.add(rootWord);
-      const sorted = [...subWords].sort((a, b) => {
+            const sorted = [...subWords].sort((a, b) => {
+        const aHas = KELIME_ANLAMLARI[a] ? 1 : 0;
+        const bHas = KELIME_ANLAMLARI[b] ? 1 : 0;
+        if (bHas !== aHas) return bHas - aHas; // Anlamı olan kelimelere öncelik ver
         if (b.length !== a.length) return b.length - a.length;
         return isSeeded ? a.localeCompare(b, 'tr') : Math.random() - 0.5;
       });
+
+      const pickedSubs = [];
+      const seenLen = {};
+      for (const w of sorted) {
+        if ((seenLen[w.length] || 0) < 2) {
+          pickedSubs.push(w);
+          seenLen[w.length] = (seenLen[w.length] || 0) + 1;
+        }
+        if (pickedSubs.length >= 5) break;
+      }
+      for (const w of sorted) {
+        if (pickedSubs.length >= 5) break;
+        if (!pickedSubs.includes(w)) pickedSubs.push(w);
+      }
+
+      pickedSubs.sort((a, b) => b.length - a.length);
+
+      const targets = [
+        { word: rootWord, clue: getAnagramClue(rootWord, true) },
+        ...pickedSubs.map(w => ({ word: w, clue: getAnagramClue(w, false) }))
+      ].filter(t => kelimeHavuzdanUretilebilirMi(rootWord, t.word));
+
+      return { letters: rootWord, targets };
+
 
       const pickedSubs = [];
       const seenLen = {};
