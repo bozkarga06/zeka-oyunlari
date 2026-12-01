@@ -635,7 +635,7 @@ function initWordle() {
 let usedWordleWords = new Set();
 
 function startNewWordleGame() {
-  const dict5 = Array.from(DICT).filter(w => w.length === 5 && /^[A-ZÇĞİÖŞÜ]+$/.test(w));
+  const dict5 = Array.from(DICT).filter(w => typeof w === 'string' && w.length === 5 && /^[A-ZÇĞİÖŞÜ]+$/.test(w));
   const pool = dict5.length > 0 ? dict5 : WORDLE_WORDS;
 
   let candidates = pool.filter(w => !usedWordleWords.has(w) && w !== targetWordle);
@@ -643,8 +643,12 @@ function startNewWordleGame() {
     usedWordleWords.clear();
     candidates = pool.filter(w => w !== targetWordle);
   }
+  if (candidates.length === 0) {
+    candidates = pool;
+  }
 
-  targetWordle = candidates[Math.floor(Math.random() * candidates.length)] || WORDLE_WORDS;
+  const picked = candidates[Math.floor(Math.random() * candidates.length)];
+  targetWordle = (typeof picked === 'string' && picked.length === 5) ? picked : "BAHÇE";
   usedWordleWords.add(targetWordle);
 
   wRow = 0;
