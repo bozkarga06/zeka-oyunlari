@@ -401,6 +401,26 @@
     to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
   }
 </style>
+<script src="ortak.js"></script>
+<style>
+  .undo-btn-2048 {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    border: none;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+    transition: transform 0.15s, opacity 0.2s;
+  }
+  .undo-btn-2048:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+</style>
 </head>
 <body>
 
@@ -434,6 +454,8 @@
       <div class="stat-badge">En İyi: <span id="best-2048">0</span></div>
       <button class="action-btn" onclick="init2048()">Yeni Oyun</button>
     </div>
+<button id="btn-2048-undo" class="undo-btn-2048" onclick="geriAl2048()" disabled>↩ Geri Al (2 Hak)</button>
+
     <div class="grid-2048" id="grid-2048"></div>
     <p style="font-size:0.8rem; color:#94a3b8;">Parmağınızla kaydırın veya ok tuşlarını kullanın</p>
     <div class="dpad">
@@ -904,6 +926,70 @@
   init2048();
   initMines();
   initGuess();
+</script>
+<script>
+  window.gecmis2048 = [];
+  window.geriAlmaHakki2048 = 2;
+
+  // Her hamleden önce tahta durumunu otomatik yedekler
+  function yedekAl2048() {
+    if (typeof board !== 'undefined' && Array.isArray(board)) {
+      const kopya = board.map(satir => Array.isArray(satir) ? [...satir] : satir);
+      const mevcutSkor = typeof score !== 'undefined' ? score : 0;
+      window.gecmis2048.push({ board: kopya, score: mevcutSkor });
+      if (window.gecmis2048.length > 5) window.gecmis2048.shift();
+      geriAlButonGuncelle();
+    }
+  }
+
+  function geriAlButonGuncelle() {
+    const btn = document.getElementById('btn-2048-undo');
+    if (!btn) return;
+    btn.textContent = `↩ Geri Al (${window.geriAlmaHakki2048} Hak)`;
+    btn.disabled = window.geriAlmaHakki2048 <= 0 || window.gecmis2048.length === 0;
+  }
+
+  function geriAl2048() {
+    if (window.geriAlmaHakki2048 <= 0 || window.gecmis2048.length === 0) return;
+    const sonDurum = window.gecmis2048.pop();
+    if (sonDurum && typeof board !== 'undefined') {
+      for (let r = 0; r < board.length; r++) {
+        board[r] = Array.isArray(sonDurum.board[r]) ? [...sonDurum.board[r]] : sonDurum.board[r];
+      }
+      if (typeof score !== 'undefined') score = sonDurum.score;
+      window.geriAlmaHakki2048--;
+      if (typeof render2048 === 'function') render2048();
+      if (typeof updateBoard === 'function') updateBoard();
+      if (window.ZekaSistemi) window.ZekaSistemi.sesCal('tik');
+      geriAlButonGuncelle();
+    }
+  }
+
+  // Yön tuşları veya kaydırma öncesinde hamleyi kaydeder
+  document.addEventListener('keydown', function(e) {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      yedekAl2048();
+      if (window.ZekaSistemi) window.ZekaSistemi.sesCal('tik');
+    }
+  }, true);
+
+  document.addEventListener('touchstart', function(e) {
+    if (e.target.closest('#grid-2048, #board-2048, .grid-2048')) {
+      yedekAl2048();
+    }
+  }, { capture: true, passive: true });
+
+  // Oyun kazanıldığında merkezi profile otomatik +150 Zeka Puanı ve seri ekler
+  const klasikWinGozlemci = new MutationObserver(function(mutations) {
+    mutations.forEach(function(m) {
+      if (m.target.style && m.target.style.display !== 'none' && m.target.classList.contains('show')) {
+        if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(150);
+      }
+    });
+  });
+  document.querySelectorAll('.modal, .win-modal, #win-modal').forEach(el => {
+    klasikWinGozlemci.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
+  });
 </script>
 </body>
 </html>
