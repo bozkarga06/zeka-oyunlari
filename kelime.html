@@ -517,27 +517,6 @@ function kelimeHavuzdanUretilebilirMi(havuzKelime, hedefKelime) {
   return true;
 }
 
-/**
- * Kaynak havuzdaki harflerle (adet sınırı ve İ/I farkı dahil)
- * hedef kelimenin oluşturulup oluşturulamayacağını kontrol eder.
- */
-function kelimeHavuzdanUretilebilirMi(havuzKelime, hedefKelime) {
-  const havuz = toTrUpper(havuzKelime).replace(/\s+/g, '');
-  const hedef = toTrUpper(hedefKelime).replace(/\s+/g, '');
-
-  const harfSayilari = {};
-  for (const harf of havuz) {
-    harfSayilari[harf] = (harfSayilari[harf] || 0) + 1;
-  }
-
-  for (const harf of hedef) {
-    if (!harfSayilari[harf] || harfSayilari[harf] <= 0) {
-      return false;
-    }
-    harfSayilari[harf]--;
-  }
-  return true;
-}
 
 // Dahili Yedek Sözlük + Harici TDK Sözlük Yükleyici
 const DICT = new Set([
@@ -748,7 +727,7 @@ function submitWordleRow() {
 }
 
 // ==================== 2. ANAGRAM (SÖZLÜKTEN OTOMATİK ÜRETİM + YENİ OYUN) ====================
-const ANAGRAM_PUZZLES = [
+const FALLBACK_ANAGRAM_PUZZLES = [
   {
     letters: "PORTAKAL",
     targets: [
@@ -792,7 +771,6 @@ const ANAGRAM_PUZZLES = [
       { word: "ASLAN", clue: "Ormanlar kralı yırtıcı büyük kedi" }
     ]
   }
-];
 
 ].map(p => ({
   letters: toTrUpper(p.letters),
@@ -991,30 +969,6 @@ function generateAnagramFromDict(seedValue) {
       const targets = [
         { word: rootWord, clue: getAnagramClue(rootWord, true) },
         ...pickedSubs.map(w => ({ word: w, clue: getAnagramClue(w, false) }))
-      ].filter(t => kelimeHavuzdanUretilebilirMi(rootWord, t.word));
-
-      return { letters: rootWord, targets };
-
-
-      const pickedSubs = [];
-      const seenLen = {};
-      for (const w of sorted) {
-        if ((seenLen[w.length] || 0) < 2) {
-          pickedSubs.push(w);
-          seenLen[w.length] = (seenLen[w.length] || 0) + 1;
-        }
-        if (pickedSubs.length >= 5) break;
-      }
-      for (const w of sorted) {
-        if (pickedSubs.length >= 5) break;
-        if (!pickedSubs.includes(w)) pickedSubs.push(w);
-      }
-
-      pickedSubs.sort((a, b) => b.length - a.length);
-
-      const targets = [
-        { word: rootWord, clue: `${rootWord.length} harfli ana kelime` },
-        ...pickedSubs.map(w => ({ word: w, clue: `${w.length} harfli kelime` }))
       ].filter(t => kelimeHavuzdanUretilebilirMi(rootWord, t.word));
 
       return { letters: rootWord, targets };
