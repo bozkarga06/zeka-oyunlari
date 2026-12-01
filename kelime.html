@@ -497,9 +497,16 @@ function anagramSubmit() {
   }
   renderAnagram();
 }
-const BASE_SUDOKU = [, [6,7,2,1,9,5,3,4,8], [1,9,8,3,4,2,5,6,7],
-, [4,2,6,8,5,3,7,9,1], [7,1,3,9,2,4,8,5,6],
-, [2,8,7,4,1,9,6,3,5], [3,4,5,2,8,6,1,7,9]
+const BASE_SUDOKU = [
+  '534678912'.split('').map(Number),
+  '672195348'.split('').map(Number),
+  '198342567'.split('').map(Number),
+  '859761423'.split('').map(Number),
+  '426853791'.split('').map(Number),
+  '713924856'.split('').map(Number),
+  '961537284'.split('').map(Number),
+  '287419635'.split('').map(Number),
+  '345286179'.split('').map(Number)
 ];
 let sSol = [], sUser = [], sFixed = [], sNotes = [], sSel = { r: 0, c: 0 };
 let sErrors = 0, sNoteMode = false, sBoardCounter = Math.floor(Math.random() * 50);
@@ -517,8 +524,8 @@ function newSudokuGame() {
   document.getElementById('sudoku-status').textContent = '❌ Hata: 0 / 3';
 
   const shift = (sBoardCounter % 9) + 1;
-  const rowPerm =;
-  const colPerm =;
+  const rowPerm = '012345678'.split('').map(Number);
+  const colPerm = '012345678'.split('').map(Number);
   if (sBoardCounter % 2 === 1) { rowPerm.reverse(); }
   if (sBoardCounter % 3 === 1) { colPerm.reverse(); }
 
@@ -533,7 +540,6 @@ function newSudokuGame() {
   sFixed = Array.from({length: 9}, () => Array(9).fill(false));
   sNotes = Array.from({length: 9}, () => Array.from({length: 9}, () => new Set()));
 
-  // Başlangıç sayılarını azaltarak 32-34 ipucu bırakır
   const indices = Array.from({length: 81}, (_, i) => i).sort(() => Math.random() - 0.5);
   indices.slice(0, 33).forEach(idx => {
     const r = Math.floor(idx / 9);
@@ -641,7 +647,6 @@ function inputSudoku(num) {
     return;
   }
 
-  // Doğru sayı girilince aynı satır, sütun ve 3x3 kutudaki notları temizle
   const br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
   for (let i = 0; i < 9; i++) {
     sNotes.at(r).at(i).delete(num);
