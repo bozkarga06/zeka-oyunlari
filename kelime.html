@@ -494,6 +494,24 @@ function closeModal() {
 function toTrUpper(str) {
   return str.replace(/i/g, 'İ').replace(/ı/g, 'I').toLocaleUpperCase('tr-TR');
 }
+// Havuzdaki harflerle (noktalı İ / noktasız I ve harf sayısı dahil) kelimenin yazılıp yazılamayacağını kontrol eder
+function kelimeHavuzdanUretilebilirMi(havuzKelime, hedefKelime) {
+  const havuz = toTrUpper(havuzKelime).replace(/\s+/g, '');
+  const hedef = toTrUpper(hedefKelime).replace(/\s+/g, '');
+  const harfSayilari = {};
+
+  for (const harf of havuz) {
+    harfSayilari[harf] = (harfSayilari[harf] || 0) + 1;
+  }
+
+  for (const harf of hedef) {
+    if (!harfSayilari[harf] || harfSayilari[harf] <= 0) {
+      return false;
+    }
+    harfSayilari[harf]--;
+  }
+  return true;
+}
 
 /**
  * Kaynak havuzdaki harflerle (adet sınırı ve İ/I farkı dahil)
@@ -698,7 +716,7 @@ function submitWordleRow() {
 }
 
 // ==================== 2. ANAGRAM (SÖZLÜKTEN OTOMATİK ÜRETİM + YENİ OYUN) ====================
-const FALLBACK_ANAGRAM_PUZZLES = [
+const ANAGRAM_PUZZLES = [
   {
     letters: "PORTAKAL",
     targets: [
@@ -727,19 +745,23 @@ const FALLBACK_ANAGRAM_PUZZLES = [
       { word: "KİTAP", clue: "Okumak için basılmış ciltli eser" },
       { word: "PATİK", clue: "Bebek ayağına giydirilen örgü çorap" },
       { word: "KATİP", clue: "Yazı işlerini yürüten görevli" },
-      { word: "ATIK", clue: "Kullanılmış, işlevini yitirmiş madde" }
+      { word: "ATIK", clue: "Kullanım sonrası ortaya çıkan madde" },
+      { word: "KITA", clue: "Yeryüzündeki büyük kara parçası" }
     ]
   },
   {
     letters: "İSTANBUL",
     targets: [
       { word: "İSTANBUL", clue: "İki kıtayı birleştiren tarihi metropol" },
-      { word: "SULTAN", clue: "Osmanlı hükümdarlarına verilen unvan" },
-      { word: "İNSAN", clue: "Toplum halinde yaşayan akıllı varlık" },
-      { word: "SANAT", clue: "Duygu ve düşüncelerin estetik anlatımı" },
-      { word: "LİSAN", clue: "İnsanların anlaşmasını sağlayan dil" }
+      { word: "SULTAN", clue: "Padişah veya hükümdar" },
+      { word: "İNSAN", clue: "Düşünen ve konuşan toplumsal varlık" },
+      { word: "SANAT", clue: "Yaratıcılık ve estetik ifade biçimi" },
+      { word: "LİSAN", clue: "İletişim kurmaya yarayan dil" },
+      { word: "ASLAN", clue: "Ormanlar kralı yırtıcı büyük kedi" }
     ]
   }
+];
+
 ].map(p => ({
   letters: toTrUpper(p.letters),
   targets: p.targets.filter(t => kelimeHavuzdanUretilebilirMi(p.letters, t.word))
@@ -990,7 +1012,11 @@ function anagramSubmit() {
   anagramUserTouched = true;
   const word = selectedIndices.map(i => poolLetters[i]).join('');
   selectedIndices = [];
-  if (word.length < 3) { renderAnagram(); return; }
+    if (word.length < 3 || !kelimeHavuzdanUretilebilirMi(currentAnagram.letters, word)) {
+    renderAnagram();
+    return;
+  }
+
 
   const tIdx = currentAnagram.targets.findIndex(t => t.word === word);
   if (tIdx !== -1 && !solvedTargets.has(tIdx)) {
