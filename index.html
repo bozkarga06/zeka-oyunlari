@@ -345,12 +345,28 @@
 
     <!-- Kompakt Ayarlar -->
     <div class="controls-bar">
-      <select id="themeSelect" title="Tema Seçimi">
-        <option value="flags" selected>🌍 Ülke Bayrakları (SVG)</option>
-        <option value="animals">🦁 Hayvanlar</option>
-        <option value="fruits">🍓 Meyveler</option>
-        <option value="space">🚀 Uzay &amp; Bilim</option>
-      </select>
+      <select id="themeSelect">
+  <option value="flags">🏳️ Ülke Bayrakları</option>
+  <option value="fruits">🍎 Meyveler</option>
+  <option value="animals">🦁 Hayvanlar</option>
+  <option value="vehicles">🚗 Taşıtlar</option>
+  <option value="landmarks">🌍 Dünya Simgeleri</option>
+  <option value="space">🪐 Uzay & Gezegenler</option>
+  <option value="professions">👨‍⚕️ Meslekler</option>
+  <option value="sports">⚽ Sporlar</option>
+  <option value="music">🎸 Müzik Aletleri</option>
+  <option value="food">🍔 Yiyecekler</option>
+  <option value="drinks">☕ İçecekler</option>
+  <option value="nature">🌲 Doğa & Bitkiler</option>
+  <option value="weather">⛅ Hava Durumu</option>
+  <option value="emotions">😄 Duygular</option>
+  <option value="clothes">👕 Kıyafetler</option>
+  <option value="tech">💻 Teknoloji</option>
+  <option value="objects">🔑 Günlük Eşyalar</option>
+  <option value="sea">🐬 Deniz Canlıları</option>
+  <option value="insects">🦋 Böcekler</option>
+  <option value="desserts">🍰 Tatlılar</option>
+</select>
 
       <select id="cardCountSelect" title="Kart Sayısı">
         <option value="12">Kolay (12 Kart)</option>
@@ -419,10 +435,37 @@
       { id: 'us', name: 'ABD', code: 'us' }
     ];
 
-    const EMOJI_THEMES = {
-      animals: ['🦁','🐯','🐼','🦊','🐨','🐸','🐵','🦄','🐧','🦉','🐬','🦋','🐢','🐙','🐝','🦩'],
-      fruits: ['🍓','🍉','🍒','🍍','🥝','🍇','🍑','🥭','🍌','🍎','🍊','🍋','🥥','🫐','🍐','🍈'],
-      space: ['🚀','🛸','🪐','🌍','🌙','☄️','⭐','🌞','🔭','🛰️','👾','🌌','🌠','🧑‍🚀','☀️','⚡']
+const EMOJI_THEMES = {
+  fruits: Array.from('🍎🍐🍊🍋🍌🍉🍇🍓🍒🍑🍍🥝🥭🥥'),
+  animals: Array.from('🦁🐯🐻🐼🐨🦊🐶🐱🐸🐵🦓🦒🐘🦛'),
+  vehicles: Array.from('🚗🚕🚌🚓🚑🚒🚜🚲🛵🏍🚂✈️🚀🚢'),
+  landmarks: Array.from('🗼🗽🗿🏯🏰🕌⛩🎡🏔🌋🏝🏜🏟🏛'),
+  space: Array.from('🪐🌍🌕☀️⭐🌟☄️🛸🚀🛰🔭🌌👽🌠'),
+  professions: ['👨‍⚕️','👩‍🏫','👨‍🚒','👮‍♂️','👨‍🍳','👨‍🌾','👨‍🔧','👩‍🔬','👨‍🎨','👨‍✈️','👩‍🚀','👷‍♂️','🕵️‍♂️','🧙‍♂️'],
+  sports: Array.from('⚽🏀🏈⚾🎾🏐🏉🎱🏓🏸🥊🥋⛳🏹'),
+  music: Array.from('🎸🎹🥁🎷🎺🎻🪕🪘🎤🎧🎼🪗🔔📻'),
+  food: Array.from('🍔🍕🌭🥪🌮🌯🥙🍳🥞🧇🥓🍗🍟🥨'),
+  drinks: Array.from('☕🍵🧃🥤🧋🥛🍼🧉🍹🍸🥂🧊🫖🍶'),
+  nature: Array.from('🌲🌳🌴🌵🌷🌹🌺🌻🌼🍀🍁🍄🌾🌿'),
+  weather: ['☀️','🌤','⛅','🌥','☁️','🌦','🌧','⛈','🌩','❄️','☃️','💨','🌪','🌈'],
+  emotions: Array.from('😀😂🥰😎🤩🥳😴🤔😱🤯😇🤠🤡👻'),
+  clothes: Array.from('👕👖👗👘🧥👔👟👠👢🧢🎩👑🎒🕶'),
+  tech: ['💻','🖥','📱','⌨️','🖱','🖨','📷','📹','📺','🎮','🕹','🔋','💡','🔌'],
+  objects: ['🔑','🔒','🔨','🔧','✂️','📌','📎','📚','✏️','🔍','⏰','🧭','🎁','🎈'],
+  sea: Array.from('🐬🐳🐋🦈🐙🦑🦐🦞🦀🐡🐠🐟🐢🐚'),
+  insects: Array.from('🦋🐛🐜🐝🪲🐞🦗🕷🦂🦟🪰🪱🐌🪳'),
+  desserts: Array.from('🍰🎂🧁🥧🍫🍬🍭🍮🍯🍩🍪🍨🍧🍦')
+};
+
+function getEmojiSvgHtml(emoji) {
+  const code = Array.from(emoji)
+    .map(c => c.codePointAt(0).toString(16))
+    .filter(cp => cp !== 'fe0f')
+    .join('-');
+  const url = 'https://jsdelivr.net' + code + '.svg';
+  return '<img src="' + url + '" alt="' + emoji + '" onerror="this.outerHTML=this.alt" style="width:62%;max-width:58px;height:auto;filter:drop-shadow(0 3px 5px rgba(0,0,0,0.35));">';
+}
+
     };
 
     // Durum Değişkenleri
@@ -551,19 +594,19 @@
         cardEl.dataset.pairId = item.pairId;
 
         let frontHtml = '';
-        if (item.type === 'flag') {
-          frontHtml = `
-            <img class="flag-img" src="${getFlagSvgUrl(item.code)}" alt="${item.name}" onerror="handleFlagError(this, '${item.code}')">
-            <span class="flag-label">${item.name}</span>
-          `;
-        } else {
-          frontHtml = `<span class="emoji-icon">${item.emoji}</span>`;
-        }
+if (item.type === 'flag') {
+  frontHtml = `
+    <img class="flag-img" src="${getFlagSvgUrl(item.code)}" alt="${item.name}" onerror="handleFlagError(this, '${item.code}')">
+    <span class="flag-label">${item.name}</span>
+  `;
+} else {
+  frontHtml = getEmojiSvgHtml(item.emoji);
+}
 
-        cardEl.innerHTML = `
-          <div class="card-face card-back">?</div>
-          <div class="card-face card-front">${frontHtml}</div>
-        `;
+cardEl.innerHTML = `
+  <div class="card-face card-back">?</div>
+  <div class="card-face card-front">${frontHtml}</div>
+`;
 
         cardEl.addEventListener('click', () => handleCardClick(cardEl, index));
         gameBoard.appendChild(cardEl);
