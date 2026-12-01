@@ -1,792 +1,983 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Zeka Oyunları Merkezi - Hafıza Oyunu</title>
-<style>
-  :root {
-    --bg: #0f172a;
-    --card-bg: #1e293b;
-    --accent: #38bdf8;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --success: #22c55e;
-    --danger: #ef4444;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
-  body {
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: env(safe-area-inset-top, 10px) 10px 30px;
-    transition: background 0.3s ease;
-    overflow-x: hidden;
-  }
-  .hub-nav {
-    width: 100%;
-    max-width: 720px;
-    display: flex;
-    gap: 6px;
-    background: rgba(15, 23, 42, 0.75);
-    padding: 6px;
-    border-radius: 14px;
-    border: 1px solid rgba(255,255,255,0.1);
-    margin-bottom: 10px;
-    backdrop-filter: blur(8px);
-  }
-  .hub-nav a {
-    flex: 1;
-    text-align: center;
-    text-decoration: none;
-    color: var(--muted);
-    font-weight: 700;
-    font-size: 0.85rem;
-    padding: 9px 6px;
-    border-radius: 10px;
-    transition: all 0.2s;
-  }
-  .hub-nav a.active {
-    background: var(--accent);
-    color: #0f172a;
-    box-shadow: 0 2px 10px rgba(56, 189, 248, 0.4);
-  }
-  .top-bar {
-    width: 100%;
-    max-width: 720px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 10px;
-    flex-wrap: wrap;
-  }
-  .user-pill {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(255,255,255,0.08);
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 0.85rem;
-    cursor: pointer;
-    border: 1px solid rgba(255,255,255,0.12);
-  }
-  .bg-dots { display: flex; gap: 6px; align-items: center; }
-  .bg-dot {
-    width: 22px; height: 22px; border-radius: 50%; cursor: pointer;
-    border: 2px solid rgba(255,255,255,0.4); transition: transform 0.2s;
-  }
-  .bg-dot.active { transform: scale(1.2); border-color: #fff; box-shadow: 0 0 8px #fff; }
-  .controls {
-    width: 100%;
-    max-width: 720px;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-    gap: 8px;
-    background: rgba(255,255,255,0.06);
-    padding: 10px;
-    border-radius: 14px;
-    margin-bottom: 10px;
-  }
-  select, button {
-    padding: 8px 10px;
-    border-radius: 10px;
-    border: 1px solid rgba(255,255,255,0.15);
-    background: #1e293b;
-    color: #fff;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  button.primary { background: var(--accent); color: #0f172a; border: none; }
-  .stats-bar {
-    width: 100%;
-    max-width: 720px;
-    display: flex;
-    justify-content: space-around;
-    background: rgba(0,0,0,0.25);
-    padding: 8px;
-    border-radius: 12px;
-    margin-bottom: 10px;
-    font-size: 0.9rem;
-    font-weight: 700;
-  }
-  .p1-active { box-shadow: 0 0 12px var(--success); border: 1px solid var(--success); }
-  .p2-active { box-shadow: 0 0 12px var(--danger); border: 1px solid var(--danger); }
-  .board {
-    width: 100%;
-    max-width: 560px;
-    display: grid;
-    gap: 8px;
-    perspective: 1000px;
-    margin: auto 0;
-  }
-  .card {
-    aspect-ratio: 1 / 1;
-    position: relative;
-    transform-style: preserve-3d;
-    transition: transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    cursor: pointer;
-  }
-  .card.flipped { transform: rotateY(180deg); }
-  .card.matched { animation: matchPop 0.5s ease; }
-  .card.wrong { animation: shake 0.4s ease; }
-  @keyframes matchPop {
-    0% { transform: rotateY(180deg) scale(1); }
-    50% { transform: rotateY(180deg) scale(1.12); }
-    100% { transform: rotateY(180deg) scale(1); }
-  }
-  @keyframes shake {
-    0%, 100% { transform: rotateY(180deg) translateX(0); }
-    25% { transform: rotateY(180deg) translateX(-6px); }
-    75% { transform: rotateY(180deg) translateX(6px); }
-  }
-  @keyframes victoryWave {
-    0%, 100% { transform: rotateY(180deg) translateY(0); }
-    50% { transform: rotateY(180deg) translateY(-14px); }
-  }
-  .card.wave { animation: victoryWave 0.6s ease; }
-  .face {
-    position: absolute;
-    inset: 0;
-    backface-visibility: hidden;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.35);
-  }
-  .front {
-    background: linear-gradient(135deg, #2563eb, #1d4ed8);
-    border: 2px solid rgba(255,255,255,0.2);
-    font-size: 1.5rem;
-    color: rgba(255,255,255,0.85);
-  }
-  .back {
-    background: linear-gradient(145deg, #ffffff, #e2e8f0);
-    transform: rotateY(180deg);
-    border: 2px solid #cbd5e1;
-    font-size: clamp(1.6rem, 5vw, 2.5rem);
-  }
-  .back span { filter: drop-shadow(0 3px 4px rgba(0,0,0,0.35)); }
-  .card.matched .back { background: linear-gradient(145deg, #dcfce7, #bbf7d0); border-color: var(--success); }
-  .flag-svg { width: 68%; height: auto; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.3); }
-  .combo-toast {
-    position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
-    background: linear-gradient(90deg, #f59e0b, #ef4444);
-    color: #fff; padding: 6px 16px; border-radius: 20px;
-    font-weight: 800; font-size: 0.95rem; z-index: 900;
-    opacity: 0; pointer-events: none; transition: opacity 0.25s;
-  }
-  .combo-toast.show { opacity: 1; }
-  .modal {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.8);
-    display: none; align-items: center; justify-content: center;
-    z-index: 1000; padding: 16px; backdrop-filter: blur(4px);
-  }
-  .modal.open { display: flex; }
-  .modal-box {
-    background: #1e293b; border: 1px solid rgba(255,255,255,0.15);
-    border-radius: 18px; padding: 22px; width: 100%; max-width: 400px;
-    text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.5);
-  }
-  .modal-box h2 { margin-bottom: 10px; color: var(--accent); }
-  .modal-box input {
-    width: 100%; padding: 10px; margin: 8px 0; border-radius: 10px;
-    border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 0.95rem;
-  }
-  .modal-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
-  .modal-actions button { flex: 1; padding: 10px; }
-  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85rem; }
-  th, td { padding: 6px; border-bottom: 1px solid rgba(255,255,255,0.1); text-align: center; }
-  tr.me { background: rgba(56, 189, 248, 0.2); font-weight: bold; }
-  #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Zeka Oyunları Merkezi - Hafıza Oyunu</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --card-bg: rgba(30, 41, 59, 0.85);
+            --accent: #38bdf8;
+            --text: #f8fafc;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: var(--bg-gradient);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: env(safe-area-inset-top, 12px) 12px 24px 12px;
+            transition: background 0.4s ease;
+        }
+        /* Gösterişli Üst Oyun Menüsü */
+        .hub-nav {
+            display: flex;
+            gap: 10px;
+            background: rgba(15, 23, 42, 0.9);
+            padding: 8px;
+            border-radius: 18px;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
+            margin-bottom: 14px;
+            width: 100%;
+            max-width: 680px;
+            justify-content: space-between;
+        }
+        .hub-link {
+            flex: 1;
+            text-decoration: none;
+            color: #94a3b8;
+            padding: 11px 10px;
+            border-radius: 13px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: all 0.25s ease;
+            border: 1px solid transparent;
+            text-align: center;
+        }
+        .hub-link:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-1px);
+        }
+        .hub-link.active {
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            color: #ffffff;
+            border-color: #7dd3fc;
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+            transform: scale(1.02);
+        }
+        .hub-icon {
+            font-size: 1.2rem;
+        }
+
+        /* Üst Bilgi ve Tema Çubuğu */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 680px;
+            background: var(--card-bg);
+            padding: 8px 14px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .btn-mini {
+            background: rgba(56, 189, 248, 0.2);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            padding: 4px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .bg-swatches {
+            display: flex;
+            gap: 7px;
+            align-items: center;
+        }
+        .swatch {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid rgba(255,255,255,0.4);
+            transition: transform 0.2s;
+        }
+        .swatch.active {
+            transform: scale(1.25);
+            border-color: #fff;
+            box-shadow: 0 0 8px #fff;
+        }
+
+        /* Kontrol Paneli */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            max-width: 680px;
+            background: var(--card-bg);
+            padding: 10px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        select, .ctrl-btn {
+            padding: 7px 11px;
+            border-radius: 9px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: #0f172a;
+            color: #f8fafc;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .ctrl-btn {
+            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+            border: none;
+        }
+        .ctrl-btn.secondary {
+            background: #334155;
+        }
+        .ctrl-btn.active-toggle {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        /* İstatistik & Skor Çubuğu */
+        .stats-bar {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            max-width: 680px;
+            background: rgba(15, 23, 42, 0.75);
+            padding: 8px 14px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            flex-wrap: wrap;
+        }
+        .stat-pill {
+            background: rgba(255,255,255,0.07);
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+        .turn-indicator {
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: #22c55e;
+            color: #052e16;
+        }
+
+        /* Oyun Tahtası */
+        .board {
+            display: grid;
+            gap: 10px;
+            width: 100%;
+            max-width: 560px;
+            perspective: 1000px;
+        }
+        .board.easy { grid-template-columns: repeat(4, 1fr); }
+        .board.medium { grid-template-columns: repeat(4, 1fr); }
+        .board.hard { grid-template-columns: repeat(6, 1fr); max-width: 660px; }
+
+        .card {
+            aspect-ratio: 1 / 1.08;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+        }
+        .card.flipped { transform: rotateY(180deg); }
+        .card.matched { cursor: default; }
+        .card.matched .card-back {
+            background: linear-gradient(145deg, #dcfce7, #bbf7d0);
+            border-color: #22c55e;
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.6);
+        }
+        .card.p2-matched .card-back {
+            background: linear-gradient(145deg, #fee2e2, #fecaca);
+            border-color: #ef4444;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.6);
+        }
+        .card.shake {
+            animation: shake 0.4s ease;
+        }
+        @keyframes shake {
+            0%, 100% { transform: rotateY(180deg) translateX(0); }
+            25% { transform: rotateY(180deg) translateX(-6px); }
+            75% { transform: rotateY(180deg) translateX(6px); }
+        }
+        .card.victory-bounce {
+            animation: bounceCard 0.6s ease;
+        }
+        @keyframes bounceCard {
+            0%, 100% { transform: rotateY(180deg) translateY(0); }
+            50% { transform: rotateY(180deg) translateY(-14px) scale(1.06); }
+        }
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.35);
+        }
+        .card-front {
+            background: linear-gradient(135deg, #0284c7, #1d4ed8);
+            border: 2px solid rgba(125, 211, 252, 0.4);
+            font-size: 1.7rem;
+            color: rgba(255,255,255,0.85);
+            font-weight: 800;
+        }
+        .card-back {
+            background: linear-gradient(145deg, #ffffff, #e2e8f0);
+            transform: rotateY(180deg);
+            border: 3px solid #38bdf8;
+            font-size: 2.3rem;
+        }
+        .card-back span.emoji-3d {
+            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.35));
+            transform: scale(1.08);
+        }
+        .card-back svg {
+            width: 68%;
+            height: auto;
+            border-radius: 5px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        @media (max-width: 500px) {
+            .hub-link { font-size: 0.78rem; padding: 9px 5px; gap: 4px; }
+            .card-back { font-size: 1.8rem; }
+            .board.hard { gap: 6px; }
+        }
+
+        /* Modallar */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 16px;
+            backdrop-filter: blur(5px);
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-card {
+            background: #1e293b;
+            border: 2px solid #38bdf8;
+            border-radius: 20px;
+            padding: 24px;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        }
+        .modal-card h2 {
+            color: #4ade80;
+            margin-bottom: 10px;
+            font-size: 1.7rem;
+        }
+        .modal-card p {
+            color: #cbd5e1;
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+        .modal-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .modal-btn {
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            color: white;
+        }
+        .btn-green { background: linear-gradient(135deg, #22c55e, #16a34a); }
+        .btn-blue { background: linear-gradient(135deg, #0ea5e9, #2563eb); }
+        .btn-gray { background: #475569; }
+        .input-box {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: white;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+        .score-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 14px;
+            font-size: 0.85rem;
+        }
+        .score-table th, .score-table td {
+            padding: 7px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+        .score-table tr.me {
+            background: rgba(56, 189, 248, 0.2);
+            font-weight: bold;
+            color: #38bdf8;
+        }
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            z-index: 1100;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            to { transform: translateY(105vh) rotate(720deg); }
+        }
+    </style>
 </head>
 <body>
-<canvas id="confetti-canvas"></canvas>
-<div class="combo-toast" id="comboToast">2x Seri!</div>
 
-<nav class="hub-nav">
-  <a href="index.html" class="active">🃏 Hafıza</a>
-  <a href="kelime.html">🔤 Kelime &amp; Sudoku</a>
-  <a href="klasik.html">🎮 Klasik Oyunlar</a>
-</nav>
+    <!-- Gösterişli Üst Oyun Menüsü -->
+    <nav class="hub-nav">
+        <a href="index.html" class="hub-link active"><span class="hub-icon">🧠</span> Hafıza Oyunu</a>
+        <a href="kelime.html" class="hub-link"><span class="hub-icon">🔤</span> Kelime & Sudoku</a>
+        <a href="klasik.html" class="hub-link"><span class="hub-icon">🕹️</span> Klasik Oyunlar</a>
+    </nav>
 
-<div class="top-bar">
-  <div class="user-pill" id="userBtn">👤 <span id="userNameDisplay">Misafir</span></div>
-  <div class="bg-dots" id="bgDots">
-    <div class="bg-dot" data-bg="#0f172a" style="background:#0f172a" title="Gece"></div>
-    <div class="bg-dot" data-bg="#064e3b" style="background:#064e3b" title="Orman"></div>
-    <div class="bg-dot" data-bg="#1e1b4b" style="background:#1e1b4b" title="Galaksi"></div>
-    <div class="bg-dot" data-bg="#3f1d2e" style="background:#3f1d2e" title="Bordo"></div>
-    <div class="bg-dot" data-bg="#172554" style="background:#172554" title="Okyanus"></div>
-  </div>
-  <div style="display:flex; gap:6px;">
-    <button id="soundBtn" title="Ses">🔊</button>
-    <button id="vibBtn" title="Titreşim">📳</button>
-    <button id="scoreBtn" title="Skor Tablosu">🏆</button>
-  </div>
-</div>
-
-<div class="controls">
-  <select id="themeSelect"></select>
-  <select id="diffSelect">
-    <option value="easy">Kolay (12)</option>
-    <option value="medium" selected>Orta (16)</option>
-    <option value="hard">Zor (24)</option>
-  </select>
-  <select id="modeSelect">
-    <option value="solo">Tek Kişilik</option>
-    <option value="timed">Zamana Karşı</option>
-    <option value="pvp">2 Kişilik (1v1)</option>
-    <option value="bot">Bilgisayara Karşı</option>
-  </select>
-  <select id="botLevel" style="display:none;">
-    <option value="0.25">Bot: Acemi</option>
-    <option value="0.6" selected>Bot: Normal</option>
-    <option value="0.95">Bot: Usta</option>
-  </select>
-  <button id="randomToggleBtn">🎲 Rastgele: Açık</button>
-  <button class="primary" id="restartBtn">🔄 Yenile</button>
-</div>
-
-<div class="stats-bar" id="statsBar">
-  <div>Hamle: <span id="movesEl">0</span></div>
-  <div>Süre: <span id="timeEl">00:00</span></div>
-  <div>Eşleşme: <span id="matchEl">0/8</span></div>
-</div>
-
-<div class="stats-bar" id="vsBar" style="display:none;">
-  <div id="p1Box" style="padding:4px 10px; border-radius:8px;">1. Oyuncu: <span id="p1Score">0</span></div>
-  <div id="p2Box" style="padding:4px 10px; border-radius:8px;">2. Oyuncu: <span id="p2Score">0</span></div>
-</div>
-
-<div class="board" id="board"></div>
-
-<!-- Tebrik Kutusu -->
-<div class="modal" id="winModal">
-  <div class="modal-box">
-    <h2 id="winTitle">🎉 Tebrikler!</h2>
-    <p id="winMsg" style="color:#cbd5e1; margin-bottom:10px;"></p>
-    <div class="modal-actions">
-      <button id="closeWinBtn">↩️ Geri Dön</button>
-      <button id="playAgainBtn">🔄 Tekrar</button>
-      <button class="primary" id="nextThemeBtn">⏭️ Sonraki Tema</button>
+    <!-- Kullanıcı ve Arka Plan Çubuğu -->
+    <div class="top-bar">
+        <div class="user-badge">
+            <span>👤 <span id="display-username">Misafir</span></span>
+            <button class="btn-mini" id="open-profile-btn">İsim Değiştir</button>
+            <button class="btn-mini" id="open-scores-btn">🏆 Skorlar</button>
+        </div>
+        <div class="bg-swatches" title="Arka Plan Rengi">
+            <div class="swatch active" data-bg="linear-gradient(135deg, #0f172a 0%, #1e293b 100%)" style="background:#0f172a;"></div>
+            <div class="swatch" data-bg="linear-gradient(135deg, #064e3b 0%, #065f46 100%)" style="background:#065f46;"></div>
+            <div class="swatch" data-bg="linear-gradient(135deg, #1e1b4b 0%, #312e81 100%)" style="background:#312e81;"></div>
+            <div class="swatch" data-bg="linear-gradient(135deg, #3b0764 0%, #581c87 100%)" style="background:#581c87;"></div>
+            <div class="swatch" data-bg="linear-gradient(135deg, #451a03 0%, #78350f 100%)" style="background:#78350f;"></div>
+        </div>
     </div>
-  </div>
-</div>
 
-<!-- Kullanıcı Giriş Kutusu -->
-<div class="modal" id="userModal">
-  <div class="modal-box">
-    <h2>👤 Oyuncu Profili</h2>
-    <input type="text" id="p1Input" placeholder="1. Oyuncu Adı (Skor Tablosu)">
-    <input type="text" id="p2Input" placeholder="2. Oyuncu Adı (1v1 Modu)">
-    <div class="modal-actions">
-      <button id="closeUserBtn">İptal</button>
-      <button class="primary" id="saveUserBtn">Kaydet</button>
+    <!-- Kontrol Paneli -->
+    <div class="controls">
+        <select id="theme-select" title="Kategori Seç">
+            <option value="flags">🚩 Ülke Bayrakları</option>
+            <option value="animals">🦁 Hayvanlar</option>
+            <option value="fruits">🍓 Meyveler</option>
+            <option value="vehicles">🚀 Araçlar</option>
+            <option value="sports">⚽ Sporlar</option>
+            <option value="food">🍕 Yiyecekler</option>
+            <option value="space">🪐 Uzay</option>
+            <option value="nature">🌲 Doğa</option>
+            <option value="music">🎸 Müzik</option>
+            <option value="weather">☀️ Hava Durumu</option>
+            <option value="sea">🐬 Deniz Canlıları</option>
+            <option value="bugs">🦋 Böcekler</option>
+            <option value="sweets">🍩 Tatlılar</option>
+            <option value="drinks">☕ İçecekler</option>
+            <option value="clothes">👑 Kıyafet & Aksesuar</option>
+            <option value="tools">🔧 Aletler</option>
+            <option value="jobs">🩺 Meslekler</option>
+            <option value="buildings">🏰 Yapılar</option>
+            <option value="symbols">💎 Semboller</option>
+            <option value="faces">😎 İfadeler</option>
+        </select>
+
+        <select id="difficulty-select" title="Zorluk Seviyesi">
+            <option value="easy">Kolay (4x3)</option>
+            <option value="medium" selected>Orta (4x4)</option>
+            <option value="hard">Zor (6x4)</option>
+        </select>
+
+        <select id="mode-select" title="Oyun Modu">
+            <option value="solo">Tek Kişilik</option>
+            <option value="timed">⏱️ Zamana Karşı</option>
+            <option value="pvp">👥 2 Kişilik (1v1)</option>
+            <option value="bot">🤖 Bilgisayara Karşı</option>
+        </select>
+
+        <select id="bot-level" style="display:none;" title="Bot Seviyesi">
+            <option value="0.25">Bot: Acemi</option>
+            <option value="0.6" selected>Bot: Normal</option>
+            <option value="0.95">Bot: Usta</option>
+        </select>
+
+        <button class="ctrl-btn active-toggle" id="random-toggle-btn">🎲 Rastgele: Açık</button>
+        <button class="ctrl-btn secondary" id="sound-btn">🔊 Ses</button>
+        <button class="ctrl-btn secondary" id="vibe-btn">📳 Titreşim</button>
+        <button class="ctrl-btn" id="restart-btn">🔄 Yenile</button>
     </div>
-  </div>
-</div>
 
-<!-- Skor Tablosu -->
-<div class="modal" id="scoreModal">
-  <div class="modal-box">
-    <h2>🏆 En İyi Skorlar</h2>
-    <select id="scoreDiffFilter" style="width:100%; margin-bottom:8px;">
-      <option value="easy">Kolay Seviye</option>
-      <option value="medium" selected>Orta Seviye</option>
-      <option value="hard">Zor Seviye</option>
-    </select>
-    <div id="scoreTableWrap"></div>
-    <div class="modal-actions">
-      <button class="primary" id="closeScoreBtn">Kapat</button>
+    <!-- İstatistikler -->
+    <div class="stats-bar" id="stats-bar">
+        <div class="stat-pill">Hamle: <span id="moves">0</span></div>
+        <div class="stat-pill">Süre: <span id="timer">00:00</span></div>
+        <div class="stat-pill" id="combo-pill" style="display:none; color:#fbbf24;">🔥 <span id="combo-count">0</span>x Seri</div>
     </div>
-  </div>
-</div>
 
-<script>
-const FLAGS = [
-  {id:'TR', svg:'<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="20" fill="#E30A17"/><circle cx="11" cy="10" r="5" fill="#fff"/><circle cx="12.2" cy="10" r="4" fill="#E30A17"/><polygon points="15.5,10 18.2,10.9 16.5,8.6 16.5,11.4 18.2,9.1" fill="#fff"/></svg>'},
-  {id:'AZ', svg:'<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="6.6" fill="#00B5E2"/><rect y="6.6" width="30" height="6.7" fill="#EF3340"/><rect y="13.3" width="30" height="6.7" fill="#509E2F"/><circle cx="14.5" cy="10" r="2.6" fill="#fff"/><circle cx="15.2" cy="10" r="2.1" fill="#EF3340"/><polygon points="17.8,10 19,10.4 18.3,9.3 18.3,10.7 19,9.6" fill="#fff"/></svg>'},
-  {id:'DE', svg:'<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="6.6" fill="#000"/><rect y="6.6" width="30" height="6.7" fill="#DD0000"/><rect y="13.3" width="30" height="6.7" fill="#FFCE00"/></svg>'},
-  {id:'FR', svg:'<svg class="flag-svg" viewBox="0 0 30 20"><rect width="10" height="20" fill="#002395"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ED2939"/></svg>'},
-  {id:'IT', svg:'<svg class="flag-svg" viewBox="0 0 30 20"><rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE2B37"/></svg>'},
-  {id:'JP', svg:'<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="5.5" fill="#BC002D"/></svg>'},
-  {id:'SE', svg:'<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="20" fill="#006AA7"/><rect x="9" width="3.5" height="20" fill="#FECC02"/><rect y="8.2" width="30" height="3.5" fill="#FECC02"/></svg>'},
-  {id:'CH', svg:'<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="20" fill="#D52B1E"/><rect x="13" y="4" width="4" height="12" fill="#fff"/><rect x="9" y="8" width="12" height="4" fill="#fff"/></svg>'},
-  {id:'UA', svg:'<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="10" fill="#0057B7"/><rect y="10" width="30" height="10" fill="#FFD700"/></svg>'},
-  {id:'NL', svg:'<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="6.6" fill="#AE1C28"/><rect y="6.6" width="30" height="6.7" fill="#fff"/><rect y="13.3" width="30" height="6.7" fill="#21468B"/></svg>'},
-  {id:'AT', svg:'<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="6.6" fill="#ED2939"/><rect y="6.6" width="30" height="6.7" fill="#fff"/><rect y="13.3" width="30" height="6.7" fill="#ED2939"/></svg>'},
-  {id:'FI', svg:'<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><rect x="8.5" width="4" height="20" fill="#003580"/><rect y="8" width="30" height="4" fill="#003580"/></svg>'}
-];
+    <!-- Oyun Alanı -->
+    <div class="board medium" id="board"></div>
 
-const THEMES = [
-  { key:'flags', label:'🚩 Ülke Bayrakları', type:'svg', items: FLAGS },
-  { key:'animals', label:'🦁 Hayvanlar', items:['🦁','🐯','🐼','🐨','🦊','🐸','🐙','🦋','🐢','🦉','🐬','🦄'] },
-  { key:'fruits', label:'🍓 Meyveler', items:['🍎','🍌','🍇','🍓','🍒','🍑','🍍','🥝','🍉','🍋','🥭','🥥'] },
-  { key:'space', label:'🚀 Uzay', items:['🚀','🛸','🪐','🌙','⭐','☄️','🌍','🔭','🛰️','👾','🌌','🌞'] },
-  { key:'sports', label:'⚽ Sporlar', items:['⚽','🏀','🏈','⚾','🎾','🏐','🏉','🎱','🏓','🏸','🥊','⛳'] },
-  { key:'jobs', label:'🩺 Meslekler', items:['🩺','🚒','🚓','🎨','🎤','🚀','🍳','🔧','📚','⚖️','🌾','📸'] },
-  { key:'weather', label:'☀️ Hava Durumu', items:['☀️','🌤️','⛅','🌧️','⛈️','❄️','🌪️','🌈','🌊','🔥','💧','🍂'] },
-  { key:'vehicles', label:'🚗 Araçlar', items:['🚗','🚕','🚙','🚌','🚒','🚑','🚓','🚜','🚂','🚁','⛵','🚲'] },
-  { key:'food', label:'🍕 Yiyecekler', items:['🍕','🍔','🍟','🌭','🌮','🍣','🍩','🍪','🎂','🍿','🥐','🥨'] },
-  { key:'music', label:'🎸 Müzik', items:['🎸','🎹','🥁','🎷','🎺','🎻','🎤','🎧','🎼','📻','🔔','🪗'] },
-  { key:'ocean', label:'🐠 Deniz Canlıları', items:['🐠','🐡','🦈','🐙','🦑','🦀','🦞','🦐','🐬','🐳','🐢','🐚'] },
-  { key:'nature', label:'🌲 Doğa', items:['🌲','🌳','🌴','🌵','🌷','🌹','🌻','🌼','🍄','🍁','🍀','🌿'] },
-  { key:'tools', label:'🔨 Aletler', items:['🔨','🪓','🔧','🔩','⚙️','🪚','🪛','🔑','🔒','🧲','🪜','🔦'] },
-  { key:'clothes', label:'👑 Kıyafet & Takı', items:['👑','🎩','🧢','👓','👔','👕','👗','👟','👠','🎒','💍','⌚'] },
-  { key:'emotions', label:'😎 İfadeler', items:['😀','😂','🥳','😎','🤩','🤔','😴','🤯','🥶','🤠','😇','🤖'] },
-  { key:'sweets', label:'🍦 Tatlılar', items:['🍦','🍧','🍨','🍩','🍪','🎂','🍰','🧁','🍫','🍬','🍭','🍯'] },
-  { key:'travel', label:'🗽 Tatil & Gezi', items:['🗽','🗼','🏰','🎡','🎢','⛺','🏖️','🏜️','🌋','🗺️','🧳','compass'] },
-  { key:'tech', label:'💻 Teknoloji', items:['💻','📱','⌚','📷','🎮','🕹️','📺','🔋','🔌','💡','📡','🖱️'] },
-  { key:'gems', label:'💎 Değerli Taşlar', items:['💎','💍','👑','🏆','🥇','🎖️','🔮','🧿','🪙','💰','⚜️','✨'] },
-  { key:'bugs', label:'🐞 Böcekler', items:['🐞','🐝','🦋','🐛','🐌','🐜','🦗','🕷️','🦂','🦟','🪰','🪲'] }
-];
+    <!-- Tebrik / Sonuç Modalı -->
+    <div class="modal-overlay" id="end-modal">
+        <div class="modal-card">
+            <h2 id="end-title">🎉 Tebrikler!</h2>
+            <p id="end-desc"></p>
+            <div class="modal-actions">
+                <button class="modal-btn btn-green" id="next-theme-btn">➡️ Sonraki Kategori</button>
+                <button class="modal-btn btn-blue" id="play-again-btn">🔄 Tekrar Oyna</button>
+                <button class="modal-btn btn-gray" id="close-end-modal-btn">↩️ Geri Dön (Tabloyu Gör)</button>
+            </div>
+        </div>
+    </div>
 
-const state = {
-  user1: localStorage.getItem('hub_u1') || 'Misafir',
-  user2: localStorage.getItem('hub_u2') || '2. Oyuncu',
-  bg: localStorage.getItem('hub_bg') || '#0f172a',
-  sound: localStorage.getItem('hub_sound') !== '0',
-  vib: localStorage.getItem('hub_vib') !== '0',
-  randomTheme: localStorage.getItem('hub_rand') !== '0',
-  flipped: [],
-  locked: false,
-  moves: 0,
-  matches: 0,
-  totalPairs: 8,
-  seconds: 0,
-  timer: null,
-  started: false,
-  combo: 0,
-  turn: 1,
-  p1Pts: 0,
-  p2Pts: 0,
-  botMem: new Map(),
-  confettiId: null
-};
+    <!-- Profil Modalı -->
+    <div class="modal-overlay" id="profile-modal">
+        <div class="modal-card">
+            <h2 style="color:#38bdf8;">👤 Oyuncu İsimleri</h2>
+            <input type="text" id="p1-input" class="input-box" placeholder="1. Oyuncu Adınız">
+            <input type="text" id="p2-input" class="input-box" placeholder="2. Oyuncu Adı (1v1 için)">
+            <div class="modal-actions">
+                <button class="modal-btn btn-green" id="save-profile-btn">Kaydet</button>
+                <button class="modal-btn btn-gray" id="close-profile-btn">İptal</button>
+            </div>
+        </div>
+    </div>
 
-const boardEl = document.getElementById('board');
-const themeSelect = document.getElementById('themeSelect');
-const diffSelect = document.getElementById('diffSelect');
-const modeSelect = document.getElementById('modeSelect');
-const botLevel = document.getElementById('botLevel');
-const randomToggleBtn = document.getElementById('randomToggleBtn');
+    <!-- Skor Tablosu Modalı -->
+    <div class="modal-overlay" id="scores-modal">
+        <div class="modal-card">
+            <h2 style="color:#fbbf24;">🏆 En İyi Skorlar</h2>
+            <table class="score-table">
+                <thead>
+                    <tr><th>#</th><th>Oyuncu</th><th>Seviye</th><th>Hamle</th><th>Süre</th></tr>
+                </thead>
+                <tbody id="score-tbody"></tbody>
+            </table>
+            <button class="modal-btn btn-gray" id="close-scores-btn" style="width:100%;">Kapat</button>
+        </div>
+    </div>
 
-function applyBg(color) {
-  state.bg = color;
-  document.documentElement.style.setProperty('--bg', color);
-  localStorage.setItem('hub_bg', color);
-  document.querySelectorAll('.bg-dot').forEach(d => d.classList.toggle('active', d.dataset.bg === color));
-}
+    <script>
+        const FLAG_SVGS = {
+            tr: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#E30A17"/><circle cx="11" cy="10" r="5" fill="#fff"/><circle cx="12.2" cy="10" r="4" fill="#E30A17"/><polygon points="15,10 17.8,10.9 16.1,8.5 16.1,11.5 17.8,9.1" fill="#fff"/></svg>',
+            az: '<svg viewBox="0 0 30 20"><rect width="30" height="6.6" fill="#00B5E2"/><rect y="6.6" width="30" height="6.7" fill="#EF3340"/><rect y="13.3" width="30" height="6.7" fill="#509E2F"/><circle cx="14.5" cy="10" r="2.7" fill="#fff"/><circle cx="15.2" cy="10" r="2.2" fill="#EF3340"/><circle cx="17.5" cy="10" r="1.1" fill="#fff"/></svg>',
+            de: '<svg viewBox="0 0 30 20"><rect width="30" height="6.6" fill="#000"/><rect y="6.6" width="30" height="6.7" fill="#DD0000"/><rect y="13.3" width="30" height="6.7" fill="#FFCE00"/></svg>',
+            fr: '<svg viewBox="0 0 30 20"><rect width="10" height="20" fill="#002395"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ED2939"/></svg>',
+            it: '<svg viewBox="0 0 30 20"><rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE2B37"/></svg>',
+            jp: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="5.5" fill="#BC002D"/></svg>',
+            br: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#009c3b"/><polygon points="15,2 27,10 15,18 3,10" fill="#ffdf00"/><circle cx="15" cy="10" r="4.5" fill="#002776"/></svg>',
+            gb: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#012169"/><path d="M0,0 L30,20 M30,0 L0,20" stroke="#fff" stroke-width="3.5"/><path d="M15,0 V20 M0,10 H30" stroke="#fff" stroke-width="5.5"/><path d="M15,0 V20 M0,10 H30" stroke="#C8102E" stroke-width="3.2"/></svg>',
+            se: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#006AA7"/><rect x="9" width="3.5" height="20" fill="#FECC02"/><rect y="8.2" width="30" height="3.5" fill="#FECC02"/></svg>',
+            ch: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#D52B1E"/><rect x="13" y="4" width="4" height="12" fill="#fff"/><rect x="9" y="8" width="12" height="4" fill="#fff"/></svg>',
+            ua: '<svg viewBox="0 0 30 20"><rect width="30" height="10" fill="#0057B7"/><rect y="10" width="30" height="10" fill="#FFD700"/></svg>',
+            kr: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="5" fill="#CD2E3A"/><path d="M15,10 A2.5,2.5 0 0,1 20,10 A5,5 0 0,1 10,10 A2.5,2.5 0 0,0 15,10" fill="#0047A0"/></svg>'
+        };
 
-function playTone(freq, type='sine', dur=0.12) {
-  if (!state.sound) return;
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.12, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
-    osc.connect(gain); gain.connect(ctx.destination);
-    osc.start(); osc.stop(ctx.currentTime + dur);
-  } catch(e) {}
-}
+        const THEMES = {
+            flags: { type: 'svg', items: Object.keys(FLAG_SVGS) },
+            animals: { type: 'emoji', items: ['🦁','🐯','🐼','🐨','🦊','🐸','🐵','🦉','🦄','🐺','🐧','🐘'] },
+            fruits: { type: 'emoji', items: ['🍓','🍎','🍌','🍇','🍉','🍒','🍍','🥝','🍑','🥭','🍋','🍐'] },
+            vehicles: { type: 'emoji', items: ['🚀','🚁','🚂','🚒','🚑','🚓','🏎️',' tractors','🚢','✈️','🛸','🚲'].map(x => x===' tractors'?'🚜':x) },
+            sports: { type: 'emoji', items: ['⚽','🏀','🏈','⚾','🎾','🏐','🏉','🎱','🏓','🏸','🥊','⛳'] },
+            food: { type: 'emoji', items: ['🍕','🍔','🍟','🌭','🌮','🍣','🍜','🥐','🧀','🥨','🍳','🥗'] },
+            space: { type: 'emoji', items: ['🪐','🌍','🌙','⭐','☄️','☀️','🌌','🛸','🚀','🛰️','🔭','👾'] },
+            nature: { type: 'emoji', items: ['🌲','🌴','🌵','🌻','🌹','🌷','🍀','🍁','🍄','🌊','⛰️','🌈'] },
+            music: { type: 'emoji', items: ['🎸','🎹','🥁','🎺','🎻','🎷','🎤','🎧','🎼','🔔','📻','🪗'] },
+            weather: { type: 'emoji', items: ['☀️','⛅','🌧️','⛈️','❄️','🌪️','🌈','⚡','🔥','💧','🌬️','🌙'] },
+            sea: { type: 'emoji', items: ['🐬','🐳','🦈','🐙','🦑','🦀','🦞','🐠','🐡','🐢','🐚','🦭'] },
+            bugs: { type: 'emoji', items: ['🦋','🐝','🐞','🦗','🕷️','🦂','🦟','🪰','🪲','🐛','🐌','🐜'] },
+            sweets: { type: 'emoji', items: ['🍩','🍪','🎂','🧁','🍫','🍬','🍭','🍦','🍨','🥧','🍮','🍯'] },
+            drinks: { type: 'emoji', items: ['☕','🍵','🧃','🥤','🧋','🥛','🍷','🍹','🧉','🧊','🫖','🍾'] },
+            clothes: { type: 'emoji', items: ['👑','🎩','🧢','👓','🕶️','🧣','🧤','🧥','👗','👟','👠','🎒'] },
+            tools: { type: 'emoji', items: ['🔧','🔨','🪛','🪚','🪓','🔑','🔒','🧲','⚙️','🧰','🪜','🔦'] },
+            jobs: { type: 'emoji', items: ['🩺','🚒','🎨','🎬','🔬','⚖️','🌾','🍳','✈️','🚀','🛠️','📚'] },
+            buildings: { type: 'emoji', items: ['🏰','🏯','🏟️','🏛️','🕌','⛪','🗽','🗼','🎡','🎢','⛺','🏠'] },
+            symbols: { type: 'emoji', items: ['💎','❤️','⚡','🔥','⭐','🎯','🎲','🧩','🏆','🥇','🎁','🎈'] },
+            faces: { type: 'emoji', items: ['😎','🥳','🤩','🤠','🤖','👽','👻','🤡','😇','🧐','🤓','😈'] }
+        };
 
-function vibrate(ms) {
-  if (state.vib && navigator.vibrate) navigator.vibrate(ms);
-}
+        let flippedCards = [];
+        let lockBoard = false;
+        let moves = 0;
+        let matchedPairs = 0;
+        let totalPairs = 8;
+        let timerInterval = null;
+        let seconds = 0;
+        let gameStarted = false;
+        let combo = 0;
+        let isRandomNext = true;
+        let soundOn = localStorage.getItem('hub_sound') !== 'false';
+        let vibeOn = localStorage.getItem('hub_vibe') !== 'false';
+        let currentTurn = 1;
+        let p1Score = 0, p2Score = 0;
+        let botMemory = {};
 
-function updateToggleUI() {
-  document.getElementById('soundBtn').textContent = state.sound ? '🔊' : '🔇';
-  document.getElementById('vibBtn').textContent = state.vib ? '📳' : '📴';
-  randomToggleBtn.textContent = state.randomTheme ? '🎲 Rastgele: Açık' : '➡️ Rastgele: Kapalı';
-  document.getElementById('userNameDisplay').textContent = state.user1;
-}
+        const boardEl = document.getElementById('board');
+        const themeSelect = document.getElementById('theme-select');
+        const diffSelect = document.getElementById('difficulty-select');
+        const modeSelect = document.getElementById('mode-select');
+        const botLevelSelect = document.getElementById('bot-level');
 
-function populateThemes() {
-  themeSelect.innerHTML = '';
-  THEMES.forEach(t => {
-    const opt = document.createElement('option');
-    opt.value = t.key;
-    opt.textContent = t.label;
-    themeSelect.appendChild(opt);
-  });
-  themeSelect.value = 'flags';
-}
-
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-function formatTime(sec) {
-  const m = String(Math.floor(sec / 60)).padStart(2, '0');
-  const s = String(sec % 60).padStart(2, '0');
-  return `${m}:${s}`;
-}
-
-function initGame() {
-  clearInterval(state.timer);
-  stopConfetti();
-  state.flipped = [];
-  state.locked = false;
-  state.moves = 0;
-  state.matches = 0;
-  state.started = false;
-  state.combo = 0;
-  state.turn = 1;
-  state.p1Pts = 0;
-  state.p2Pts = 0;
-  state.botMem.clear();
-
-  const diff = diffSelect.value;
-  state.totalPairs = diff === 'easy' ? 6 : (diff === 'medium' ? 8 : 12);
-  const cols = diff === 'hard' ? 6 : 4;
-  boardEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
-
-  const mode = modeSelect.value;
-  botLevel.style.display = mode === 'bot' ? 'block' : 'none';
-  const isVs = (mode === 'pvp' || mode === 'bot');
-  document.getElementById('vsBar').style.display = isVs ? 'flex' : 'none';
-  document.getElementById('p1Box').innerHTML = `${state.user1}: <span id="p1Score">0</span>`;
-  document.getElementById('p2Box').innerHTML = `${mode === 'bot' ? '🤖 Bot' : state.user2}: <span id="p2Score">0</span>`;
-  updateTurnUI();
-
-  if (mode === 'timed') {
-    state.seconds = diff === 'easy' ? 40 : (diff === 'medium' ? 60 : 90);
-  } else {
-    state.seconds = 0;
-  }
-  document.getElementById('movesEl').textContent = '0';
-  document.getElementById('timeEl').textContent = formatTime(state.seconds);
-  document.getElementById('matchEl').textContent = `0/${state.totalPairs}`;
-
-  const themeObj = THEMES.find(t => t.key === themeSelect.value) || THEMES[0];
-  const selectedItems = themeObj.items.slice(0, state.totalPairs);
-  const deck = shuffle([...selectedItems, ...selectedItems]);
-
-  boardEl.innerHTML = '';
-  deck.forEach((item, idx) => {
-    const card = document.createElement('div');
-    card.className = 'card';
-    const key = themeObj.type === 'svg' ? item.id : item;
-    card.dataset.key = key;
-    card.dataset.idx = idx;
-    const backContent = themeObj.type === 'svg' ? item.svg : `<span>${item === 'compass' ? '🧭' : item}</span>`;
-    card.innerHTML = `<div class="face front">?</div><div class="face back">${backContent}</div>`;
-    card.addEventListener('click', () => handleCardClick(card));
-    boardEl.appendChild(card);
-  });
-}
-
-function updateTurnUI() {
-  const p1Box = document.getElementById('p1Box');
-  const p2Box = document.getElementById('p2Box');
-  p1Box.classList.toggle('p1-active', state.turn === 1);
-  p2Box.classList.toggle('p2-active', state.turn === 2);
-}
-
-function startTimer() {
-  if (state.started) return;
-  state.started = true;
-  state.timer = setInterval(() => {
-    if (modeSelect.value === 'timed') {
-      state.seconds--;
-      document.getElementById('timeEl').textContent = formatTime(Math.max(0, state.seconds));
-      if (state.seconds <= 0) {
-        clearInterval(state.timer);
-        state.locked = true;
-        showEndModal('⏰ Süre Doldu!', 'Süre bitti, tekrar deneyebilirsin.');
-      }
-    } else {
-      state.seconds++;
-      document.getElementById('timeEl').textContent = formatTime(state.seconds);
-    }
-  }, 1000);
-}
-
-function handleCardClick(card, isBot = false) {
-  if (state.locked) return;
-  if (modeSelect.value === 'bot' && state.turn === 2 && !isBot) return;
-  if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
-
-  startTimer();
-  playTone(440, 'triangle', 0.08);
-  card.classList.add('flipped');
-  state.flipped.push(card);
-
-  if (Math.random() < parseFloat(botLevel.value)) {
-    state.botMem.set(Number(card.dataset.idx), card.dataset.key);
-  }
-
-  if (state.flipped.length === 2) {
-    state.moves++;
-    document.getElementById('movesEl').textContent = state.moves;
-    checkMatch();
-  }
-}
-
-function checkMatch() {
-  const c1 = state.flipped[0];
-  const c2 = state.flipped[1];
-  const isMatch = c1.dataset.key === c2.dataset.key;
-
-  if (isMatch) {
-    state.locked = true;
-    setTimeout(() => {
-      c1.classList.add('matched');
-      c2.classList.add('matched');
-      state.botMem.delete(Number(c1.dataset.idx));
-      state.botMem.delete(Number(c2.dataset.idx));
-      state.flipped = [];
-      state.matches++;
-      state.combo++;
-      playTone(660, 'sine', 0.18);
-      vibrate(40);
-
-      if (state.combo >= 2 && modeSelect.value !== 'pvp' && modeSelect.value !== 'bot') {
-        const toast = document.getElementById('comboToast');
-        toast.textContent = `🔥 ${state.combo}x Seri!`;
-        toast.classList.add('show');
-        setTimeout(() => toast.classList.remove('show'), 1100);
-      }
-
-      if (modeSelect.value === 'pvp' || modeSelect.value === 'bot') {
-        if (state.turn === 1) {
-          state.p1Pts++;
-          document.getElementById('p1Score').textContent = state.p1Pts;
-        } else {
-          state.p2Pts++;
-          document.getElementById('p2Score').textContent = state.p2Pts;
+        // Tema ve Profil Yükle
+        const savedBg = localStorage.getItem('hub_bg');
+        if (savedBg) {
+            document.documentElement.style.setProperty('--bg-gradient', savedBg);
+            document.querySelectorAll('.swatch').forEach(s => {
+                s.classList.toggle('active', s.dataset.bg === savedBg);
+            });
         }
-      }
+        document.querySelectorAll('.swatch').forEach(sw => {
+            sw.addEventListener('click', () => {
+                document.querySelectorAll('.swatch').forEach(x => x.classList.remove('active'));
+                sw.classList.add('active');
+                document.documentElement.style.setProperty('--bg-gradient', sw.dataset.bg);
+                localStorage.setItem('hub_bg', sw.dataset.bg);
+            });
+        });
 
-      document.getElementById('matchEl').textContent = `${state.matches}/${state.totalPairs}`;
-      state.locked = false;
+        function updateUserDisplay() {
+            const p1 = localStorage.getItem('hub_p1') || 'Misafir';
+            document.getElementById('display-username').textContent = p1;
+        }
+        updateUserDisplay();
 
-      if (state.matches === state.totalPairs) {
-        finishGame();
-      } else if (modeSelect.value === 'bot' && state.turn === 2) {
-        setTimeout(botTurn, 650);
-      }
-    }, 300);
-  } else {
-    state.locked = true;
-    state.combo = 0;
-    setTimeout(() => {
-      c1.classList.add('wrong');
-      c2.classList.add('wrong');
-      playTone(200, 'sawtooth', 0.15);
-      vibrate([60, 40, 60]);
-    }, 350);
+        // Ses Efektleri
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playTone(freq, type, duration) {
+            if (!soundOn) return;
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
 
-    setTimeout(() => {
-      c1.classList.remove('flipped', 'wrong');
-      c2.classList.remove('flipped', 'wrong');
-      state.flipped = [];
-      if (modeSelect.value === 'pvp' || modeSelect.value === 'bot') {
-        state.turn = state.turn === 1 ? 2 : 1;
-        updateTurnUI();
-      }
-      state.locked = false;
-      if (modeSelect.value === 'bot' && state.turn === 2) {
-        setTimeout(botTurn, 500);
-      }
-    }, 900);
-  }
-}
+        function triggerVibe(pattern) {
+            if (vibeOn && navigator.vibrate) navigator.vibrate(pattern);
+        }
 
-function botTurn() {
-  if (state.locked || state.turn !== 2 || state.matches === state.totalPairs) return;
-  const cards = Array.from(document.querySelectorAll('.card:not(.matched):not(.flipped)'));
-  if (cards.length < 2) return;
+        function formatTime(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
 
-  let pair = null;
-  const seen = new Map();
-  for (const [idx, key] of state.botMem.entries()) {
-    const el = cards.find(c => Number(c.dataset.idx) === idx);
-    if (!el) continue;
-    if (seen.has(key)) { pair = [seen.get(key), el]; break; }
-    seen.set(key, el);
-  }
+        function startTimer() {
+            if (gameStarted) return;
+            gameStarted = true;
+            const mode = modeSelect.value;
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (mode === 'timed') {
+                    seconds--;
+                    document.getElementById('timer').textContent = formatTime(Math.max(0, seconds));
+                    if (seconds <= 0) {
+                        clearInterval(timerInterval);
+                        lockBoard = true;
+                        showEndModal('⏰ Süre Doldu!', 'Süre bitti! Tekrar deneyerek tüm kartları eşleştirebilirsin.');
+                    }
+                } else {
+                    seconds++;
+                    document.getElementById('timer').textContent = formatTime(seconds);
+                }
+            }, 1000);
+        }
 
-  if (pair) {
-    handleCardClick(pair[0], true);
-    setTimeout(() => handleCardClick(pair[1], true), 550);
-  } else {
-    const first = cards[Math.floor(Math.random() * cards.length)];
-    handleCardClick(first, true);
-    setTimeout(() => {
-      const rem = cards.filter(c => c !== first);
-      const matchFromMem = rem.find(c => state.botMem.get(Number(c.dataset.idx)) === first.dataset.key);
-      const second = matchFromMem || rem[Math.floor(Math.random() * rem.length)];
-      if (second) handleCardClick(second, true);
-    }, 550);
-  }
-}
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const tmp = arr.at(i);
+                arr.splice(i, 1, arr.at(j));
+                arr.splice(j, 1, tmp);
+            }
+            return arr;
+        }
 
-function finishGame() {
-  clearInterval(state.timer);
-  const allCards = document.querySelectorAll('.card');
-  allCards.forEach((c, i) => setTimeout(() => c.classList.add('wave'), i * 35));
-  startConfetti();
-  playTone(880, 'triangle', 0.35);
+        function updateStatsBar() {
+            const mode = modeSelect.value;
+            const statsBar = document.getElementById('stats-bar');
+            const p1Name = localStorage.getItem('hub_p1') || '1. Oyuncu';
+            const p2Name = mode === 'bot' ? '🤖 Bot' : (localStorage.getItem('hub_p2') || '2. Oyuncu');
 
-  const mode = modeSelect.value;
-  let title = '🎉 Tebrikler!';
-  let msg = `${state.user1}, oyunu ${state.moves} hamlede (${formatTime(state.seconds)}) tamamladın!`;
+            if (mode === 'pvp' || mode === 'bot') {
+                statsBar.innerHTML = `
+                    <div class="stat-pill" style="border:1px solid #22c55e;">${p1Name}: <strong>${p1Score}</strong></div>
+                    <div class="turn-indicator" style="background:${currentTurn===1?'#22c55e':'#ef4444'}; color:#fff;">Sıra: ${currentTurn===1?p1Name:p2Name}</div>
+                    <div class="stat-pill" style="border:1px solid #ef4444;">${p2Name}: <strong>${p2Score}</strong></div>
+                `;
+            } else {
+                statsBar.innerHTML = `
+                    <div class="stat-pill">Hamle: <span id="moves">${moves}</span></div>
+                    <div class="stat-pill">Süre: <span id="timer">${formatTime(seconds)}</span></div>
+                    <div class="stat-pill" id="combo-pill" style="display:${combo>1?'inline-block':'none'}; color:#fbbf24;">🔥 ${combo}x Seri</div>
+                `;
+            }
+        }
 
-  if (mode === 'pvp' || mode === 'bot') {
-    const p2Name = mode === 'bot' ? 'Bot' : state.user2;
-    if (state.p1Pts > state.p2Pts) title = `🏆 ${state.user1} Kazandı!`;
-    else if (state.p2Pts > state.p1Pts) title = `🏆 ${p2Name} Kazandı!`;
-    else title = '🤝 Berabere!';
-    msg = `${state.user1}: ${state.p1Pts} - ${p2Name}: ${state.p2Pts}`;
-  } else {
-    saveScore();
-  }
+        function initGame() {
+            clearInterval(timerInterval);
+            flippedCards = [];
+            lockBoard = false;
+            moves = 0;
+            matchedPairs = 0;
+            gameStarted = false;
+            combo = 0;
+            currentTurn = 1;
+            p1Score = 0;
+            p2Score = 0;
+            botMemory = {};
+            document.getElementById('end-modal').classList.remove('active');
 
-  setTimeout(() => showEndModal(title, msg), 700);
-}
+            const diff = diffSelect.value;
+            totalPairs = diff === 'easy' ? 6 : (diff === 'medium' ? 8 : 12);
+            boardEl.className = `board ${diff}`;
 
-function showEndModal(title, msg) {
-  document.getElementById('winTitle').textContent = title;
-  document.getElementById('winMsg').textContent = msg;
-  document.getElementById('winModal').classList.add('open');
-}
+            const mode = modeSelect.value;
+            botLevelSelect.style.display = mode === 'bot' ? 'inline-block' : 'none';
+            seconds = mode === 'timed' ? (diff === 'easy' ? 35 : (diff === 'medium' ? 55 : 85)) : 0;
 
-function saveScore() {
-  const diff = diffSelect.value;
-  const key = 'hub_scores_' + diff;
-  const list = JSON.parse(localStorage.getItem(key) || '[]');
-  list.push({ name: state.user1, moves: state.moves, time: state.seconds });
-  list.sort((a, b) => a.moves - b.moves || a.time - b.time);
-  localStorage.setItem(key, JSON.stringify(list.slice(0, 10)));
-}
+            updateStatsBar();
 
-function renderScores() {
-  const diff = document.getElementById('scoreDiffFilter').value;
-  const list = JSON.parse(localStorage.getItem('hub_scores_' + diff) || '[]');
-  const wrap = document.getElementById('scoreTableWrap');
-  if (!list.length) { wrap.innerHTML = '<p style="color:#94a3b8;padding:12px;">Henüz kayıtlı skor yok.</p>'; return; }
-  let html = '<table><tr><th>#</th><th>Oyuncu</th><th>Hamle</th><th>Süre</th></tr>';
-  list.forEach((r, i) => {
-    const isMe = r.name === state.user1 ? 'class="me"' : '';
-    html += `<tr ${isMe}><td>${i+1}</td><td>${r.name}</td><td>${r.moves}</td><td>${formatTime(r.time)}</td></tr>`;
-  });
-  html += '</table>';
-  wrap.innerHTML = html;
-}
+            const themeKey = themeSelect.value;
+            const themeObj = THEMES[themeKey] || THEMES.flags;
+            const selectedItems = themeObj.items.slice(0, totalPairs);
+            const deck = shuffle([...selectedItems, ...selectedItems]);
 
-function startConfetti() {
-  const canvas = document.getElementById('confetti-canvas');
-  const ctx = canvas.getContext('2d');
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-  const pieces = Array.from({length: 90}, () => ({
-    x: Math.random() * canvas.width,
-    y: Math.random() * canvas.height - canvas.height,
-    r: Math.random() * 6 + 4,
-    c: ['#38bdf8','#22c55e','#f59e0b','#ef4444','#a855f7'][Math.floor(Math.random()*5)],
-    v: Math.random() * 3 + 2
-  }));
-  function draw() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    pieces.forEach(p => {
-      ctx.fillStyle = p.c;
-      ctx.fillRect(p.x, p.y, p.r, p.r);
-      p.y += p.v;
-      if (p.y > canvas.height) p.y = -10;
-    });
-    state.confettiId = requestAnimationFrame(draw);
-  }
-  draw();
-}
+            boardEl.innerHTML = '';
+            deck.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.id = item;
+                card.dataset.index = idx;
 
-function stopConfetti() {
-  if (state.confettiId) cancelAnimationFrame(state.confettiId);
-  const canvas = document.getElementById('confetti-canvas');
-  canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-}
+                const front = document.createElement('div');
+                front.className = 'card-face card-front';
+                front.textContent = '?';
 
-document.querySelectorAll('.bg-dot').forEach(dot => {
-  dot.addEventListener('click', () => applyBg(dot.dataset.bg));
-});
-document.getElementById('soundBtn').addEventListener('click', () => {
-  state.sound = !state.sound; localStorage.setItem('hub_sound', state.sound ? '1' : '0'); updateToggleUI();
-});
-document.getElementById('vibBtn').addEventListener('click', () => {
-  state.vib = !state.vib; localStorage.setItem('hub_vib', state.vib ? '1' : '0'); updateToggleUI();
-});
-randomToggleBtn.addEventListener('click', () => {
-  state.randomTheme = !state.randomTheme; localStorage.setItem('hub_rand', state.randomTheme ? '1' : '0'); updateToggleUI();
-});
-themeSelect.addEventListener('change', initGame);
-diffSelect.addEventListener('change', initGame);
-modeSelect.addEventListener('change', initGame);
-botLevel.addEventListener('change', initGame);
-document.getElementById('restartBtn').addEventListener('click', initGame);
+                const back = document.createElement('div');
+                back.className = 'card-face card-back';
+                if (themeObj.type === 'svg') {
+                    back.innerHTML = FLAG_SVGS[item];
+                } else {
+                    back.innerHTML = `<span class="emoji-3d">${item}</span>`;
+                }
 
-document.getElementById('closeWinBtn').addEventListener('click', () => {
-  document.getElementById('winModal').classList.remove('open');
-  stopConfetti();
-});
-document.getElementById('playAgainBtn').addEventListener('click', () => {
-  document.getElementById('winModal').classList.remove('open');
-  initGame();
-});
-document.getElementById('nextThemeBtn').addEventListener('click', () => {
-  document.getElementById('winModal').classList.remove('open');
-  const curIdx = THEMES.findIndex(t => t.key === themeSelect.value);
-  let nextIdx = (curIdx + 1) % THEMES.length;
-  if (state.randomTheme) {
-    do { nextIdx = Math.floor(Math.random() * THEMES.length); } while (nextIdx === curIdx);
-  }
-  themeSelect.value = THEMES[nextIdx].key;
-  initGame();
-});
+                card.appendChild(front);
+                card.appendChild(back);
+                card.addEventListener('click', () => {
+                    if (mode === 'bot' && currentTurn === 2) return;
+                    handleCardClick(card);
+                });
+                boardEl.appendChild(card);
+            });
+        }
 
-document.getElementById('userBtn').addEventListener('click', () => {
-  document.getElementById('p1Input').value = state.user1;
-  document.getElementById('p2Input').value = state.user2;
-  document.getElementById('userModal').classList.add('open');
-});
-document.getElementById('closeUserBtn').addEventListener('click', () => document.getElementById('userModal').classList.remove('open'));
-document.getElementById('saveUserBtn').addEventListener('click', () => {
-  const u1 = document.getElementById('p1Input').value.trim();
-  const u2 = document.getElementById('p2Input').value.trim();
-  if (u1) { state.user1 = u1; localStorage.setItem('hub_u1', u1); }
-  if (u2) { state.user2 = u2; localStorage.setItem('hub_u2', u2); }
-  document.getElementById('userModal').classList.remove('open');
-  updateToggleUI();
-  initGame();
-});
+        function handleCardClick(card) {
+            if (lockBoard || flippedCards.includes(card) || card.classList.contains('matched')) return;
+            startTimer();
+            playTone(440, 'sine', 0.12);
 
-document.getElementById('scoreBtn').addEventListener('click', () => {
-  renderScores();
-  document.getElementById('scoreModal').classList.add('open');
-});
-document.getElementById('scoreDiffFilter').addEventListener('change', renderScores);
-document.getElementById('closeScoreBtn').addEventListener('click', () => document.getElementById('scoreModal').classList.remove('open'));
+            card.classList.add('flipped');
+            flippedCards.push(card);
 
-applyBg(state.bg);
-updateToggleUI();
-populateThemes();
-initGame();
-</script>
+            // Bot hafızasına kaydet
+            const memChance = parseFloat(botLevelSelect.value);
+            if (Math.random() <= memChance) {
+                botMemory[card.dataset.index] = card.dataset.id;
+            }
+
+            if (flippedCards.length === 2) {
+                moves++;
+                updateStatsBar();
+                checkMatch();
+            }
+        }
+
+        function checkMatch() {
+            const c1 = flippedCards.at(0);
+            const c2 = flippedCards.at(1);
+            const isMatch = c1.dataset.id === c2.dataset.id;
+            const mode = modeSelect.value;
+
+            if (isMatch) {
+                playTone(660, 'triangle', 0.25);
+                triggerVibe(40);
+                c1.classList.add('matched');
+                c2.classList.add('matched');
+                if ((mode === 'pvp' || mode === 'bot') && currentTurn === 2) {
+                    c1.classList.add('p2-matched');
+                    c2.classList.add('p2-matched');
+                    p2Score++;
+                } else if (mode === 'pvp' || mode === 'bot') {
+                    p1Score++;
+                }
+
+                delete botMemory[c1.dataset.index];
+                delete botMemory[c2.dataset.index];
+
+                flippedCards = [];
+                matchedPairs++;
+                combo++;
+                updateStatsBar();
+
+                if (matchedPairs === totalPairs) {
+                    finishGame();
+                } else if (mode === 'bot' && currentTurn === 2) {
+                    setTimeout(botTurn, 700);
+                }
+            } else {
+                lockBoard = true;
+                combo = 0;
+                playTone(220, 'sawtooth', 0.2);
+                triggerVibe([50, 40, 50]);
+                setTimeout(() => {
+                    c1.classList.add('shake');
+                    c2.classList.add('shake');
+                }, 250);
+
+                setTimeout(() => {
+                    c1.classList.remove('flipped', 'shake');
+                    c2.classList.remove('flipped', 'shake');
+                    flippedCards = [];
+                    if (mode === 'pvp' || mode === 'bot') {
+                        currentTurn = currentTurn === 1 ? 2 : 1;
+                    }
+                    updateStatsBar();
+                    lockBoard = false;
+                    if (mode === 'bot' && currentTurn === 2) {
+                        setTimeout(botTurn, 500);
+                    }
+                }, 850);
+            }
+        }
+
+        function botTurn() {
+            if (matchedPairs === totalPairs) return;
+            const allCards = Array.from(document.querySelectorAll('.card:not(.matched)'));
+            if (allCards.length < 2) return;
+
+            // Hafızada eşleşen çift var mı bak
+            let pairToPick = null;
+            const seen = {};
+            for (const c of allCards) {
+                const idx = c.dataset.index;
+                const val = botMemory[idx];
+                if (val) {
+                    if (seen[val]) {
+                        pairToPick = [seen[val], c];
+                        break;
+                    }
+                    seen[val] = c;
+                }
+            }
+
+            if (pairToPick) {
+                handleCardClick(pairToPick.at(0));
+                setTimeout(() => handleCardClick(pairToPick.at(1)), 500);
+            } else {
+                const first = allCards.at(Math.floor(Math.random() * allCards.length));
+                handleCardClick(first);
+                setTimeout(() => {
+                    const knownMatch = allCards.find(c => c !== first && botMemory[c.dataset.index] === first.dataset.id);
+                    if (knownMatch) {
+                        handleCardClick(knownMatch);
+                    } else {
+                        const rest = allCards.filter(c => c !== first);
+                        const second = rest.at(Math.floor(Math.random() * rest.length));
+                        handleCardClick(second);
+                    }
+                }, 550);
+            }
+        }
+
+        function finishGame() {
+            clearInterval(timerInterval);
+            playTone(880, 'triangle', 0.4);
+            document.querySelectorAll('.card').forEach((c, i) => {
+                setTimeout(() => c.classList.add('victory-bounce'), i * 45);
+            });
+            launchConfetti();
+
+            const mode = modeSelect.value;
+            const p1Name = localStorage.getItem('hub_p1') || 'Misafir';
+            const p2Name = mode === 'bot' ? 'Bilgisayar (Bot)' : (localStorage.getItem('hub_p2') || '2. Oyuncu');
+
+            let title = '🎉 Tebrikler!';
+            let desc = '';
+            if (mode === 'pvp' || mode === 'bot') {
+                if (p1Score > p2Score) desc = `Kazanan: <strong>${p1Name}</strong> (${p1Score} - ${p2Score})`;
+                else if (p2Score > p1Score) {
+                    title = mode === 'bot' ? '🤖 Bot Kazandı!' : '🎉 Tebrikler!';
+                    desc = `Kazanan: <strong>${p2Name}</strong> (${p2Score} - ${p1Score})`;
+                } else {
+                    title = '🤝 Berabere!';
+                    desc = `Oyun ${p1Score} - ${p2Score} berabere bitti!`;
+                }
+            } else {
+                desc = `<strong>${p1Name}</strong>, oyunu <strong>${moves} hamlede</strong> ve <strong>${formatTime(seconds)}</strong> sürede tamamladın!`;
+                saveScore(p1Name, diffSelect.value, moves, seconds);
+            }
+
+            setTimeout(() => showEndModal(title, desc), 650);
+        }
+
+        function showEndModal(title, desc) {
+            document.getElementById('end-title').textContent = title;
+            document.getElementById('end-desc').innerHTML = desc;
+            document.getElementById('end-modal').classList.add('active');
+        }
+
+        function saveScore(name, diff, m, s) {
+            const scores = JSON.parse(localStorage.getItem('hub_memory_scores') || '[]');
+            scores.push({ name, diff, moves: m, time: s });
+            scores.sort((a, b) => a.moves - b.moves || a.time - b.time);
+            localStorage.setItem('hub_memory_scores', JSON.stringify(scores.slice(0, 10)));
+        }
+
+        function launchConfetti() {
+            const colors = ['#38bdf8', '#4ade80', '#fbbf24', '#f472b6', '#a78bfa'];
+            for (let i = 0; i < 45; i++) {
+                const conf = document.createElement('div');
+                conf.className = 'confetti';
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.backgroundColor = colors.at(Math.floor(Math.random() * colors.length));
+                conf.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+                document.body.appendChild(conf);
+                setTimeout(() => conf.remove(), 3500);
+            }
+        }
+
+        // Buton Olayları
+        themeSelect.addEventListener('change', initGame);
+        diffSelect.addEventListener('change', initGame);
+        modeSelect.addEventListener('change', initGame);
+        botLevelSelect.addEventListener('change', initGame);
+        document.getElementById('restart-btn').addEventListener('click', initGame);
+        document.getElementById('play-again-btn').addEventListener('click', initGame);
+        document.getElementById('close-end-modal-btn').addEventListener('click', () => {
+            document.getElementById('end-modal').classList.remove('active');
+        });
+
+        document.getElementById('next-theme-btn').addEventListener('click', () => {
+            const opts = Array.from(themeSelect.options);
+            const curIdx = themeSelect.selectedIndex;
+            if (isRandomNext) {
+                let rnd = curIdx;
+                while (rnd === curIdx && opts.length > 1) {
+                    rnd = Math.floor(Math.random() * opts.length);
+                }
+                themeSelect.selectedIndex = rnd;
+            } else {
+                themeSelect.selectedIndex = (curIdx + 1) % opts.length;
+            }
+            initGame();
+        });
+
+        const rndBtn = document.getElementById('random-toggle-btn');
+        rndBtn.addEventListener('click', () => {
+            isRandomNext = !isRandomNext;
+            rndBtn.textContent = isRandomNext ? '🎲 Rastgele: Açık' : '➡️ Rastgele: Kapalı';
+            rndBtn.classList.toggle('active-toggle', isRandomNext);
+            rndBtn.classList.toggle('secondary', !isRandomNext);
+        });
+
+        const soundBtn = document.getElementById('sound-btn');
+        soundBtn.textContent = soundOn ? '🔊 Ses' : '🔇 Kapalı';
+        soundBtn.addEventListener('click', () => {
+            soundOn = !soundOn;
+            localStorage.setItem('hub_sound', soundOn);
+            soundBtn.textContent = soundOn ? '🔊 Ses' : '🔇 Kapalı';
+        });
+
+        const vibeBtn = document.getElementById('vibe-btn');
+        vibeBtn.textContent = vibeOn ? '📳 Titreşim' : '📴 Kapalı';
+        vibeBtn.addEventListener('click', () => {
+            vibeOn = !vibeOn;
+            localStorage.setItem('hub_vibe', vibeOn);
+            vibeBtn.textContent = vibeOn ? '📳 Titreşim' : '📴 Kapalı';
+        });
+
+        // Profil & Skor Modalları
+        document.getElementById('open-profile-btn').addEventListener('click', () => {
+            document.getElementById('p1-input').value = localStorage.getItem('hub_p1') || '';
+            document.getElementById('p2-input').value = localStorage.getItem('hub_p2') || '';
+            document.getElementById('profile-modal').classList.add('active');
+        });
+        document.getElementById('save-profile-btn').addEventListener('click', () => {
+            const v1 = document.getElementById('p1-input').value.trim() || 'Misafir';
+            const v2 = document.getElementById('p2-input').value.trim() || '2. Oyuncu';
+            localStorage.setItem('hub_p1', v1);
+            localStorage.setItem('hub_p2', v2);
+            updateUserDisplay();
+            updateStatsBar();
+            document.getElementById('profile-modal').classList.remove('active');
+        });
+        document.getElementById('close-profile-btn').addEventListener('click', () => {
+            document.getElementById('profile-modal').classList.remove('active');
+        });
+
+        document.getElementById('open-scores-btn').addEventListener('click', () => {
+            const tbody = document.getElementById('score-tbody');
+            const scores = JSON.parse(localStorage.getItem('hub_memory_scores') || '[]');
+            const curUser = localStorage.getItem('hub_p1') || 'Misafir';
+            const diffMap = { easy: 'Kolay', medium: 'Orta', hard: 'Zor' };
+            tbody.innerHTML = scores.length ? scores.map((s, i) => `
+                <tr class="${s.name === curUser ? 'me' : ''}">
+                    <td>${i + 1}</td>
+                    <td>${s.name}</td>
+                    <td>${diffMap[s.diff] || s.diff}</td>
+                    <td>${s.moves}</td>
+                    <td>${formatTime(s.time)}</td>
+                </tr>
+            `).join('') : '<tr><td colspan="5">Henüz kayıtlı skor yok.</td></tr>';
+            document.getElementById('scores-modal').classList.add('active');
+        });
+        document.getElementById('close-scores-btn').addEventListener('click', () => {
+            document.getElementById('scores-modal').classList.remove('active');
+        });
+
+        initGame();
+    </script>
 </body>
 </html>
