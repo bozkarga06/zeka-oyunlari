@@ -388,6 +388,12 @@
     border-color: #60a5fa;
     box-shadow: 0 0 10px rgba(59,130,246,0.5);
   }
+  
+    .s-cell.line-done {
+    background: rgba(34, 197, 94, 0.22) !important;
+    box-shadow: inset 0 0 8px rgba(34, 197, 94, 0.45);
+  }
+
 </style>
 </head>
 <body>
@@ -451,16 +457,24 @@
 <!-- 3. SUDOKU -->
 <div id="panel-sudoku" class="game-panel">
   <div class="panel-header">
-    <h3>🔢 Günün Hızlı Sudokusu</h3>
-    <span id="sudoku-status" class="badge">Hata: 0 / 3</span>
+    <h3>🔢 Sudoku</h3>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+      <select id="sudoku-diff" onchange="this.blur(); startNewSudokuGame();" style="padding:5px 8px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,0.2);font-weight:700;font-size:12px;cursor:pointer;">
+        <option value="easy">Basit</option>
+        <option value="medium" selected>Orta</option>
+        <option value="hard">Zor</option>
+      </select>
+      <button type="button" class="btn" style="padding:5px 10px;font-size:0.8rem;background:#0284c7;" onclick="this.blur(); startNewSudokuGame();">🔄 Yeni Oyun</button>
+    </div>
   </div>
   <div class="sudoku-toolbar">
     <span id="sudoku-hata-gosterge" style="background:rgba(239,68,68,0.2);border:1px solid #ef4444;color:#fca5a5;padding:5px 10px;border-radius:8px;font-size:13px;font-weight:bold;">❌ Hata: 0 / 3</span>
-    <button id="sudoku-not-btn" class="note-btn" onclick="sudokuNotModuDegistir()">✏️ Not Modu: Kapalı</button>
+    <button id="sudoku-not-btn" class="note-btn" onclick="this.blur(); sudokuNotModuDegistir();">✏️ Not Modu: Kapalı</button>
   </div>
   <div id="sudoku-grid" class="sudoku-grid"></div>
   <div class="num-pad" id="sudoku-pad"></div>
 </div>
+
 
 <!-- Tebrik Modalı -->
 <div id="win-modal" class="modal-backdrop">
@@ -1188,20 +1202,20 @@ function checkAnagramComplete() {
 
 // ==================== 3. SUDOKU ====================
 const BASE_SUDOKU = [
-  [5,3,4,6,7,8,9,1,2],
-  [6,7,2,1,9,5,3,4,8],
-  [1,9,8,3,4,2,5,6,7],
-  [8,5,9,7,6,1,4,2,3],
-  [4,2,6,8,5,3,7,9,1],
-  [7,1,3,9,2,4,8,5,6],
-  [9,6,1,5,3,7,2,8,4],
-  [2,8,7,4,1,9,6,3,5],
-  [3,4,5,2,8,6,1,7,9]
+  '534678912'.split('').map(Number),
+  '672195348'.split('').map(Number),
+  '198342567'.split('').map(Number),
+  '859761423'.split('').map(Number),
+  '426853791'.split('').map(Number),
+  '713924856'.split('').map(Number),
+  '961537284'.split('').map(Number),
+  '287419635'.split('').map(Number),
+  '345286179'.split('').map(Number)
 ];
-let sSol = [], sUser = [], sFixed = [], sSel = [0, 0], sErrors = 0;
 
+let sSol = [], sUser = [], sFixed = [], sSel = { r: 0, c: 0 }, sErrors = 0;
+let sBoardIndex = daySeed % 50;
 window.sudokuNotModu = false;
-window.sudokuHataSayisi = 0;
 window.sudokuNotlar = Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => new Set()));
 
 function sudokuNotModuDegistir() {
@@ -1211,47 +1225,54 @@ function sudokuNotModuDegistir() {
     btn.textContent = window.sudokuNotModu ? '✏️ Not Modu: Açık' : '✏️ Not Modu: Kapalı';
     btn.classList.toggle('active', window.sudokuNotModu);
   }
-  if (window.ZekaSistemi) window.ZekaSistemi.sesCal('tik');
 }
 
-function sudokuHataGuncelleUI() {
-  const el = document.getElementById('sudoku-hata-gosterge');
-  if (el) el.textContent = `❌ Hata: ${window.sudokuHataSayisi} / 3`;
-  const statusEl = document.getElementById('sudoku-status');
-  if (statusEl) statusEl.textContent = `Hata: ${window.sudokuHataSayisi} / 3`;
-}
-
-function sudokuHataArtir() {
-  window.sudokuHataSayisi++;
-  sErrors = window.sudokuHataSayisi;
-  sudokuHataGuncelleUI();
-  if (window.ZekaSistemi) window.ZekaSistemi.sesCal('hata');
-  if (window.sudokuHataSayisi >= 3) {
-    setTimeout(() => {
-      alert('3 hata hakkınız doldu! Yeni Sudoku oyunu başlatılıyor.');
-      initSudoku();
-    }, 150);
-  }
+function startNewSudokuGame() {
+  sBoardIndex = (sBoardIndex + 1 + Math.floor(Math.random() * 13)) % 50;
+  initSudoku();
 }
 
 function initSudoku() {
-  const shift = (daySeed + Math.floor(Math.random() * 9)) % 9;
-  sSol = BASE_SUDOKU.map(row => row.map(v => ((v + shift - 1) % 9) + 1));
-  sUser = Array.from({length: 9}, () => Array(9).fill(0));
-  sFixed = Array.from({length: 9}, () => Array(9).fill(false));
-  window.sudokuNotlar = Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => new Set()));
-  window.sudokuHataSayisi = 0;
   sErrors = 0;
-  sudokuHataGuncelleUI();
+  const hataEl = document.getElementById('sudoku-hata-gosterge');
+  if (hataEl) hataEl.textContent = '❌ Hata: 0 / 3';
 
-  for (let r = 0; r < 9; r++) {
-    for (let c = 0; c < 9; c++) {
-      if ((r * 7 + c * 3 + daySeed) % 5 !== 0) {
-        sUser[r][c] = sSol[r][c];
-        sFixed[r][c] = true;
-      }
-    }
-  }
+  // 50 farklı tahta varyasyonu üret (sayı kaydırma + satır/sütun blok permütasyonu)
+  const shift = (sBoardIndex % 9) + 1;
+  const rBands = ['012', '345', '678'];
+  const cBands = ['012', '345', '678'];
+  if (sBoardIndex % 2 === 1) rBands.reverse();
+  if (sBoardIndex % 3 === 1) cBands.reverse();
+  if (sBoardIndex % 5 === 1) { const t = rBands.at(0); rBands[0] = rBands.at(1); rBands[1] = t; }
+  if (sBoardIndex % 7 === 1) { const t = cBands.at(0); cBands[0] = cBands.at(1); cBands[1] = t; }
+
+  const rowOrder = rBands.join('').split('').map(Number);
+  const colOrder = cBands.join('').split('').map(Number);
+
+  sSol = Array.from({ length: 9 }, (_, r) =>
+    Array.from({ length: 9 }, (_, c) => {
+      const baseVal = BASE_SUDOKU.at(rowOrder.at(r)).at(colOrder.at(c));
+      return ((baseVal + shift - 1) % 9) + 1;
+    })
+  );
+
+  sUser = Array.from({ length: 9 }, () => Array(9).fill(0));
+  sFixed = Array.from({ length: 9 }, () => Array(9).fill(false));
+  window.sudokuNotlar = Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => new Set()));
+
+  // Zorluk seviyesine göre başlangıç ipucu sayısı
+  const diffEl = document.getElementById('sudoku-diff');
+  const diff = diffEl ? diffEl.value : 'medium';
+  const clueCount = diff === 'easy' ? 42 : (diff === 'hard' ? 26 : 34);
+
+  const allCells = Array.from({ length: 81 }, (_, i) => i).sort(() => Math.random() - 0.5);
+  allCells.slice(0, clueCount).forEach(idx => {
+    const r = Math.floor(idx / 9);
+    const c = idx % 9;
+    sUser.at(r)[c] = sSol.at(r).at(c);
+    sFixed.at(r)[c] = true;
+  });
+
   renderSudoku();
   const pad = document.getElementById('sudoku-pad');
   pad.innerHTML = '';
@@ -1269,112 +1290,111 @@ function initSudoku() {
   pad.appendChild(del);
 }
 
-function renderSudoku() {
-  const grid = document.getElementById('sudoku-grid');
-  grid.innerHTML = '';
-
-  const completedRows = Array(9).fill(false);
-  const completedCols = Array(9).fill(false);
+function getCompletedSudokuLines() {
+  const doneRows = new Set();
+  const doneCols = new Set();
   for (let r = 0; r < 9; r++) {
-    completedRows[r] = sUser[r].every((val, c) => val !== 0 && val === sSol[r][c]);
+    let ok = true;
+    for (let c = 0; c < 9; c++) if (sUser.at(r).at(c) !== sSol.at(r).at(c)) ok = false;
+    if (ok) doneRows.add(r);
   }
   for (let c = 0; c < 9; c++) {
     let ok = true;
-    for (let r = 0; r < 9; r++) {
-      if (sUser[r][c] === 0 || sUser[r][c] !== sSol[r][c]) { ok = false; break; }
-    }
-    completedCols[c] = ok;
+    for (let r = 0; r < 9; r++) if (sUser.at(r).at(c) !== sSol.at(r).at(c)) ok = false;
+    if (ok) doneCols.add(c);
   }
+  return { doneRows, doneCols };
+}
+
+function renderSudoku() {
+  const grid = document.getElementById('sudoku-grid');
+  grid.innerHTML = '';
+  const { doneRows, doneCols } = getCompletedSudokuLines();
 
   for (let r = 0; r < 9; r++) {
     for (let c = 0; c < 9; c++) {
       const cell = document.createElement('div');
       cell.className = 's-cell' + (r === 2 || r === 5 ? ' b-bottom' : '');
-      if (sFixed[r][c]) cell.classList.add('fixed');
-      if (completedRows[r]) cell.classList.add('row-done');
-      if (completedCols[c]) cell.classList.add('col-done');
-      if (sSel[0] === r && sSel[1] === c) cell.classList.add('selected');
-      if (sUser[r][c] !== 0 && sUser[r][c] !== sSol[r][c]) cell.classList.add('error');
+      if (sFixed.at(r).at(c)) cell.classList.add('fixed');
+      if (sSel.r === r && sSel.c === c) cell.classList.add('selected');
+      if (doneRows.has(r) || doneCols.has(c)) cell.classList.add('line-done');
 
-      if (sUser[r][c] !== 0) {
-        cell.textContent = sUser[r][c];
-      } else if (window.sudokuNotlar[r][c] && window.sudokuNotlar[r][c].size > 0) {
-        const notesDiv = document.createElement('div');
-        notesDiv.className = 'sudoku-notes-grid';
+      const val = sUser.at(r).at(c);
+      if (val !== 0) {
+        if (val !== sSol.at(r).at(c)) cell.classList.add('error');
+        cell.textContent = val;
+      } else if (window.sudokuNotlar.at(r).at(c).size > 0) {
+        const ng = document.createElement('div');
+        ng.className = 'sudoku-notes-grid';
         for (let n = 1; n <= 9; n++) {
           const sp = document.createElement('span');
-          sp.textContent = window.sudokuNotlar[r][c].has(n) ? n : '';
-          notesDiv.appendChild(sp);
+          sp.textContent = window.sudokuNotlar.at(r).at(c).has(n) ? n : '';
+          ng.appendChild(sp);
         }
-        cell.appendChild(notesDiv);
+        cell.appendChild(ng);
       }
 
-      cell.onclick = () => { sSel = [r, c]; renderSudoku(); };
+      cell.onclick = () => { sSel = { r, c }; renderSudoku(); };
       grid.appendChild(cell);
     }
   }
 }
 
 function inputSudoku(num) {
-  const [r, c] = sSel;
-  if (sFixed[r][c]) return;
-
-  if (window.sudokuNotModu) {
-    if (num === 0) {
-      window.sudokuNotlar[r][c].clear();
-      sUser[r][c] = 0;
-    } else {
-      if (sUser[r][c] !== 0 && sUser[r][c] !== sSol[r][c]) {
-        sUser[r][c] = 0;
-      }
-      if (sUser[r][c] === 0) {
-        if (window.sudokuNotlar[r][c].has(num)) {
-          window.sudokuNotlar[r][c].delete(num);
-        } else {
-          window.sudokuNotlar[r][c].add(num);
-        }
-      }
-    }
-    renderSudoku();
-    return;
-  }
+  const r = sSel.r, c = sSel.c;
+  if (sFixed.at(r).at(c)) return;
 
   if (num === 0) {
-    sUser[r][c] = 0;
-    window.sudokuNotlar[r][c].clear();
+    sUser.at(r)[c] = 0;
+    window.sudokuNotlar.at(r).at(c).clear();
     renderSudoku();
     return;
   }
 
-  sUser[r][c] = num;
-  window.sudokuNotlar[r][c].clear();
+  // Not modu açıksa hücreye 3x3 küçük not ekle/çıkar
+  if (window.sudokuNotModu) {
+    if (sUser.at(r).at(c) !== 0) return;
+    const cellNotes = window.sudokuNotlar.at(r).at(c);
+    if (cellNotes.has(num)) cellNotes.delete(num);
+    else cellNotes.add(num);
+    renderSudoku();
+    return;
+  }
 
-  if (num !== sSol[r][c]) {
-    sudokuHataArtir();
-  } else {
-    // Doğru rakam girildiğinde aynı satır, sütun ve 3x3 kutudaki notlardan bu sayıyı temizle
-    for (let i = 0; i < 9; i++) {
-      window.sudokuNotlar[r][i].delete(num);
-      window.sudokuNotlar[i][c].delete(num);
+  sUser.at(r)[c] = num;
+  window.sudokuNotlar.at(r).at(c).clear();
+
+  if (num !== sSol.at(r).at(c)) {
+    sErrors++;
+    const hataEl = document.getElementById('sudoku-hata-gosterge');
+    if (hataEl) hataEl.textContent = `❌ Hata: ${sErrors} / 3`;
+    renderSudoku();
+    if (sErrors >= 3) {
+      setTimeout(() => {
+        alert('3 hata hakkınız doldu! Yeni Sudoku oyunu başlatılıyor.');
+        startNewSudokuGame();
+      }, 150);
     }
-    const br = Math.floor(r / 3) * 3;
-    const bc = Math.floor(c / 3) * 3;
-    for (let i = br; i < br + 3; i++) {
-      for (let j = bc; j < bc + 3; j++) {
-        window.sudokuNotlar[i][j].delete(num);
-      }
-    }
+    return;
+  }
+
+  // Doğru sayı yerleştirildiğinde ilgili satır, sütun ve 3x3 kutudaki notları temizle
+  const br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
+  for (let i = 0; i < 9; i++) {
+    window.sudokuNotlar.at(r).at(i).delete(num);
+    window.sudokuNotlar.at(i).at(c).delete(num);
+  }
+  for (let i = br; i < br + 3; i++) {
+    for (let j = bc; j < bc + 3; j++) window.sudokuNotlar.at(i).at(j).delete(num);
   }
 
   renderSudoku();
-  let won = true;
-  for (let i = 0; i < 9; i++) {
-    for (let j = 0; j < 9; j++) {
-      if (sUser[i][j] !== sSol[i][j]) won = false;
-    }
+  const { doneRows } = getCompletedSudokuLines();
+  if (doneRows.size === 9) {
+    showWinModal('🎉 Sudoku Tamamlandı!', `Sudokuyu ${sErrors} hata ile başarıyla çözdünüz!`);
   }
-  if (won) showWinModal('🎉 Sudoku Tamamlandı!', `Günün Sudokusunu ${window.sudokuHataSayisi} hata ile başarıyla çözdünüz!`);
 }
+
 
 // Merkezi Bilgisayar Klavyesi Desteği
 document.addEventListener('keydown', (e) => {
@@ -1390,15 +1410,16 @@ document.addEventListener('keydown', (e) => {
       const idx = poolLetters.findIndex((p, i) => p === ch && !selectedIndices.includes(i));
       if (idx !== -1) { anagramUserTouched = true; selectedIndices.push(idx); renderAnagram(); }
     }
-  } else if (activeSubGame === 'sudoku') {
+    } else if (activeSubGame === 'sudoku') {
     if (e.key === 'n' || e.key === 'N') { e.preventDefault(); sudokuNotModuDegistir(); }
     else if (e.key >= '1' && e.key <= '9') inputSudoku(parseInt(e.key, 10));
     else if (e.key === 'Backspace' || e.key === 'Delete') inputSudoku(0);
-    else if (e.key === 'ArrowUp') { sSel[0] = (sSel[0] + 8) % 9; renderSudoku(); }
-    else if (e.key === 'ArrowDown') { sSel[0] = (sSel[0] + 1) % 9; renderSudoku(); }
-    else if (e.key === 'ArrowLeft') { sSel[1] = (sSel[1] + 8) % 9; renderSudoku(); }
-    else if (e.key === 'ArrowRight') { sSel[1] = (sSel[1] + 1) % 9; renderSudoku(); }
+    else if (e.key === 'ArrowUp') { sSel.r = (sSel.r + 8) % 9; renderSudoku(); }
+    else if (e.key === 'ArrowDown') { sSel.r = (sSel.r + 1) % 9; renderSudoku(); }
+    else if (e.key === 'ArrowLeft') { sSel.c = (sSel.c + 8) % 9; renderSudoku(); }
+    else if (e.key === 'ArrowRight') { sSel.c = (sSel.c + 1) % 9; renderSudoku(); }
   }
+
 });
 
 initWordle();
