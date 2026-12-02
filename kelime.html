@@ -442,6 +442,109 @@
     color: #f87171;
     border-bottom-color: #ef4444;
   }
+  /* Çoklu Oyun Sekme Düzeni (Yer Sıkıntısı Olmaması İçin) */
+  .sub-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)) !important;
+    gap: 6px !important;
+    margin-bottom: 14px !important;
+  }
+  .sub-tab {
+    padding: 9px 6px !important;
+    font-size: 0.84rem !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Mastermind (4 Haneli Şifre Kırma) Stilleri */
+  .mm-display {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .mm-slot {
+    width: 50px;
+    height: 58px;
+    border: 2px solid #38bdf8;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #fff;
+  }
+  .mm-history {
+    max-height: 210px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+    padding-right: 4px;
+  }
+  .mm-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-weight: 700;
+  }
+  .mm-guess-num {
+    font-size: 1.15rem;
+    letter-spacing: 4px;
+    color: #f8fafc;
+  }
+  .mm-badges {
+    display: flex;
+    gap: 6px;
+  }
+  .mm-plus {
+    background: rgba(22, 163, 74, 0.25);
+    border: 1px solid #22c55e;
+    color: #86efac;
+    padding: 3px 9px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+  }
+  .mm-minus {
+    background: rgba(234, 179, 8, 0.22);
+    border: 1px solid #eab308;
+    color: #fde047;
+    padding: 3px 9px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+  }
+  .mm-pad {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    max-width: 380px;
+    margin: 0 auto;
+  }
+  .mm-key {
+    padding: 12px 4px;
+    border: none;
+    border-radius: 10px;
+    background: #334155;
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .mm-key:disabled {
+    opacity: 0.3;
+    pointer-events: none;
+  }
+  .mm-key.ok { background: #16a34a; }
+  .mm-key.del { background: #dc2626; }
+
 
 
 </style>
@@ -508,12 +611,14 @@
   <a href="klasik.html">🕹 Klasik Oyunlar</a>
 </nav>
 
-  <div class="sub-tabs">
+    <div class="sub-tabs">
     <button class="sub-tab active" onclick="switchSubGame('wordle', this)">🟩 Kelime Avı</button>
     <button class="sub-tab" onclick="switchSubGame('anagram', this)">🔀 Anagram</button>
     <button class="sub-tab" onclick="switchSubGame('sudoku', this)">🔢 Sudoku</button>
     <button class="sub-tab" onclick="switchSubGame('hangman', this)">🪓 Adam Asmaca</button>
+    <button class="sub-tab" onclick="switchSubGame('mastermind', this)">🔐 Şifre Kır</button>
   </div>
+
 
 
 <!-- 1. KELİME AVI -->
@@ -612,6 +717,32 @@
 
     <div id="hm-kb"></div>
   </div>
+
+  <!-- 5. MASTERMIND (4 HANELİ ŞİFRE KIRMA) -->
+  <div id="panel-mastermind" class="game-panel">
+    <div class="panel-header">
+      <h3>🔐 Şifre Kırma</h3>
+      <div class="header-right">
+        <span id="mm-status" class="badge">Hak: 10 / 10</span>
+        <button type="button" class="btn" style="padding:5px 10px;font-size:0.8rem;background:#0284c7;" onclick="this.blur(); startNewMastermindGame();">🔄 Yeni Oyun</button>
+      </div>
+    </div>
+
+    <div style="font-size:0.8rem;color:#cbd5e1;text-align:center;margin-bottom:10px;">
+      Rakamları farklı 4 haneli şifreyi bul! <span style="color:#86efac;font-weight:700;">+ Doğru Yer</span> • <span style="color:#fde047;font-weight:700;">- Yanlış Yer</span>
+    </div>
+
+    <div id="mm-display" class="mm-display">
+      <div class="mm-slot"></div>
+      <div class="mm-slot"></div>
+      <div class="mm-slot"></div>
+      <div class="mm-slot"></div>
+    </div>
+
+    <div id="mm-history" class="mm-history"></div>
+    <div id="mm-pad" class="mm-pad"></div>
+  </div>
+
 
 
 <!-- Tebrik Modalı -->
@@ -1528,6 +1659,9 @@ document.addEventListener('keydown', (e) => {
     else if (e.key === 'ArrowRight') { sSel.c = (sSel.c + 1) % 9; renderSudoku(); }
   }
 else if (activeSubGame === 'hangman' && /^[a-zA-ZğüşıöçİĞÜŞÖÇ]$/.test(e.key)) { guessHangmanLetter(toTrUpper(e.key)); }
+else if (activeSubGame === 'mastermind') { if (e.key >= '0' && e.key <= '9') inputMastermindDigit(e.key); else if (e.key === 'Backspace') { mmCurrent.pop(); renderMastermind(); } else if (e.key === 'Enter') { e.preventDefault(); submitMastermindGuess(); } }
+
+
 
 });
 
@@ -1646,6 +1780,118 @@ function guessHangmanLetter(ch) {
 }
 
 startNewHangmanGame();
+
+// ==================== 5. MASTERMIND (ŞİFRE KIRMA) ====================
+let mmSecret = [];
+let mmCurrent = [];
+let mmAttempts = 0;
+const MM_MAX_ATTEMPTS = 10;
+let mmOver = false;
+
+function startNewMastermindGame() {
+  const digits = '0123456789'.split('');
+  // İlk rakam 0 olmasın
+  const firstPool = '123456789'.split('');
+  const first = firstPool.at(Math.floor(Math.random() * firstPool.length));
+  const rem = digits.filter(d => d !== first).sort(() => Math.random() - 0.5);
+
+  mmSecret = [first, rem.at(0), rem.at(1), rem.at(2)];
+  mmCurrent = [];
+  mmAttempts = 0;
+  mmOver = false;
+
+  document.getElementById('mm-status').textContent = `Hak: ${MM_MAX_ATTEMPTS} / ${MM_MAX_ATTEMPTS}`;
+  document.getElementById('mm-history').innerHTML = '';
+  renderMastermind();
+}
+
+function renderMastermind() {
+  const slots = document.querySelectorAll('#mm-display .mm-slot');
+  slots.forEach((slot, idx) => {
+    slot.textContent = mmCurrent.at(idx) !== undefined ? mmCurrent.at(idx) : '';
+  });
+
+  const pad = document.getElementById('mm-pad');
+  pad.innerHTML = '';
+  for (let d = 0; d <= 9; d++) {
+    const ch = String(d);
+    const btn = document.createElement('button');
+    btn.className = 'mm-key';
+    btn.textContent = ch;
+    btn.disabled = mmOver || mmCurrent.includes(ch) || mmCurrent.length >= 4 || (mmCurrent.length === 0 && ch === '0');
+    btn.onclick = () => inputMastermindDigit(ch);
+    pad.appendChild(btn);
+  }
+
+  const delBtn = document.createElement('button');
+  delBtn.className = 'mm-key del';
+  delBtn.textContent = '⌫';
+  delBtn.disabled = mmOver || mmCurrent.length === 0;
+  delBtn.onclick = () => { mmCurrent.pop(); renderMastermind(); };
+  pad.appendChild(delBtn);
+
+  const okBtn = document.createElement('button');
+  okBtn.className = 'mm-key ok';
+  okBtn.textContent = '✔';
+  okBtn.disabled = mmOver || mmCurrent.length !== 4;
+  okBtn.onclick = () => submitMastermindGuess();
+  pad.appendChild(okBtn);
+}
+
+function inputMastermindDigit(ch) {
+  if (mmOver || mmCurrent.length >= 4 || mmCurrent.includes(ch)) return;
+  if (mmCurrent.length === 0 && ch === '0') return;
+  mmCurrent.push(ch);
+  renderMastermind();
+}
+
+function submitMastermindGuess() {
+  if (mmOver || mmCurrent.length !== 4) return;
+  mmAttempts++;
+
+  let plus = 0;
+  let minus = 0;
+  mmCurrent.forEach((digit, idx) => {
+    if (digit === mmSecret.at(idx)) plus++;
+    else if (mmSecret.includes(digit)) minus++;
+  });
+
+  const hist = document.getElementById('mm-history');
+  const row = document.createElement('div');
+  row.className = 'mm-row';
+  row.innerHTML = `
+    <span style="color:#94a3b8;font-size:0.85rem;">#${mmAttempts}</span>
+    <span class="mm-guess-num">${mmCurrent.join('')}</span>
+    <div class="mm-badges">
+      <span class="mm-plus">+${plus}</span>
+      <span class="mm-minus">-${minus}</span>
+    </div>
+  `;
+  hist.prepend(row);
+
+  if (plus === 4) {
+    mmOver = true;
+    document.getElementById('mm-status').textContent = '🎉 Çözüldü!';
+    renderMastermind();
+    showWinModal('🎉 Şifre Kırıldı!', `Gizli şifreyi (${mmSecret.join('')}) ${mmAttempts}. denemede buldunuz!`);
+    return;
+  }
+
+  if (mmAttempts >= MM_MAX_ATTEMPTS) {
+    mmOver = true;
+    document.getElementById('mm-status').textContent = `Şifre: ${mmSecret.join('')}`;
+    renderMastermind();
+    showWinModal('🔒 Hak Doldu', `10 denemede şifre kırılamadı. Doğru şifre: ${mmSecret.join('')}`);
+    return;
+  }
+
+  document.getElementById('mm-status').textContent = `Hak: ${MM_MAX_ATTEMPTS - mmAttempts} / ${MM_MAX_ATTEMPTS}`;
+  mmCurrent = [];
+  renderMastermind();
+}
+
+startNewMastermindGame();
+
 
 
 // Oyun sonu tebrik kutusu açıldığında merkezi profile otomatik +150 Zeka Puanı ekler
