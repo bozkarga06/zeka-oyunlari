@@ -606,7 +606,7 @@
         <line id="hm-p6" x1="110" y1="104" x2="128" y2="130" stroke="#f87171" stroke-width="3.5" stroke-linecap="round" style="display:none"/>
       </svg>
 
-      <div id="hm-clue" class="hm-clue">💡 İpucu yükleniyor...</div>
+      
       <div id="hm-word" class="hm-word"></div>
     </div>
 
@@ -1557,16 +1557,14 @@ function startNewHangmanGame() {
 
   hmTarget = candidates[Math.floor(Math.random() * candidates.length)];
   usedHmWords.add(hmTarget);
-  hmClueText = (typeof KELIME_ANLAMLARI !== 'undefined' && KELIME_ANLAMLARI[hmTarget])
-    ? KELIME_ANLAMLARI[hmTarget]
-    : `${hmTarget.length} harfli Türkçe kelime`;
+ 
 
   hmGuessed = new Set();
   hmWrong = 0;
   hmOver = false;
 
   document.getElementById('hm-status').textContent = '❤️ Can: 6 / 6';
-  document.getElementById('hm-clue').textContent = '💡 İpucu: ' + hmClueText;
+  
   for (let i = 1; i <= 6; i++) {
     const part = document.getElementById('hm-p' + i);
     if (part) part.style.display = 'none';
