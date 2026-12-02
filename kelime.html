@@ -1616,8 +1616,6 @@ function initSudoku() {
   window.sudokuNotlar = Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => new Set()));
 
   // Zorluk seviyesine göre başlangıç ipucu sayısı
-  const diffEl = document.getElementById('sudoku-diff');
-  const diff = diffEl ? diffEl.value : 'medium';
   const clueCount = diff === 'easy' ? 42 : (diff === 'hard' ? 26 : 34);
 
   const allCells = Array.from({ length: 81 }, (_, i) => i).sort(() => Math.random() - 0.5);
