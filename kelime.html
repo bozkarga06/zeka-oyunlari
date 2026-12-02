@@ -674,7 +674,65 @@
     background: rgba(34, 197, 94, 0.22) !important;
     box-shadow: inset 0 0 8px rgba(34, 197, 94, 0.45);
   }
+  /* 7. Simon Says Stilleri */
+  .simon-board {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
+    max-width: 310px; margin: 14px auto; padding: 14px;
+    background: rgba(15, 23, 42, 0.85); border-radius: 50%;
+    border: 3px solid rgba(56, 189, 248, 0.3); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+  .simon-pad { aspect-ratio: 1; border: none; cursor: pointer; opacity: 0.62; transition: all 0.12s ease; }
+  .simon-pad:disabled { cursor: default; }
+  .simon-pad.lit { opacity: 1 !important; transform: scale(1.05); }
+  .simon-pad.green { background: #16a34a; border-radius: 100% 16px 16px 16px; }
+  .simon-pad.green.lit { background: #4ade80; box-shadow: 0 0 28px #4ade80; }
+  .simon-pad.red { background: #dc2626; border-radius: 16px 100% 16px 16px; }
+  .simon-pad.red.lit { background: #f87171; box-shadow: 0 0 28px #f87171; }
+  .simon-pad.yellow { background: #ca8a04; border-radius: 16px 16px 16px 100%; }
+  .simon-pad.yellow.lit { background: #facc15; box-shadow: 0 0 28px #facc15; }
+  .simon-pad.blue { background: #2563eb; border-radius: 16px 16px 100% 16px; }
+  .simon-pad.blue.lit { background: #60a5fa; box-shadow: 0 0 28px #60a5fa; }
+  .simon-msg { text-align: center; font-weight: 700; font-size: 0.95rem; color: #e2e8f0; min-height: 24px; }
 
+  /* 8. Refleks Yarışı Stilleri */
+  .rfx-card {
+    background: rgba(15, 23, 42, 0.85); border: 2px solid rgba(56, 189, 248, 0.35);
+    border-radius: 16px; padding: 22px 14px; text-align: center; margin-bottom: 14px;
+  }
+  .rfx-prompt { font-size: 0.82rem; color: #94a3b8; margin-bottom: 6px; font-weight: 700; }
+  .rfx-question { font-size: 2.35rem; font-weight: 900; letter-spacing: 2px; min-height: 54px; display: flex; align-items: center; justify-content: center; }
+  .rfx-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; max-width: 420px; margin: 0 auto; }
+  .rfx-opt {
+    padding: 16px 10px; border: 2px solid rgba(255, 255, 255, 0.14); border-radius: 14px;
+    background: #1e293b; color: #fff; font-size: 1.25rem; font-weight: 800; cursor: pointer;
+  }
+  .rfx-opt:disabled { opacity: 0.45; cursor: default; }
+
+  /* 9. Lights Out Stilleri */
+  .lo-info, .pz-info { text-align: center; font-size: 0.82rem; color: #cbd5e1; margin-bottom: 12px; }
+  .lo-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+    max-width: 340px; margin: 0 auto; padding: 12px;
+    background: rgba(15, 23, 42, 0.85); border: 2px solid rgba(56, 189, 248, 0.3); border-radius: 16px;
+  }
+  .lo-cell { aspect-ratio: 1; border: 2px solid rgba(255, 255, 255, 0.12); border-radius: 12px; background: #1e293b; cursor: pointer; }
+  .lo-cell.on { background: radial-gradient(circle, #fef08a 0%, #f59e0b 85%); border-color: #fde047; box-shadow: 0 0 18px rgba(250, 204, 21, 0.75); }
+
+  /* 10. Sayı Taşları (15-Puzzle) Stilleri */
+  .pz-grid {
+    display: grid; gap: 8px; max-width: 340px; margin: 0 auto; padding: 12px;
+    background: rgba(15, 23, 42, 0.85); border: 2px solid rgba(56, 189, 248, 0.3); border-radius: 16px;
+  }
+  .pz-tile {
+    aspect-ratio: 1; border: 2px solid rgba(147, 197, 253, 0.35); border-radius: 12px;
+    background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; font-size: 1.45rem;
+    font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .pz-tile.correct { background: linear-gradient(135deg, #15803d, #16a34a); border-color: #4ade80; }
+  .pz-tile.empty { background: rgba(15, 23, 42, 0.45); border: 2px dashed rgba(255, 255, 255, 0.1); cursor: default; }
+
+
+  
 </style>
 </head>
 <body>
@@ -2180,6 +2238,282 @@ function clickHanoiPeg(pegIdx) {
 }
 
 startNewHanoiGame();
+// ==================== 7. SIMON SAYS ====================
+let simonSeq = [], simonUserStep = 0, simonLocked = true, simonSoundOn = true, simonAudioCtx = null;
+let simonBest = parseInt(localStorage.getItem('zeka_simon_best') || '0', 10);
+
+function initSimonUI() {
+  const bestEl = document.getElementById('simon-best');
+  if (bestEl) bestEl.textContent = 'Rekor: ' + simonBest;
+}
+function toggleSimonSound() {
+  simonSoundOn = !simonSoundOn;
+  const btn = document.getElementById('simon-sound-btn');
+  if (btn) btn.textContent = simonSoundOn ? '🔊' : '🔇';
+}
+function playSimonTone(idx, durationMs) {
+  if (!simonSoundOn) return;
+  try {
+    if (!simonAudioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      simonAudioCtx = new Ctx();
+    }
+    if (simonAudioCtx.state === 'suspended') simonAudioCtx.resume();
+    const now = simonAudioCtx.currentTime;
+    const dur = durationMs / 1000;
+    const notes = [523.25, 659.25, 783.99, 1046.50];
+    const baseFreq = notes.at(idx) || 523.25;
+    [1, 2].forEach((harmonic, hIdx) => {
+      const osc = simonAudioCtx.createOscillator();
+      const gain = simonAudioCtx.createGain();
+      osc.type = hIdx === 0 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(baseFreq * harmonic, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(hIdx === 0 ? 0.22 : 0.07, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur + 0.12);
+      osc.connect(gain); gain.connect(simonAudioCtx.destination);
+      osc.start(now); osc.stop(now + dur + 0.14);
+    });
+  } catch (e) {}
+}
+function playSimonErrorSound() {
+  if (!simonSoundOn || !simonAudioCtx) return;
+  try {
+    const now = simonAudioCtx.currentTime;
+    const osc = simonAudioCtx.createOscillator();
+    const gain = simonAudioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(160, now);
+    osc.frequency.linearRampToValueAtTime(75, now + 0.45);
+    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+    osc.connect(gain); gain.connect(simonAudioCtx.destination);
+    osc.start(now); osc.stop(now + 0.5);
+  } catch (e) {}
+}
+function flashSimonPad(idx, ms) {
+  const pad = document.querySelector(`.simon-pad[data-color="${idx}"]`);
+  if (!pad) return;
+  pad.classList.add('lit');
+  playSimonTone(idx, ms);
+  setTimeout(() => pad.classList.remove('lit'), ms);
+}
+function setSimonPadsDisabled(disabled) {
+  document.querySelectorAll('.simon-pad').forEach(p => p.disabled = disabled);
+}
+function startNewSimonGame() {
+  simonSeq = []; simonUserStep = 0; simonLocked = true;
+  setSimonPadsDisabled(true);
+  document.getElementById('simon-level').textContent = 'Seviye: 0';
+  nextSimonRound();
+}
+function nextSimonRound() {
+  simonLocked = true; setSimonPadsDisabled(true); simonUserStep = 0;
+  simonSeq.push(Math.floor(Math.random() * 4));
+  const level = simonSeq.length;
+  document.getElementById('simon-level').textContent = 'Seviye: ' + level;
+  document.getElementById('simon-msg').textContent = '👀 Diziyi dikkatle izle...';
+  const stepDelay = Math.max(360, 680 - level * 22);
+  const flashMs = Math.max(220, 420 - level * 15);
+  simonSeq.forEach((colorIdx, i) => {
+    setTimeout(() => flashSimonPad(colorIdx, flashMs), 500 + i * stepDelay);
+  });
+  setTimeout(() => {
+    simonLocked = false; setSimonPadsDisabled(false);
+    document.getElementById('simon-msg').textContent = '👆 Sıra sende! Diziyi tekrarla.';
+  }, 500 + simonSeq.length * stepDelay + 120);
+}
+function pressSimonPad(idx) {
+  if (simonLocked) return;
+  flashSimonPad(idx, 240);
+  if (idx !== simonSeq.at(simonUserStep)) {
+    playSimonErrorSound();
+    simonLocked = true; setSimonPadsDisabled(true);
+    const reached = Math.max(0, simonSeq.length - 1);
+    document.getElementById('simon-msg').textContent = `❌ Yanlış renk! Skorun: ${reached}`;
+    if (reached >= 3 && window.ZekaSistemi) window.ZekaSistemi.puanEkle(reached * 15);
+    showWinModal('🎵 Oyun Bitti!', `Hafıza dizisini ${reached}. seviyeye kadar doğru tekrarladınız!`);
+    return;
+  }
+  simonUserStep++;
+  if (simonUserStep === simonSeq.length) {
+    simonLocked = true; setSimonPadsDisabled(true);
+    const completedLevel = simonSeq.length;
+    if (completedLevel > simonBest) {
+      simonBest = completedLevel;
+      localStorage.setItem('zeka_simon_best', String(simonBest));
+      document.getElementById('simon-best').textContent = 'Rekor: ' + simonBest;
+    }
+    document.getElementById('simon-msg').textContent = '✅ Harika! Yeni adım ekleniyor...';
+    setTimeout(nextSimonRound, 800);
+  }
+}
+initSimonUI();
+// ==================== 8. REFLEKS & BEYİN YARIŞI ====================
+let rfxTimer = null, rfxSeconds = 60, rfxScore = 0, rfxCombo = 0, rfxRunning = false, rfxCorrectAnswer = '';
+let rfxBest = parseInt(localStorage.getItem('zeka_reflex_best') || '0', 10);
+const RFX_COLORS = [
+  { name: 'KIRMIZI', hex: '#ef4444' }, { name: 'MAVİ', hex: '#3b82f6' },
+  { name: 'YEŞİL', hex: '#22c55e' }, { name: 'SARI', hex: '#eab308' }
+];
+function startNewReflexGame() {
+  clearInterval(rfxTimer);
+  rfxSeconds = 60; rfxScore = 0; rfxCombo = 0; rfxRunning = true;
+  document.getElementById('rfx-time').textContent = '⏱ 60s';
+  document.getElementById('rfx-score').textContent = 'Skor: 0';
+  document.getElementById('rfx-combo').textContent = `Rekor: ${rfxBest}`;
+  nextReflexQuestion();
+  rfxTimer = setInterval(() => {
+    rfxSeconds--;
+    document.getElementById('rfx-time').textContent = `⏱ ${Math.max(0, rfxSeconds)}s`;
+    if (rfxSeconds <= 0) endReflexGame();
+  }, 1000);
+}
+function nextReflexQuestion() {
+  if (!rfxRunning) return;
+  const mode = document.getElementById('rfx-mode').value;
+  const isStroop = mode === 'stroop' || (mode === 'mix' && Math.random() < 0.5);
+  const promptEl = document.getElementById('rfx-prompt');
+  const qEl = document.getElementById('rfx-question');
+  const optsEl = document.getElementById('rfx-options');
+  optsEl.innerHTML = '';
+  if (isStroop) {
+    promptEl.textContent = '🎨 KELİMENİN YAZI RENGİNİ SEÇ!';
+    const wordObj = RFX_COLORS.at(Math.floor(Math.random() * RFX_COLORS.length));
+    let inkObj = RFX_COLORS.at(Math.floor(Math.random() * RFX_COLORS.length));
+    if (inkObj.name === wordObj.name && Math.random() < 0.75) inkObj = RFX_COLORS.find(c => c.name !== wordObj.name);
+    qEl.textContent = wordObj.name; qEl.style.color = inkObj.hex; rfxCorrectAnswer = inkObj.name;
+    RFX_COLORS.slice().sort(() => Math.random() - 0.5).forEach(c => {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'rfx-opt';
+      btn.textContent = c.name; btn.onclick = () => answerReflex(c.name); optsEl.appendChild(btn);
+    });
+  } else {
+    promptEl.textContent = '🧮 İŞLEMİN SONUCUNU SEÇ!';
+    qEl.style.color = '#f8fafc';
+    const op = ['+', '-', '×'].at(Math.floor(Math.random() * 3));
+    let a, b, ans;
+    if (op === '+') { a = Math.floor(Math.random() * 25) + 6; b = Math.floor(Math.random() * 25) + 4; ans = a + b; }
+    else if (op === '-') { a = Math.floor(Math.random() * 30) + 15; b = Math.floor(Math.random() * 14) + 2; ans = a - b; }
+    else { a = Math.floor(Math.random() * 9) + 3; b = Math.floor(Math.random() * 9) + 3; ans = a * b; }
+    qEl.textContent = `${a} ${op} ${b} = ?`; rfxCorrectAnswer = String(ans);
+    const choices = new Set([ans]);
+    while (choices.size < 4) { const fake = ans + ((Math.floor(Math.random() * 9) - 4) || 5); if (fake > 0) choices.add(fake); }
+    Array.from(choices).sort(() => Math.random() - 0.5).forEach(val => {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'rfx-opt';
+      btn.textContent = String(val); btn.onclick = () => answerReflex(String(val)); optsEl.appendChild(btn);
+    });
+  }
+}
+function answerReflex(chosen) {
+  if (!rfxRunning) return;
+  if (chosen === rfxCorrectAnswer) {
+    rfxCombo++; rfxScore += rfxCombo >= 5 ? 20 : 10;
+    if (rfxCombo % 5 === 0) { rfxSeconds += 3; document.getElementById('rfx-combo').textContent = `🔥 ${rfxCombo}x Kombo! (+3 Sn)`; }
+    else document.getElementById('rfx-combo').textContent = rfxCombo >= 2 ? `🔥 ${rfxCombo}x Kombo!` : `Rekor: ${rfxBest}`;
+  } else {
+    rfxCombo = 0; rfxSeconds = Math.max(0, rfxSeconds - 2);
+    document.getElementById('rfx-combo').textContent = '❌ Yanlış! (-2 Saniye)';
+  }
+  document.getElementById('rfx-score').textContent = `Skor: ${rfxScore}`;
+  document.getElementById('rfx-time').textContent = `⏱ ${Math.max(0, rfxSeconds)}s`;
+  if (rfxSeconds <= 0) endReflexGame(); else nextReflexQuestion();
+}
+function endReflexGame() {
+  clearInterval(rfxTimer); rfxRunning = false;
+  document.querySelectorAll('#rfx-options .rfx-opt').forEach(b => b.disabled = true);
+  document.getElementById('rfx-question').textContent = 'SÜRE DOLDU!'; document.getElementById('rfx-question').style.color = '#f87171';
+  if (rfxScore > rfxBest) { rfxBest = rfxScore; localStorage.setItem('zeka_reflex_best', String(rfxBest)); }
+  if (rfxScore > 0 && window.ZekaSistemi) window.ZekaSistemi.puanEkle(rfxScore);
+  showWinModal('⚡ Refleks Yarışı Bitti!', `60 saniyede ${rfxScore} puan topladınız! (Rekor: ${rfxBest})`);
+}
+// ==================== 9. LIGHTS OUT (IŞIKLARI SÖNDÜR) ====================
+let loBoard = [], loMoves = 0, loOver = false;
+function toggleLightsOutCell(r, c) {
+  [[0,0],[-1,0],[1,0],[0,-1],[0,1]].forEach(([dr, dc]) => {
+    const nr = r + dr, nc = c + dc;
+    if (nr >= 0 && nr < 5 && nc >= 0 && nc < 5) loBoard.at(nr)[nc] = !loBoard.at(nr).at(nc);
+  });
+}
+function startNewLightsOutGame() {
+  loBoard = Array.from({ length: 5 }, () => Array(5).fill(false));
+  loMoves = 0; loOver = false;
+  document.getElementById('lo-moves').textContent = 'Hamle: 0';
+  const steps = parseInt(document.getElementById('lo-diff')?.value || '7', 10);
+  const used = new Set();
+  while (used.size < steps) {
+    const idx = Math.floor(Math.random() * 25);
+    if (!used.has(idx)) { used.add(idx); toggleLightsOutCell(Math.floor(idx / 5), idx % 5); }
+  }
+  if (loBoard.every(row => row.every(v => !v))) toggleLightsOutCell(2, 2);
+  renderLightsOut();
+}
+function renderLightsOut() {
+  const grid = document.getElementById('lo-grid'); grid.innerHTML = '';
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 5; c++) {
+      const btn = document.createElement('button'); btn.type = 'button';
+      btn.className = 'lo-cell' + (loBoard.at(r).at(c) ? ' on' : '');
+      btn.onclick = () => clickLightsOut(r, c); grid.appendChild(btn);
+    }
+  }
+}
+function clickLightsOut(r, c) {
+  if (loOver) return;
+  toggleLightsOutCell(r, c); loMoves++;
+  document.getElementById('lo-moves').textContent = `Hamle: ${loMoves}`;
+  renderLightsOut();
+  if (loBoard.every(row => row.every(v => !v))) {
+    loOver = true; showWinModal('🔦 Tebrikler!', `Tüm ışıkları ${loMoves} hamlede söndürdünüz!`);
+  }
+}
+startNewLightsOutGame();
+// ==================== 10. KAYDIRMALI SAYI TAŞLARI ====================
+let pzSize = 4, pzTiles = [], pzMoves = 0, pzOver = false;
+function getPuzzleNeighbors(emptyIdx, size) {
+  const r = Math.floor(emptyIdx / size), c = emptyIdx % size, list = [];
+  if (r > 0) list.push(emptyIdx - size); if (r < size - 1) list.push(emptyIdx + size);
+  if (c > 0) list.push(emptyIdx - 1); if (c < size - 1) list.push(emptyIdx + 1);
+  return list;
+}
+function startNewPuzzleGame() {
+  pzSize = parseInt(document.getElementById('pz-size')?.value || '4', 10);
+  const total = pzSize * pzSize;
+  pzTiles = Array.from({ length: total - 1 }, (_, i) => i + 1); pzTiles.push(0);
+  let emptyIdx = total - 1, prevIdx = -1;
+  for (let s = 0; s < (pzSize === 3 ? 60 : 140); s++) {
+    const neighbors = getPuzzleNeighbors(emptyIdx, pzSize).filter(n => n !== prevIdx);
+    const pick = neighbors.at(Math.floor(Math.random() * neighbors.length));
+    pzTiles[emptyIdx] = pzTiles.at(pick); pzTiles[pick] = 0; prevIdx = emptyIdx; emptyIdx = pick;
+  }
+  pzMoves = 0; pzOver = false;
+  document.getElementById('pz-moves').textContent = 'Hamle: 0';
+  renderPuzzle();
+}
+function renderPuzzle() {
+  const grid = document.getElementById('pz-grid');
+  grid.style.gridTemplateColumns = `repeat(${pzSize}, 1fr)`; grid.innerHTML = '';
+  pzTiles.forEach((val, idx) => {
+    const btn = document.createElement('button'); btn.type = 'button';
+    if (val === 0) { btn.className = 'pz-tile empty'; btn.disabled = true; }
+    else {
+      btn.className = 'pz-tile' + (val === idx + 1 ? ' correct' : '');
+      btn.textContent = String(val); btn.onclick = () => movePuzzleTile(idx);
+    }
+    grid.appendChild(btn);
+  });
+}
+function movePuzzleTile(idx) {
+  if (pzOver) return;
+  const emptyIdx = pzTiles.indexOf(0);
+  if (!getPuzzleNeighbors(emptyIdx, pzSize).includes(idx)) return;
+  pzTiles[emptyIdx] = pzTiles.at(idx); pzTiles[idx] = 0; pzMoves++;
+  document.getElementById('pz-moves').textContent = `Hamle: ${pzMoves}`;
+  renderPuzzle();
+  if (pzTiles.slice(0, -1).every((v, i) => v === i + 1)) {
+    pzOver = true; showWinModal('🧩 Tebrikler!', `${pzSize}×${pzSize} sayı taşlarını ${pzMoves} hamlede sıraya dizdiniz!`);
+  }
+}
+startNewPuzzleGame();
 
 
 
