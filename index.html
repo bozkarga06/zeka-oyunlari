@@ -331,6 +331,20 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
   }
 
+@keyframes matchPulse {
+  0% { transform: rotateY(180deg) scale(1); }
+  50% { transform: rotateY(180deg) scale(1.12); box-shadow: 0 0 22px #4ade80; }
+  100% { transform: rotateY(180deg) scale(1); }
+}
+.card.matched .card-front {
+  border: 2px solid #4ade80 !important;
+  box-shadow: 0 0 16px rgba(74, 222, 128, 0.65) !important;
+}
+.card.matched {
+  animation: matchPulse 0.45s ease;
+}
+
+	  
   </style>
 </head>
 <body>
@@ -910,12 +924,28 @@ cardEl.innerHTML = `
     }
 
     // Kombo Güncelleyici (Eşleşme olduğunda çağrılır)
-    function registerMemoryMatch() {
-      comboStreak++;
-      if (comboStreak > maxCombo) maxCombo = comboStreak;
-      if (comboStreak >= 2 && turnInfo) {
-        turnInfo.textContent = `🔥 ${comboStreak}x Süper Kombo! (+${comboStreak * 15} Bonus)`;
-      }
+   function registerMemoryMatch() {
+  comboStreak++;
+  if (comboStreak > maxCombo) maxCombo = comboStreak;
+  if (comboStreak >= 2 && turnInfo) {
+    turnInfo.textContent = `🔥 ${comboStreak}x Süper Kombo! (+${comboStreak * 15} Bonus)`;
+  }
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!window._memAudio) window._memAudio = new Ctx();
+    if (window._memAudio.state === 'suspended') window._memAudio.resume();
+    const osc = window._memAudio.createOscillator();
+    const gain = window._memAudio.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(520 + comboStreak * 80, window._memAudio.currentTime);
+    gain.gain.setValueAtTime(0.15, window._memAudio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, window._memAudio.currentTime + 0.25);
+    osc.connect(gain);
+    gain.connect(window._memAudio.destination);
+    osc.start();
+    osc.stop(window._memAudio.currentTime + 0.26);
+  } catch (e) {}
+}
     }
 
     function resetMemoryCombo() {
