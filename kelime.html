@@ -618,6 +618,72 @@
     transform: translateY(-10px);
     box-shadow: 0 0 14px rgba(56, 189, 248, 0.85);
   }
+  /* Simon Says (Renk & Ses Hafıza) Stilleri */
+  .simon-board {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    max-width: 310px;
+    margin: 14px auto;
+    padding: 14px;
+    background: rgba(15, 23, 42, 0.85);
+    border-radius: 50%;
+    border: 3px solid rgba(56, 189, 248, 0.3);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+  .simon-pad {
+    aspect-ratio: 1;
+    border: none;
+    cursor: pointer;
+    opacity: 0.62;
+    transition: opacity 0.12s ease, transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .simon-pad:disabled {
+    cursor: default;
+  }
+  .simon-pad.lit {
+    opacity: 1 !important;
+    transform: scale(1.05);
+  }
+  .simon-pad.green {
+    background: #16a34a;
+    border-radius: 100% 16px 16px 16px;
+  }
+  .simon-pad.green.lit {
+    background: #4ade80;
+    box-shadow: 0 0 28px #4ade80;
+  }
+  .simon-pad.red {
+    background: #dc2626;
+    border-radius: 16px 100% 16px 16px;
+  }
+  .simon-pad.red.lit {
+    background: #f87171;
+    box-shadow: 0 0 28px #f87171;
+  }
+  .simon-pad.yellow {
+    background: #ca8a04;
+    border-radius: 16px 16px 16px 100%;
+  }
+  .simon-pad.yellow.lit {
+    background: #facc15;
+    box-shadow: 0 0 28px #facc15;
+  }
+  .simon-pad.blue {
+    background: #2563eb;
+    border-radius: 16px 16px 100% 16px;
+  }
+  .simon-pad.blue.lit {
+    background: #60a5fa;
+    box-shadow: 0 0 28px #60a5fa;
+  }
+  .simon-msg {
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #e2e8f0;
+    min-height: 24px;
+  }
 
 
 
@@ -685,14 +751,16 @@
   <a href="klasik.html">🕹 Klasik Oyunlar</a>
 </nav>
 
-      <div class="sub-tabs">
+        <div class="sub-tabs">
     <button class="sub-tab active" onclick="switchSubGame('wordle', this)">🟩 Kelime Avı</button>
     <button class="sub-tab" onclick="switchSubGame('anagram', this)">🔀 Anagram</button>
     <button class="sub-tab" onclick="switchSubGame('sudoku', this)">🔢 Sudoku</button>
     <button class="sub-tab" onclick="switchSubGame('hangman', this)">🪓 Adam Asmaca</button>
     <button class="sub-tab" onclick="switchSubGame('mastermind', this)">🔐 Şifre Kır</button>
     <button class="sub-tab" onclick="switchSubGame('hanoi', this)">🗼 Hanoi</button>
+    <button class="sub-tab" onclick="switchSubGame('simon', this)">🎵 Simon Says</button>
   </div>
+
 
 
 
@@ -851,6 +919,27 @@
         <div class="hanoi-rod"></div>
         <div class="hanoi-base"></div>
       </div>
+    </div>
+  </div>
+  <!-- 7. SIMON SAYS -->
+  <div id="panel-simon" class="game-panel">
+    <div class="panel-header">
+      <h3>🎵 Simon Says</h3>
+      <div class="header-right">
+        <span id="simon-level" class="badge">Seviye: 0</span>
+        <span id="simon-best" class="badge ok">Rekor: 0</span>
+        <button type="button" id="simon-sound-btn" class="btn" style="padding:5px 9px;font-size:0.8rem;" onclick="this.blur(); toggleSimonSound();">🔊</button>
+        <button type="button" class="btn" style="padding:5px 10px;font-size:0.8rem;background:#0284c7;" onclick="this.blur(); startNewSimonGame();">▶ Başlat</button>
+      </div>
+    </div>
+
+    <div id="simon-msg" class="simon-msg">Başlamak için <strong>▶ Başlat</strong> butonuna dokun!</div>
+
+    <div class="simon-board">
+      <button type="button" class="simon-pad green" data-color="0" onclick="pressSimonPad(0)" disabled></button>
+      <button type="button" class="simon-pad red" data-color="1" onclick="pressSimonPad(1)" disabled></button>
+      <button type="button" class="simon-pad yellow" data-color="2" onclick="pressSimonPad(2)" disabled></button>
+      <button type="button" class="simon-pad blue" data-color="3" onclick="pressSimonPad(3)" disabled></button>
     </div>
   </div>
 
@@ -2097,6 +2186,127 @@ function clickHanoiPeg(pegIdx) {
 }
 
 startNewHanoiGame();
+// ==================== 7. SIMON SAYS ====================
+let simonSeq = [];
+let simonUserStep = 0;
+let simonLocked = true;
+let simonSoundOn = true;
+let simonAudioCtx = null;
+let simonBest = parseInt(localStorage.getItem('zeka_simon_best') || '0', 10);
+
+const SIMON_FREQS = [329.63, 261.63, 220.00, 164.81]; // E4, C4, A3, E3 notaları
+
+function initSimonUI() {
+  const bestEl = document.getElementById('simon-best');
+  if (bestEl) bestEl.textContent = 'Rekor: ' + simonBest;
+}
+
+function toggleSimonSound() {
+  simonSoundOn = !simonSoundOn;
+  const btn = document.getElementById('simon-sound-btn');
+  if (btn) btn.textContent = simonSoundOn ? '🔊' : '🔇';
+}
+
+function playSimonTone(idx, durationMs) {
+  if (!simonSoundOn) return;
+  try {
+    if (!simonAudioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      simonAudioCtx = new Ctx();
+    }
+    if (simonAudioCtx.state === 'suspended') simonAudioCtx.resume();
+    const osc = simonAudioCtx.createOscillator();
+    const gain = simonAudioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = SIMON_FREQS.at(idx) || 261.63;
+    gain.gain.setValueAtTime(0.18, simonAudioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, simonAudioCtx.currentTime + durationMs / 1000);
+    osc.connect(gain);
+    gain.connect(simonAudioCtx.destination);
+    osc.start();
+    osc.stop(simonAudioCtx.currentTime + durationMs / 1000);
+  } catch (e) {}
+}
+
+function flashSimonPad(idx, ms) {
+  const pad = document.querySelector(`.simon-pad[data-color="${idx}"]`);
+  if (!pad) return;
+  pad.classList.add('lit');
+  playSimonTone(idx, ms);
+  setTimeout(() => pad.classList.remove('lit'), ms);
+}
+
+function setSimonPadsDisabled(disabled) {
+  document.querySelectorAll('.simon-pad').forEach(p => p.disabled = disabled);
+}
+
+function startNewSimonGame() {
+  simonSeq = [];
+  simonUserStep = 0;
+  simonLocked = true;
+  setSimonPadsDisabled(true);
+  document.getElementById('simon-level').textContent = 'Seviye: 0';
+  nextSimonRound();
+}
+
+function nextSimonRound() {
+  simonLocked = true;
+  setSimonPadsDisabled(true);
+  simonUserStep = 0;
+  simonSeq.push(Math.floor(Math.random() * 4));
+
+  const level = simonSeq.length;
+  document.getElementById('simon-level').textContent = 'Seviye: ' + level;
+  document.getElementById('simon-msg').textContent = '👀 Diziyi dikkatle izle...';
+
+  const stepDelay = Math.max(360, 680 - level * 22);
+  const flashMs = Math.max(220, 420 - level * 15);
+
+  simonSeq.forEach((colorIdx, i) => {
+    setTimeout(() => {
+      flashSimonPad(colorIdx, flashMs);
+    }, 500 + i * stepDelay);
+  });
+
+  setTimeout(() => {
+    simonLocked = false;
+    setSimonPadsDisabled(false);
+    document.getElementById('simon-msg').textContent = '👆 Sıra sende! Diziyi tekrarla.';
+  }, 500 + simonSeq.length * stepDelay + 120);
+}
+
+function pressSimonPad(idx) {
+  if (simonLocked) return;
+  flashSimonPad(idx, 240);
+
+  if (idx !== simonSeq.at(simonUserStep)) {
+    simonLocked = true;
+    setSimonPadsDisabled(true);
+    const reached = Math.max(0, simonSeq.length - 1);
+    document.getElementById('simon-msg').textContent = `❌ Yanlış renk! Skorun: ${reached}`;
+    if (reached >= 3 && window.ZekaSistemi && typeof window.ZekaSistemi.puanEkle === 'function') {
+      window.ZekaSistemi.puanEkle(reached * 15);
+    }
+    showWinModal('🎵 Oyun Bitti!', `Hafıza dizisini ${reached}. seviyeye kadar doğru tekrarladınız!`);
+    return;
+  }
+
+  simonUserStep++;
+  if (simonUserStep === simonSeq.length) {
+    simonLocked = true;
+    setSimonPadsDisabled(true);
+    const completedLevel = simonSeq.length;
+    if (completedLevel > simonBest) {
+      simonBest = completedLevel;
+      localStorage.setItem('zeka_simon_best', String(simonBest));
+      document.getElementById('simon-best').textContent = 'Rekor: ' + simonBest;
+    }
+    document.getElementById('simon-msg').textContent = '✅ Harika! Yeni adım ekleniyor...';
+    setTimeout(nextSimonRound, 800);
+  }
+}
+
+initSimonUI();
 
 
 
