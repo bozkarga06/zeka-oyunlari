@@ -733,6 +733,40 @@
     opacity: 0.45;
     cursor: default;
   }
+  /* Lights Out (Işıkları Söndür) Stilleri */
+  .lo-info {
+    text-align: center;
+    font-size: 0.82rem;
+    color: #cbd5e1;
+    margin-bottom: 12px;
+  }
+  .lo-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    max-width: 340px;
+    margin: 0 auto;
+    padding: 12px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 2px solid rgba(56, 189, 248, 0.3);
+    border-radius: 16px;
+  }
+  .lo-cell {
+    aspect-ratio: 1;
+    border: 2px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    background: #1e293b;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.18s ease, box-shadow 0.18s ease;
+  }
+  .lo-cell:active {
+    transform: scale(0.93);
+  }
+  .lo-cell.on {
+    background: radial-gradient(circle, #fef08a 0%, #f59e0b 85%);
+    border-color: #fde047;
+    box-shadow: 0 0 18px rgba(250, 204, 21, 0.75);
+  }
 
 
 
@@ -809,7 +843,9 @@
     <button class="sub-tab" onclick="switchSubGame('hanoi', this)">🗼 Hanoi</button>
     <button class="sub-tab" onclick="switchSubGame('simon', this)">🎵 Simon Says</button>
     <button class="sub-tab" onclick="switchSubGame('reflex', this)">⚡ Refleks</button>
+    <button class="sub-tab" onclick="switchSubGame('lightsout', this)">🔦 Işıklar</button>
   </div>
+
 
 
 
@@ -1021,6 +1057,27 @@
       <button type="button" class="rfx-opt" disabled>-</button>
       <button type="button" class="rfx-opt" disabled>-</button>
     </div>
+  </div>
+  <!-- 9. LIGHTS OUT (IŞIKLARI SÖNDÜR) -->
+  <div id="panel-lightsout" class="game-panel">
+    <div class="panel-header">
+      <h3>🔦 Işıkları Söndür</h3>
+      <div class="header-right">
+        <select id="lo-diff" onchange="this.blur(); startNewLightsOutGame();" style="padding:5px 8px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,0.2);font-weight:700;font-size:12px;cursor:pointer;">
+          <option value="4">Basit</option>
+          <option value="7" selected>Orta</option>
+          <option value="11">Zor</option>
+        </select>
+        <span id="lo-moves" class="badge">Hamle: 0</span>
+        <button type="button" class="btn" style="padding:5px 10px;font-size:0.8rem;background:#0284c7;" onclick="this.blur(); startNewLightsOutGame();">🔄 Yeni Oyun</button>
+      </div>
+    </div>
+
+    <div class="lo-info">
+      Bir kareye dokununca <strong>kendisi ve 4 komşusunun</strong> ışığı değişir. Tüm ışıkları söndür!
+    </div>
+
+    <div id="lo-grid" class="lo-grid"></div>
   </div>
 
 
@@ -2577,6 +2634,79 @@ function endReflexGame() {
   }
   showWinModal('⚡ Refleks Yarışı Bitti!', `60 saniyede ${rfxScore} puan topladınız! (Rekor: ${rfxBest})`);
 }
+// ==================== 9. LIGHTS OUT (IŞIKLARI SÖNDÜR) ====================
+let loBoard = [];
+let loMoves = 0;
+let loOver = false;
+
+function toggleLightsOutCell(r, c) {
+  const dirs = [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]];
+  dirs.forEach(([dr, dc]) => {
+    const nr = r + dr;
+    const nc = c + dc;
+    if (nr >= 0 && nr < 5 && nc >= 0 && nc < 5) {
+      loBoard.at(nr)[nc] = !loBoard.at(nr).at(nc);
+    }
+  });
+}
+
+function startNewLightsOutGame() {
+  loBoard = Array.from({ length: 5 }, () => Array(5).fill(false));
+  loMoves = 0;
+  loOver = false;
+  document.getElementById('lo-moves').textContent = 'Hamle: 0';
+
+  const diffEl = document.getElementById('lo-diff');
+  const steps = diffEl ? parseInt(diffEl.value, 10) : 7;
+
+  // Çözülebilirlik garantisi için benzersiz rastgele karelere ters hamle uygula
+  const used = new Set();
+  while (used.size < steps) {
+    const idx = Math.floor(Math.random() * 25);
+    if (!used.has(idx)) {
+      used.add(idx);
+      toggleLightsOutCell(Math.floor(idx / 5), idx % 5);
+    }
+  }
+
+  // Eğer tüm ışıklar tesadüfen sönük kaldıysa merkez kareyi tetikle
+  if (loBoard.every(row => row.every(v => !v))) {
+    toggleLightsOutCell(2, 2);
+  }
+
+  renderLightsOut();
+}
+
+function renderLightsOut() {
+  const grid = document.getElementById('lo-grid');
+  grid.innerHTML = '';
+
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 5; c++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'lo-cell' + (loBoard.at(r).at(c) ? ' on' : '');
+      btn.onclick = () => clickLightsOut(r, c);
+      grid.appendChild(btn);
+    }
+  }
+}
+
+function clickLightsOut(r, c) {
+  if (loOver) return;
+  toggleLightsOutCell(r, c);
+  loMoves++;
+  document.getElementById('lo-moves').textContent = `Hamle: ${loMoves}`;
+  renderLightsOut();
+
+  const allOff = loBoard.every(row => row.every(v => !v));
+  if (allOff) {
+    loOver = true;
+    showWinModal('🔦 Tebrikler!', `Tüm ışıkları ${loMoves} hamlede söndürdünüz!`);
+  }
+}
+
+startNewLightsOutGame();
 
 
 
