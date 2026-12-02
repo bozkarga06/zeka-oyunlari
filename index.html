@@ -394,7 +394,9 @@
       <input type="text" id="p1Name" class="player-input" value="Oyuncu 1" maxlength="12" style="width: 90px;" title="1. Oyuncu Adı" />
       <input type="text" id="p2Name" class="player-input" value="Oyuncu 2" maxlength="12" style="width: 90px; display:none;" title="2. Oyuncu Adı" />
 
-      <button class="ctrl-btn primary" id="restartBtn">🔄 Başlat</button>
+      <button class="ctrl-btn primary" id="restartBtn">🔄 Başlat</button> <button id="peekHintBtn" type="button" class="btn">💡 İpucu (2)</button>
+<span id="bestRecordDisplay" class="badge" style="padding:6px 10px;border-radius:10px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);font-size:0.82rem;font-weight:700;">🏅 Rekor: -</span>
+
     </div>
   </header>
 
@@ -493,7 +495,12 @@ function getEmojiSvgHtml(emoji) {
     let currentPlayer = 1;
     let scores = { 1: 0, 2: 0 };
     let botMemory = {};
+    let comboStreak = 0;
+    let maxCombo = 0;
+    let peekCredits = 2;
 
+
+	  
     // DOM Elemanları
     const gameBoard = document.getElementById('gameBoard');
     const themeSelect = document.getElementById('themeSelect');
@@ -624,7 +631,31 @@ cardEl.innerHTML = `
         cardEl.addEventListener('click', () => handleCardClick(cardEl, index));
         gameBoard.appendChild(cardEl);
       });
+      comboStreak = 0;
+      maxCombo = 0;
+      peekCredits = 2;
+      const hintBtn = document.getElementById('peekHintBtn');
+      if (hintBtn) {
+        hintBtn.textContent = '💡 İpucu (2)';
+        hintBtn.disabled = false;
+      }
+      updateMemoryBestDisplay(count);
 
+      // Sadece 24 kartlık en zor seviyede başlangıçta 2 saniye kart önizlemesi (Peek)
+      if (count === 24) {
+        lockBoard = true;
+        const allCards = document.querySelectorAll('#gameBoard .card');
+        allCards.forEach(c => c.classList.add('flipped'));
+        setTimeout(() => {
+          allCards.forEach(c => {
+            if (!c.classList.contains('matched')) c.classList.remove('flipped');
+          });
+          lockBoard = false;
+        }, 2000);
+      }
+
+
+		
       updateStatusBar();
       startTimer();
     }
@@ -690,7 +721,7 @@ cardEl.innerHTML = `
       }
     }
 
-    function checkForMatch() {
+    function checkForMatch() { 
       const [first, second] = flippedCards;
       const isMatch = first.pairId === second.pairId;
       const mode = modeSelect.value;
@@ -701,22 +732,25 @@ cardEl.innerHTML = `
         delete botMemory[first.index];
         delete botMemory[second.index];
 
-        matchedPairs++;
+        matchedPairs++; registerMemoryMatch();
         scores[currentPlayer]++;
         flippedCards = [];
         lockBoard = false;
         updateStatusBar();
 
-        if (matchedPairs === totalPairs) {
+                    if (matchedPairs === totalPairs) {
           endGame();
         } else if (mode.startsWith('bot') && currentPlayer === 2) {
           setTimeout(botPlayTurn, 650);
         }
       } else {
+        resetMemoryCombo();
         setTimeout(() => {
           first.el.classList.remove('flipped');
           second.el.classList.remove('flipped');
           flippedCards = [];
+
+
 
           if (mode === 'pvp' || mode.startsWith('bot')) {
             currentPlayer = currentPlayer === 1 ? 2 : 1;
@@ -774,13 +808,17 @@ cardEl.innerHTML = `
       }
     }
 
-    function endGame() {
+        function endGame() {
       clearInterval(timerInterval);
       const mode = modeSelect.value;
+      const cardCount = parseInt(cardCountSelect.value, 10);
       const p1 = p1NameInput.value || 'Oyuncu 1';
       const p2 = mode.startsWith('bot') ? 'Bot' : (p2NameInput.value || 'Oyuncu 2');
       const earnedPoints = totalPairs * 15;
       addGlobalPoints(earnedPoints);
+
+      const rec = saveMemoryRecordAndBonus(cardCount, moves, seconds);
+      const bonusText = rec.comboBonus > 0 ? ` (+${rec.comboBonus} Kombo Bonusu)` : '';
 
       let summaryHtml = '';
       if (mode === 'pvp' || mode.startsWith('bot')) {
@@ -789,7 +827,7 @@ cardEl.innerHTML = `
         summaryHtml = `
           <div><strong>${p1}:</strong> ${scores[1]} Eşleşme</div>
           <div><strong>${p2}:</strong> ${scores[2]} Eşleşme</div>
-          <div><strong>Kazanılan Puan:</strong> +${earnedPoints} Puan</div>
+          <div><strong>Kazanılan Puan:</strong> +${earnedPoints} Puan${bonusText}</div>
         `;
       } else {
         const bestKey = `best_memory_${cardCountSelect.value}`;
@@ -797,11 +835,11 @@ cardEl.innerHTML = `
         if (moves < prevBest) {
           localStorage.setItem(bestKey, String(moves));
         }
-        document.getElementById('winSubtitle').textContent = 'Harika hafıza! Oyunu tamamladınız.';
+        document.getElementById('winSubtitle').textContent = 'Harika hafıza! Oyunu tamamladınız.' + (rec.isNewRecord ? ' 🏆 YENİ REKOR!' : '');
         summaryHtml = `
           <div><strong>Toplam Hamle:</strong> ${moves}</div>
           <div><strong>En İyi Skor:</strong> ${Math.min(moves, prevBest)} Hamle</div>
-          <div><strong>Kazanılan Puan:</strong> +${earnedPoints} Puan</div>
+          <div><strong>Kazanılan Puan:</strong> +${earnedPoints} Puan${bonusText}</div>
         `;
       }
 
@@ -809,6 +847,7 @@ cardEl.innerHTML = `
       winModal.classList.add('show');
       startConfetti();
     }
+
 
     // Konfeti Efekti
     let confettiAnim = null;
@@ -847,6 +886,83 @@ cardEl.innerHTML = `
     // Başlangıç
     loadGlobalStats();
     initGame();
+
+    // 1.5 Saniye Hızlı Bakış (İpucu Jokeri)
+    const peekHintBtn = document.getElementById('peekHintBtn');
+    if (peekHintBtn) {
+      peekHintBtn.addEventListener('click', () => {
+        if (lockBoard || peekCredits <= 0) return;
+        peekCredits--;
+        peekHintBtn.textContent = `💡 İpucu (${peekCredits})`;
+        if (peekCredits === 0) peekHintBtn.disabled = true;
+
+        lockBoard = true;
+        const closedCards = Array.from(document.querySelectorAll('#gameBoard .card:not(.matched):not(.flipped)'));
+        closedCards.forEach(c => c.classList.add('flipped'));
+
+        setTimeout(() => {
+          closedCards.forEach(c => {
+            if (!c.classList.contains('matched')) c.classList.remove('flipped');
+          });
+          lockBoard = false;
+        }, 1500);
+      });
+    }
+
+    // Kombo Güncelleyici (Eşleşme olduğunda çağrılır)
+    function registerMemoryMatch() {
+      comboStreak++;
+      if (comboStreak > maxCombo) maxCombo = comboStreak;
+      if (comboStreak >= 2 && turnInfo) {
+        turnInfo.textContent = `🔥 ${comboStreak}x Süper Kombo! (+${comboStreak * 15} Bonus)`;
+      }
+    }
+
+    function resetMemoryCombo() {
+      comboStreak = 0;
+    }
+
+    // Zorluk Bazlı Rekor Tablosu (En Az Hamle & En Hızlı Süre)
+    function updateMemoryBestDisplay(cardCount) {
+      const el = document.getElementById('bestRecordDisplay');
+      if (!el) return;
+      const bestMoves = localStorage.getItem('zeka_mem_best_moves_' + cardCount);
+      const bestTime = localStorage.getItem('zeka_mem_best_time_' + cardCount);
+      if (bestMoves && bestTime) {
+        el.textContent = `🏅 Rekor (${cardCount}): ${bestMoves} Hamle • ${bestTime}sn`;
+      } else {
+        resetMemoryCombo();
+        setTimeout(() => {
+          first.el.classList.remove('flipped');
+          second.el.classList.remove('flipped');
+
+        el.textContent = `🏅 Rekor (${cardCount}): Henüz yok`;
+      }
+    }
+
+    function saveMemoryRecordAndBonus(cardCount, finalMoves, elapsedSec) {
+      const mKey = 'zeka_mem_best_moves_' + cardCount;
+      const tKey = 'zeka_mem_best_time_' + cardCount;
+      const prevMoves = parseInt(localStorage.getItem(mKey) || '9999', 10);
+      const prevTime = parseInt(localStorage.getItem(tKey) || '9999', 10);
+
+      let isNewRecord = false;
+      if (finalMoves < prevMoves) {
+        localStorage.setItem(mKey, String(finalMoves));
+        isNewRecord = true;
+      }
+      if (elapsedSec > 0 && elapsedSec < prevTime) {
+        localStorage.setItem(tKey, String(elapsedSec));
+        isNewRecord = true;
+      }
+
+      const comboBonus = maxCombo >= 2 ? maxCombo * 25 : 0;
+      if (comboBonus > 0) addGlobalPoints(comboBonus);
+      updateMemoryBestDisplay(cardCount);
+      return { isNewRecord, comboBonus };
+    }
+
+	  
   </script>
 </body>
 </html>
