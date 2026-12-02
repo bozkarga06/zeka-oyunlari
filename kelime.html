@@ -767,6 +767,51 @@
     border-color: #fde047;
     box-shadow: 0 0 18px rgba(250, 204, 21, 0.75);
   }
+  /* Kaydırmalı Sayı Taşları (15-Puzzle) Stilleri */
+  .pz-info {
+    text-align: center;
+    font-size: 0.82rem;
+    color: #cbd5e1;
+    margin-bottom: 12px;
+  }
+  .pz-grid {
+    display: grid;
+    gap: 8px;
+    max-width: 340px;
+    margin: 0 auto;
+    padding: 12px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 2px solid rgba(56, 189, 248, 0.3);
+    border-radius: 16px;
+  }
+  .pz-tile {
+    aspect-ratio: 1;
+    border: 2px solid rgba(147, 197, 253, 0.35);
+    border-radius: 12px;
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    color: #fff;
+    font-size: 1.45rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    transition: transform 0.1s ease, background 0.18s ease;
+  }
+  .pz-tile:active {
+    transform: scale(0.95);
+  }
+  .pz-tile.correct {
+    background: linear-gradient(135deg, #15803d, #16a34a);
+    border-color: #4ade80;
+  }
+  .pz-tile.empty {
+    background: rgba(15, 23, 42, 0.45);
+    border: 2px dashed rgba(255, 255, 255, 0.1);
+    box-shadow: none;
+    cursor: default;
+  }
 
 
 
@@ -834,7 +879,7 @@
   <a href="klasik.html">🕹 Klasik Oyunlar</a>
 </nav>
 
-         <div class="sub-tabs">
+           <div class="sub-tabs">
     <button class="sub-tab active" onclick="switchSubGame('wordle', this)">🟩 Kelime Avı</button>
     <button class="sub-tab" onclick="switchSubGame('anagram', this)">🔀 Anagram</button>
     <button class="sub-tab" onclick="switchSubGame('sudoku', this)">🔢 Sudoku</button>
@@ -844,7 +889,9 @@
     <button class="sub-tab" onclick="switchSubGame('simon', this)">🎵 Simon Says</button>
     <button class="sub-tab" onclick="switchSubGame('reflex', this)">⚡ Refleks</button>
     <button class="sub-tab" onclick="switchSubGame('lightsout', this)">🔦 Işıklar</button>
+    <button class="sub-tab" onclick="switchSubGame('puzzle', this)">🧩 Sayı Taşları</button>
   </div>
+
 
 
 
@@ -1078,6 +1125,26 @@
     </div>
 
     <div id="lo-grid" class="lo-grid"></div>
+  </div>
+  <!-- 10. KAYDIRMALI SAYI TAŞLARI (15-PUZZLE) -->
+  <div id="panel-puzzle" class="game-panel">
+    <div class="panel-header">
+      <h3>🧩 Sayı Taşları</h3>
+      <div class="header-right">
+        <select id="pz-size" onchange="this.blur(); startNewPuzzleGame();" style="padding:5px 8px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,0.2);font-weight:700;font-size:12px;cursor:pointer;">
+          <option value="3">3×3 (8 Taş)</option>
+          <option value="4" selected>4×4 (15 Taş)</option>
+        </select>
+        <span id="pz-moves" class="badge">Hamle: 0</span>
+        <button type="button" class="btn" style="padding:5px 10px;font-size:0.8rem;background:#0284c7;" onclick="this.blur(); startNewPuzzleGame();">🔄 Yeni Oyun</button>
+      </div>
+    </div>
+
+    <div class="pz-info">
+      Boş karenin yanındaki taşlara dokunarak sayıları <strong>1'den sıraya diz!</strong>
+    </div>
+
+    <div id="pz-grid" class="pz-grid"></div>
   </div>
 
 
@@ -2707,6 +2774,94 @@ function clickLightsOut(r, c) {
 }
 
 startNewLightsOutGame();
+// ==================== 10. KAYDIRMALI SAYI TAŞLARI ====================
+let pzSize = 4;
+let pzTiles = [];
+let pzMoves = 0;
+let pzOver = false;
+
+function getPuzzleNeighbors(emptyIdx, size) {
+  const r = Math.floor(emptyIdx / size);
+  const c = emptyIdx % size;
+  const list = [];
+  if (r > 0) list.push(emptyIdx - size);
+  if (r < size - 1) list.push(emptyIdx + size);
+  if (c > 0) list.push(emptyIdx - 1);
+  if (c < size - 1) list.push(emptyIdx + 1);
+  return list;
+}
+
+function startNewPuzzleGame() {
+  const sel = document.getElementById('pz-size');
+  pzSize = sel ? parseInt(sel.value, 10) : 4;
+  const total = pzSize * pzSize;
+
+  // Çözülmüş dizilim: [1, 2, ..., total-1, 0]
+  pzTiles = Array.from({ length: total - 1 }, (_, i) => i + 1);
+  pzTiles.push(0);
+
+  // %100 çözülebilirlik için geçerli hamlelerle karıştır
+  let emptyIdx = total - 1;
+  let prevIdx = -1;
+  const shuffleSteps = pzSize === 3 ? 60 : 140;
+
+  for (let s = 0; s < shuffleSteps; s++) {
+    const neighbors = getPuzzleNeighbors(emptyIdx, pzSize).filter(n => n !== prevIdx);
+    const pick = neighbors.at(Math.floor(Math.random() * neighbors.length));
+    pzTiles[emptyIdx] = pzTiles.at(pick);
+    pzTiles[pick] = 0;
+    prevIdx = emptyIdx;
+    emptyIdx = pick;
+  }
+
+  pzMoves = 0;
+  pzOver = false;
+  document.getElementById('pz-moves').textContent = 'Hamle: 0';
+  renderPuzzle();
+}
+
+function renderPuzzle() {
+  const grid = document.getElementById('pz-grid');
+  grid.style.gridTemplateColumns = `repeat(${pzSize}, 1fr)`;
+  grid.innerHTML = '';
+
+  pzTiles.forEach((val, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    if (val === 0) {
+      btn.className = 'pz-tile empty';
+      btn.disabled = true;
+    } else {
+      const isRightSpot = val === idx + 1;
+      btn.className = 'pz-tile' + (isRightSpot ? ' correct' : '');
+      btn.textContent = String(val);
+      btn.onclick = () => movePuzzleTile(idx);
+    }
+    grid.appendChild(btn);
+  });
+}
+
+function movePuzzleTile(idx) {
+  if (pzOver) return;
+  const emptyIdx = pzTiles.indexOf(0);
+  const neighbors = getPuzzleNeighbors(emptyIdx, pzSize);
+
+  if (!neighbors.includes(idx)) return;
+
+  pzTiles[emptyIdx] = pzTiles.at(idx);
+  pzTiles[idx] = 0;
+  pzMoves++;
+  document.getElementById('pz-moves').textContent = `Hamle: ${pzMoves}`;
+  renderPuzzle();
+
+  const solved = pzTiles.slice(0, -1).every((v, i) => v === i + 1);
+  if (solved) {
+    pzOver = true;
+    showWinModal('🧩 Tebrikler!', `${pzSize}×${pzSize} sayı taşlarını ${pzMoves} hamlede sıraya dizdiniz!`);
+  }
+}
+
+startNewPuzzleGame();
 
 
 
