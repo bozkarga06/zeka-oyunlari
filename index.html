@@ -743,12 +743,12 @@ cardEl.innerHTML = `
         } else if (mode.startsWith('bot') && currentPlayer === 2) {
           setTimeout(botPlayTurn, 650);
         }
-      } else {
+            } else {
         resetMemoryCombo();
         setTimeout(() => {
           first.el.classList.remove('flipped');
           second.el.classList.remove('flipped');
-          flippedCards = [];
+
 
 
 
@@ -923,7 +923,7 @@ cardEl.innerHTML = `
     }
 
     // Zorluk Bazlı Rekor Tablosu (En Az Hamle & En Hızlı Süre)
-    function updateMemoryBestDisplay(cardCount) {
+        function updateMemoryBestDisplay(cardCount) {
       const el = document.getElementById('bestRecordDisplay');
       if (!el) return;
       const bestMoves = localStorage.getItem('zeka_mem_best_moves_' + cardCount);
@@ -931,14 +931,10 @@ cardEl.innerHTML = `
       if (bestMoves && bestTime) {
         el.textContent = `🏅 Rekor (${cardCount}): ${bestMoves} Hamle • ${bestTime}sn`;
       } else {
-        resetMemoryCombo();
-        setTimeout(() => {
-          first.el.classList.remove('flipped');
-          second.el.classList.remove('flipped');
-
         el.textContent = `🏅 Rekor (${cardCount}): Henüz yok`;
       }
     }
+
 
     function saveMemoryRecordAndBonus(cardCount, finalMoves, elapsedSec) {
       const mKey = 'zeka_mem_best_moves_' + cardCount;
