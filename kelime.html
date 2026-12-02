@@ -545,6 +545,80 @@
   .mm-key.ok { background: #16a34a; }
   .mm-key.del { background: #dc2626; }
 
+  /* Hanoi Kuleleri Stilleri */
+  .hanoi-info {
+    text-align: center;
+    font-size: 0.82rem;
+    color: #cbd5e1;
+    margin-bottom: 12px;
+  }
+  .hanoi-stage {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    background: rgba(15, 23, 42, 0.78);
+    border: 2px solid rgba(56, 189, 248, 0.25);
+    border-radius: 16px;
+    padding: 14px 8px 10px;
+    margin-bottom: 10px;
+  }
+  .hanoi-peg {
+    position: relative;
+    height: 190px;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    padding-bottom: 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .hanoi-peg:hover {
+    background: rgba(56, 189, 248, 0.08);
+  }
+  .hanoi-peg.selected {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: #38bdf8;
+  }
+  .hanoi-rod {
+    position: absolute;
+    bottom: 12px;
+    width: 8px;
+    height: 155px;
+    background: #64748b;
+    border-radius: 6px 6px 0 0;
+    z-index: 1;
+  }
+  .hanoi-base {
+    position: absolute;
+    bottom: 4px;
+    width: 88%;
+    height: 8px;
+    background: #94a3b8;
+    border-radius: 4px;
+    z-index: 1;
+  }
+  .hanoi-disk {
+    position: relative;
+    z-index: 2;
+    height: 24px;
+    margin-bottom: 3px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #fff;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+    transition: transform 0.18s ease;
+  }
+  .hanoi-peg.selected .hanoi-disk:last-child {
+    transform: translateY(-10px);
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.85);
+  }
+
 
 
 </style>
@@ -611,13 +685,15 @@
   <a href="klasik.html">🕹 Klasik Oyunlar</a>
 </nav>
 
-    <div class="sub-tabs">
+      <div class="sub-tabs">
     <button class="sub-tab active" onclick="switchSubGame('wordle', this)">🟩 Kelime Avı</button>
     <button class="sub-tab" onclick="switchSubGame('anagram', this)">🔀 Anagram</button>
     <button class="sub-tab" onclick="switchSubGame('sudoku', this)">🔢 Sudoku</button>
     <button class="sub-tab" onclick="switchSubGame('hangman', this)">🪓 Adam Asmaca</button>
     <button class="sub-tab" onclick="switchSubGame('mastermind', this)">🔐 Şifre Kır</button>
+    <button class="sub-tab" onclick="switchSubGame('hanoi', this)">🗼 Hanoi</button>
   </div>
+
 
 
 
@@ -741,6 +817,41 @@
 
     <div id="mm-history" class="mm-history"></div>
     <div id="mm-pad" class="mm-pad"></div>
+  </div>
+
+  <!-- 6. HANOİ KULELERİ -->
+  <div id="panel-hanoi" class="game-panel">
+    <div class="panel-header">
+      <h3>🗼 Hanoi Kuleleri</h3>
+      <div class="header-right">
+        <select id="hanoi-count" onchange="this.blur(); startNewHanoiGame();" style="padding:5px 8px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,0.2);font-weight:700;font-size:12px;cursor:pointer;">
+          <option value="3">3 Disk</option>
+          <option value="4" selected>4 Disk</option>
+          <option value="5">5 Disk</option>
+        </select>
+        <span id="hanoi-moves" class="badge">Hamle: 0 / 15</span>
+        <button type="button" class="btn" style="padding:5px 10px;font-size:0.8rem;background:#0284c7;" onclick="this.blur(); startNewHanoiGame();">🔄 Yeni Oyun</button>
+      </div>
+    </div>
+
+    <div class="hanoi-info">
+      Tüm diskleri <strong>en sağdaki kuleye</strong> taşı! Büyük disk küçük diskin üstüne konamaz.
+    </div>
+
+    <div class="hanoi-stage">
+      <div id="hanoi-peg-0" class="hanoi-peg" onclick="clickHanoiPeg(0)">
+        <div class="hanoi-rod"></div>
+        <div class="hanoi-base"></div>
+      </div>
+      <div id="hanoi-peg-1" class="hanoi-peg" onclick="clickHanoiPeg(1)">
+        <div class="hanoi-rod"></div>
+        <div class="hanoi-base"></div>
+      </div>
+      <div id="hanoi-peg-2" class="hanoi-peg" onclick="clickHanoiPeg(2)">
+        <div class="hanoi-rod"></div>
+        <div class="hanoi-base"></div>
+      </div>
+    </div>
   </div>
 
 
@@ -1452,7 +1563,7 @@ const BASE_SUDOKU = [
   '345286179'.split('').map(Number)
 ];
 
-let sSol = [], sUser = [], sFixed = [], sSel = { r: 0, c: 0 }, sErrors = 0;
+let sSol = [], sUser = [], sFixed = [], sSel = { r: 0, c: 0 }, sErrors = 0, sMaxErrors = 3;
 let sBoardIndex = daySeed % 50;
 window.sudokuNotModu = false;
 window.sudokuNotlar = Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => new Set()));
@@ -1472,9 +1583,14 @@ function startNewSudokuGame() {
 }
 
 function initSudoku() {
+    const diffEl = document.getElementById('sudoku-diff');
+  const diff = diffEl ? diffEl.value : 'medium';
+  sMaxErrors = diff === 'easy' ? 3 : (diff === 'hard' ? 7 : 5);
+
   sErrors = 0;
   const hataEl = document.getElementById('sudoku-hata-gosterge');
-  if (hataEl) hataEl.textContent = '❌ Hata: 0 / 3';
+  if (hataEl) hataEl.textContent = `❌ Hata: 0 / ${sMaxErrors}`;
+
 
   // 50 farklı tahta varyasyonu üret (sayı kaydırma + satır/sütun blok permütasyonu)
   const shift = (sBoardIndex % 9) + 1;
@@ -1603,19 +1719,20 @@ function inputSudoku(num) {
   sUser.at(r)[c] = num;
   window.sudokuNotlar.at(r).at(c).clear();
 
-  if (num !== sSol.at(r).at(c)) {
+    if (num !== sSol.at(r).at(c)) {
     sErrors++;
     const hataEl = document.getElementById('sudoku-hata-gosterge');
-    if (hataEl) hataEl.textContent = `❌ Hata: ${sErrors} / 3`;
+    if (hataEl) hataEl.textContent = `❌ Hata: ${sErrors} / ${sMaxErrors}`;
     renderSudoku();
-    if (sErrors >= 3) {
+    if (sErrors >= sMaxErrors) {
       setTimeout(() => {
-        alert('3 hata hakkınız doldu! Yeni Sudoku oyunu başlatılıyor.');
+        alert(`${sMaxErrors} hata hakkınız doldu! Yeni Sudoku oyunu başlatılıyor.`);
         startNewSudokuGame();
       }, 150);
     }
     return;
   }
+
 
   // Doğru sayı yerleştirildiğinde ilgili satır, sütun ve 3x3 kutudaki notları temizle
   const br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
@@ -1891,6 +2008,97 @@ function submitMastermindGuess() {
 }
 
 startNewMastermindGame();
+
+// ==================== 6. HANOİ KULELERİ ====================
+let hanoiPegs = [[], [], []];
+let hanoiSelectedPeg = null;
+let hanoiMoves = 0;
+let hanoiDiskTotal = 4;
+let hanoiOver = false;
+
+const HANOI_COLORS = [
+  'linear-gradient(135deg, #f43f5e, #e11d48)',
+  'linear-gradient(135deg, #f59e0b, #d97706)',
+  'linear-gradient(135deg, #10b981, #059669)',
+  'linear-gradient(135deg, #3b82f6, #2563eb)',
+  'linear-gradient(135deg, #a855f7, #7e22ce)'
+];
+
+function startNewHanoiGame() {
+  const sel = document.getElementById('hanoi-count');
+  hanoiDiskTotal = sel ? parseInt(sel.value, 10) : 4;
+  hanoiPegs = [[], [], []];
+  for (let d = hanoiDiskTotal; d >= 1; d--) {
+    hanoiPegs.at(0).push(d);
+  }
+  hanoiSelectedPeg = null;
+  hanoiMoves = 0;
+  hanoiOver = false;
+
+  const minMoves = Math.pow(2, hanoiDiskTotal) - 1;
+  document.getElementById('hanoi-moves').textContent = `Hamle: 0 / ${minMoves}`;
+  renderHanoi();
+}
+
+function renderHanoi() {
+  for (let p = 0; p < 3; p++) {
+    const pegEl = document.getElementById('hanoi-peg-' + p);
+    pegEl.classList.toggle('selected', hanoiSelectedPeg === p);
+    pegEl.querySelectorAll('.hanoi-disk').forEach(el => el.remove());
+
+    hanoiPegs.at(p).forEach(diskSize => {
+      const disk = document.createElement('div');
+      disk.className = 'hanoi-disk';
+      const widthPct = 32 + (diskSize / hanoiDiskTotal) * 56;
+      disk.style.width = widthPct + '%';
+      disk.style.background = HANOI_COLORS.at((diskSize - 1) % HANOI_COLORS.length);
+      disk.textContent = diskSize;
+      pegEl.appendChild(disk);
+    });
+  }
+}
+
+function clickHanoiPeg(pegIdx) {
+  if (hanoiOver) return;
+
+  if (hanoiSelectedPeg === null) {
+    if (hanoiPegs.at(pegIdx).length === 0) return;
+    hanoiSelectedPeg = pegIdx;
+    renderHanoi();
+    return;
+  }
+
+  if (hanoiSelectedPeg === pegIdx) {
+    hanoiSelectedPeg = null;
+    renderHanoi();
+    return;
+  }
+
+  const fromPeg = hanoiPegs.at(hanoiSelectedPeg);
+  const toPeg = hanoiPegs.at(pegIdx);
+  const movingDisk = fromPeg.at(-1);
+  const topTargetDisk = toPeg.at(-1);
+
+  if (topTargetDisk === undefined || movingDisk < topTargetDisk) {
+    toPeg.push(fromPeg.pop());
+    hanoiMoves++;
+    const minMoves = Math.pow(2, hanoiDiskTotal) - 1;
+    document.getElementById('hanoi-moves').textContent = `Hamle: ${hanoiMoves} / ${minMoves}`;
+    hanoiSelectedPeg = null;
+    renderHanoi();
+
+    if (hanoiPegs.at(2).length === hanoiDiskTotal) {
+      hanoiOver = true;
+      showWinModal('🎉 Hanoi Kuleleri Tamamlandı!', `${hanoiDiskTotal} diski ${hanoiMoves} hamlede taşıdınız! (En az hamle: ${minMoves})`);
+    }
+  } else {
+    // Geçersiz hamlede seçimi kaldır
+    hanoiSelectedPeg = null;
+    renderHanoi();
+  }
+}
+
+startNewHanoiGame();
 
 
 
