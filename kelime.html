@@ -692,6 +692,11 @@
     <button class="sub-tab" onclick="switchSubGame('hangman', this)">🪓 Adam Asmaca</button>
     <button class="sub-tab" onclick="switchSubGame('mastermind', this)">🔐 Şifre Kır</button>
     <button class="sub-tab" onclick="switchSubGame('hanoi', this)">🗼 Hanoi</button>
+    <button class="sub-tab" onclick="switchSubGame('simon', this)">🎵 Simon Says</button>
+    <button class="sub-tab" onclick="switchSubGame('reflex', this)">⚡ Refleks</button>
+    <button class="sub-tab" onclick="switchSubGame('lightsout', this)">🔦 Işıklar</button>
+    <button class="sub-tab" onclick="switchSubGame('puzzle', this)">🧩 Sayı Taşları</button>
+
   </div>
 
 
@@ -852,6 +857,88 @@
         <div class="hanoi-base"></div>
       </div>
     </div>
+  </div>
+  <!-- 7. SIMON SAYS -->
+  <div id="panel-simon" class="game-panel">
+    <div class="panel-header">
+      <h3>🎵 Simon Says</h3>
+      <div class="header-right">
+        <span id="simon-level" class="badge">Seviye: 0</span>
+        <span id="simon-best" class="badge ok">Rekor: 0</span>
+        <button type="button" id="simon-sound-btn" class="btn" style="padding:5px 9px;font-size:0.8rem;" onclick="this.blur(); toggleSimonSound();">🔊</button>
+        <button type="button" class="btn" style="padding:5px 10px;font-size:0.8rem;background:#0284c7;" onclick="this.blur(); startNewSimonGame();">▶ Başlat</button>
+      </div>
+    </div>
+    <div id="simon-msg" class="simon-msg">Başlamak için <strong>▶ Başlat</strong> butonuna dokun!</div>
+    <div class="simon-board">
+      <button type="button" class="simon-pad green" data-color="0" onclick="pressSimonPad(0)" disabled></button>
+      <button type="button" class="simon-pad red" data-color="1" onclick="pressSimonPad(1)" disabled></button>
+      <button type="button" class="simon-pad yellow" data-color="2" onclick="pressSimonPad(2)" disabled></button>
+      <button type="button" class="simon-pad blue" data-color="3" onclick="pressSimonPad(3)" disabled></button>
+    </div>
+  </div>
+
+  <!-- 8. REFLEKS & BEYİN YARIŞI -->
+  <div id="panel-reflex" class="game-panel">
+    <div class="panel-header">
+      <h3>⚡ Refleks Yarışı</h3>
+      <div class="header-right">
+        <select id="rfx-mode" onchange="this.blur();" style="padding:5px 8px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,0.2);font-weight:700;font-size:12px;">
+          <option value="mix" selected>Karışık Mod</option>
+          <option value="math">Hızlı İşlem</option>
+          <option value="stroop">Renk Testi</option>
+        </select>
+        <span id="rfx-time" class="badge">⏱ 60s</span>
+        <span id="rfx-score" class="badge ok">Skor: 0</span>
+        <button type="button" class="btn" style="padding:5px 10px;font-size:0.8rem;background:#0284c7;" onclick="this.blur(); startNewReflexGame();">▶ Başlat</button>
+      </div>
+    </div>
+    <div class="rfx-card">
+      <div id="rfx-prompt" class="rfx-prompt">60 saniyede en yüksek skoru yap!</div>
+      <div id="rfx-question" class="rfx-question" style="color:#38bdf8;">HAZIR MISIN?</div>
+      <div id="rfx-combo" style="font-size:0.8rem;color:#fde047;margin-top:6px;min-height:18px;"></div>
+    </div>
+    <div id="rfx-options" class="rfx-options">
+      <button type="button" class="rfx-opt" disabled>-</button>
+      <button type="button" class="rfx-opt" disabled>-</button>
+      <button type="button" class="rfx-opt" disabled>-</button>
+      <button type="button" class="rfx-opt" disabled>-</button>
+    </div>
+  </div>
+
+  <!-- 9. LIGHTS OUT (IŞIKLARI SÖNDÜR) -->
+  <div id="panel-lightsout" class="game-panel">
+    <div class="panel-header">
+      <h3>🔦 Işıkları Söndür</h3>
+      <div class="header-right">
+        <select id="lo-diff" onchange="this.blur(); startNewLightsOutGame();" style="padding:5px 8px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,0.2);font-weight:700;font-size:12px;cursor:pointer;">
+          <option value="4">Basit</option>
+          <option value="7" selected>Orta</option>
+          <option value="11">Zor</option>
+        </select>
+        <span id="lo-moves" class="badge">Hamle: 0</span>
+        <button type="button" class="btn" style="padding:5px 10px;font-size:0.8rem;background:#0284c7;" onclick="this.blur(); startNewLightsOutGame();">🔄 Yeni Oyun</button>
+      </div>
+    </div>
+    <div class="lo-info">Bir kareye dokununca <strong>kendisi ve 4 komşusunun</strong> ışığı değişir. Tüm ışıkları söndür!</div>
+    <div id="lo-grid" class="lo-grid"></div>
+  </div>
+
+  <!-- 10. KAYDIRMALI SAYI TAŞLARI (15-PUZZLE) -->
+  <div id="panel-puzzle" class="game-panel">
+    <div class="panel-header">
+      <h3>🧩 Sayı Taşları</h3>
+      <div class="header-right">
+        <select id="pz-size" onchange="this.blur(); startNewPuzzleGame();" style="padding:5px 8px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,0.2);font-weight:700;font-size:12px;cursor:pointer;">
+          <option value="3">3×3 (8 Taş)</option>
+          <option value="4" selected>4×4 (15 Taş)</option>
+        </select>
+        <span id="pz-moves" class="badge">Hamle: 0</span>
+        <button type="button" class="btn" style="padding:5px 10px;font-size:0.8rem;background:#0284c7;" onclick="this.blur(); startNewPuzzleGame();">🔄 Yeni Oyun</button>
+      </div>
+    </div>
+    <div class="pz-info">Boş karenin yanındaki taşlara dokunarak sayıları <strong>1'den sıraya diz!</strong></div>
+    <div id="pz-grid" class="pz-grid"></div>
   </div>
 
 
