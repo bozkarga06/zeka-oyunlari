@@ -2215,18 +2215,51 @@ function playSimonTone(idx, durationMs) {
       simonAudioCtx = new Ctx();
     }
     if (simonAudioCtx.state === 'suspended') simonAudioCtx.resume();
-    const osc = simonAudioCtx.createOscillator();
-    const gain = simonAudioCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.value = SIMON_FREQS.at(idx) || 261.63;
-    gain.gain.setValueAtTime(0.18, simonAudioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, simonAudioCtx.currentTime + durationMs / 1000);
-    osc.connect(gain);
-    gain.connect(simonAudioCtx.destination);
-    osc.start();
-    osc.stop(simonAudioCtx.currentTime + durationMs / 1000);
+
+    const now = simonAudioCtx.currentTime;
+    const dur = durationMs / 1000;
+    // Daha parlak ve melodik Do-Mi-Sol-Do (C5, E5, G5, C6) akoru
+    const notes = [523.25, 659.25, 783.99, 1046.50];
+    const baseFreq = notes.at(idx) || 523.25;
+
+    // Ana nota + 1 oktav üst harmonik (Marimba / Piyano sıcaklığı verir)
+    [1, 2].forEach((harmonic, hIdx) => {
+      const osc = simonAudioCtx.createOscillator();
+      const gain = simonAudioCtx.createGain();
+      osc.type = hIdx === 0 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(baseFreq * harmonic, now);
+
+      const peak = hIdx === 0 ? 0.22 : 0.07;
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(peak, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur + 0.12);
+
+      osc.connect(gain);
+      gain.connect(simonAudioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.14);
+    });
   } catch (e) {}
 }
+
+function playSimonErrorSound() {
+  if (!simonSoundOn || !simonAudioCtx) return;
+  try {
+    const now = simonAudioCtx.currentTime;
+    const osc = simonAudioCtx.createOscillator();
+    const gain = simonAudioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(160, now);
+    osc.frequency.linearRampToValueAtTime(75, now + 0.45);
+    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+    osc.connect(gain);
+    gain.connect(simonAudioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.5);
+  } catch (e) {}
+}
+
 
 function flashSimonPad(idx, ms) {
   const pad = document.querySelector(`.simon-pad[data-color="${idx}"]`);
@@ -2280,6 +2313,7 @@ function pressSimonPad(idx) {
   flashSimonPad(idx, 240);
 
   if (idx !== simonSeq.at(simonUserStep)) {
+    playSimonErrorSound();
     simonLocked = true;
     setSimonPadsDisabled(true);
     const reached = Math.max(0, simonSeq.length - 1);
