@@ -1527,6 +1527,7 @@ document.addEventListener('keydown', (e) => {
     else if (e.key === 'ArrowLeft') { sSel.c = (sSel.c + 8) % 9; renderSudoku(); }
     else if (e.key === 'ArrowRight') { sSel.c = (sSel.c + 1) % 9; renderSudoku(); }
   }
+else if (activeSubGame === 'hangman' && /^[a-zA-ZğüşıöçİĞÜŞÖÇ]$/.test(e.key)) { guessHangmanLetter(toTrUpper(e.key)); }
 
 });
 
