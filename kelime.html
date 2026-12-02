@@ -684,6 +684,55 @@
     color: #e2e8f0;
     min-height: 24px;
   }
+  /* Refleks & Beyin Yarışı Stilleri */
+  .rfx-card {
+    background: rgba(15, 23, 42, 0.85);
+    border: 2px solid rgba(56, 189, 248, 0.35);
+    border-radius: 16px;
+    padding: 22px 14px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .rfx-prompt {
+    font-size: 0.82rem;
+    color: #94a3b8;
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+  .rfx-question {
+    font-size: 2.35rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .rfx-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+  .rfx-opt {
+    padding: 16px 10px;
+    border: 2px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    background: #1e293b;
+    color: #fff;
+    font-size: 1.25rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .rfx-opt:active {
+    transform: scale(0.96);
+  }
+  .rfx-opt:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
 
 
 
@@ -751,7 +800,7 @@
   <a href="klasik.html">🕹 Klasik Oyunlar</a>
 </nav>
 
-        <div class="sub-tabs">
+         <div class="sub-tabs">
     <button class="sub-tab active" onclick="switchSubGame('wordle', this)">🟩 Kelime Avı</button>
     <button class="sub-tab" onclick="switchSubGame('anagram', this)">🔀 Anagram</button>
     <button class="sub-tab" onclick="switchSubGame('sudoku', this)">🔢 Sudoku</button>
@@ -759,7 +808,9 @@
     <button class="sub-tab" onclick="switchSubGame('mastermind', this)">🔐 Şifre Kır</button>
     <button class="sub-tab" onclick="switchSubGame('hanoi', this)">🗼 Hanoi</button>
     <button class="sub-tab" onclick="switchSubGame('simon', this)">🎵 Simon Says</button>
+    <button class="sub-tab" onclick="switchSubGame('reflex', this)">⚡ Refleks</button>
   </div>
+
 
 
 
@@ -940,6 +991,35 @@
       <button type="button" class="simon-pad red" data-color="1" onclick="pressSimonPad(1)" disabled></button>
       <button type="button" class="simon-pad yellow" data-color="2" onclick="pressSimonPad(2)" disabled></button>
       <button type="button" class="simon-pad blue" data-color="3" onclick="pressSimonPad(3)" disabled></button>
+    </div>
+  </div>
+  <!-- 8. REFLEKS & BEYİN YARIŞI -->
+  <div id="panel-reflex" class="game-panel">
+    <div class="panel-header">
+      <h3>⚡ Refleks Yarışı</h3>
+      <div class="header-right">
+        <select id="rfx-mode" onchange="this.blur();" style="padding:5px 8px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,0.2);font-weight:700;font-size:12px;">
+          <option value="mix" selected>Karışık Mod</option>
+          <option value="math">Hızlı İşlem</option>
+          <option value="stroop">Renk Testi</option>
+        </select>
+        <span id="rfx-time" class="badge">⏱ 60s</span>
+        <span id="rfx-score" class="badge ok">Skor: 0</span>
+        <button type="button" class="btn" style="padding:5px 10px;font-size:0.8rem;background:#0284c7;" onclick="this.blur(); startNewReflexGame();">▶ Başlat</button>
+      </div>
+    </div>
+
+    <div class="rfx-card">
+      <div id="rfx-prompt" class="rfx-prompt">60 saniyede en yüksek skoru yap!</div>
+      <div id="rfx-question" class="rfx-question" style="color:#38bdf8;">HAZIR MISIN?</div>
+      <div id="rfx-combo" style="font-size:0.8rem;color:#fde047;margin-top:6px;min-height:18px;"></div>
+    </div>
+
+    <div id="rfx-options" class="rfx-options">
+      <button type="button" class="rfx-opt" disabled>-</button>
+      <button type="button" class="rfx-opt" disabled>-</button>
+      <button type="button" class="rfx-opt" disabled>-</button>
+      <button type="button" class="rfx-opt" disabled>-</button>
     </div>
   </div>
 
@@ -2341,6 +2421,162 @@ function pressSimonPad(idx) {
 }
 
 initSimonUI();
+
+  // ==================== 8. REFLEKS & BEYİN YARIŞI ====================
+let rfxTimer = null;
+let rfxSeconds = 60;
+let rfxScore = 0;
+let rfxCombo = 0;
+let rfxRunning = false;
+let rfxCorrectAnswer = '';
+let rfxBest = parseInt(localStorage.getItem('zeka_reflex_best') || '0', 10);
+
+const RFX_COLORS = [
+  { name: 'KIRMIZI', hex: '#ef4444' },
+  { name: 'MAVİ', hex: '#3b82f6' },
+  { name: 'YEŞİL', hex: '#22c55e' },
+  { name: 'SARI', hex: '#eab308' }
+];
+
+function startNewReflexGame() {
+  clearInterval(rfxTimer);
+  rfxSeconds = 60;
+  rfxScore = 0;
+  rfxCombo = 0;
+  rfxRunning = true;
+
+  document.getElementById('rfx-time').textContent = '⏱ 60s';
+  document.getElementById('rfx-score').textContent = 'Skor: 0';
+  document.getElementById('rfx-combo').textContent = `Rekor: ${rfxBest}`;
+
+  nextReflexQuestion();
+
+  rfxTimer = setInterval(() => {
+    rfxSeconds--;
+    document.getElementById('rfx-time').textContent = `⏱ ${Math.max(0, rfxSeconds)}s`;
+    if (rfxSeconds <= 0) {
+      endReflexGame();
+    }
+  }, 1000);
+}
+
+function nextReflexQuestion() {
+  if (!rfxRunning) return;
+  const mode = document.getElementById('rfx-mode').value;
+  const isStroop = mode === 'stroop' || (mode === 'mix' && Math.random() < 0.5);
+
+  const promptEl = document.getElementById('rfx-prompt');
+  const qEl = document.getElementById('rfx-question');
+  const optsEl = document.getElementById('rfx-options');
+  optsEl.innerHTML = '';
+
+  if (isStroop) {
+    promptEl.textContent = '🎨 KELİMENİN YAZI RENGİNİ SEÇ!';
+    const wordObj = RFX_COLORS.at(Math.floor(Math.random() * RFX_COLORS.length));
+    let inkObj = RFX_COLORS.at(Math.floor(Math.random() * RFX_COLORS.length));
+    if (inkObj.name === wordObj.name && Math.random() < 0.75) {
+      inkObj = RFX_COLORS.find(c => c.name !== wordObj.name);
+    }
+
+    qEl.textContent = wordObj.name;
+    qEl.style.color = inkObj.hex;
+    rfxCorrectAnswer = inkObj.name;
+
+    const shuffled = RFX_COLORS.slice().sort(() => Math.random() - 0.5);
+    shuffled.forEach(c => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'rfx-opt';
+      btn.textContent = c.name;
+      btn.onclick = () => answerReflex(c.name);
+      optsEl.appendChild(btn);
+    });
+  } else {
+    promptEl.textContent = '🧮 İŞLEMİN SONUCUNU SEÇ!';
+    qEl.style.color = '#f8fafc';
+    const ops = ['+', '-', '×'];
+    const op = ops.at(Math.floor(Math.random() * ops.length));
+    let a, b, ans;
+
+    if (op === '+') {
+      a = Math.floor(Math.random() * 25) + 6;
+      b = Math.floor(Math.random() * 25) + 4;
+      ans = a + b;
+    } else if (op === '-') {
+      a = Math.floor(Math.random() * 30) + 15;
+      b = Math.floor(Math.random() * 14) + 2;
+      ans = a - b;
+    } else {
+      a = Math.floor(Math.random() * 9) + 3;
+      b = Math.floor(Math.random() * 9) + 3;
+      ans = a * b;
+    }
+
+    qEl.textContent = `${a} ${op} ${b} = ?`;
+    rfxCorrectAnswer = String(ans);
+
+    const choices = new Set([ans]);
+    while (choices.size < 4) {
+      const offset = (Math.floor(Math.random() * 9) - 4) || 5;
+      const fake = ans + offset;
+      if (fake > 0) choices.add(fake);
+    }
+
+    Array.from(choices).sort(() => Math.random() - 0.5).forEach(val => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'rfx-opt';
+      btn.textContent = String(val);
+      btn.onclick = () => answerReflex(String(val));
+      optsEl.appendChild(btn);
+    });
+  }
+}
+
+function answerReflex(chosen) {
+  if (!rfxRunning) return;
+  if (chosen === rfxCorrectAnswer) {
+    rfxCombo++;
+    const bonus = rfxCombo >= 5 ? 20 : 10;
+    rfxScore += bonus;
+    if (rfxCombo % 5 === 0) {
+      rfxSeconds += 3;
+      document.getElementById('rfx-combo').textContent = `🔥 ${rfxCombo}x Kombo! (+3 Saniye Bonus!)`;
+    } else {
+      document.getElementById('rfx-combo').textContent = rfxCombo >= 2 ? `🔥 ${rfxCombo}x Kombo!` : `Rekor: ${rfxBest}`;
+    }
+  } else {
+    rfxCombo = 0;
+    rfxSeconds = Math.max(0, rfxSeconds - 2);
+    document.getElementById('rfx-combo').textContent = '❌ Yanlış! (-2 Saniye)';
+  }
+
+  document.getElementById('rfx-score').textContent = `Skor: ${rfxScore}`;
+  document.getElementById('rfx-time').textContent = `⏱ ${Math.max(0, rfxSeconds)}s`;
+
+  if (rfxSeconds <= 0) {
+    endReflexGame();
+  } else {
+    nextReflexQuestion();
+  }
+}
+
+function endReflexGame() {
+  clearInterval(rfxTimer);
+  rfxRunning = false;
+  document.querySelectorAll('#rfx-options .rfx-opt').forEach(b => b.disabled = true);
+  document.getElementById('rfx-question').textContent = 'SÜRE DOLDU!';
+  document.getElementById('rfx-question').style.color = '#f87171';
+
+  if (rfxScore > rfxBest) {
+    rfxBest = rfxScore;
+    localStorage.setItem('zeka_reflex_best', String(rfxBest));
+  }
+  if (rfxScore > 0 && window.ZekaSistemi && typeof window.ZekaSistemi.puanEkle === 'function') {
+    window.ZekaSistemi.puanEkle(rfxScore);
+  }
+  showWinModal('⚡ Refleks Yarışı Bitti!', `60 saniyede ${rfxScore} puan topladınız! (Rekor: ${rfxBest})`);
+}
 
 
 
