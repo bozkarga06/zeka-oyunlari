@@ -391,6 +391,58 @@
     font-size: 0.95rem !important;
   }
 
+  /* Adam Asmaca Stilleri */
+  .hangman-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .hangman-svg {
+    width: 160px;
+    height: 160px;
+    background: rgba(15, 23, 42, 0.7);
+    border: 2px solid rgba(56, 189, 248, 0.3);
+    border-radius: 16px;
+    padding: 8px;
+  }
+  .hm-clue {
+    background: rgba(217, 119, 6, 0.2);
+    border: 1px solid #f59e0b;
+    color: #fde68a;
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-align: center;
+    width: 100%;
+  }
+  .hm-word {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 6px 0;
+  }
+  .hm-slot {
+    width: 38px;
+    height: 46px;
+    border-bottom: 3px solid #38bdf8;
+    background: rgba(15, 23, 42, 0.75);
+    border-radius: 8px 8px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #fff;
+  }
+  .hm-slot.missed {
+    color: #f87171;
+    border-bottom-color: #ef4444;
+  }
+
 
 </style>
 <script src="ortak.js"></script>
@@ -456,11 +508,13 @@
   <a href="klasik.html">🕹 Klasik Oyunlar</a>
 </nav>
 
-<div class="sub-tabs">
-  <button class="sub-tab active" onclick="switchSubGame('wordle', this)">🟩 Kelime Avı</button>
-  <button class="sub-tab" onclick="switchSubGame('anagram', this)">🔀 Anagram</button>
-  <button class="sub-tab" onclick="switchSubGame('sudoku', this)">🔢 Sudoku</button>
-</div>
+  <div class="sub-tabs">
+    <button class="sub-tab active" onclick="switchSubGame('wordle', this)">🟩 Kelime Avı</button>
+    <button class="sub-tab" onclick="switchSubGame('anagram', this)">🔀 Anagram</button>
+    <button class="sub-tab" onclick="switchSubGame('sudoku', this)">🔢 Sudoku</button>
+    <button class="sub-tab" onclick="switchSubGame('hangman', this)">🪓 Adam Asmaca</button>
+  </div>
+
 
 <!-- 1. KELİME AVI -->
 <div id="panel-wordle" class="game-panel active">
@@ -525,6 +579,39 @@
   <div id="sudoku-grid" class="sudoku-grid"></div>
   <div class="num-pad" id="sudoku-pad"></div>
 </div>
+
+  <!-- 4. ADAM ASMACA -->
+  <div id="panel-hangman" class="game-panel">
+    <div class="panel-header">
+      <h3>🪓 Adam Asmaca</h3>
+      <div class="header-right">
+        <span id="hm-status" class="badge">❤️ Can: 6 / 6</span>
+        <button type="button" class="btn" style="padding:5px 10px;font-size:0.8rem;background:#0284c7;" onclick="this.blur(); startNewHangmanGame();">🔄 Yeni Oyun</button>
+      </div>
+    </div>
+
+    <div class="hangman-stage">
+      <svg id="hm-svg" class="hangman-svg" viewBox="0 0 160 160">
+        <!-- Darağacı (Sabit) -->
+        <line x1="20" y1="145" x2="100" y2="145" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+        <line x1="45" y1="145" x2="45" y2="20" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+        <line x1="45" y1="20" x2="110" y2="20" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+        <line x1="110" y1="20" x2="110" y2="38" stroke="#94a3b8" stroke-width="3"/>
+        <!-- 6 Parça Adam Figürü -->
+        <circle id="hm-p1" cx="110" cy="52" r="14" stroke="#f87171" stroke-width="3.5" fill="none" style="display:none"/>
+        <line id="hm-p2" x1="110" y1="66" x2="110" y2="104" stroke="#f87171" stroke-width="3.5" stroke-linecap="round" style="display:none"/>
+        <line id="hm-p3" x1="110" y1="76" x2="88" y2="94" stroke="#f87171" stroke-width="3.5" stroke-linecap="round" style="display:none"/>
+        <line id="hm-p4" x1="110" y1="76" x2="132" y2="94" stroke="#f87171" stroke-width="3.5" stroke-linecap="round" style="display:none"/>
+        <line id="hm-p5" x1="110" y1="104" x2="92" y2="130" stroke="#f87171" stroke-width="3.5" stroke-linecap="round" style="display:none"/>
+        <line id="hm-p6" x1="110" y1="104" x2="128" y2="130" stroke="#f87171" stroke-width="3.5" stroke-linecap="round" style="display:none"/>
+      </svg>
+
+      <div id="hm-clue" class="hm-clue">💡 İpucu yükleniyor...</div>
+      <div id="hm-word" class="hm-word"></div>
+    </div>
+
+    <div id="hm-kb"></div>
+  </div>
 
 
 <!-- Tebrik Modalı -->
@@ -1446,6 +1533,121 @@ document.addEventListener('keydown', (e) => {
 initWordle();
 initAnagram();
 initSudoku();
+
+// ==================== 4. ADAM ASMACA ====================
+let hmTarget = "İSTANBUL";
+let hmClueText = "İki kıtayı birleştiren tarihi şehir";
+let hmGuessed = new Set();
+let hmWrong = 0;
+let hmOver = false;
+let usedHmWords = new Set();
+
+function startNewHangmanGame() {
+  const knownList = (typeof KELIME_ANLAMLARI !== 'undefined') ? Object.keys(KELIME_ANLAMLARI) : [];
+  const dictList = Array.from(DICT).filter(w => w.length >= 5 && w.length <= 9 && /^[A-ZÇĞİÖŞÜ]+$/.test(w));
+  const pool = knownList.length > 0 ? knownList : dictList;
+
+  let candidates = pool.filter(w => !usedHmWords.has(w) && w !== hmTarget);
+  if (candidates.length === 0) {
+    usedHmWords.clear();
+    candidates = pool.filter(w => w !== hmTarget);
+  }
+  if (candidates.length === 0) candidates = ["İSTANBUL"];
+
+  hmTarget = candidates[Math.floor(Math.random() * candidates.length)];
+  usedHmWords.add(hmTarget);
+  hmClueText = (typeof KELIME_ANLAMLARI !== 'undefined' && KELIME_ANLAMLARI[hmTarget])
+    ? KELIME_ANLAMLARI[hmTarget]
+    : `${hmTarget.length} harfli Türkçe kelime`;
+
+  hmGuessed = new Set();
+  hmWrong = 0;
+  hmOver = false;
+
+  document.getElementById('hm-status').textContent = '❤️ Can: 6 / 6';
+  document.getElementById('hm-clue').textContent = '💡 İpucu: ' + hmClueText;
+  for (let i = 1; i <= 6; i++) {
+    const part = document.getElementById('hm-p' + i);
+    if (part) part.style.display = 'none';
+  }
+  renderHangman();
+}
+
+function renderHangman() {
+  const wordWrap = document.getElementById('hm-word');
+  wordWrap.innerHTML = '';
+  let allFound = true;
+
+  for (const ch of hmTarget) {
+    const slot = document.createElement('div');
+    slot.className = 'hm-slot';
+    if (hmGuessed.has(ch)) {
+      slot.textContent = ch;
+    } else if (hmOver) {
+      slot.textContent = ch;
+      slot.classList.add('missed');
+      allFound = false;
+    } else {
+      slot.textContent = '';
+      allFound = false;
+    }
+    wordWrap.appendChild(slot);
+  }
+
+  const rows = [
+    ['E','R','T','Y','U','I','O','P','Ğ','Ü'],
+    ['A','S','D','F','G','H','J','K','L','Ş','İ'],
+    ['Z','C','V','B','N','M','Ö','Ç']
+  ];
+  const kb = document.getElementById('hm-kb');
+  kb.innerHTML = '';
+  rows.forEach(r => {
+    const div = document.createElement('div');
+    div.className = 'kb-row';
+    r.forEach(k => {
+      const btn = document.createElement('button');
+      btn.className = 'kb-key';
+      btn.textContent = k;
+      if (hmGuessed.has(k)) {
+        btn.disabled = true;
+        btn.classList.add(hmTarget.includes(k) ? 'correct' : 'absent');
+      }
+      btn.onclick = () => guessHangmanLetter(k);
+      div.appendChild(btn);
+    });
+    kb.appendChild(div);
+  });
+
+  if (!hmOver && allFound) {
+    hmOver = true;
+    showWinModal('🎉 Tebrikler!', `"${hmTarget}" kelimesini ${6 - hmWrong} can kala bildiniz!`);
+  }
+}
+
+function guessHangmanLetter(ch) {
+  if (hmOver || hmGuessed.has(ch)) return;
+  hmGuessed.add(ch);
+
+  if (!hmTarget.includes(ch)) {
+    hmWrong++;
+    document.getElementById('hm-status').textContent = `❤️ Can: ${6 - hmWrong} / 6`;
+    const part = document.getElementById('hm-p' + hmWrong);
+    if (part) part.style.display = 'block';
+
+    if (hmWrong >= 6) {
+      hmOver = true;
+      renderHangman();
+      setTimeout(() => {
+        showWinModal('💀 Oyun Bitti', `Maalesef canınız kalmadı. Doğru kelime: ${hmTarget}`);
+      }, 200);
+      return;
+    }
+  }
+  renderHangman();
+}
+
+startNewHangmanGame();
+
 
 // Oyun sonu tebrik kutusu açıldığında merkezi profile otomatik +150 Zeka Puanı ekler
 const eskiWinGozlemci = new MutationObserver(function(mutations) {
