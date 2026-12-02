@@ -1,162 +1,284 @@
-(function() {
-  const STORAGE_KEY = 'zeka_oyunlari_profil_v1';
+(function () {
+  const STORAGE_POINTS = 'zekaToplamPuan';
+  const STORAGE_ALT_POINTS = 'zeka_toplam_puan';
+  const STORAGE_QUESTS = 'zeka_gunluk_gorevler_v1';
 
-  const varsayilanProfil = {
-    kullaniciAdi: '',
-    girisYapildi: false,
-    toplamPuan: 0,
-    gunlukSeri: 0,
-    sonOynamaTarihi: '',
-    sesAcik: true,
-    tema: 'default'
-  };
+  const RANKS = [
+    { min: 0, title: 'Çırak', icon: '🌱' },
+    { min: 500, title: 'Kaşif', icon: '🧭' },
+    { min: 1500, title: 'Stratejist', icon: '⚔️' },
+    { min: 3000, title: 'Bilgin', icon: '🧠' },
+    { min: 5500, title: 'Usta', icon: '🎓' },
+    { min: 9000, title: 'Dahi', icon: '💎' },
+    { min: 15000, title: 'Büyük Usta', icon: '👑' },
+    { min: 25000, title: 'Efsane', icon: '🏆' }
+  ];
 
-  function profiliGetir() {
-    try {
-      const kayit = localStorage.getItem(STORAGE_KEY);
-      return kayit ? { ...varsayilanProfil, ...JSON.parse(kayit) } : { ...varsayilanProfil };
-    } catch (e) {
-      return { ...varsayilanProfil };
-    }
-  }
-
-  function profiliKaydet(profil) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(profil));
-    } catch (e) {}
-  }
-
-  function bugunTarih() {
+  function getTodayKey() {
     const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
 
-  function dunTarih() {
-    const d = new Date();
-    d.setDate(d.getDate() - 1);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  function getPoints() {
+    const p1 = parseInt(localStorage.getItem(STORAGE_POINTS) || '0', 10);
+    const p2 = parseInt(localStorage.getItem(STORAGE_ALT_POINTS) || '0', 10);
+    return Math.max(p1, p2);
   }
 
-  const audioCtx = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext)
-    ? new (window.AudioContext || window.webkitAudioContext)()
-    : null;
-
-  function sesCal(tip) {
-    const p = profiliGetir();
-    if (!p.sesAcik || !audioCtx) return;
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-
-    const simdi = audioCtx.currentTime;
-    if (tip === 'tik') {
-      osc.frequency.setValueAtTime(520, simdi);
-      gain.gain.setValueAtTime(0.08, simdi);
-      gain.gain.exponentialRampToValueAtTime(0.001, simdi + 0.06);
-      osc.start(simdi);
-      osc.stop(simdi + 0.06);
-    } else if (tip === 'basari') {
-      osc.frequency.setValueAtTime(587.33, simdi);
-      osc.frequency.setValueAtTime(880, simdi + 0.1);
-      gain.gain.setValueAtTime(0.12, simdi);
-      gain.gain.exponentialRampToValueAtTime(0.001, simdi + 0.3);
-      osc.start(simdi);
-      osc.stop(simdi + 0.3);
-    } else if (tip === 'hata') {
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(180, simdi);
-      gain.gain.setValueAtTime(0.1, simdi);
-      gain.gain.exponentialRampToValueAtTime(0.001, simdi + 0.2);
-      osc.start(simdi);
-      osc.stop(simdi + 0.2);
-    }
+  function setPoints(val) {
+    const clean = Math.max(0, Math.floor(val));
+    localStorage.setItem(STORAGE_POINTS, String(clean));
+    localStorage.setItem(STORAGE_ALT_POINTS, String(clean));
   }
 
-  function arayuzuGuncelle() {
-    const p = profiliGetir();
-    const bar = document.getElementById('zeka-ortak-bar');
-    if (!bar) return;
-
-    const adMetni = p.girisYapildi && p.kullaniciAdi ? p.kullaniciAdi : 'Misafir';
-    const butonMetni = p.girisYapildi ? 'Çıkış Yap' : 'Giriş Yap';
-
-    bar.innerHTML = `
-      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:8px 14px;margin-bottom:10px;color:#fff;font-family:sans-serif;font-size:13px;">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <span>👤 <strong>${adMetni}</strong></span>
-          <span style="background:rgba(245,158,11,0.2);border:1px solid #f59e0b;color:#fcd34d;padding:2px 8px;border-radius:99px;">🔥 ${p.gunlukSeri} Gün Seri</span>
-          <span style="background:rgba(59,130,246,0.2);border:1px solid #3b82f6;color:#93c5fd;padding:2px 8px;border-radius:99px;">⭐ ${p.toplamPuan} Puan</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:6px;">
-          <button id="zeka-ses-btn" style="background:rgba(255,255,255,0.1);border:none;color:#fff;padding:4px 8px;border-radius:8px;cursor:pointer;">${p.sesAcik ? '🔊' : '🔇'}</button>
-          <button id="zeka-oturum-btn" style="background:${p.girisYapildi ? '#ef4444' : '#10b981'};border:none;color:#fff;padding:4px 10px;border-radius:8px;cursor:pointer;font-weight:bold;">${butonMetni}</button>
-        </div>
-      </div>
-    `;
-
-    document.getElementById('zeka-ses-btn').onclick = function() {
-      const guncel = profiliGetir();
-      guncel.sesAcik = !guncel.sesAcik;
-      profiliKaydet(guncel);
-      arayuzuGuncelle();
-    };
-
-    document.getElementById('zeka-oturum-btn').onclick = function() {
-      const guncel = profiliGetir();
-      if (guncel.girisYapildi) {
-        if (confirm('Çıkış yapmak istediğinize emin misiniz?')) {
-          guncel.girisYapildi = false;
-          guncel.kullaniciAdi = '';
-          profiliKaydet(guncel);
-          arayuzuGuncelle();
-        }
-      } else {
-        const isim = prompt('Kullanıcı adınızı girin (Çıkış yapmadığınız sürece hatırlanacaktır):');
-        if (isim && isim.trim()) {
-          guncel.kullaniciAdi = isim.trim();
-          guncel.girisYapildi = true;
-          profiliKaydet(guncel);
-          sesCal('basari');
-          arayuzuGuncelle();
-        }
+  function getRankInfo(pts) {
+    let current = RANKS.at(0);
+    let next = null;
+    for (let i = 0; i < RANKS.length; i++) {
+      if (pts >= RANKS.at(i).min) {
+        current = RANKS.at(i);
+        next = RANKS.at(i + 1) || null;
       }
-    };
+    }
+    const pct = next
+      ? Math.min(100, Math.round(((pts - current.min) / (next.min - current.min)) * 100))
+      : 100;
+    return { current, next, pct };
+  }
+
+  function loadDailyState() {
+    const today = getTodayKey();
+    let state = null;
+    try {
+      state = JSON.parse(localStorage.getItem(STORAGE_QUESTS) || 'null');
+    } catch (e) {}
+
+    if (!state || state.date !== today) {
+      state = {
+        date: today,
+        gamesPlayed: 0,
+        wordLogicWins: 0,
+        dailyPts: 0,
+        claimed: { q1: false, q2: false, q3: false }
+      };
+      saveDailyState(state);
+    }
+    return state;
+  }
+
+  function saveDailyState(state) {
+    localStorage.setItem(STORAGE_QUESTS, JSON.stringify(state));
+  }
+
+  function addPoints(amount, sourceType) {
+    if (!amount || amount <= 0) return;
+    const current = getPoints();
+    setPoints(current + amount);
+
+    const state = loadDailyState();
+    state.dailyPts += amount;
+    if (sourceType !== 'quest') {
+      state.gamesPlayed += 1;
+      const page = location.pathname.toLowerCase();
+      if (page.includes('kelime') || sourceType === 'wordlogic') {
+        state.wordLogicWins += 1;
+      }
+    }
+    saveDailyState(state);
+    renderRankBar();
+  }
+
+  function claimQuest(qId, bonus) {
+    const state = loadDailyState();
+    if (state.claimed[qId]) return;
+
+    const ok =
+      (qId === 'q1' && state.gamesPlayed >= 1) ||
+      (qId === 'q2' && state.wordLogicWins >= 1) ||
+      (qId === 'q3' && state.dailyPts >= 300);
+
+    if (!ok) return;
+    state.claimed[qId] = true;
+    saveDailyState(state);
+    addPoints(bonus, 'quest');
   }
 
   window.ZekaSistemi = {
-    getProfil: profiliGetir,
-    puanEkle: function(miktar) {
-      const p = profiliGetir();
-      const bugun = bugunTarih();
-      const dun = dunTarih();
-
-      if (p.sonOynamaTarihi !== bugun) {
-        if (p.sonOynamaTarihi === dun) {
-          p.gunlukSeri += 1;
-        } else {
-          p.gunlukSeri = 1;
-        }
-        p.sonOynamaTarihi = bugun;
-      }
-
-      p.toplamPuan += (Number(miktar) || 0);
-      profiliKaydet(p);
-      sesCal('basari');
-      arayuzuGuncelle();
-    },
-    sesCal: sesCal,
-    arayuzuGuncelle: arayuzuGuncelle
+    puanGetir: getPoints,
+    puanEkle: function (pts) { addPoints(pts, 'game'); },
+    gorevTopla: claimQuest
   };
+  window.puanEkle = window.ZekaSistemi.puanEkle;
 
-  document.addEventListener('DOMContentLoaded', function() {
-    if (!document.getElementById('zeka-ortak-bar')) {
-      const div = document.createElement('div');
-      div.id = 'zeka-ortak-bar';
-      document.body.insertBefore(div, document.body.firstChild);
+  function injectStyles() {
+    if (document.getElementById('zeka-rank-style')) return;
+    const st = document.createElement('style');
+    st.id = 'zeka-rank-style';
+    st.textContent = `
+      #zeka-rank-hub {
+        width: 100%;
+        max-width: 680px;
+        margin: 0 auto 10px;
+        background: rgba(15, 23, 42, 0.92);
+        border: 1px solid rgba(56, 189, 248, 0.28);
+        border-radius: 14px;
+        padding: 10px 14px;
+        color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif;
+        box-sizing: border-box;
+      }
+      #zeka-rank-hub * { box-sizing: border-box; }
+      .zrh-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .zrh-rank {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 800;
+        font-size: 0.92rem;
+      }
+      .zrh-badge {
+        background: linear-gradient(135deg, #0284c7, #2563eb);
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+      }
+      .zrh-pts {
+        font-size: 0.85rem;
+        color: #fde047;
+        font-weight: 700;
+      }
+      .zrh-quest-btn {
+        background: rgba(245, 158, 11, 0.2);
+        border: 1px solid #f59e0b;
+        color: #fde68a;
+        padding: 5px 10px;
+        border-radius: 9px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .zrh-bar-wrap {
+        width: 100%;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 999px;
+        overflow: hidden;
+        margin-top: 8px;
+      }
+      .zrh-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #38bdf8, #22c55e);
+        transition: width 0.35s ease;
+      }
+      .zrh-quests {
+        display: none;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        flex-direction: column;
+        gap: 7px;
+      }
+      .zrh-quests.open { display: flex; }
+      .zrh-q-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        background: rgba(30, 41, 59, 0.8);
+        padding: 7px 10px;
+        border-radius: 10px;
+        font-size: 0.82rem;
+      }
+      .zrh-claim {
+        border: none;
+        border-radius: 8px;
+        padding: 5px 10px;
+        font-weight: 700;
+        font-size: 0.78rem;
+        cursor: pointer;
+        background: #334155;
+        color: #94a3b8;
+      }
+      .zrh-claim.ready {
+        background: #16a34a;
+        color: #fff;
+      }
+      .zrh-claim.done {
+        background: rgba(34, 197, 94, 0.2);
+        color: #86efac;
+        cursor: default;
+      }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function renderRankBar() {
+    injectStyles();
+    let hub = document.getElementById('zeka-rank-hub');
+    const wasOpen = hub && hub.querySelector('.zrh-quests')?.classList.contains('open');
+
+    if (!hub) {
+      hub = document.createElement('div');
+      hub.id = 'zeka-rank-hub';
+      const nav = document.querySelector('.hub-nav');
+      if (nav && nav.parentNode) {
+        nav.parentNode.insertBefore(hub, nav.nextSibling);
+      } else if (document.body) {
+        document.body.prepend(hub);
+      }
     }
-    arayuzuGuncelle();
-  });
+
+    const pts = getPoints();
+    const { current, next, pct } = getRankInfo(pts);
+    const state = loadDailyState();
+
+    const quests = [
+      { id: 'q1', text: `Herhangi 1 oyun tamamla (${Math.min(1, state.gamesPlayed)}/1)`, bonus: 100, ready: state.gamesPlayed >= 1, done: state.claimed.q1 },
+      { id: 'q2', text: `Kelime veya Mantık oyunu çöz (${Math.min(1, state.wordLogicWins)}/1)`, bonus: 150, ready: state.wordLogicWins >= 1, done: state.claimed.q2 },
+      { id: 'q3', text: `Bugün 300 puan topla (${Math.min(300, state.dailyPts)}/300)`, bonus: 200, ready: state.dailyPts >= 300, done: state.claimed.q3 }
+    ];
+
+    const readyCount = quests.filter(q => q.ready && !q.done).length;
+    const nextText = next ? `Sonraki: ${next.icon} ${next.title} (${next.min.toLocaleString('tr-TR')})` : 'En Üst Rütbe!';
+
+    hub.innerHTML = `
+      <div class="zrh-top">
+        <div class="zrh-rank">
+          <span class="zrh-badge">${current.icon} ${current.title}</span>
+          <span class="zrh-pts">🏆 ${pts.toLocaleString('tr-TR')} Puan</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:0.75rem;color:#94a3b8;">${nextText}</span>
+          <button type="button" class="zrh-quest-btn" onclick="document.querySelector('#zeka-rank-hub .zrh-quests').classList.toggle('open')">
+            📋 Görevler ${readyCount > 0 ? '(' + readyCount + ' Ödül!)' : ''}
+          </button>
+        </div>
+      </div>
+      <div class="zrh-bar-wrap"><div class="zrh-bar-fill" style="width:${pct}%"></div></div>
+      <div class="zrh-quests ${wasOpen ? 'open' : ''}">
+        ${quests.map(q => `
+          <div class="zrh-q-item">
+            <span>${q.done ? '✅' : '🎯'} ${q.text}</span>
+            <button type="button" class="zrh-claim ${q.done ? 'done' : (q.ready ? 'ready' : '')}"
+              ${q.done || !q.ready ? 'disabled' : ''}
+              onclick="window.ZekaSistemi.gorevTopla('${q.id}', ${q.bonus})">
+              ${q.done ? 'Alındı' : '+' + q.bonus + ' Puan'}
+            </button>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderRankBar);
+  } else {
+    renderRankBar();
+  }
 })();
