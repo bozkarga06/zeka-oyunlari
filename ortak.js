@@ -27,7 +27,6 @@
     caches.keys().then(names => names.forEach(name => caches.delete(name)));
   }
 })();
-
 // ==================== FIREBASE CANLI BULUT SIRALAMA MOTORU ====================
 (async function initBrainBoxCloud() {
   try {
@@ -47,7 +46,6 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-
     let uid = localStorage.getItem('bb_player_uid');
     if (!uid) {
       uid = 'user_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8);
@@ -56,6 +54,7 @@
 
     function getPeriods() {
       const now = new Date();
+      const dayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
       const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
       const dayNum = d.getUTCDay() || 7;
@@ -63,7 +62,7 @@
       const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
       const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
       const weekKey = `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
-      return { weekKey, monthKey };
+      return { dayKey, weekKey, monthKey };
     }
 
     function getRankBadgeText(pts) {
@@ -86,13 +85,15 @@
             parseInt(localStorage.getItem('zekaToplamPuan') || '0', 10),
             parseInt(localStorage.getItem('zeka_toplam_puan') || '0', 10)
           );
-          const { weekKey, monthKey } = getPeriods();
+          const { dayKey, weekKey, monthKey } = getPeriods();
           const ref = doc(db, "leaderboard", uid);
           const snap = await getDoc(ref);
 
           if (!snap.exists()) {
             await setDoc(ref, {
               name: name,
+              dayKey: dayKey,
+              dailyScore: Math.max(addedPts, totalPts),
               weekKey: weekKey,
               weeklyScore: Math.max(addedPts, totalPts),
               monthKey: monthKey,
@@ -102,10 +103,13 @@
             });
           } else {
             const data = snap.data();
+            const newDaily = (data.dayKey === dayKey) ? (data.dailyScore || 0) + addedPts : addedPts;
             const newWeekly = (data.weekKey === weekKey) ? (data.weeklyScore || 0) + addedPts : addedPts;
             const newMonthly = (data.monthKey === monthKey) ? (data.monthlyScore || 0) + addedPts : addedPts;
             await setDoc(ref, {
               name: name,
+              dayKey: dayKey,
+              dailyScore: newDaily,
               weekKey: weekKey,
               weeklyScore: newWeekly,
               monthKey: monthKey,
@@ -123,9 +127,11 @@
       },
       fetchLeaderboard: async function (period) {
         try {
-          const { weekKey, monthKey } = getPeriods();
+          const { dayKey, weekKey, monthKey } = getPeriods();
           let q;
-          if (period === 'weekly') {
+          if (period === 'daily') {
+            q = query(collection(db, "leaderboard"), where("dayKey", "==", dayKey));
+          } else if (period === 'weekly') {
             q = query(collection(db, "leaderboard"), where("weekKey", "==", weekKey));
           } else if (period === 'monthly') {
             q = query(collection(db, "leaderboard"), where("monthKey", "==", monthKey));
@@ -137,7 +143,8 @@
           const rows = [];
           snap.forEach(d => {
             const val = d.data();
-            const pts = period === 'weekly' ? (val.weeklyScore || 0)
+            const pts = period === 'daily' ? (val.dailyScore || 0)
+              : period === 'weekly' ? (val.weeklyScore || 0)
               : period === 'monthly' ? (val.monthlyScore || 0)
               : (val.totalScore || 0);
             rows.push({
@@ -161,6 +168,20 @@
     console.warn("Firebase modül yükleme hatası:", err);
   }
 })();
+  function getPeriodLabel(p) {
+    const now = new Date();
+    if (p === 'daily') return 'Bugünün En İyileri';
+    if (p === 'weekly') return 'Bu Haftanın En İyileri';
+    if (p === 'monthly') {
+      const months = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+      return `${months.at(now.getMonth())} ${now.getFullYear()} Sıralaması`;
+    }
+    return 'Tüm Zamanların En İyileri';
+  }
+
+
+
+
 (function () {
   const STORAGE_POINTS = 'zekaToplamPuan';
   const STORAGE_ALT_POINTS = 'zeka_toplam_puan';
@@ -474,7 +495,7 @@
       .zrh-lb-btn { background: rgba(56, 189, 248, 0.2); border: 1px solid #38bdf8; color: #bae6fd; padding: 5px 10px; border-radius: 9px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
       .zrh-lb-panel { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
       .zrh-lb-panel.open { display: block; }
-      .zrh-lb-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+      .zrh-lb-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
       .zrh-lb-tab { padding: 6px 4px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(30, 41, 59, 0.75); color: #cbd5e1; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
       .zrh-lb-tab.active { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border-color: #7dd3fc; }
       .zrh-lb-list { display: flex; flex-direction: column; gap: 5px; max-height: 240px; overflow-y: auto; }
@@ -554,6 +575,7 @@
     panel.className = 'zrh-lb-panel' + (wasOpen ? ' open' : '');
     panel.innerHTML = `
       <div class="zrh-lb-tabs">
+      <button type="button" class="zrh-lb-tab ${activePeriod === 'daily' ? 'active' : ''}" data-p="daily">☀️ Günlük</button>
         <button type="button" class="zrh-lb-tab ${activePeriod === 'weekly' ? 'active' : ''}" data-p="weekly">📅 Haftalık</button>
         <button type="button" class="zrh-lb-tab ${activePeriod === 'monthly' ? 'active' : ''}" data-p="monthly">🗓️ Aylık</button>
         <button type="button" class="zrh-lb-tab ${activePeriod === 'all' ? 'active' : ''}" data-p="all">👑 Genel</button>
