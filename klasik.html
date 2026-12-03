@@ -1036,41 +1036,99 @@ let bbRunning = false;
 let bbScore = 0;
 let bbLives = 3;
 let bbLevel = 1;
-let bbPaddle = { x: 135, y: 446, w: 90, h: 14 };
-let bbBall = { x: 180, y: 430, r: 8, dx: 3.2, dy: -3.6, stuck: true };
+let bbPaddle = { x: 135, y: 412, w: 92, h: 14 };
+let bbBall = { x: 180, y: 396, r: 8, dx: 3.2, dy: -3.6, stuck: true };
 let bbBricks = [];
 
-const BB_COLORS = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#38bdf8'];
+const BB_COLORS = ['#f43f5e', '#f97316', '#eab308', '#10b981', '#06b6d4', '#a855f7'];
+const BB_SHAPES = ['pill', 'hex', 'diamond', 'bevel'];
 
 function buildBricksForLevel(lvl) {
-  const rows = Math.min(6, 3 + lvl);
+  const rows = Math.min(6, 4 + Math.floor(lvl / 2));
   const cols = 6;
   const pad = 8;
   const offsetLeft = 14;
-  const offsetTop = 36;
+  const offsetTop = 34;
   const brickW = (360 - offsetLeft * 2 - pad * (cols - 1)) / cols;
-  const brickH = 20;
+  const brickH = 22;
+  const pattern = (lvl - 1) % 4; // 0: Tam Duvar, 1: Piramit, 2: Baklava, 3: Dama
 
   bbBricks = [];
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
+      // Seviye desenine göre bazı boşluklar bırakarak farklı dizilimler oluştur
+      if (pattern === 1 && (c < Math.floor(r / 2) || c >= cols - Math.floor(r / 2))) continue;
+      if (pattern === 2 && (Math.abs(r - (rows - 1) / 2) + Math.abs(c - (cols - 1) / 2) > 3.6)) continue;
+      if (pattern === 3 && ((r + c) % 2 === 1 && r > 0 && r < rows - 1)) continue;
+
+      const hp = (lvl >= 2 && r === 0) ? 2 : 1; // Üst sıra 2 vuruşluk zırhlı blok
       bbBricks.push({
         x: offsetLeft + c * (brickW + pad),
         y: offsetTop + r * (brickH + pad),
         w: brickW,
         h: brickH,
-        alive: true,
-        color: BB_COLORS.at(r % BB_COLORS.length)
+        hp: hp,
+        maxHp: hp,
+        shape: BB_SHAPES.at((r + lvl) % BB_SHAPES.length),
+        color: BB_COLORS.at((r + lvl - 1) % BB_COLORS.length)
       });
     }
   }
+}
+
+function drawShapedBrick(ctx, b) {
+  const cx = b.x + b.w / 2;
+  const cy = b.y + b.h / 2;
+  ctx.save();
+  ctx.fillStyle = b.color;
+  ctx.strokeStyle = b.hp > 1 ? '#ffffff' : 'rgba(255,255,255,0.35)';
+  ctx.lineWidth = b.hp > 1 ? 2.2 : 1.2;
+
+  ctx.beginPath();
+  if (b.shape === 'pill') {
+    ctx.roundRect(b.x, b.y, b.w, b.h, 11);
+  } else if (b.shape === 'hex') {
+    const cut = 8;
+    ctx.moveTo(b.x + cut, b.y);
+    ctx.lineTo(b.x + b.w - cut, b.y);
+    ctx.lineTo(b.x + b.w, cy);
+    ctx.lineTo(b.x + b.w - cut, b.y + b.h);
+    ctx.lineTo(b.x + cut, b.y + b.h);
+    ctx.lineTo(b.x, cy);
+    ctx.closePath();
+  } else if (b.shape === 'diamond') {
+    ctx.moveTo(cx, b.y);
+    ctx.lineTo(b.x + b.w, cy);
+    ctx.lineTo(cx, b.y + b.h);
+    ctx.lineTo(b.x, cy);
+    ctx.closePath();
+  } else {
+    // Kesik köşeli kristal blok
+    const c = 5;
+    ctx.moveTo(b.x + c, b.y);
+    ctx.lineTo(b.x + b.w - c, b.y);
+    ctx.lineTo(b.x + b.w, b.y + c);
+    ctx.lineTo(b.x + b.w, b.y + b.h - c);
+    ctx.lineTo(b.x + b.w - c, b.y + b.h);
+    ctx.lineTo(b.x + c, b.y + b.h);
+    ctx.lineTo(b.x, b.y + b.h - c);
+    ctx.lineTo(b.x, b.y + c);
+    ctx.closePath();
+  }
+  ctx.fill();
+  ctx.stroke();
+
+  // Üst parlama efekti
+  ctx.fillStyle = 'rgba(255,255,255,0.22)';
+  ctx.fillRect(b.x + 6, b.y + 3, b.w - 12, 3);
+  ctx.restore();
 }
 
 function resetBallOnPaddle() {
   bbPaddle.x = (360 - bbPaddle.w) / 2;
   bbBall.x = bbPaddle.x + bbPaddle.w / 2;
   bbBall.y = bbPaddle.y - bbBall.r - 2;
-  const speed = 3.2 + (bbLevel - 1) * 0.45;
+  const speed = 3.2 + (bbLevel - 1) * 0.4;
   bbBall.dx = (Math.random() < 0.5 ? -1 : 1) * speed;
   bbBall.dy = -speed * 1.1;
   bbBall.stuck = true;
@@ -1126,19 +1184,34 @@ function loopBrickGame() {
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, 360, 480);
 
+  // Alt tarafta parmak kontrol bölgesi (Raketle parmağın çakışmasını önler)
+  ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+  ctx.fillRect(0, 434, 360, 46);
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+  ctx.setLineDash([6, 6]);
+  ctx.beginPath();
+  ctx.moveTo(0, 434);
+  ctx.lineTo(360, 434);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('◀ PARMAĞINI BURADA KAYDIR ▶', 180, 462);
+
   // Blokları çiz
   bbBricks.forEach(b => {
-    if (!b.alive) return;
-    ctx.fillStyle = b.color;
-    ctx.beginPath();
-    ctx.roundRect(b.x, b.y, b.w, b.h, 5);
-    ctx.fill();
+    if (b.hp > 0) drawShapedBrick(ctx, b);
   });
 
   // Raketi çiz
-  ctx.fillStyle = '#38bdf8';
+  const grad = ctx.createLinearGradient(bbPaddle.x, 0, bbPaddle.x + bbPaddle.w, 0);
+  grad.addColorStop(0, '#0284c7');
+  grad.addColorStop(0.5, '#38bdf8');
+  grad.addColorStop(1, '#0284c7');
+  ctx.fillStyle = grad;
   ctx.beginPath();
-  ctx.roundRect(bbPaddle.x, bbPaddle.y, bbPaddle.w, bbPaddle.h, 7);
+  ctx.roundRect(bbPaddle.x, bbPaddle.y, bbPaddle.w, bbPaddle.h, 8);
   ctx.fill();
 
   // Topu çiz
@@ -1151,12 +1224,11 @@ function loopBrickGame() {
     ctx.fillStyle = '#fde047';
     ctx.font = 'bold 15px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Başlamak için ekrana dokun!', 180, 290);
+    ctx.fillText('Fırlatmak için ekrana dokun!', 180, 290);
   } else if (bbRunning) {
     bbBall.x += bbBall.dx;
     bbBall.y += bbBall.dy;
 
-    // Duvar sekmeleri
     if (bbBall.x - bbBall.r <= 0 || bbBall.x + bbBall.r >= 360) bbBall.dx *= -1;
     if (bbBall.y - bbBall.r <= 0) bbBall.dy *= -1;
 
@@ -1176,23 +1248,22 @@ function loopBrickGame() {
 
     // Blok çarpışması
     for (const b of bbBricks) {
-      if (!b.alive) continue;
+      if (b.hp <= 0) continue;
       if (
         bbBall.x + bbBall.r > b.x &&
         bbBall.x - bbBall.r < b.x + b.w &&
         bbBall.y + bbBall.r > b.y &&
         bbBall.y - bbBall.r < b.y + b.h
       ) {
-        b.alive = false;
+        b.hp--;
         bbBall.dy *= -1;
-        bbScore += 10;
+        bbScore += b.hp === 0 ? 15 : 5;
         updateBrickHud();
         break;
       }
     }
 
-    // Seviye tamamlandı mı?
-    if (bbBricks.every(b => !b.alive)) {
+    if (bbBricks.every(b => b.hp <= 0)) {
       bbLevel++;
       bbScore += 50;
       if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(50);
@@ -1201,14 +1272,13 @@ function loopBrickGame() {
       resetBallOnPaddle();
     }
 
-    // Top yere düştü mü?
-    if (bbBall.y - bbBall.r > 480) {
+    if (bbBall.y - bbBall.r > 438) {
       bbLives--;
       updateBrickHud();
       if (bbLives <= 0) {
         bbRunning = false;
         if (bbScore > 0 && window.ZekaSistemi) window.ZekaSistemi.puanEkle(Math.floor(bbScore / 2));
-        ctx.fillStyle = 'rgba(15,23,42,0.82)';
+        ctx.fillStyle = 'rgba(15,23,42,0.84)';
         ctx.fillRect(0, 0, 360, 480);
         ctx.fillStyle = '#f87171';
         ctx.font = 'bold 24px sans-serif';
@@ -1228,18 +1298,7 @@ function loopBrickGame() {
 }
 
 startNewBrickGame();
-  function switchKlasikGame(gameId, btnEl) {
-  document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
 
-  const target = document.getElementById('panel-' + gameId);
-  if (target) target.classList.add('active');
-  if (btnEl) btnEl.classList.add('active');
-
-  if (gameId === 'bricks' && !bbRunning) {
-    startNewBrickGame();
-  }
-}
 
 
   
