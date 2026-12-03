@@ -1526,7 +1526,41 @@ function cycleKlasikGame(dir) {
   switchKlasikGame(sel.value, null);
 }
 
-function switchKlasikGame(gameId, btnEl) {
+// ==================== ARKA PLAN OYUN DURAKLATMA OPTİMİZASYONU ====================
+function pauseAllKlasikLoops() {
+  if (typeof bbAnimId !== 'undefined') cancelAnimationFrame(bbAnimId);
+  if (typeof bsAnimId !== 'undefined') cancelAnimationFrame(bsAnimId);
+  if (typeof bnAnimId !== 'undefined') cancelAnimationFrame(bnAnimId);
+  if (typeof gxAnimId !== 'undefined') cancelAnimationFrame(gxAnimId);
+  if (typeof snTimer !== 'undefined') clearInterval(snTimer);
+  if (typeof ttTimer !== 'undefined') clearInterval(ttTimer);
+}
+
+function resumeActiveKlasikGame(gameId) {
+  pauseAllKlasikLoops();
+  if (gameId === 'bricks' && typeof bbRunning !== 'undefined') {
+    if (!bbRunning) startNewBrickGame();
+    else { window._bbPrev = 0; loopBrickGame(); }
+  } else if (gameId === 'bubbles' && typeof bsRunning !== 'undefined') {
+    if (!bsRunning) startNewBubbleGame();
+    else loopBubbleGame();
+  } else if (gameId === 'snake' && typeof snRunning !== 'undefined') {
+    if (!snRunning) startNewSnakeGame();
+    else snTimer = setInterval(stepSnakeGame, 145);
+  } else if (gameId === 'tetris' && typeof ttRunning !== 'undefined') {
+    if (!ttRunning) startNewTetrisGame();
+    else ttTimer = setInterval(tickTetris, Math.max(160, 550 - (ttLevel - 1) * 55));
+  } else if (gameId === 'bounce' && typeof bnRunning !== 'undefined') {
+    if (!bnRunning) startNewBounceGame();
+    else { bnPrevTime = 0; loopBounceGame(); }
+  } else if (gameId === 'galaxy' && typeof gxRunning !== 'undefined') {
+    if (!gxRunning) startNewGalaxyGame();
+    else { gxPrevTime = 0; loopGalaxyGame(); }
+  }
+}
+
+// Mevcut switchKlasikGame fonksiyonunu otomatik duraklatma ile birleştir
+window.switchKlasikGame = function (gameId) {
   document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
   const target = document.getElementById('panel-' + gameId);
   if (target) target.classList.add('active');
@@ -1534,14 +1568,22 @@ function switchKlasikGame(gameId, btnEl) {
   const sel = document.getElementById('klasik-game-select');
   if (sel && sel.value !== gameId) sel.value = gameId;
 
-  if (gameId === 'bricks' && typeof startNewBrickGame === 'function' && !bbRunning) startNewBrickGame();
-  if (gameId === 'bubbles' && typeof startNewBubbleGame === 'function' && !bsRunning) startNewBubbleGame();
-  if (gameId === 'snake' && typeof startNewSnakeGame === 'function' && !snRunning) startNewSnakeGame();
-  if (gameId === 'tetris' && typeof startNewTetrisGame === 'function' && !ttRunning) startNewTetrisGame();
-  if (gameId === 'bounce' && typeof startNewBounceGame === 'function' && !bnRunning) startNewBounceGame();
-  if (gameId === 'galaxy' && typeof startNewGalaxyGame === 'function' && !gxRunning) startNewGalaxyGame();
+  resumeActiveKlasikGame(gameId);
+};
 
-}
+// Telefon ekranı kilitlendiğinde veya uygulama arka plana atıldığında döngüleri durdur
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    pauseAllKlasikLoops();
+  } else {
+    const activeId = document.querySelector('.game-panel.active')?.id?.replace('panel-', '');
+    if (activeId) resumeActiveKlasikGame(activeId);
+  }
+});
+
+// İlk açılışta yalnızca aktif olan 2048 dışındaki arka plan döngülerini durdur
+pauseAllKlasikLoops();
+
 
 // ==================== 5. TOP PATLATMA (BUBBLE SHOOTER) ====================
 let bsAnimId = null;
