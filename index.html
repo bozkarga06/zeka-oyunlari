@@ -534,7 +534,7 @@
       }
     };
 
-    // Liderlik tablosunu getir
+        // Liderlik tablosunu getir (Dizin gerektirmeyen hızlı sürüm)
     window.loadFirebaseLeaderboard = async function(periodType = 'weekly') {
       const container = document.getElementById('lbListContainer');
       if (!container) return;
@@ -545,38 +545,46 @@
         const isWeekly = periodType === 'weekly';
         const q = query(
           collection(db, "leaderboard"),
-          where(isWeekly ? "weekKey" : "monthKey", "==", isWeekly ? weekKey : monthKey),
-          orderBy(isWeekly ? "weeklyScore" : "monthlyScore", "desc"),
-          limit(30)
+          where(isWeekly ? "weekKey" : "monthKey", "==", isWeekly ? weekKey : monthKey)
         );
 
         const querySnapshot = await getDocs(q);
         if (querySnapshot.empty) {
-          container.innerHTML = '<div style="text-align:center; padding:20px; color:#94a3b8;">Bu dönem henüz skor girilmedi. İlk sıraya sen yerleş! 🚀</div>';
+          container.innerHTML = '<div style="text-align:center; padding:20px; color:#94a3b8;">Bu dönem henüz skor girilmedi. Bir oyun tamamla, ilk sıraya yerleş! 🚀</div>';
           return;
         }
 
-        let html = '';
-        let rank = 1;
+        const list = [];
         querySnapshot.forEach((docSnap) => {
           const d = docSnap.data();
           const score = isWeekly ? (d.weeklyScore || 0) : (d.monthlyScore || 0);
-          const isMe = docSnap.id === playerUid;
+          list.push({ id: docSnap.id, name: d.name || 'Oyuncu', score });
+        });
+
+        // Puana göre büyükten küçüğe sırala ve ilk 30 kişiyi al
+        list.sort((a, b) => b.score - a.score);
+        const top30 = list.slice(0, 30);
+
+        let html = '';
+        top30.forEach((item, idx) => {
+          const rank = idx + 1;
+          const isMe = item.id === playerUid;
           const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
           html += `
             <div class="lb-row ${isMe ? 'me' : ''}">
               <span class="lb-rank">${medal}</span>
-              <span class="lb-name">${d.name || 'Oyuncu'} ${isMe ? '(Sen)' : ''}</span>
-              <span class="lb-pts">${score} P</span>
+              <span class="lb-name">${item.name} ${isMe ? '(Sen)' : ''}</span>
+              <span class="lb-pts">${item.score} P</span>
             </div>
           `;
-          rank++;
         });
         container.innerHTML = html;
       } catch (err) {
-        container.innerHTML = '<div style="text-align:center; padding:20px; color:#f59e0b;">⚠️ Liste yüklenemedi. İnternet bağlantınızı kontrol edin.</div>';
+        console.error("Firebase Hatası:", err);
+        container.innerHTML = '<div style="text-align:center; padding:20px; color:#f59e0b;">⚠️ Liste yüklenemedi: ' + err.message + '</div>';
       }
     };
+
   </script>
 
   <script>
