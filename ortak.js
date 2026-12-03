@@ -7,7 +7,6 @@
 })();
 
 (function () {
-  // Eski önbelleği temizle ve klasik sekmeleri her koşulda çalışır tut
   if (!window.switchKlasikGame) {
     window.switchKlasikGame = function (gameId, btnEl) {
       document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
@@ -29,25 +28,159 @@
   }
 })();
 
+// ==================== FIREBASE CANLI BULUT SIRALAMA MOTORU ====================
+(async function initBrainBoxCloud() {
+  try {
+    const { initializeApp } = await import("https://gstatic.com");
+    const { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs } = await import("https://gstatic.com");
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDt-h4gIJxAqV4D64tVwjpIDVxaG04Udbw",
+      authDomain: "://firebaseapp.com",
+      projectId: "brainbox-e6a17",
+      storageBucket: "brainbox-e6a17.firebasestorage.app",
+      messagingSenderId: "613154470151",
+      appId: "1:613154470151:web:cef7b50b6194c44c6c6da2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let uid = localStorage.getItem('bb_player_uid');
+    if (!uid) {
+      uid = 'user_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8);
+      localStorage.setItem('bb_player_uid', uid);
+    }
+
+    function getPeriods() {
+      const now = new Date();
+      const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      const weekKey = `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+      return { weekKey, monthKey };
+    }
+
+    function getRankBadgeText(pts) {
+      if (pts >= 25000) return '🏆 Efsane';
+      if (pts >= 15000) return '👑 Büyük Usta';
+      if (pts >= 9000) return '💎 Dahi';
+      if (pts >= 5500) return '🎓 Usta';
+      if (pts >= 3000) return '🧠 Bilgin';
+      if (pts >= 1500) return '⚔️ Stratejist';
+      if (pts >= 500) return '🧭 Kaşif';
+      return '🌱 Çırak';
+    }
+
+    window.BrainBoxCloud = {
+      uid: uid,
+      syncScore: async function (addedPts) {
+        try {
+          const name = localStorage.getItem('zeka_oyuncu_adi') || 'Oyuncu';
+          const totalPts = Math.max(
+            parseInt(localStorage.getItem('zekaToplamPuan') || '0', 10),
+            parseInt(localStorage.getItem('zeka_toplam_puan') || '0', 10)
+          );
+          const { weekKey, monthKey } = getPeriods();
+          const ref = doc(db, "leaderboard", uid);
+          const snap = await getDoc(ref);
+
+          if (!snap.exists()) {
+            await setDoc(ref, {
+              name: name,
+              weekKey: weekKey,
+              weeklyScore: Math.max(addedPts, totalPts),
+              monthKey: monthKey,
+              monthlyScore: Math.max(addedPts, totalPts),
+              totalScore: totalPts,
+              updatedAt: Date.now()
+            });
+          } else {
+            const data = snap.data();
+            const newWeekly = (data.weekKey === weekKey) ? (data.weeklyScore || 0) + addedPts : addedPts;
+            const newMonthly = (data.monthKey === monthKey) ? (data.monthlyScore || 0) + addedPts : addedPts;
+            await setDoc(ref, {
+              name: name,
+              weekKey: weekKey,
+              weeklyScore: newWeekly,
+              monthKey: monthKey,
+              monthlyScore: newMonthly,
+              totalScore: totalPts,
+              updatedAt: Date.now()
+            }, { merge: true });
+          }
+          if (typeof window.refreshOnlineLeaderboard === 'function') {
+            window.refreshOnlineLeaderboard();
+          }
+        } catch (e) {
+          console.warn("Bulut senkronizasyon uyarısı:", e);
+        }
+      },
+      fetchLeaderboard: async function (period) {
+        try {
+          const { weekKey, monthKey } = getPeriods();
+          let q;
+          if (period === 'weekly') {
+            q = query(collection(db, "leaderboard"), where("weekKey", "==", weekKey));
+          } else if (period === 'monthly') {
+            q = query(collection(db, "leaderboard"), where("monthKey", "==", monthKey));
+          } else {
+            q = query(collection(db, "leaderboard"));
+          }
+
+          const snap = await getDocs(q);
+          const rows = [];
+          snap.forEach(d => {
+            const val = d.data();
+            const pts = period === 'weekly' ? (val.weeklyScore || 0)
+              : period === 'monthly' ? (val.monthlyScore || 0)
+              : (val.totalScore || 0);
+            rows.push({
+              name: (val.name || 'Oyuncu') + (d.id === uid ? ' (Sen)' : ''),
+              pts: pts,
+              rank: getRankBadgeText(val.totalScore || pts),
+              isMe: d.id === uid
+            });
+          });
+          rows.sort((a, b) => b.pts - a.pts);
+          return rows;
+        } catch (e) {
+          console.error("Sıralama çekme hatası:", e);
+          return null;
+        }
+      }
+    };
+
+    await window.BrainBoxCloud.syncScore(0);
+  } catch (err) {
+    console.warn("Firebase modül yükleme hatası:", err);
+  }
+})();
 (function () {
   const STORAGE_POINTS = 'zekaToplamPuan';
   const STORAGE_ALT_POINTS = 'zeka_toplam_puan';
   const STORAGE_QUESTS = 'zeka_gunluk_gorevler_v1';
   const STORAGE_PLAYER_NAME = 'zeka_oyuncu_adi';
-function getPlayerName() {
-  return localStorage.getItem(STORAGE_PLAYER_NAME) || 'Oyuncu';
-}
-window.setZekaPlayerName = function () {
-  const current = getPlayerName();
-  const nextName = prompt('Oyuncu adınızı girin (Sıralamada görünecek):', current);
-  if (nextName && nextName.trim()) {
-    localStorage.setItem(STORAGE_PLAYER_NAME, nextName.trim().slice(0, 18));
-    renderRankBar();
+
+  function getPlayerName() {
+    return localStorage.getItem(STORAGE_PLAYER_NAME) || 'Oyuncu';
   }
-};
 
+  window.setZekaPlayerName = function () {
+    const current = getPlayerName();
+    const nextName = prompt('Oyuncu adınızı girin (Sıralamada görünecek):', current);
+    if (nextName && nextName.trim()) {
+      localStorage.setItem(STORAGE_PLAYER_NAME, nextName.trim().slice(0, 18));
+      renderRankBar();
+      if (window.BrainBoxCloud && typeof window.BrainBoxCloud.syncScore === 'function') {
+        window.BrainBoxCloud.syncScore(0);
+      }
+    }
+  };
 
-  
   const RANKS = [
     { min: 0, title: 'Çırak', icon: '🌱' },
     { min: 500, title: 'Kaşif', icon: '🧭' },
@@ -131,6 +264,10 @@ window.setZekaPlayerName = function () {
     }
     saveDailyState(state);
     renderRankBar();
+
+    if (window.BrainBoxCloud && typeof window.BrainBoxCloud.syncScore === 'function') {
+      window.BrainBoxCloud.syncScore(amount);
+    }
   }
 
   function claimQuest(qId, bonus) {
@@ -173,96 +310,22 @@ window.setZekaPlayerName = function () {
         box-sizing: border-box;
       }
       #zeka-rank-hub * { box-sizing: border-box; }
-      .zrh-top {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-      }
-      .zrh-rank {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-weight: 800;
-        font-size: 0.92rem;
-      }
-      .zrh-badge {
-        background: linear-gradient(135deg, #0284c7, #2563eb);
-        padding: 3px 10px;
-        border-radius: 999px;
-        font-size: 0.8rem;
-      }
-      .zrh-pts {
-        font-size: 0.85rem;
-        color: #fde047;
-        font-weight: 700;
-      }
-      .zrh-quest-btn {
-        background: rgba(245, 158, 11, 0.2);
-        border: 1px solid #f59e0b;
-        color: #fde68a;
-        padding: 5px 10px;
-        border-radius: 9px;
-        font-size: 0.8rem;
-        font-weight: 700;
-        cursor: pointer;
-      }
-      .zrh-bar-wrap {
-        width: 100%;
-        height: 6px;
-        background: rgba(255, 255, 255, 0.1);
-        border-radius: 999px;
-        overflow: hidden;
-        margin-top: 8px;
-      }
-      .zrh-bar-fill {
-        height: 100%;
-        background: linear-gradient(90deg, #38bdf8, #22c55e);
-        transition: width 0.35s ease;
-      }
-      .zrh-quests {
-        display: none;
-        margin-top: 10px;
-        padding-top: 10px;
-        border-top: 1px solid rgba(255, 255, 255, 0.1);
-        flex-direction: column;
-        gap: 7px;
-      }
+      .zrh-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .zrh-rank { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.92rem; }
+      .zrh-badge { background: linear-gradient(135deg, #0284c7, #2563eb); padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; }
+      .zrh-pts { font-size: 0.85rem; color: #fde047; font-weight: 700; }
+      .zrh-quest-btn { background: rgba(245, 158, 11, 0.2); border: 1px solid #f59e0b; color: #fde68a; padding: 5px 10px; border-radius: 9px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+      .zrh-bar-wrap { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.1); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+      .zrh-bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #22c55e); transition: width 0.35s ease; }
+      .zrh-quests { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.1); flex-direction: column; gap: 7px; }
       .zrh-quests.open { display: flex; }
-      .zrh-q-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-        background: rgba(30, 41, 59, 0.8);
-        padding: 7px 10px;
-        border-radius: 10px;
-        font-size: 0.82rem;
-      }
-      .zrh-claim {
-        border: none;
-        border-radius: 8px;
-        padding: 5px 10px;
-        font-weight: 700;
-        font-size: 0.78rem;
-        cursor: pointer;
-        background: #334155;
-        color: #94a3b8;
-      }
-      .zrh-claim.ready {
-        background: #16a34a;
-        color: #fff;
-      }
-      .zrh-claim.done {
-        background: rgba(34, 197, 94, 0.2);
-        color: #86efac;
-        cursor: default;
-      }
+      .zrh-q-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: rgba(30, 41, 59, 0.8); padding: 7px 10px; border-radius: 10px; font-size: 0.82rem; }
+      .zrh-claim { border: none; border-radius: 8px; padding: 5px 10px; font-weight: 700; font-size: 0.78rem; cursor: pointer; background: #334155; color: #94a3b8; }
+      .zrh-claim.ready { background: #16a34a; color: #fff; }
+      .zrh-claim.done { background: rgba(34, 197, 94, 0.2); color: #86efac; cursor: default; }
     `;
     document.head.appendChild(st);
   }
-
   function renderRankBar() {
     injectStyles();
     let hub = document.getElementById('zeka-rank-hub');
@@ -292,7 +355,7 @@ window.setZekaPlayerName = function () {
     const readyCount = quests.filter(q => q.ready && !q.done).length;
     const nextText = next ? `Sonraki: ${next.icon} ${next.title} (${next.min.toLocaleString('tr-TR')})` : 'En Üst Rütbe!';
 
-        hub.innerHTML = `
+    hub.innerHTML = `
       <div class="zrh-top">
         <div class="zrh-rank">
           <button type="button" onclick="window.setZekaPlayerName()" title="İsmi Değiştir" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#fff;padding:3px 9px;border-radius:8px;font-weight:700;font-size:0.82rem;cursor:pointer;">
@@ -331,6 +394,7 @@ window.setZekaPlayerName = function () {
     renderRankBar();
   }
 })();
+
 (function applyColorfulHubNav() {
   if (document.getElementById('zeka-colorful-nav-style')) return;
   const st = document.createElement('style');
@@ -350,7 +414,6 @@ window.setZekaPlayerName = function () {
       transition: all 0.25s ease !important;
       border: 1px solid rgba(255, 255, 255, 0.1) !important;
     }
-    /* 1. Sekme: Hafıza Oyunu (Mor - Pembe Tema) */
     .hub-nav a:nth-child(1), .hub-link:nth-child(1) {
       background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(236, 72, 153, 0.22)) !important;
       color: #f5d0fe !important;
@@ -361,7 +424,6 @@ window.setZekaPlayerName = function () {
       border-color: #f9a8d4 !important;
       box-shadow: 0 4px 18px rgba(236, 72, 153, 0.5) !important;
     }
-    /* 2. Sekme: Kelime & Sudoku (Zümrüt - Turkuaz Tema) */
     .hub-nav a:nth-child(2), .hub-link:nth-child(2) {
       background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.22)) !important;
       color: #a7f3d0 !important;
@@ -372,7 +434,6 @@ window.setZekaPlayerName = function () {
       border-color: #6ee7b7 !important;
       box-shadow: 0 4px 18px rgba(16, 185, 129, 0.5) !important;
     }
-    /* 3. Sekme: Klasik Oyunlar (Turuncu - Altın Tema) */
     .hub-nav a:nth-child(3), .hub-link:nth-child(3) {
       background: linear-gradient(135deg, rgba(249, 115, 22, 0.22), rgba(234, 179, 8, 0.22)) !important;
       color: #fde68a !important;
@@ -386,37 +447,12 @@ window.setZekaPlayerName = function () {
   `;
   document.head.appendChild(st);
 })();
-// ==================== HAFTALIK / AYLIK LİDERLİK TABLOSU ====================
-(function initLeaderboardModule() {
-  let activePeriod = 'weekly'; // 'weekly' | 'monthly' | 'all'
-  let externalRows = null;
 
-  const DEMO_PLAYERS = {
-    weekly: [
-      { name: 'Zeynep_K', pts: 1850, rank: '⚔️ Stratejist' },
-      { name: 'Ahmet35', pts: 1420, rank: '🧭 Kaşif' },
-      { name: 'Emre_Bey', pts: 1180, rank: '🧭 Kaşif' },
-      { name: 'Selin_M', pts: 890, rank: '🧭 Kaşif' },
-      { name: 'Kaan_TR', pts: 640, rank: '🧭 Kaşif' },
-      { name: 'Defne_Y', pts: 410, rank: '🌱 Çırak' }
-    ],
-    monthly: [
-      { name: 'Mert_Usta', pts: 6450, rank: '🎓 Usta' },
-      { name: 'Zeynep_K', pts: 4820, rank: '🧠 Bilgin' },
-      { name: 'Ege_35', pts: 3910, rank: '🧠 Bilgin' },
-      { name: 'Ahmet35', pts: 2740, rank: '⚔️ Stratejist' },
-      { name: 'Deniz_A', pts: 1950, rank: '⚔️ Stratejist' },
-      { name: 'Selin_M', pts: 1320, rank: '🧭 Kaşif' }
-    ],
-    all: [
-      { name: 'Efsane_Burak', pts: 26400, rank: '🏆 Efsane' },
-      { name: 'Dahi_Elif', pts: 16800, rank: '👑 Büyük Usta' },
-      { name: 'Mert_Usta', pts: 11200, rank: '💎 Dahi' },
-      { name: 'Zeynep_K', pts: 7450, rank: '🎓 Usta' },
-      { name: 'Ege_35', pts: 4300, rank: '🧠 Bilgin' },
-      { name: 'Ahmet35', pts: 2950, rank: '⚔️ Stratejist' }
-    ]
-  };
+// ==================== CANLI ONLINE LİDERLİK TABLOSU ====================
+(function initLeaderboardModule() {
+  let activePeriod = 'weekly';
+  let liveRows = [];
+  let isLoading = false;
 
   function getPeriodLabel(p) {
     const now = new Date();
@@ -433,78 +469,39 @@ window.setZekaPlayerName = function () {
     const st = document.createElement('style');
     st.id = 'zeka-lb-style';
     st.textContent = `
-      .zrh-lb-btn {
-        background: rgba(56, 189, 248, 0.2);
-        border: 1px solid #38bdf8;
-        color: #bae6fd;
-        padding: 5px 10px;
-        border-radius: 9px;
-        font-size: 0.8rem;
-        font-weight: 700;
-        cursor: pointer;
-      }
-      .zrh-lb-panel {
-        display: none;
-        margin-top: 10px;
-        padding-top: 10px;
-        border-top: 1px solid rgba(255, 255, 255, 0.12);
-      }
+      .zrh-lb-btn { background: rgba(56, 189, 248, 0.2); border: 1px solid #38bdf8; color: #bae6fd; padding: 5px 10px; border-radius: 9px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+      .zrh-lb-panel { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
       .zrh-lb-panel.open { display: block; }
-      .zrh-lb-tabs {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 6px;
-        margin-bottom: 8px;
-      }
-      .zrh-lb-tab {
-        padding: 6px 4px;
-        border-radius: 8px;
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        background: rgba(30, 41, 59, 0.75);
-        color: #cbd5e1;
-        font-size: 0.78rem;
-        font-weight: 700;
-        cursor: pointer;
-      }
-      .zrh-lb-tab.active {
-        background: linear-gradient(135deg, #0284c7, #2563eb);
-        color: #fff;
-        border-color: #7dd3fc;
-      }
-      .zrh-lb-list {
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-      }
-      .zrh-lb-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 6px 10px;
-        border-radius: 9px;
-        background: rgba(30, 41, 59, 0.78);
-        font-size: 0.82rem;
-      }
-      .zrh-lb-row.me {
-        background: rgba(16, 185, 129, 0.22);
-        border: 1px solid #34d399;
-      }
-      .zrh-lb-pos {
-        display: inline-block;
-        width: 24px;
-        font-weight: 800;
-        color: #fde047;
-      }
+      .zrh-lb-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+      .zrh-lb-tab { padding: 6px 4px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(30, 41, 59, 0.75); color: #cbd5e1; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+      .zrh-lb-tab.active { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border-color: #7dd3fc; }
+      .zrh-lb-list { display: flex; flex-direction: column; gap: 5px; max-height: 240px; overflow-y: auto; }
+      .zrh-lb-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-radius: 9px; background: rgba(30, 41, 59, 0.78); font-size: 0.82rem; }
+      .zrh-lb-row.me { background: rgba(16, 185, 129, 0.22); border: 1px solid #34d399; }
+      .zrh-lb-pos { display: inline-block; width: 24px; font-weight: 800; color: #fde047; }
     `;
     document.head.appendChild(st);
   }
+  async function fetchAndRenderLeaderboard() {
+    isLoading = true;
+    renderLeaderboard();
+    if (window.BrainBoxCloud && typeof window.BrainBoxCloud.fetchLeaderboard === 'function') {
+      const rows = await window.BrainBoxCloud.fetchLeaderboard(activePeriod);
+      if (Array.isArray(rows)) {
+        liveRows = rows;
+      }
+    }
+    isLoading = false;
+    renderLeaderboard();
+  }
+
+  window.refreshOnlineLeaderboard = fetchAndRenderLeaderboard;
 
   function renderLeaderboard() {
     injectLeaderboardStyles();
     const hub = document.getElementById('zeka-rank-hub');
     if (!hub) return;
 
-    // Üst sağ buton grubuna "🏅 Sıralama" butonunu ekle
     const questBtn = hub.querySelector('.zrh-quest-btn');
     if (questBtn && !hub.querySelector('.zrh-lb-btn')) {
       const lbBtn = document.createElement('button');
@@ -515,7 +512,11 @@ window.setZekaPlayerName = function () {
         const qBox = hub.querySelector('.zrh-quests');
         if (qBox) qBox.classList.remove('open');
         const pBox = hub.querySelector('.zrh-lb-panel');
-        if (pBox) pBox.classList.toggle('open');
+        if (pBox) {
+          const opening = !pBox.classList.contains('open');
+          pBox.classList.toggle('open');
+          if (opening) fetchAndRenderLeaderboard();
+        }
       };
       questBtn.parentNode.insertBefore(lbBtn, questBtn);
     }
@@ -528,24 +529,26 @@ window.setZekaPlayerName = function () {
       hub.appendChild(panel);
     }
 
-    const myName = localStorage.getItem('zeka_oyuncu_adi') || 'Oyuncu';
-    const myTotalPts = window.ZekaSistemi ? window.ZekaSistemi.puanGetir() : 0;
-    let dailyState = { dailyPts: 0 };
-    try { dailyState = JSON.parse(localStorage.getItem('zeka_gunluk_gorevler_v1') || '{"dailyPts":0}'); } catch (e) {}
-
-    const myPeriodPts = activePeriod === 'all'
-      ? myTotalPts
-      : Math.max(dailyState.dailyPts || 0, activePeriod === 'weekly' ? Math.min(myTotalPts, 1600) : Math.min(myTotalPts, 5200));
-
-    const badgeEl = hub.querySelector('.zrh-badge');
-    const myRankText = badgeEl ? badgeEl.textContent : '🌱 Çırak';
-
-    const baseList = externalRows || DEMO_PLAYERS[activePeriod].map(x => ({ ...x }));
-    const merged = baseList.filter(r => !r.isMe);
-    merged.push({ name: myName + ' (Sen)', pts: myPeriodPts, rank: myRankText, isMe: true });
-    merged.sort((a, b) => b.pts - a.pts);
-
     const medals = ['🥇', '🥈', '🥉'];
+    let listHtml = '';
+
+    if (isLoading && liveRows.length === 0) {
+      listHtml = `<div style="text-align:center;padding:12px;color:#94a3b8;font-size:0.8rem;">⏳ Canlı sıralama yükleniyor...</div>`;
+    } else if (liveRows.length === 0) {
+      listHtml = `<div style="text-align:center;padding:12px;color:#94a3b8;font-size:0.8rem;">Henüz skor bulunamadı. Bir oyun bitir, ilk sıraya yerleş! 🚀</div>`;
+    } else {
+      listHtml = liveRows.slice(0, 15).map((row, idx) => `
+        <div class="zrh-lb-row ${row.isMe ? 'me' : ''}">
+          <div>
+            <span class="zrh-lb-pos">${medals.at(idx) || (idx + 1) + '.'}</span>
+            <strong>${row.name}</strong>
+            <span style="font-size:0.74rem;color:#94a3b8;margin-left:4px;">${row.rank || ''}</span>
+          </div>
+          <span style="color:#fde047;font-weight:800;">${row.pts.toLocaleString('tr-TR')} P</span>
+        </div>
+      `).join('');
+    }
+
     panel.className = 'zrh-lb-panel' + (wasOpen ? ' open' : '');
     panel.innerHTML = `
       <div class="zrh-lb-tabs">
@@ -555,39 +558,19 @@ window.setZekaPlayerName = function () {
       </div>
       <div style="font-size:0.75rem;color:#94a3b8;margin-bottom:6px;display:flex;justify-content:space-between;">
         <span>${getPeriodLabel(activePeriod)}</span>
-        <span>${externalRows ? '🟢 Canlı Online' : '🟡 Yerel Önizleme'}</span>
+        <span>🟢 Canlı Online</span>
       </div>
-      <div class="zrh-lb-list">
-        ${merged.slice(0, 7).map((row, idx) => `
-          <div class="zrh-lb-row ${row.isMe ? 'me' : ''}">
-            <div>
-              <span class="zrh-lb-pos">${medals.at(idx) || (idx + 1) + '.'}</span>
-              <strong>${row.name}</strong>
-              <span style="font-size:0.74rem;color:#94a3b8;margin-left:4px;">${row.rank || ''}</span>
-            </div>
-            <span style="color:#fde047;font-weight:800;">${row.pts.toLocaleString('tr-TR')} P</span>
-          </div>
-        `).join('')}
-      </div>
+      <div class="zrh-lb-list">${listHtml}</div>
     `;
 
     panel.querySelectorAll('.zrh-lb-tab').forEach(btn => {
       btn.onclick = () => {
         activePeriod = btn.dataset.p;
-        renderLeaderboard();
+        fetchAndRenderLeaderboard();
       };
     });
   }
 
-  // İleride online veritabanı bağlandığında çağrılacak hazır köprü
-  if (window.ZekaSistemi) {
-    window.ZekaSistemi.onlineSiralamaYukle = function (rows) {
-      externalRows = Array.isArray(rows) ? rows : null;
-      renderLeaderboard();
-    };
-  }
-
-  // Üst çubuk her güncellendiğinde liderlik tablosunu da senkronize tut
   const observer = new MutationObserver(() => {
     const hub = document.getElementById('zeka-rank-hub');
     if (hub && !hub.querySelector('.zrh-lb-btn')) {
@@ -606,6 +589,7 @@ window.setZekaPlayerName = function () {
     boot();
   }
 })();
+
 // ==================== GLOBAL SES AÇ / KAPA SİSTEMİ ====================
 (function initGlobalMuteSystem() {
   const MUTE_KEY = 'zeka_global_muted';
@@ -621,7 +605,6 @@ window.setZekaPlayerName = function () {
     }
   };
 
-  // Tüm oyunlardaki Web Audio API seslerini tek merkezden kontrol et
   const OrigAudioCtx = window.AudioContext || window.webkitAudioContext;
   if (OrigAudioCtx && !OrigAudioCtx._zekaWrapped) {
     const origConnect = AudioNode.prototype.connect;
@@ -674,5 +657,3 @@ window.setZekaPlayerName = function () {
     if (document.body) obs.observe(document.body, { childList: true, subtree: true });
   }
 })();
-
-
