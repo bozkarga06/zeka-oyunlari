@@ -482,7 +482,7 @@
       animals: Array.from('🦁🐯🐻🐼🐨🦊🐶🐱🐸🐵🦓🦒🐘🦛'),
       vehicles: Array.from('🚗🚕🚌🚓🚑🚒🚜🚲🛵🏍🚂✈️🚀🚢'),
       landmarks: Array.from('🗼🗽🗿🏯🏰🕌⛩🎡🏔🌋🏝🏜🏟🏛'),
-      space: Array.from('🪐🌍🌕☀️⭐🌟☄️🛸🚀🛰🔭🌌👽🌠'),
+     space: ['🪐', '🌍', '🌕', '☀️', '⭐', '🌟', '🛸', '🚀', '🛰', '🔭', '🌌', '👽', '🌠', '🌑'],
       professions: ['👨‍⚕️','👩‍🏫','👨‍🚒','👮‍♂️','👨‍🍳','👨‍🌾','👨‍🔧','👩‍🔬','👨‍🎨','👨‍✈️','👩‍🚀','👷‍♂️','🕵️‍♂️','🧙‍♂️'],
       sports: Array.from('⚽🏀🏈⚾🎾🏐🏉🎱🏓🏸🥊🥋⛳🏹'),
       music: Array.from('🎸🎹🥁🎷🎺🎻🪕🪘🎤🎧🎼🪗🔔📻'),
@@ -573,9 +573,10 @@
       loadGlobalStats();
     }
 
-    function getFlagSvgUrl(code) {
-      return `https://flagcdn.com{code.toLowerCase()}.svg`;
+        function getFlagSvgUrl(code) {
+      return "https://flagcdn.com" + "/" + code.toLowerCase() + ".svg";
     }
+
 
     function handleFlagError(imgEl, code) {
       imgEl.onerror = null;
