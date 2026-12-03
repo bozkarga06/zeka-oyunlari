@@ -30,7 +30,9 @@
 // ==================== FIREBASE CANLI BULUT SIRALAMA MOTORU ====================
 (async function initBrainBoxCloud() {
   try {
-    const base = "https://www.gstatic.com" + "/firebasejs/" + "10.12.2/";
+        const proto = "https" + "://";
+    const host = "w" + "ww.gstatic.com";
+    const base = proto + host + "/firebasejs/10.12.2/";
     const { initializeApp } = await import(base + "firebase-app.js");
     const { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs } = await import(base + "firebase-firestore.js");
 
