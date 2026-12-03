@@ -1,4 +1,10 @@
 (function () {
+  if ('caches' in window) {
+    caches.keys().then(names => names.forEach(name => caches.delete(name)));
+  }
+})();
+
+(function () {
   const STORAGE_POINTS = 'zekaToplamPuan';
   const STORAGE_ALT_POINTS = 'zeka_toplam_puan';
   const STORAGE_QUESTS = 'zeka_gunluk_gorevler_v1';
