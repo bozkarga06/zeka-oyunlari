@@ -1056,6 +1056,9 @@ let bbBricks = [];
 let bbPowerups = [];
 let bbFireTimer = 0;
 let bbWideTimer = 0;
+  let bbLastTime = 0;
+const BB_IS_MOBILE = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+
 
 const BB_COLORS = ['#f43f5e', '#f97316', '#eab308', '#10b981', '#06b6d4', '#a855f7'];
 const BB_SHAPES = ['pill', 'hex', 'diamond', 'bevel'];
@@ -1114,16 +1117,22 @@ function resetBallOnPaddle() {
   bbFireTimer = 0;
   bbWideTimer = 0;
 
-  const startSpeed = Math.min(4.2, 3.0 + (bbLevel - 1) * 0.25);
+  const isMobile = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+  const baseStart = isMobile ? 2.35 : 3.0;
+  const startSpeed = Math.min(4.2, baseStart + (bbLevel - 1) * 0.22);
+  bbBall.minSpeed = 2.0;
   bbBall.speed = startSpeed;
+
   const angle = -Math.PI / 2 + (Math.random() * 0.5 - 0.25);
   bbBall.dx = Math.cos(angle) * startSpeed;
   bbBall.dy = Math.sin(angle) * startSpeed;
   bbBall.stuck = true;
 }
 
+
 function startNewBrickGame() {
   cancelAnimationFrame(bbAnimId);
+  window._bbPrev = 0;
   bbScore = 0;
   bbLives = 3;
   bbLevel = 1;
@@ -1133,6 +1142,7 @@ function startNewBrickGame() {
   resetBallOnPaddle();
   loopBrickGame();
 }
+
 
 function updateBrickHud() {
   const sEl = document.getElementById('bb-score');
@@ -1250,9 +1260,14 @@ function moveBrickPaddle(clientX) {
   });
 })();
 
-function loopBrickGame() {
+function loopBrickGame(timestamp) {
   const canvas = document.getElementById('bb-canvas');
   if (!canvas) return;
+  const now = timestamp || performance.now();
+  if (!window._bbPrev) window._bbPrev = now;
+  const dt = Math.min(2.0, (now - window._bbPrev) / 16.667);
+  window._bbPrev = now;
+
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, 360, 480);
 
@@ -1261,6 +1276,7 @@ function loopBrickGame() {
     bbWideTimer--;
     if (bbWideTimer === 0) bbPaddle.w = bbPaddle.baseW;
   }
+
 
   ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
   ctx.fillRect(0, 434, 360, 46);
@@ -1331,14 +1347,15 @@ function loopBrickGame() {
     ctx.stroke();
   }
 
-  if (bbBall.stuck) {
+   if (bbBall.stuck) {
     ctx.fillStyle = '#fde047';
     ctx.font = 'bold 15px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('Fırlatmak için ekrana dokun!', 180, 290);
   } else if (bbRunning) {
-    bbBall.x += bbBall.dx;
-    bbBall.y += bbBall.dy;
+    bbBall.x += bbBall.dx * dt;
+    bbBall.y += bbBall.dy * dt;
+
 
     if (bbBall.x - bbBall.r <= 0 || bbBall.x + bbBall.r >= 360) bbBall.dx *= -1;
     if (bbBall.y - bbBall.r <= 0) bbBall.dy *= -1;
