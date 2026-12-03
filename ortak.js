@@ -1,4 +1,12 @@
 (function () {
+  if (!location.search.includes('t=')) {
+    const sep = location.search ? '&' : '?';
+    location.replace(location.pathname + location.search + sep + 't=' + Date.now() + location.hash);
+    return;
+  }
+})();
+
+(function () {
   // Eski önbelleği temizle ve klasik sekmeleri her koşulda çalışır tut
   if (!window.switchKlasikGame) {
     window.switchKlasikGame = function (gameId, btnEl) {
