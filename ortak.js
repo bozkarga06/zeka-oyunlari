@@ -1,4 +1,21 @@
 (function () {
+  // Eski önbelleği temizle ve klasik sekmeleri her koşulda çalışır tut
+  if (!window.switchKlasikGame) {
+    window.switchKlasikGame = function (gameId, btnEl) {
+      document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+      const target = document.getElementById('panel-' + gameId);
+      if (target) target.classList.add('active');
+      if (btnEl) btnEl.classList.add('active');
+      if (gameId === 'bricks' && typeof window.startNewBrickGame === 'function') window.startNewBrickGame();
+      if (gameId === 'bubbles' && typeof window.startNewBubbleGame === 'function') window.startNewBubbleGame();
+      if (gameId === 'snake' && typeof window.startNewSnakeGame === 'function') window.startNewSnakeGame();
+      if (gameId === 'tetris' && typeof window.startNewTetrisGame === 'function') window.startNewTetrisGame();
+    };
+  }
+})();
+
+(function () {
   if ('caches' in window) {
     caches.keys().then(names => names.forEach(name => caches.delete(name)));
   }
