@@ -1222,6 +1222,19 @@ function loopBrickGame() {
 }
 
 startNewBrickGame();
+  function switchKlasikGame(gameId, btnEl) {
+  document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+
+  const target = document.getElementById('panel-' + gameId);
+  if (target) target.classList.add('active');
+  if (btnEl) btnEl.classList.add('active');
+
+  if (gameId === 'bricks' && !bbRunning) {
+    startNewBrickGame();
+  }
+}
+
 
   
 </script>
