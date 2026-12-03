@@ -464,12 +464,14 @@
   </nav>
 
   <!-- Alt Oyun Seçici -->
-    <div class="sub-tabs" style="flex-wrap:wrap;">
+      <div class="sub-tabs" style="flex-wrap:wrap;">
     <button class="sub-btn active" onclick="switchKlasikGame('2048', this)">🔢 2048</button>
     <button class="sub-btn" onclick="switchKlasikGame('mines', this)">💣 Mayın Tarlası</button>
     <button class="sub-btn" onclick="switchKlasikGame('guess', this)">🎯 Sayı Tahmin</button>
     <button class="sub-btn" onclick="switchKlasikGame('bricks', this)">🧱 Blok Kırma</button>
+    <button class="sub-btn" onclick="switchKlasikGame('bubbles', this)">🫧 Top Patlatma</button>
   </div>
+
 
 
   <!-- 1. 2048 PANELİ -->
@@ -548,6 +550,18 @@
       Parmağını veya fareyi sağa-sola kaydırarak raketi hareket ettir!
     </div>
     <canvas id="bb-canvas" class="bb-canvas" width="360" height="480"></canvas>
+  </div>
+  <!-- 5. TOP PATLATMA (BUBBLE SHOOTER) -->
+  <div id="panel-bubbles" class="game-panel">
+    <div class="panel-header">
+      <span id="bs-score" class="stat-badge">Skor: 0</span>
+      <span id="bs-shots" class="stat-badge">Atış: 5</span>
+      <button type="button" class="action-btn" onclick="startNewBubbleGame()">Yeni Oyun</button>
+    </div>
+    <div style="font-size:0.8rem;color:#94a3b8;margin-bottom:8px;">
+      Nişan almak için parmağını kaydır, bırakınca topu fırlat! Aynı renk <strong>3+ topu</strong> birleştir.
+    </div>
+    <canvas id="bs-canvas" class="bb-canvas" width="360" height="480"></canvas>
   </div>
 
   
@@ -1312,7 +1326,311 @@ function switchKlasikGame(gameId, btnEl) {
   if (gameId === 'bubbles' && typeof startNewBubbleGame === 'function' && !bsRunning) {
     startNewBubbleGame();
   }
+  if (gameId === 'bubbles' && !bsRunning) startNewBubbleGame();
 }
+// ==================== 5. TOP PATLATMA (BUBBLE SHOOTER) ====================
+let bsAnimId = null;
+let bsRunning = false;
+let bsScore = 0;
+let bsShotsLeft = 5;
+const BS_COLS = 9;
+const BS_ROWS = 11;
+const BS_R = 18;
+const BS_COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#a855f7'];
+let bsGrid = [];
+let bsCurColor = BS_COLORS.at(0);
+let bsNextColor = BS_COLORS.at(1);
+let bsAimAngle = -Math.PI / 2;
+let bsFlying = null;
+
+function getBubbleCenter(r, c) {
+  const offsetX = (r % 2 === 1) ? BS_R : 0;
+  const x = 22 + c * (BS_R * 2) + offsetX;
+  const y = 24 + r * (BS_R * 1.74);
+  return { x, y };
+}
+
+function startNewBubbleGame() {
+  cancelAnimationFrame(bsAnimId);
+  bsScore = 0;
+  bsShotsLeft = 5;
+  bsRunning = true;
+  bsFlying = null;
+  bsAimAngle = -Math.PI / 2;
+
+  bsGrid = Array.from({ length: BS_ROWS }, (_, r) => {
+    const maxC = r % 2 === 1 ? BS_COLS - 1 : BS_COLS;
+    return Array.from({ length: maxC }, () =>
+      r < 4 ? BS_COLORS.at(Math.floor(Math.random() * BS_COLORS.length)) : null
+    );
+  });
+
+  bsCurColor = BS_COLORS.at(Math.floor(Math.random() * BS_COLORS.length));
+  bsNextColor = BS_COLORS.at(Math.floor(Math.random() * BS_COLORS.length));
+  updateBubbleHud();
+  loopBubbleGame();
+}
+
+function updateBubbleHud() {
+  const sEl = document.getElementById('bs-score');
+  const shEl = document.getElementById('bs-shots');
+  if (sEl) sEl.textContent = `Skor: ${bsScore}`;
+  if (shEl) shEl.textContent = `Yeni Sıra: ${bsShotsLeft} Atış`;
+}
+
+function addBubbleTopRow() {
+  bsGrid.pop();
+  const newRow = Array.from({ length: BS_COLS }, () =>
+    BS_COLORS.at(Math.floor(Math.random() * BS_COLORS.length))
+  );
+  bsGrid.unshift(newRow);
+  // Tek/çift satır hizasını koru
+  bsGrid = bsGrid.map((row, r) => {
+    const targetLen = r % 2 === 1 ? BS_COLS - 1 : BS_COLS;
+    while (row.length > targetLen) row.pop();
+    while (row.length < targetLen) row.push(null);
+    return row;
+  });
+}
+
+function getBubbleNeighbors(r, c) {
+  const odd = r % 2 === 1;
+  const offsets = odd
+    ? [[-1, 0], [-1, 1], [0, -1], [0, 1], [1, 0], [1, 1]]
+    : [[-1, -1], [-1, 0], [0, -1], [0, 1], [1, -1], [1, 0]];
+  const list = [];
+  offsets.forEach(([dr, dc]) => {
+    const nr = r + dr, nc = c + dc;
+    if (nr >= 0 && nr < BS_ROWS && nc >= 0 && nc < bsGrid.at(nr).length) {
+      list.push([nr, nc]);
+    }
+  });
+  return list;
+}
+
+function snapBubbleAndMatch(bx, by, color) {
+  let bestR = 0, bestC = 0, bestDist = Infinity;
+  for (let r = 0; r < BS_ROWS; r++) {
+    for (let c = 0; c < bsGrid.at(r).length; c++) {
+      if (bsGrid.at(r).at(c) !== null) continue;
+      const pos = getBubbleCenter(r, c);
+      const d = Math.hypot(bx - pos.x, by - pos.y);
+      if (d < bestDist) {
+        bestDist = d;
+        bestR = r;
+        bestC = c;
+      }
+    }
+  }
+  bsGrid.at(bestR)[bestC] = color;
+
+  // Aynı renk bağlı topları bul (BFS)
+  const visited = new Set([`${bestR},${bestC}`]);
+  const queue = [[bestR, bestC]];
+  const cluster = [];
+  while (queue.length > 0) {
+    const [cr, cc] = queue.shift();
+    cluster.push([cr, cc]);
+    getBubbleNeighbors(cr, cc).forEach(([nr, nc]) => {
+      const key = `${nr},${nc}`;
+      if (!visited.has(key) && bsGrid.at(nr).at(nc) === color) {
+        visited.add(key);
+        queue.push([nr, nc]);
+      }
+    });
+  }
+
+  if (cluster.length >= 3) {
+    cluster.forEach(([pr, pc]) => { bsGrid.at(pr)[pc] = null; });
+    bsScore += cluster.length * 15;
+
+    // Tavana bağlı olmayan havada asılı topları da düşür
+    const connected = new Set();
+    const qTop = [];
+    for (let c = 0; c < bsGrid.at(0).length; c++) {
+      if (bsGrid.at(0).at(c) !== null) {
+        connected.add(`0,${c}`);
+        qTop.push([0, c]);
+      }
+    }
+    while (qTop.length > 0) {
+      const [cr, cc] = qTop.shift();
+      getBubbleNeighbors(cr, cc).forEach(([nr, nc]) => {
+        const key = `${nr},${nc}`;
+        if (!connected.has(key) && bsGrid.at(nr).at(nc) !== null) {
+          connected.add(key);
+          qTop.push([nr, nc]);
+        }
+      });
+    }
+    let dropped = 0;
+    for (let r = 0; r < BS_ROWS; r++) {
+      for (let c = 0; c < bsGrid.at(r).length; c++) {
+        if (bsGrid.at(r).at(c) !== null && !connected.has(`${r},${c}`)) {
+          bsGrid.at(r)[c] = null;
+          dropped++;
+        }
+      }
+    }
+    bsScore += dropped * 25;
+  } else {
+    bsShotsLeft--;
+    if (bsShotsLeft <= 0) {
+      bsShotsLeft = 5;
+      addBubbleTopRow();
+    }
+  }
+
+  updateBubbleHud();
+
+  // Bitiş kontrolü
+  const hasAny = bsGrid.some(row => row.some(cell => cell !== null));
+  if (!hasAny) {
+    bsRunning = false;
+    bsScore += 150;
+    if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(150);
+    updateBubbleHud();
+    return;
+  }
+  if (bsGrid.at(BS_ROWS - 1).some(cell => cell !== null)) {
+    bsRunning = false;
+    if (bsScore > 0 && window.ZekaSistemi) window.ZekaSistemi.puanEkle(Math.floor(bsScore / 3));
+  }
+}
+
+function updateBubbleAim(clientX, clientY) {
+  const canvas = document.getElementById('bs-canvas');
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  const x = (clientX - rect.left) * (360 / rect.width);
+  const y = (clientY - rect.top) * (480 / rect.height);
+  const angle = Math.atan2(y - 435, x - 180);
+  bsAimAngle = Math.max(-Math.PI + 0.22, Math.min(-0.22, angle));
+}
+
+(function bindBubbleControls() {
+  const canvas = document.getElementById('bs-canvas');
+  if (!canvas) return;
+  canvas.addEventListener('pointermove', (e) => {
+    if (bsRunning && !bsFlying) updateBubbleAim(e.clientX, e.clientY);
+  });
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!bsRunning) { startNewBubbleGame(); return; }
+    if (!bsFlying) updateBubbleAim(e.clientX, e.clientY);
+  });
+  canvas.addEventListener('pointerup', () => {
+    if (!bsRunning || bsFlying) return;
+    const speed = 10.5;
+    bsFlying = {
+      x: 180,
+      y: 435,
+      dx: Math.cos(bsAimAngle) * speed,
+      dy: Math.sin(bsAimAngle) * speed,
+      color: bsCurColor
+    };
+    bsCurColor = bsNextColor;
+    const activeColors = new Set(bsGrid.flat().filter(Boolean));
+    const pool = activeColors.size > 0 ? Array.from(activeColors) : BS_COLORS;
+    bsNextColor = pool.at(Math.floor(Math.random() * pool.length));
+  });
+})();
+
+function drawGlossyBall(ctx, x, y, r, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, r - 1, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.beginPath();
+  ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.28, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function loopBubbleGame() {
+  const canvas = document.getElementById('bs-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 360, 480);
+
+  // Tehlike çizgisi
+  ctx.strokeStyle = 'rgba(248, 113, 113, 0.35)';
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath();
+  ctx.moveTo(0, 375);
+  ctx.lineTo(360, 375);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Izgaradaki topları çiz
+  for (let r = 0; r < BS_ROWS; r++) {
+    for (let c = 0; c < bsGrid.at(r).length; c++) {
+      const col = bsGrid.at(r).at(c);
+      if (!col) continue;
+      const pos = getBubbleCenter(r, c);
+      drawGlossyBall(ctx, pos.x, pos.y, BS_R, col);
+    }
+  }
+
+  // Nişan çizgisi
+  if (bsRunning && !bsFlying) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(180, 435);
+    ctx.lineTo(180 + Math.cos(bsAimAngle) * 110, 435 + Math.sin(bsAimAngle) * 110);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Atıcı ve sıradaki top
+  drawGlossyBall(ctx, 180, 435, BS_R, bsCurColor);
+  drawGlossyBall(ctx, 232, 444, 11, bsNextColor);
+
+  // Uçan top hareketi
+  if (bsFlying) {
+    bsFlying.x += bsFlying.dx;
+    bsFlying.y += bsFlying.dy;
+    if (bsFlying.x - BS_R <= 4 || bsFlying.x + BS_R >= 356) bsFlying.dx *= -1;
+    drawGlossyBall(ctx, bsFlying.x, bsFlying.y, BS_R, bsFlying.color);
+
+    let hit = bsFlying.y - BS_R <= 16;
+    if (!hit) {
+      for (let r = 0; r < BS_ROWS && !hit; r++) {
+        for (let c = 0; c < bsGrid.at(r).length; c++) {
+          if (!bsGrid.at(r).at(c)) continue;
+          const pos = getBubbleCenter(r, c);
+          if (Math.hypot(bsFlying.x - pos.x, bsFlying.y - pos.y) <= BS_R * 1.82) {
+            hit = true;
+            break;
+          }
+        }
+      }
+    }
+    if (hit) {
+      const landed = bsFlying;
+      bsFlying = null;
+      snapBubbleAndMatch(landed.x, landed.y, landed.color);
+    }
+  }
+
+  if (!bsRunning) {
+    ctx.fillStyle = 'rgba(15,23,42,0.84)';
+    ctx.fillRect(0, 0, 360, 480);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('OYUN BİTTİ!', 180, 220);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText(`Skor: ${bsScore} (Tekrar için dokun)`, 180, 255);
+    return;
+  }
+
+  bsAnimId = requestAnimationFrame(loopBubbleGame);
+}
+
+startNewBubbleGame();
 
 
 
