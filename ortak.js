@@ -606,5 +606,73 @@ window.setZekaPlayerName = function () {
     boot();
   }
 })();
+// ==================== GLOBAL SES AÇ / KAPA SİSTEMİ ====================
+(function initGlobalMuteSystem() {
+  const MUTE_KEY = 'zeka_global_muted';
+  let isMuted = localStorage.getItem(MUTE_KEY) === 'true';
+
+  window.ZekaSes = {
+    sessizMi: () => isMuted,
+    degistir: function () {
+      isMuted = !isMuted;
+      localStorage.setItem(MUTE_KEY, String(isMuted));
+      if (typeof simonSoundOn !== 'undefined') simonSoundOn = !isMuted;
+      updateMuteButton();
+    }
+  };
+
+  // Tüm oyunlardaki Web Audio API seslerini tek merkezden kontrol et
+  const OrigAudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (OrigAudioCtx && !OrigAudioCtx._zekaWrapped) {
+    const origConnect = AudioNode.prototype.connect;
+    AudioNode.prototype.connect = function (dest, outIdx, inIdx) {
+      if (dest && this.context && dest === this.context.destination) {
+        if (!this.context._masterGain) {
+          const mg = this.context.createGain();
+          origConnect.call(mg, this.context.destination);
+          this.context._masterGain = mg;
+        }
+        this.context._masterGain.gain.value = isMuted ? 0 : 1;
+        return origConnect.call(this, this.context._masterGain, outIdx, inIdx);
+      }
+      return origConnect.apply(this, arguments);
+    };
+    OrigAudioCtx._zekaWrapped = true;
+  }
+
+  function updateMuteButton() {
+    const btn = document.getElementById('zrh-mute-btn');
+    if (!btn) return;
+    btn.textContent = isMuted ? '🔇' : '🔊';
+    btn.title = isMuted ? 'Sesi Aç' : 'Sesi Kapat';
+    btn.style.opacity = isMuted ? '0.65' : '1';
+  }
+
+  function injectMuteButton() {
+    const hub = document.getElementById('zeka-rank-hub');
+    if (!hub || hub.querySelector('#zrh-mute-btn')) return;
+    const questBtn = hub.querySelector('.zrh-quest-btn');
+    if (!questBtn) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'zrh-mute-btn';
+    btn.type = 'button';
+    btn.style.cssText = 'background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.22);color:#fff;padding:5px 9px;border-radius:9px;font-size:0.82rem;cursor:pointer;';
+    btn.onclick = () => window.ZekaSes.degistir();
+    questBtn.parentNode.insertBefore(btn, questBtn);
+    updateMuteButton();
+  }
+
+  const obs = new MutationObserver(injectMuteButton);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      injectMuteButton();
+      if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+    });
+  } else {
+    injectMuteButton();
+    if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+  }
+})();
 
 
