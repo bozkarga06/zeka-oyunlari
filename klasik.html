@@ -1526,15 +1526,7 @@ function cycleKlasikGame(dir) {
   switchKlasikGame(sel.value, null);
 }
 
-// ==================== ARKA PLAN OYUN DURAKLATMA OPTİMİZASYONU ====================
-function pauseAllKlasikLoops() {
-  if (typeof bbAnimId !== 'undefined') cancelAnimationFrame(bbAnimId);
-  if (typeof bsAnimId !== 'undefined') cancelAnimationFrame(bsAnimId);
-  if (typeof bnAnimId !== 'undefined') cancelAnimationFrame(bnAnimId);
-  if (typeof gxAnimId !== 'undefined') cancelAnimationFrame(gxAnimId);
-  if (typeof snTimer !== 'undefined') clearInterval(snTimer);
-  if (typeof ttTimer !== 'undefined') clearInterval(ttTimer);
-}
+
 
 function resumeActiveKlasikGame(gameId) {
   pauseAllKlasikLoops();
@@ -3044,7 +3036,15 @@ function loopGalaxyGame(timestamp) {
 }
 
 startNewGalaxyGame();
-
+// ==================== ARKA PLAN OYUN DURAKLATMA OPTİMİZASYONU ====================
+function pauseAllKlasikLoops() {
+  try { cancelAnimationFrame(bbAnimId); } catch (e) {}
+  try { cancelAnimationFrame(bsAnimId); } catch (e) {}
+  try { cancelAnimationFrame(bnAnimId); } catch (e) {}
+  try { cancelAnimationFrame(gxAnimId); } catch (e) {}
+  try { clearInterval(snTimer); } catch (e) {}
+  try { clearInterval(ttTimer); } catch (e) {}
+}
 
 
   
