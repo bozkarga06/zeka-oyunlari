@@ -331,3 +331,60 @@ window.setZekaPlayerName = function () {
     renderRankBar();
   }
 })();
+(function applyColorfulHubNav() {
+  if (document.getElementById('zeka-colorful-nav-style')) return;
+  const st = document.createElement('style');
+  st.id = 'zeka-colorful-nav-style';
+  st.textContent = `
+    .hub-nav {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 27, 75, 0.96) 50%, rgba(17, 24, 39, 0.96) 100%) !important;
+      border: 1.5px solid rgba(167, 139, 250, 0.35) !important;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+      padding: 8px !important;
+      border-radius: 18px !important;
+      gap: 8px !important;
+    }
+    .hub-nav a, .hub-link {
+      border-radius: 13px !important;
+      font-weight: 800 !important;
+      transition: all 0.25s ease !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    }
+    /* 1. Sekme: Hafıza Oyunu (Mor - Pembe Tema) */
+    .hub-nav a:nth-child(1), .hub-link:nth-child(1) {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(236, 72, 153, 0.22)) !important;
+      color: #f5d0fe !important;
+    }
+    .hub-nav a:nth-child(1).active, .hub-link:nth-child(1).active {
+      background: linear-gradient(135deg, #8b5cf6, #ec4899) !important;
+      color: #ffffff !important;
+      border-color: #f9a8d4 !important;
+      box-shadow: 0 4px 18px rgba(236, 72, 153, 0.5) !important;
+    }
+    /* 2. Sekme: Kelime & Sudoku (Zümrüt - Turkuaz Tema) */
+    .hub-nav a:nth-child(2), .hub-link:nth-child(2) {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.22)) !important;
+      color: #a7f3d0 !important;
+    }
+    .hub-nav a:nth-child(2).active, .hub-link:nth-child(2).active {
+      background: linear-gradient(135deg, #10b981, #06b6d4) !important;
+      color: #ffffff !important;
+      border-color: #6ee7b7 !important;
+      box-shadow: 0 4px 18px rgba(16, 185, 129, 0.5) !important;
+    }
+    /* 3. Sekme: Klasik Oyunlar (Turuncu - Altın Tema) */
+    .hub-nav a:nth-child(3), .hub-link:nth-child(3) {
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.22), rgba(234, 179, 8, 0.22)) !important;
+      color: #fde68a !important;
+    }
+    .hub-nav a:nth-child(3).active, .hub-link:nth-child(3).active {
+      background: linear-gradient(135deg, #f97316, #eab308) !important;
+      color: #ffffff !important;
+      border-color: #fde047 !important;
+      box-shadow: 0 4px 18px rgba(249, 115, 22, 0.5) !important;
+    }
+  `;
+  document.head.appendChild(st);
+})();
+
+
