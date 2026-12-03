@@ -552,35 +552,6 @@
       });
     }
 
-    // Liderlik Tablosu Pencere Kontrolleri
-    document.getElementById('openLbBtn').addEventListener('click', () => {
-      lbModal.classList.add('show');
-      document.getElementById('tabWeekly').classList.add('active');
-      document.getElementById('tabMonthly').classList.remove('active');
-      if (typeof window.loadFirebaseLeaderboard === 'function') {
-        window.loadFirebaseLeaderboard('weekly');
-      }
-    });
-
-    document.getElementById('closeLbBtn').addEventListener('click', () => {
-      lbModal.classList.remove('show');
-    });
-
-    document.getElementById('tabWeekly').addEventListener('click', () => {
-      document.getElementById('tabWeekly').classList.add('active');
-      document.getElementById('tabMonthly').classList.remove('active');
-      if (typeof window.loadFirebaseLeaderboard === 'function') {
-        window.loadFirebaseLeaderboard('weekly');
-      }
-    });
-
-    document.getElementById('tabMonthly').addEventListener('click', () => {
-      document.getElementById('tabMonthly').classList.add('active');
-      document.getElementById('tabWeekly').classList.remove('active');
-      if (typeof window.loadFirebaseLeaderboard === 'function') {
-        window.loadFirebaseLeaderboard('monthly');
-      }
-    });
 
     function loadGlobalStats() {
       const totalPts = parseInt(localStorage.getItem('zeka_toplam_puan') || '0', 10);
