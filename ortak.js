@@ -2,7 +2,21 @@
   const STORAGE_POINTS = 'zekaToplamPuan';
   const STORAGE_ALT_POINTS = 'zeka_toplam_puan';
   const STORAGE_QUESTS = 'zeka_gunluk_gorevler_v1';
+  const STORAGE_PLAYER_NAME = 'zeka_oyuncu_adi';
+function getPlayerName() {
+  return localStorage.getItem(STORAGE_PLAYER_NAME) || 'Oyuncu';
+}
+window.setZekaPlayerName = function () {
+  const current = getPlayerName();
+  const nextName = prompt('Oyuncu adınızı girin (Sıralamada görünecek):', current);
+  if (nextName && nextName.trim()) {
+    localStorage.setItem(STORAGE_PLAYER_NAME, nextName.trim().slice(0, 18));
+    renderRankBar();
+  }
+};
 
+
+  
   const RANKS = [
     { min: 0, title: 'Çırak', icon: '🌱' },
     { min: 500, title: 'Kaşif', icon: '🧭' },
@@ -247,12 +261,16 @@
     const readyCount = quests.filter(q => q.ready && !q.done).length;
     const nextText = next ? `Sonraki: ${next.icon} ${next.title} (${next.min.toLocaleString('tr-TR')})` : 'En Üst Rütbe!';
 
-    hub.innerHTML = `
+        hub.innerHTML = `
       <div class="zrh-top">
         <div class="zrh-rank">
+          <button type="button" onclick="window.setZekaPlayerName()" title="İsmi Değiştir" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#fff;padding:3px 9px;border-radius:8px;font-weight:700;font-size:0.82rem;cursor:pointer;">
+            👤 ${getPlayerName()} ✏️
+          </button>
           <span class="zrh-badge">${current.icon} ${current.title}</span>
           <span class="zrh-pts">🏆 ${pts.toLocaleString('tr-TR')} Puan</span>
         </div>
+
         <div style="display:flex;align-items:center;gap:8px;">
           <span style="font-size:0.75rem;color:#94a3b8;">${nextText}</span>
           <button type="button" class="zrh-quest-btn" onclick="document.querySelector('#zeka-rank-hub .zrh-quests').classList.toggle('open')">
