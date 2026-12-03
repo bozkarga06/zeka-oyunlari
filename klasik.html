@@ -400,6 +400,23 @@
   @keyframes fall {
     to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
   }
+  /* Blok Kırma (Brick Breaker) Stilleri */
+  .bb-canvas {
+    width: 100%;
+    max-width: 380px;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    background: #0f172a;
+    border: 2px solid rgba(56, 189, 248, 0.35);
+    border-radius: 14px;
+    display: block;
+    margin: 0 auto 10px;
+    touch-action: none;
+    cursor: pointer;
+  }
+
+
+  
 </style>
 <script src="ortak.js"></script>
 <style>
@@ -441,11 +458,13 @@
   </nav>
 
   <!-- Alt Oyun Seçici -->
-  <div class="sub-tabs">
-    <button class="sub-btn active" onclick="switchSubGame('g2048', this)">🔢 2048</button>
-    <button class="sub-btn" onclick="switchSubGame('mines', this)">💣 Mayın Tarlası</button>
-    <button class="sub-btn" onclick="switchSubGame('guess', this)">🎯 Sayı Tahmin</button>
+    <div class="sub-tabs" style="flex-wrap:wrap;">
+    <button class="sub-btn active" onclick="switchKlasikGame('2048', this)">🔢 2048</button>
+    <button class="sub-btn" onclick="switchKlasikGame('mines', this)">💣 Mayın Tarlası</button>
+    <button class="sub-btn" onclick="switchKlasikGame('guess', this)">🎯 Sayı Tahmin</button>
+    <button class="sub-btn" onclick="switchKlasikGame('bricks', this)">🧱 Blok Kırma</button>
   </div>
+
 
   <!-- 1. 2048 PANELİ -->
   <div id="panel-g2048" class="game-panel active">
@@ -511,6 +530,21 @@
       <div class="guess-history" id="guess-history"></div>
     </div>
   </div>
+  <!-- 4. BLOK KIRMA (BRICK BREAKER) -->
+  <div id="panel-bricks" class="game-panel">
+    <div class="panel-header">
+      <span id="bb-score" class="stat-badge">Skor: 0</span>
+      <span id="bb-lives" class="stat-badge">❤️ Can: 3</span>
+      <span id="bb-level" class="stat-badge">Seviye: 1</span>
+      <button type="button" class="action-btn" onclick="startNewBrickGame()">Yeni Oyun</button>
+    </div>
+    <div style="font-size:0.8rem;color:#94a3b8;margin-bottom:8px;">
+      Parmağını veya fareyi sağa-sola kaydırarak raketi hareket ettir!
+    </div>
+    <canvas id="bb-canvas" class="bb-canvas" width="360" height="480"></canvas>
+  </div>
+
+  
 
   <!-- Oyun Sonu Başarı Kutusu -->
   <div class="win-modal" id="win-modal">
@@ -990,6 +1024,206 @@
   document.querySelectorAll('.modal, .win-modal, #win-modal').forEach(el => {
     klasikWinGozlemci.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
   });
+// ==================== BLOK KIRMA (BRICK BREAKER) ====================
+let bbAnimId = null;
+let bbRunning = false;
+let bbScore = 0;
+let bbLives = 3;
+let bbLevel = 1;
+let bbPaddle = { x: 135, y: 446, w: 90, h: 14 };
+let bbBall = { x: 180, y: 430, r: 8, dx: 3.2, dy: -3.6, stuck: true };
+let bbBricks = [];
+
+const BB_COLORS = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#38bdf8'];
+
+function buildBricksForLevel(lvl) {
+  const rows = Math.min(6, 3 + lvl);
+  const cols = 6;
+  const pad = 8;
+  const offsetLeft = 14;
+  const offsetTop = 36;
+  const brickW = (360 - offsetLeft * 2 - pad * (cols - 1)) / cols;
+  const brickH = 20;
+
+  bbBricks = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      bbBricks.push({
+        x: offsetLeft + c * (brickW + pad),
+        y: offsetTop + r * (brickH + pad),
+        w: brickW,
+        h: brickH,
+        alive: true,
+        color: BB_COLORS.at(r % BB_COLORS.length)
+      });
+    }
+  }
+}
+
+function resetBallOnPaddle() {
+  bbPaddle.x = (360 - bbPaddle.w) / 2;
+  bbBall.x = bbPaddle.x + bbPaddle.w / 2;
+  bbBall.y = bbPaddle.y - bbBall.r - 2;
+  const speed = 3.2 + (bbLevel - 1) * 0.45;
+  bbBall.dx = (Math.random() < 0.5 ? -1 : 1) * speed;
+  bbBall.dy = -speed * 1.1;
+  bbBall.stuck = true;
+}
+
+function startNewBrickGame() {
+  cancelAnimationFrame(bbAnimId);
+  bbScore = 0;
+  bbLives = 3;
+  bbLevel = 1;
+  bbRunning = true;
+  updateBrickHud();
+  buildBricksForLevel(bbLevel);
+  resetBallOnPaddle();
+  loopBrickGame();
+}
+
+function updateBrickHud() {
+  const sEl = document.getElementById('bb-score');
+  const lEl = document.getElementById('bb-lives');
+  const lvEl = document.getElementById('bb-level');
+  if (sEl) sEl.textContent = `Skor: ${bbScore}`;
+  if (lEl) lEl.textContent = `❤️ Can: ${bbLives}`;
+  if (lvEl) lvEl.textContent = `Seviye: ${bbLevel}`;
+}
+
+function moveBrickPaddle(clientX) {
+  const canvas = document.getElementById('bb-canvas');
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = 360 / rect.width;
+  const relX = (clientX - rect.left) * scaleX;
+  bbPaddle.x = Math.max(4, Math.min(360 - bbPaddle.w - 4, relX - bbPaddle.w / 2));
+  if (bbBall.stuck) {
+    bbBall.x = bbPaddle.x + bbPaddle.w / 2;
+  }
+}
+
+(function bindBrickControls() {
+  const canvas = document.getElementById('bb-canvas');
+  if (!canvas) return;
+  canvas.addEventListener('pointermove', (e) => moveBrickPaddle(e.clientX));
+  canvas.addEventListener('pointerdown', (e) => {
+    moveBrickPaddle(e.clientX);
+    if (!bbRunning) startNewBrickGame();
+    else if (bbBall.stuck) bbBall.stuck = false;
+  });
+})();
+
+function loopBrickGame() {
+  const canvas = document.getElementById('bb-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 360, 480);
+
+  // Blokları çiz
+  bbBricks.forEach(b => {
+    if (!b.alive) return;
+    ctx.fillStyle = b.color;
+    ctx.beginPath();
+    ctx.roundRect(b.x, b.y, b.w, b.h, 5);
+    ctx.fill();
+  });
+
+  // Raketi çiz
+  ctx.fillStyle = '#38bdf8';
+  ctx.beginPath();
+  ctx.roundRect(bbPaddle.x, bbPaddle.y, bbPaddle.w, bbPaddle.h, 7);
+  ctx.fill();
+
+  // Topu çiz
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(bbBall.x, bbBall.y, bbBall.r, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (bbBall.stuck) {
+    ctx.fillStyle = '#fde047';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Başlamak için ekrana dokun!', 180, 290);
+  } else if (bbRunning) {
+    bbBall.x += bbBall.dx;
+    bbBall.y += bbBall.dy;
+
+    // Duvar sekmeleri
+    if (bbBall.x - bbBall.r <= 0 || bbBall.x + bbBall.r >= 360) bbBall.dx *= -1;
+    if (bbBall.y - bbBall.r <= 0) bbBall.dy *= -1;
+
+    // Raket çarpışması
+    if (
+      bbBall.dy > 0 &&
+      bbBall.y + bbBall.r >= bbPaddle.y &&
+      bbBall.y - bbBall.r <= bbPaddle.y + bbPaddle.h &&
+      bbBall.x >= bbPaddle.x - 4 &&
+      bbBall.x <= bbPaddle.x + bbPaddle.w + 4
+    ) {
+      const hitOffset = (bbBall.x - (bbPaddle.x + bbPaddle.w / 2)) / (bbPaddle.w / 2);
+      const speed = Math.hypot(bbBall.dx, bbBall.dy);
+      bbBall.dx = hitOffset * (speed * 0.85);
+      bbBall.dy = -Math.sqrt(Math.max(4, speed * speed - bbBall.dx * bbBall.dx));
+    }
+
+    // Blok çarpışması
+    for (const b of bbBricks) {
+      if (!b.alive) continue;
+      if (
+        bbBall.x + bbBall.r > b.x &&
+        bbBall.x - bbBall.r < b.x + b.w &&
+        bbBall.y + bbBall.r > b.y &&
+        bbBall.y - bbBall.r < b.y + b.h
+      ) {
+        b.alive = false;
+        bbBall.dy *= -1;
+        bbScore += 10;
+        updateBrickHud();
+        break;
+      }
+    }
+
+    // Seviye tamamlandı mı?
+    if (bbBricks.every(b => !b.alive)) {
+      bbLevel++;
+      bbScore += 50;
+      if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(50);
+      updateBrickHud();
+      buildBricksForLevel(bbLevel);
+      resetBallOnPaddle();
+    }
+
+    // Top yere düştü mü?
+    if (bbBall.y - bbBall.r > 480) {
+      bbLives--;
+      updateBrickHud();
+      if (bbLives <= 0) {
+        bbRunning = false;
+        if (bbScore > 0 && window.ZekaSistemi) window.ZekaSistemi.puanEkle(Math.floor(bbScore / 2));
+        ctx.fillStyle = 'rgba(15,23,42,0.82)';
+        ctx.fillRect(0, 0, 360, 480);
+        ctx.fillStyle = '#f87171';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('OYUN BİTTİ!', 180, 220);
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText(`Toplam Skor: ${bbScore} (Tekrar için dokun)`, 180, 255);
+        return;
+      } else {
+        resetBallOnPaddle();
+      }
+    }
+  }
+
+  bbAnimId = requestAnimationFrame(loopBrickGame);
+}
+
+startNewBrickGame();
+
+  
 </script>
 </body>
 </html>
