@@ -618,6 +618,17 @@
     transform: translateY(-10px);
     box-shadow: 0 0 14px rgba(56, 189, 248, 0.85);
   }
+  /* Şifre Kırma: Doğru Yer (+) Sarı/Altın Vurgusu */
+  .mm-plus {
+    background: rgba(234, 179, 8, 0.28) !important;
+    border: 1px solid #facc15 !important;
+    color: #fef08a !important;
+  }
+  .mm-minus {
+    background: rgba(56, 189, 248, 0.2) !important;
+    border: 1px solid #38bdf8 !important;
+    color: #bae6fd !important;
+  }
 
 
 
@@ -743,19 +754,23 @@
   <a href="klasik.html">🕹 Klasik Oyunlar</a>
 </nav>
 
-      <div class="sub-tabs">
-    <button class="sub-tab active" onclick="switchSubGame('wordle', this)">🟩 Kelime Avı</button>
-    <button class="sub-tab" onclick="switchSubGame('anagram', this)">🔀 Anagram</button>
-    <button class="sub-tab" onclick="switchSubGame('sudoku', this)">🔢 Sudoku</button>
-    <button class="sub-tab" onclick="switchSubGame('hangman', this)">🪓 Adam Asmaca</button>
-    <button class="sub-tab" onclick="switchSubGame('mastermind', this)">🔐 Şifre Kır</button>
-    <button class="sub-tab" onclick="switchSubGame('hanoi', this)">🗼 Hanoi</button>
-    <button class="sub-tab" onclick="switchSubGame('simon', this)">🎵 Simon Says</button>
-    <button class="sub-tab" onclick="switchSubGame('reflex', this)">⚡ Refleks</button>
-    <button class="sub-tab" onclick="switchSubGame('lightsout', this)">🔦 Işıklar</button>
-    <button class="sub-tab" onclick="switchSubGame('puzzle', this)">🧩 Sayı Taşları</button>
-
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:14px;background:rgba(15,23,42,0.85);padding:6px;border-radius:14px;border:1px solid rgba(56,189,248,0.3);">
+    <button type="button" class="btn" style="padding:8px 11px;font-size:0.95rem;" onclick="cycleKelimeGame(-1)">◀</button>
+    <select id="kelime-game-select" onchange="selectKelimeGameFromDropdown(this.value)" style="flex:1;padding:9px 10px;border-radius:10px;background:#1e293b;color:#fff;border:1px solid rgba(255,255,255,0.2);font-weight:800;font-size:0.95rem;cursor:pointer;text-align:center;">
+      <option value="wordle">🟩 Kelime Avı</option>
+      <option value="anagram">🔀 Anagram</option>
+      <option value="sudoku">🔢 Sudoku</option>
+      <option value="hangman">🪓 Adam Asmaca</option>
+      <option value="mastermind">🔐 Şifre Kırma</option>
+      <option value="hanoi">🗼 Hanoi Kuleleri</option>
+      <option value="simon">🎵 Simon Says</option>
+      <option value="reflex">⚡ Refleks Yarışı</option>
+      <option value="lightsout">🔦 Işıkları Söndür</option>
+      <option value="puzzle">🧩 Kaydırmalı Sayı Taşları</option>
+    </select>
+    <button type="button" class="btn" style="padding:8px 11px;font-size:0.95rem;" onclick="cycleKelimeGame(1)">▶</button>
   </div>
+
 
 
 
@@ -1023,6 +1038,21 @@ function switchSubGame(name, btn) {
   document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
   document.getElementById('panel-' + name).classList.add('active');
 }
+  function selectKelimeGameFromDropdown(gameId) {
+  document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
+  const targetPanel = document.getElementById('panel-' + gameId);
+  if (targetPanel) targetPanel.classList.add('active');
+  activeSubGame = gameId;
+}
+
+function cycleKelimeGame(dir) {
+  const sel = document.getElementById('kelime-game-select');
+  if (!sel) return;
+  const nextIdx = (sel.selectedIndex + dir + sel.options.length) % sel.options.length;
+  sel.selectedIndex = nextIdx;
+  selectKelimeGameFromDropdown(sel.value);
+}
+
 
 function showWinModal(title, msg) {
   document.getElementById('modal-title').textContent = title;
