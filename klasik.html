@@ -464,13 +464,21 @@
   </nav>
 
   <!-- Alt Oyun Seçici -->
-      <div class="sub-tabs" style="flex-wrap:wrap;">
-    <button class="sub-btn active" onclick="switchKlasikGame('2048', this)">🔢 2048</button>
-    <button class="sub-btn" onclick="switchKlasikGame('mines', this)">💣 Mayın Tarlası</button>
-    <button class="sub-btn" onclick="switchKlasikGame('guess', this)">🎯 Sayı Tahmin</button>
-    <button class="sub-btn" onclick="switchKlasikGame('bricks', this)">🧱 Blok Kırma</button>
-    <button class="sub-btn" onclick="switchKlasikGame('bubbles', this)">🫧 Top Patlatma</button>
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:14px;background:rgba(15,23,42,0.85);padding:6px;border-radius:14px;border:1px solid rgba(56,189,248,0.3);width:100%;max-width:560px;">
+    <button type="button" class="action-btn" style="padding:8px 12px;font-size:0.95rem;" onclick="cycleKlasikGame(-1)">◀</button>
+    <select id="klasik-game-select" onchange="switchKlasikGame(this.value, null)" style="flex:1;padding:9px 10px;border-radius:10px;background:#1e293b;color:#fff;border:1px solid rgba(255,255,255,0.2);font-weight:800;font-size:0.95rem;cursor:pointer;text-align:center;">
+      <option value="2048">🔢 2048</option>
+      <option value="mines">💣 Mayın Tarlası</option>
+      <option value="guess">🎯 Sayı Tahmin</option>
+      <option value="bricks">🧱 Blok Kırma</option>
+      <option value="bubbles">🫧 Top Patlatma</option>
+      <option value="snake">🐍 Yılan (Snake)</option>
+      <option value="tetris">🟦 Tetris</option>
+      <option value="bounce">🔴 Bounce (Zıplayan Top)</option>
+    </select>
+    <button type="button" class="action-btn" style="padding:8px 12px;font-size:0.95rem;" onclick="cycleKlasikGame(1)">▶</button>
   </div>
+
 
 
 
@@ -562,6 +570,21 @@
       Nişan almak için parmağını kaydır, bırakınca topu fırlat! Aynı renk <strong>3+ topu</strong> birleştir.
     </div>
     <canvas id="bs-canvas" class="bb-canvas" width="360" height="480"></canvas>
+  </div>
+      <!-- 6. YILAN (SNAKE) -->
+  <div id="panel-snake" class="game-panel">
+    <div class="panel-header">
+      <span id="sn-score" class="stat-badge">Skor: 0</span>
+      <span id="sn-best" class="stat-badge">Rekor: 0</span>
+      <button type="button" class="action-btn" onclick="startNewSnakeGame()">Yeni Oyun</button>
+    </div>
+    <canvas id="sn-canvas" class="bb-canvas" width="360" height="360" style="aspect-ratio:1/1;max-width:340px;"></canvas>
+    <div class="dpad" style="margin-top:8px;">
+      <div></div><button type="button" onclick="setSnakeDir(0,-1)">⬆️</button><div></div>
+      <button type="button" onclick="setSnakeDir(-1,0)">⬅️</button>
+      <button type="button" onclick="setSnakeDir(0,1)">⬇️</button>
+      <button type="button" onclick="setSnakeDir(1,0)">➡️</button>
+    </div>
   </div>
 
   
@@ -1436,22 +1459,28 @@ function loopBrickGame(timestamp) {
 
 startNewBrickGame();
 
+function cycleKlasikGame(dir) {
+  const sel = document.getElementById('klasik-game-select');
+  if (!sel) return;
+  sel.selectedIndex = (sel.selectedIndex + dir + sel.options.length) % sel.options.length;
+  switchKlasikGame(sel.value, null);
+}
+
 function switchKlasikGame(gameId, btnEl) {
   document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
-
   const target = document.getElementById('panel-' + gameId);
   if (target) target.classList.add('active');
-  if (btnEl) btnEl.classList.add('active');
 
-  if (gameId === 'bricks' && typeof startNewBrickGame === 'function' && !bbRunning) {
-    startNewBrickGame();
-  }
-  if (gameId === 'bubbles' && typeof startNewBubbleGame === 'function' && !bsRunning) {
-    startNewBubbleGame();
-  }
-  if (gameId === 'bubbles' && !bsRunning) startNewBubbleGame();
+  const sel = document.getElementById('klasik-game-select');
+  if (sel && sel.value !== gameId) sel.value = gameId;
+
+  if (gameId === 'bricks' && typeof startNewBrickGame === 'function' && !bbRunning) startNewBrickGame();
+  if (gameId === 'bubbles' && typeof startNewBubbleGame === 'function' && !bsRunning) startNewBubbleGame();
+  if (gameId === 'snake' && typeof startNewSnakeGame === 'function' && !snRunning) startNewSnakeGame();
+  if (gameId === 'tetris' && typeof startNewTetrisGame === 'function' && !ttRunning) startNewTetrisGame();
+  if (gameId === 'bounce' && typeof startNewBounceGame === 'function' && !bnRunning) startNewBounceGame();
 }
+
 // ==================== 5. TOP PATLATMA (BUBBLE SHOOTER) ====================
 let bsAnimId = null;
 let bsRunning = false;
@@ -1755,6 +1784,114 @@ function loopBubbleGame() {
 }
 
 startNewBubbleGame();
+// ==================== 6. YILAN (SNAKE) ====================
+let snTimer = null, snRunning = false, snScore = 0;
+let snBest = parseInt(localStorage.getItem('zeka_snake_best') || '0', 10);
+const SN_GRID = 18, SN_CELL = 20;
+let snBody = [], snDir = { x: 1, y: 0 }, snNextDir = { x: 1, y: 0 }, snFood = { x: 10, y: 10 };
+
+function startNewSnakeGame() {
+  clearInterval(snTimer);
+  snScore = 0;
+  snRunning = true;
+  snBody = [{ x: 8, y: 9 }, { x: 7, y: 9 }, { x: 6, y: 9 }];
+  snDir = { x: 1, y: 0 };
+  snNextDir = { x: 1, y: 0 };
+  placeSnakeFood();
+  updateSnakeHud();
+  snTimer = setInterval(stepSnakeGame, 145);
+}
+
+function updateSnakeHud() {
+  const sEl = document.getElementById('sn-score');
+  const bEl = document.getElementById('sn-best');
+  if (sEl) sEl.textContent = `Skor: ${snScore}`;
+  if (bEl) bEl.textContent = `Rekor: ${snBest}`;
+}
+
+function placeSnakeFood() {
+  while (true) {
+    const fx = Math.floor(Math.random() * SN_GRID);
+    const fy = Math.floor(Math.random() * SN_GRID);
+    if (!snBody.some(s => s.x === fx && s.y === fy)) {
+      snFood = { x: fx, y: fy };
+      break;
+    }
+  }
+}
+
+function setSnakeDir(dx, dy) {
+  if (!snRunning) return;
+  if (dx === -snDir.x && dy === -snDir.y) return;
+  snNextDir = { x: dx, y: dy };
+}
+
+function stepSnakeGame() {
+  if (!snRunning) return;
+  snDir = snNextDir;
+  const head = {
+    x: (snBody.at(0).x + snDir.x + SN_GRID) % SN_GRID,
+    y: (snBody.at(0).y + snDir.y + SN_GRID) % SN_GRID
+  };
+
+  if (snBody.some(s => s.x === head.x && s.y === head.y)) {
+    snRunning = false;
+    clearInterval(snTimer);
+    if (snScore > snBest) {
+      snBest = snScore;
+      localStorage.setItem('zeka_snake_best', String(snBest));
+      updateSnakeHud();
+    }
+    if (snScore > 0 && window.ZekaSistemi) window.ZekaSistemi.puanEkle(snScore);
+    drawSnakeBoard(true);
+    return;
+  }
+
+  snBody.unshift(head);
+  if (head.x === snFood.x && head.y === snFood.y) {
+    snScore += 10;
+    updateSnakeHud();
+    placeSnakeFood();
+  } else {
+    snBody.pop();
+  }
+  drawSnakeBoard(false);
+}
+
+function drawSnakeBoard(gameOver) {
+  const canvas = document.getElementById('sn-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 360, 360);
+
+  // Yem (Elma)
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath();
+  ctx.arc(snFood.x * SN_CELL + 10, snFood.y * SN_CELL + 10, 8, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Yılan gövdesi
+  snBody.forEach((seg, idx) => {
+    ctx.fillStyle = idx === 0 ? '#4ade80' : '#16a34a';
+    ctx.beginPath();
+    ctx.roundRect(seg.x * SN_CELL + 1, seg.y * SN_CELL + 1, SN_CELL - 2, SN_CELL - 2, idx === 0 ? 7 : 5);
+    ctx.fill();
+  });
+
+  if (gameOver) {
+    ctx.fillStyle = 'rgba(15,23,42,0.82)';
+    ctx.fillRect(0, 0, 360, 360);
+    ctx.fillStyle = '#f87171';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('OYUN BİTTİ!', 180, 165);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText(`Skor: ${snScore} (Yeni Oyun'a bas)`, 180, 195);
+  }
+}
+
+startNewSnakeGame();
 
 
 
