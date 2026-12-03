@@ -433,6 +433,8 @@
       <div class="modal-actions">
         <button class="modal-btn btn-back" id="modalBackBtn">⬅️ Geri Dön</button>
         <button class="modal-btn btn-again" id="modalAgainBtn">🔄 Tekrar Oyna</button>
+		<button id="modalRandomBtn" type="button" class="btn" style="background:#16a34a;">🎲 Sonraki Oyun</button>
+
       </div>
     </div>
   </div>
@@ -576,6 +578,20 @@ function getEmojiSvgHtml(emoji) {
       winModal.classList.remove('show');
       initGame();
     });
+	   const modalRandomBtn = document.getElementById('modalRandomBtn');
+ if (modalRandomBtn) {
+   modalRandomBtn.addEventListener('click', () => {
+     winModal.classList.remove('show');
+     const opts = Array.from(themeSelect.options);
+     const others = opts.filter(o => o.value !== themeSelect.value);
+     if (others.length > 0) {
+       const pick = others.at(Math.floor(Math.random() * others.length));
+       themeSelect.value = pick.value;
+     }
+     initGame();
+   });
+ }
+
 
     function initGame() {
       clearInterval(timerInterval);
