@@ -586,6 +586,24 @@
       <button type="button" onclick="setSnakeDir(1,0)">➡️</button>
     </div>
   </div>
+  <!-- 7. TETRİS -->
+  <div id="panel-tetris" class="game-panel">
+    <div class="panel-header">
+      <span id="tt-score" class="stat-badge">Skor: 0</span>
+      <span id="tt-lines" class="stat-badge">Satır: 0</span>
+      <span id="tt-level" class="stat-badge">Seviye: 1</span>
+      <button type="button" class="action-btn" onclick="startNewTetrisGame()">Yeni Oyun</button>
+    </div>
+
+    <canvas id="tt-canvas" class="bb-canvas" width="240" height="420" style="max-width:250px;aspect-ratio:240/420;"></canvas>
+
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:340px;margin:8px auto 0;">
+      <button type="button" class="action-btn" style="padding:12px;font-size:1.15rem;background:#334155;" onclick="moveTetrisPiece(-1,0)">⬅️</button>
+      <button type="button" class="action-btn" style="padding:12px;font-size:1.15rem;background:#0284c7;" onclick="rotateTetrisPiece()">🔄</button>
+      <button type="button" class="action-btn" style="padding:12px;font-size:1.15rem;background:#334155;" onclick="moveTetrisPiece(1,0)">➡️</button>
+      <button type="button" class="action-btn" style="padding:12px;font-size:1.15rem;background:#16a34a;" onclick="dropTetrisPiece()">⬇️</button>
+    </div>
+  </div>
 
   
 
@@ -1892,6 +1910,193 @@ function drawSnakeBoard(gameOver) {
 }
 
 startNewSnakeGame();
+// ==================== 7. TETRİS ====================
+const TT_COLS = 12, TT_ROWS = 21, TT_SIZE = 20;
+let ttBoard = [], ttTimer = null, ttRunning = false;
+let ttScore = 0, ttLines = 0, ttLevel = 1;
+let ttCur = null;
+
+const TT_SHAPES = [
+  { color: '#06b6d4', matrix: [[1, 1, 1, 1]] }, // I
+  { color: '#eab308', matrix: [[1, 1], [1, 1]] }, // O
+  { color: '#a855f7', matrix: [[0, 1, 0], [1, 1, 1]] }, // T
+  { color: '#22c55e', matrix: [[0, 1, 1], [1, 1, 0]] }, // S
+  { color: '#ef4444', matrix: [[1, 1, 0], [0, 1, 1]] }, // Z
+  { color: '#3b82f6', matrix: [[1, 0, 0], [1, 1, 1]] }, // J
+  { color: '#f97316', matrix: [[0, 0, 1], [1, 1, 1]] }  // L
+];
+
+function startNewTetrisGame() {
+  clearInterval(ttTimer);
+  ttBoard = Array.from({ length: TT_ROWS }, () => Array(TT_COLS).fill(null));
+  ttScore = 0;
+  ttLines = 0;
+  ttLevel = 1;
+  ttRunning = true;
+  updateTetrisHud();
+  spawnTetrisPiece();
+  ttTimer = setInterval(tickTetris, 550);
+}
+
+function updateTetrisHud() {
+  const sEl = document.getElementById('tt-score');
+  const lEl = document.getElementById('tt-lines');
+  const lvEl = document.getElementById('tt-level');
+  if (sEl) sEl.textContent = `Skor: ${ttScore}`;
+  if (lEl) lEl.textContent = `Satır: ${ttLines}`;
+  if (lvEl) lvEl.textContent = `Seviye: ${ttLevel}`;
+}
+
+function spawnTetrisPiece() {
+  const pick = TT_SHAPES.at(Math.floor(Math.random() * TT_SHAPES.length));
+  const mat = pick.matrix.map(r => r.slice());
+  ttCur = {
+    matrix: mat,
+    color: pick.color,
+    x: Math.floor((TT_COLS - mat.at(0).length) / 2),
+    y: 0
+  };
+  if (collidesTetris(ttCur.x, ttCur.y, ttCur.matrix)) {
+    ttRunning = false;
+    clearInterval(ttTimer);
+    if (ttScore > 0 && window.ZekaSistemi) window.ZekaSistemi.puanEkle(Math.floor(ttScore / 2));
+    drawTetrisBoard(true);
+  } else {
+    drawTetrisBoard(false);
+  }
+}
+
+function collidesTetris(nx, ny, mat) {
+  for (let r = 0; r < mat.length; r++) {
+    for (let c = 0; c < mat.at(r).length; c++) {
+      if (!mat.at(r).at(c)) continue;
+      const bx = nx + c, by = ny + r;
+      if (bx < 0 || bx >= TT_COLS || by >= TT_ROWS) return true;
+      if (by >= 0 && ttBoard.at(by).at(bx) !== null) return true;
+    }
+  }
+  return false;
+}
+
+function moveTetrisPiece(dx, dy) {
+  if (!ttRunning || !ttCur) return false;
+  if (!collidesTetris(ttCur.x + dx, ttCur.y + dy, ttCur.matrix)) {
+    ttCur.x += dx;
+    ttCur.y += dy;
+    drawTetrisBoard(false);
+    return true;
+  }
+  return false;
+}
+
+function rotateTetrisPiece() {
+  if (!ttRunning || !ttCur) return;
+  const rows = ttCur.matrix.length;
+  const cols = ttCur.matrix.at(0).length;
+  const rotated = Array.from({ length: cols }, (_, c) =>
+    Array.from({ length: rows }, (_, r) => ttCur.matrix.at(rows - 1 - r).at(c))
+  );
+  if (!collidesTetris(ttCur.x, ttCur.y, rotated)) {
+    ttCur.matrix = rotated;
+    drawTetrisBoard(false);
+  }
+}
+
+function dropTetrisPiece() {
+  if (!ttRunning || !ttCur) return;
+  while (moveTetrisPiece(0, 1)) {}
+  lockTetrisPiece();
+}
+
+function lockTetrisPiece() {
+  ttCur.matrix.forEach((row, r) => {
+    row.forEach((val, c) => {
+      if (val && ttCur.y + r >= 0) {
+        ttBoard.at(ttCur.y + r)[ttCur.x + c] = ttCur.color;
+      }
+    });
+  });
+
+  let cleared = 0;
+  for (let r = TT_ROWS - 1; r >= 0; r--) {
+    if (ttBoard.at(r).every(cell => cell !== null)) {
+      ttBoard.splice(r, 1);
+      ttBoard.unshift(Array(TT_COLS).fill(null));
+      cleared++;
+      r++;
+    }
+  }
+
+  if (cleared > 0) {
+    ttLines += cleared;
+    ttScore += [0, 40, 100, 300, 800].at(cleared) * ttLevel;
+    const newLvl = Math.floor(ttLines / 5) + 1;
+    if (newLvl !== ttLevel) {
+      ttLevel = newLvl;
+      clearInterval(ttTimer);
+      ttTimer = setInterval(tickTetris, Math.max(160, 550 - (ttLevel - 1) * 55));
+    }
+    updateTetrisHud();
+  }
+  spawnTetrisPiece();
+}
+
+function tickTetris() {
+  if (!ttRunning) return;
+  if (!moveTetrisPiece(0, 1)) {
+    lockTetrisPiece();
+  }
+}
+
+function drawTetrisCell(ctx, gx, gy, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.roundRect(gx * TT_SIZE + 1, gy * TT_SIZE + 1, TT_SIZE - 2, TT_SIZE - 2, 4);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.fillRect(gx * TT_SIZE + 3, gy * TT_SIZE + 2, TT_SIZE - 6, 3);
+}
+
+function drawTetrisBoard(gameOver) {
+  const canvas = document.getElementById('tt-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 240, 420);
+
+  // Hafif ızgara çizgileri
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+  for (let c = 1; c < TT_COLS; c++) {
+    ctx.beginPath(); ctx.moveTo(c * TT_SIZE, 0); ctx.lineTo(c * TT_SIZE, 420); ctx.stroke();
+  }
+
+  for (let r = 0; r < TT_ROWS; r++) {
+    for (let c = 0; c < TT_COLS; c++) {
+      if (ttBoard.at(r).at(c)) drawTetrisCell(ctx, c, r, ttBoard.at(r).at(c));
+    }
+  }
+
+  if (ttCur && !gameOver) {
+    ttCur.matrix.forEach((row, r) => {
+      row.forEach((val, c) => {
+        if (val) drawTetrisCell(ctx, ttCur.x + c, ttCur.y + r, ttCur.color);
+      });
+    });
+  }
+
+  if (gameOver) {
+    ctx.fillStyle = 'rgba(15,23,42,0.85)';
+    ctx.fillRect(0, 0, 240, 420);
+    ctx.fillStyle = '#f87171';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('OYUN BİTTİ!', 120, 195);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText(`Skor: ${ttScore}`, 120, 225);
+  }
+}
+
+startNewTetrisGame();
 
 
 
