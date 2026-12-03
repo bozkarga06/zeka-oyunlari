@@ -30,7 +30,6 @@
       user-select: none;
     }
 
-    /* Üst Menü ve Navigasyon */
     .top-bar {
       width: 100%;
       max-width: 900px;
@@ -90,17 +89,20 @@
       border: 1px solid #334155;
     }
 
-    .streak-badge {
-      color: var(--warning);
-      font-weight: 700;
+    .streak-badge { color: var(--warning); font-weight: 700; }
+    .score-badge { color: var(--success); font-weight: 700; }
+
+    .leaderboard-trigger {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
     }
 
-    .score-badge {
-      color: var(--success);
-      font-weight: 700;
-    }
-
-    /* Kompakt Oyun Kontrolleri */
     .controls-bar {
       display: flex;
       flex-wrap: wrap;
@@ -110,7 +112,7 @@
       border-top: 1px solid #334155;
     }
 
-    select, button.ctrl-btn, input.player-input {
+    select, button.ctrl-btn, input.player-input, button.btn {
       background: var(--panel);
       color: var(--text);
       border: 1px solid #475569;
@@ -121,9 +123,7 @@
       cursor: pointer;
     }
 
-    select:focus, input.player-input:focus {
-      border-color: var(--accent);
-    }
+    select:focus, input.player-input:focus { border-color: var(--accent); }
 
     button.ctrl-btn.primary {
       background: var(--accent);
@@ -132,12 +132,8 @@
       border: none;
     }
 
-    button.ctrl-btn.primary:hover {
-      background: var(--accent-hover);
-      color: #fff;
-    }
+    button.ctrl-btn.primary:hover { background: var(--accent-hover); color: #fff; }
 
-    /* Durum Çubuğu */
     .status-panel {
       width: 100%;
       max-width: 900px;
@@ -152,12 +148,8 @@
       border: 1px solid #334155;
     }
 
-    .turn-indicator {
-      font-weight: 700;
-      color: var(--accent);
-    }
+    .turn-indicator { font-weight: 700; color: var(--accent); }
 
-    /* Oyun Alanı (Kart Izgarası) */
     .game-board {
       width: 100%;
       max-width: 900px;
@@ -183,15 +175,21 @@
       cursor: pointer;
     }
 
-    .card.flipped, .card.matched {
-      transform: rotateY(180deg);
+    .card.flipped, .card.matched { transform: rotateY(180deg); }
+
+    @keyframes matchPulse {
+      0% { transform: rotateY(180deg) scale(1); }
+      50% { transform: rotateY(180deg) scale(1.12); box-shadow: 0 0 22px #4ade80; }
+      100% { transform: rotateY(180deg) scale(1); }
     }
 
     .card.matched .card-front {
-      border-color: var(--success);
-      box-shadow: 0 0 15px rgba(34, 197, 94, 0.35);
+      border: 2px solid #4ade80 !important;
+      box-shadow: 0 0 16px rgba(74, 222, 128, 0.65) !important;
       background: #14532d;
     }
+
+    .card.matched { animation: matchPulse 0.45s ease; }
 
     .card-face {
       position: absolute;
@@ -221,15 +219,14 @@
       text-align: center;
     }
 
-    /* Windows Uyumlu SVG Bayrak Görseli */
     .flag-img {
-      width: 68%;
-      max-width: 76px;
-      height: auto;
+      width: 68% !important;
+      max-width: 105px !important;
+      height: auto !important;
       aspect-ratio: 4 / 3;
       object-fit: cover;
       border-radius: 6px;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.45);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
       pointer-events: none;
     }
 
@@ -241,12 +238,6 @@
       line-height: 1.1;
     }
 
-    .emoji-icon {
-      font-size: 2.3rem;
-      line-height: 1;
-    }
-
-    /* Tebrik Modalı */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -258,16 +249,14 @@
       padding: 16px;
     }
 
-    .modal-overlay.show {
-      display: flex;
-    }
+    .modal-overlay.show { display: flex; }
 
     .modal-box {
       background: var(--panel);
       border: 2px solid var(--accent);
       border-radius: 20px;
       padding: 24px;
-      max-width: 420px;
+      max-width: 440px;
       width: 100%;
       text-align: center;
       box-shadow: 0 20px 40px rgba(0,0,0,0.6);
@@ -275,11 +264,7 @@
       z-index: 1002;
     }
 
-    .modal-box h2 {
-      color: var(--success);
-      margin-bottom: 10px;
-      font-size: 1.6rem;
-    }
+    .modal-box h2 { color: var(--success); margin-bottom: 10px; font-size: 1.5rem; }
 
     .modal-stats {
       background: var(--bg);
@@ -294,57 +279,69 @@
       display: flex;
       gap: 10px;
       justify-content: center;
+      flex-wrap: wrap;
       margin-top: 16px;
     }
 
     .modal-btn {
-      padding: 10px 18px;
+      padding: 10px 16px;
       border-radius: 10px;
       border: none;
       font-weight: 700;
       cursor: pointer;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
     }
 
-    .btn-back {
-      background: #475569;
-      color: #fff;
+    .btn-back { background: #475569; color: #fff; }
+    .btn-again { background: var(--success); color: #0f172a; }
+
+    .lb-tabs {
+      display: flex;
+      gap: 8px;
+      margin: 12px 0;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
     }
 
-    .btn-again {
-      background: var(--success);
-      color: #0f172a;
+    .lb-tab-btn {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    /* Konfeti Canvas */
-    #confetti-canvas {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 1001;
+    .lb-tab-btn.active { background: var(--accent); color: #0f172a; }
+
+    .lb-list {
+      max-height: 290px;
+      overflow-y: auto;
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 8px;
+      text-align: left;
     }
-	  .flag-img {
-    width: 68% !important;
-    max-width: 105px !important;
-    height: auto !important;
-    border-radius: 6px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-  }
 
-@keyframes matchPulse {
-  0% { transform: rotateY(180deg) scale(1); }
-  50% { transform: rotateY(180deg) scale(1.12); box-shadow: 0 0 22px #4ade80; }
-  100% { transform: rotateY(180deg) scale(1); }
-}
-.card.matched .card-front {
-  border: 2px solid #4ade80 !important;
-  box-shadow: 0 0 16px rgba(74, 222, 128, 0.65) !important;
-}
-.card.matched {
-  animation: matchPulse 0.45s ease;
-}
+    .lb-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-bottom: 1px solid #1e293b;
+      font-size: 0.9rem;
+    }
 
-	  
+    .lb-row:last-child { border-bottom: none; }
+    .lb-row.me { background: rgba(56, 189, 248, 0.15); border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .lb-rank { font-weight: 800; width: 32px; color: var(--warning); }
+    .lb-name { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 8px; }
+    .lb-pts { font-weight: 800; color: var(--success); }
+
+    #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 1001; }
   </style>
 </head>
 <body>
@@ -362,33 +359,34 @@
       <div class="user-stats">
         <span class="streak-badge" id="streakDisplay">🔥 1x Seri</span>
         <span class="score-badge" id="totalScoreDisplay">🏆 Puan: 0</span>
+        <button type="button" class="leaderboard-trigger" id="openLbBtn">🏅 Sıralama</button>
       </div>
     </div>
 
     <!-- Kompakt Ayarlar -->
     <div class="controls-bar">
       <select id="themeSelect">
-  <option value="flags">🏳️ Ülke Bayrakları</option>
-  <option value="fruits">🍎 Meyveler</option>
-  <option value="animals">🦁 Hayvanlar</option>
-  <option value="vehicles">🚗 Taşıtlar</option>
-  <option value="landmarks">🌍 Dünya Simgeleri</option>
-  <option value="space">🪐 Uzay & Gezegenler</option>
-  <option value="professions">👨‍⚕️ Meslekler</option>
-  <option value="sports">⚽ Sporlar</option>
-  <option value="music">🎸 Müzik Aletleri</option>
-  <option value="food">🍔 Yiyecekler</option>
-  <option value="drinks">☕ İçecekler</option>
-  <option value="nature">🌲 Doğa & Bitkiler</option>
-  <option value="weather">⛅ Hava Durumu</option>
-  <option value="emotions">😄 Duygular</option>
-  <option value="clothes">👕 Kıyafetler</option>
-  <option value="tech">💻 Teknoloji</option>
-  <option value="objects">🔑 Günlük Eşyalar</option>
-  <option value="sea">🐬 Deniz Canlıları</option>
-  <option value="insects">🦋 Böcekler</option>
-  <option value="desserts">🍰 Tatlılar</option>
-</select>
+        <option value="flags">🏳️ Ülke Bayrakları</option>
+        <option value="fruits">🍎 Meyveler</option>
+        <option value="animals">🦁 Hayvanlar</option>
+        <option value="vehicles">🚗 Taşıtlar</option>
+        <option value="landmarks">🌍 Dünya Simgeleri</option>
+        <option value="space">🪐 Uzay & Gezegenler</option>
+        <option value="professions">👨‍⚕️ Meslekler</option>
+        <option value="sports">⚽ Sporlar</option>
+        <option value="music">🎸 Müzik Aletleri</option>
+        <option value="food">🍔 Yiyecekler</option>
+        <option value="drinks">☕ İçecekler</option>
+        <option value="nature">🌲 Doğa & Bitkiler</option>
+        <option value="weather">⛅ Hava Durumu</option>
+        <option value="emotions">😄 Duygular</option>
+        <option value="clothes">👕 Kıyafetler</option>
+        <option value="tech">💻 Teknoloji</option>
+        <option value="objects">🔑 Günlük Eşyalar</option>
+        <option value="sea">🐬 Deniz Canlıları</option>
+        <option value="insects">🦋 Böcekler</option>
+        <option value="desserts">🍰 Tatlılar</option>
+      </select>
 
       <select id="cardCountSelect" title="Kart Sayısı">
         <option value="12">Kolay (12 Kart)</option>
@@ -405,12 +403,12 @@
         <option value="bot-hard">🤖 Bot: Usta</option>
       </select>
 
-      <input type="text" id="p1Name" class="player-input" value="Oyuncu 1" maxlength="12" style="width: 90px;" title="1. Oyuncu Adı" />
-      <input type="text" id="p2Name" class="player-input" value="Oyuncu 2" maxlength="12" style="width: 90px; display:none;" title="2. Oyuncu Adı" />
+      <input type="text" id="p1Name" class="player-input" value="Oyuncu 1" maxlength="14" style="width: 95px;" title="Oyuncu Adınız (Sıralamada Görünür)" />
+      <input type="text" id="p2Name" class="player-input" value="Oyuncu 2" maxlength="14" style="width: 90px; display:none;" title="2. Oyuncu Adı" />
 
-      <button class="ctrl-btn primary" id="restartBtn">🔄 Başlat</button> <button id="peekHintBtn" type="button" class="btn">💡 İpucu (2)</button>
-<span id="bestRecordDisplay" class="badge" style="padding:6px 10px;border-radius:10px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);font-size:0.82rem;font-weight:700;">🏅 Rekor: -</span>
-
+      <button class="ctrl-btn primary" id="restartBtn">🔄 Başlat</button>
+      <button id="peekHintBtn" type="button" class="btn">💡 İpucu (2)</button>
+      <span id="bestRecordDisplay" class="badge" style="padding:6px 10px;border-radius:10px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);font-size:0.82rem;font-weight:700;">🏅 Rekor: -</span>
     </div>
   </header>
 
@@ -433,15 +431,155 @@
       <div class="modal-actions">
         <button class="modal-btn btn-back" id="modalBackBtn">⬅️ Geri Dön</button>
         <button class="modal-btn btn-again" id="modalAgainBtn">🔄 Tekrar Oyna</button>
-		<button id="modalRandomBtn" type="button" class="btn" style="background:#16a34a;">🎲 Sonraki Oyun</button>
-
+        <button id="modalRandomBtn" type="button" class="modal-btn" style="background:#16a34a; color:#fff;">🎲 Sonraki Oyun</button>
       </div>
     </div>
   </div>
 
-  <script src="ortak.js"></script>
+  <!-- Canlı Haftalık & Aylık Liderlik Tablosu -->
+  <div id="lbModal" class="modal-overlay">
+    <div class="modal-box">
+      <h2 style="color: var(--warning);">🏆 Canlı Liderlik Tablosu</h2>
+      <p style="font-size: 0.82rem; color: var(--text-muted);">Tüm oyuncuların gerçek zamanlı puan sıralaması</p>
+      <div class="lb-tabs">
+        <button type="button" class="lb-tab-btn active" id="tabWeekly">📅 Bu Hafta</button>
+        <button type="button" class="lb-tab-btn" id="tabMonthly">🗓️ Bu Ay</button>
+      </div>
+      <div class="lb-list" id="lbListContainer">
+        <div style="text-align:center; padding:20px; color:var(--text-muted);">Yükleniyor...</div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn btn-back" id="closeLbBtn">Kapat</button>
+      </div>
+    </div>
+  </div>
+	  <script src="ortak.js"></script>
+
+  <!-- Firebase Canlı Sıralama Sistemi (BrainBox) -->
+  <script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import {
+      getFirestore, doc, getDoc, setDoc, increment,
+      collection, query, where, orderBy, limit, getDocs
+    } from "https://gstatic.com";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDt-h4gIJxAqV4D64tVwjpIDVxaG04Udbw",
+      authDomain: "://firebaseapp.com",
+      projectId: "brainbox-e6a17",
+      storageBucket: "brainbox-e6a17.firebasestorage.app",
+      messagingSenderId: "613154470151",
+      appId: "1:613154470151:web:cef7b50b6194c44c6c6da2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Benzersiz oyuncu kimliği oluştur veya getir
+    let playerUid = localStorage.getItem('bb_player_uid');
+    if (!playerUid) {
+      playerUid = 'user_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8);
+      localStorage.setItem('bb_player_uid', playerUid);
+    }
+
+    // Aktif hafta (YYYY-Wxx) ve aktif ay (YYYY-MM) anahtarları
+    function getPeriodKeys() {
+      const now = new Date();
+      const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      const weekKey = `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+      return { weekKey, monthKey };
+    }
+
+    // Oyuncu puan kazandığında Firebase'e kaydet
+    window.syncFirebaseScore = async function(earnedPts) {
+      if (!earnedPts || earnedPts <= 0) return;
+      try {
+        const nameInput = document.getElementById('p1Name');
+        const playerName = (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : 'Oyuncu';
+        const { weekKey, monthKey } = getPeriodKeys();
+        const userRef = doc(db, "leaderboard", playerUid);
+        const snap = await getDoc(userRef);
+
+        if (!snap.exists()) {
+          await setDoc(userRef, {
+            name: playerName,
+            weekKey: weekKey,
+            weeklyScore: earnedPts,
+            monthKey: monthKey,
+            monthlyScore: earnedPts,
+            totalScore: earnedPts,
+            updatedAt: Date.now()
+          });
+        } else {
+          const data = snap.data();
+          const newWeekly = (data.weekKey === weekKey) ? (data.weeklyScore || 0) + earnedPts : earnedPts;
+          const newMonthly = (data.monthKey === monthKey) ? (data.monthlyScore || 0) + earnedPts : earnedPts;
+          await setDoc(userRef, {
+            name: playerName,
+            weekKey: weekKey,
+            weeklyScore: newWeekly,
+            monthKey: monthKey,
+            monthlyScore: newMonthly,
+            totalScore: increment(earnedPts),
+            updatedAt: Date.now()
+          }, { merge: true });
+        }
+      } catch (err) {
+        console.warn("Çevrimdışı mod veya bağlantı gecikmesi:", err);
+      }
+    };
+
+    // Liderlik tablosunu getir
+    window.loadFirebaseLeaderboard = async function(periodType = 'weekly') {
+      const container = document.getElementById('lbListContainer');
+      if (!container) return;
+      container.innerHTML = '<div style="text-align:center; padding:20px; color:#94a3b8;">⏳ Sıralama yükleniyor...</div>';
+
+      try {
+        const { weekKey, monthKey } = getPeriodKeys();
+        const isWeekly = periodType === 'weekly';
+        const q = query(
+          collection(db, "leaderboard"),
+          where(isWeekly ? "weekKey" : "monthKey", "==", isWeekly ? weekKey : monthKey),
+          orderBy(isWeekly ? "weeklyScore" : "monthlyScore", "desc"),
+          limit(30)
+        );
+
+        const querySnapshot = await getDocs(q);
+        if (querySnapshot.empty) {
+          container.innerHTML = '<div style="text-align:center; padding:20px; color:#94a3b8;">Bu dönem henüz skor girilmedi. İlk sıraya sen yerleş! 🚀</div>';
+          return;
+        }
+
+        let html = '';
+        let rank = 1;
+        querySnapshot.forEach((docSnap) => {
+          const d = docSnap.data();
+          const score = isWeekly ? (d.weeklyScore || 0) : (d.monthlyScore || 0);
+          const isMe = docSnap.id === playerUid;
+          const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+          html += `
+            <div class="lb-row ${isMe ? 'me' : ''}">
+              <span class="lb-rank">${medal}</span>
+              <span class="lb-name">${d.name || 'Oyuncu'} ${isMe ? '(Sen)' : ''}</span>
+              <span class="lb-pts">${score} P</span>
+            </div>
+          `;
+          rank++;
+        });
+        container.innerHTML = html;
+      } catch (err) {
+        container.innerHTML = '<div style="text-align:center; padding:20px; color:#f59e0b;">⚠️ Liste yüklenemedi. İnternet bağlantınızı kontrol edin.</div>';
+      }
+    };
+  </script>
+
   <script>
-    // Windows tarayıcılarda TR, AZ metin görünümünü önleyen gerçek SVG bayrak havuzu
     const FLAG_ITEMS = [
       { id: 'tr', name: 'Türkiye', code: 'tr' },
       { id: 'az', name: 'Azerbaycan', code: 'az' },
@@ -461,45 +599,42 @@
       { id: 'us', name: 'ABD', code: 'us' }
     ];
 
-const EMOJI_THEMES = {
-  fruits: Array.from('🍎🍐🍊🍋🍌🍉🍇🍓🍒🍑🍍🥝🥭🥥'),
-  animals: Array.from('🦁🐯🐻🐼🐨🦊🐶🐱🐸🐵🦓🦒🐘🦛'),
-  vehicles: Array.from('🚗🚕🚌🚓🚑🚒🚜🚲🛵🏍🚂✈️🚀🚢'),
-  landmarks: Array.from('🗼🗽🗿🏯🏰🕌⛩🎡🏔🌋🏝🏜🏟🏛'),
-  space: Array.from('🪐🌍🌕☀️⭐🌟☄️🛸🚀🛰🔭🌌👽🌠'),
-  professions: ['👨‍⚕️','👩‍🏫','👨‍🚒','👮‍♂️','👨‍🍳','👨‍🌾','👨‍🔧','👩‍🔬','👨‍🎨','👨‍✈️','👩‍🚀','👷‍♂️','🕵️‍♂️','🧙‍♂️'],
-  sports: Array.from('⚽🏀🏈⚾🎾🏐🏉🎱🏓🏸🥊🥋⛳🏹'),
-  music: Array.from('🎸🎹🥁🎷🎺🎻🪕🪘🎤🎧🎼🪗🔔📻'),
-  food: Array.from('🍔🍕🌭🥪🌮🌯🥙🍳🥞🧇🥓🍗🍟🥨'),
-  drinks: Array.from('☕🍵🧃🥤🧋🥛🍼🧉🍹🍸🥂🧊🫖🍶'),
-  nature: Array.from('🌲🌳🌴🌵🌷🌹🌺🌻🌼🍀🍁🍄🌾🌿'),
-  weather: ['☀️','🌤','⛅','🌥','☁️','🌦','🌧','⛈','🌩','❄️','☃️','💨','🌪','🌈'],
-  emotions: Array.from('😀😂🥰😎🤩🥳😴🤔😱🤯😇🤠🤡👻'),
-  clothes: Array.from('👕👖👗👘🧥👔👟👠👢🧢🎩👑🎒🕶'),
-  tech: ['💻','🖥','📱','⌨️','🖱','🖨','📷','📹','📺','🎮','🕹','🔋','💡','🔌'],
-  objects: ['🔑','🔒','🔨','🔧','✂️','📌','📎','📚','✏️','🔍','⏰','🧭','🎁','🎈'],
-  sea: Array.from('🐬🐳🐋🦈🐙🦑🦐🦞🦀🐡🐠🐟🐢🐚'),
-  insects: Array.from('🦋🐛🐜🐝🪲🐞🦗🕷🦂🦟🪰🪱🐌🪳'),
-  desserts: Array.from('🍰🎂🧁🥧🍫🍬🍭🍮🍯🍩🍪🍨🍧🍦')
-};
+    const EMOJI_THEMES = {
+      fruits: Array.from('🍎🍐🍊🍋🍌🍉🍇🍓🍒🍑🍍🥝🥭🥥'),
+      animals: Array.from('🦁🐯🐻🐼🐨🦊🐶🐱🐸🐵🦓🦒🐘🦛'),
+      vehicles: Array.from('🚗🚕🚌🚓🚑🚒🚜🚲🛵🏍🚂✈️🚀🚢'),
+      landmarks: Array.from('🗼🗽🗿🏯🏰🕌⛩🎡🏔🌋🏝🏜🏟🏛'),
+      space: Array.from('🪐🌍🌕☀️⭐🌟☄️🛸🚀🛰🔭🌌👽🌠'),
+      professions: ['👨‍⚕️','👩‍🏫','👨‍🚒','👮‍♂️','👨‍🍳','👨‍🌾','👨‍🔧','👩‍🔬','👨‍🎨','👨‍✈️','👩‍🚀','👷‍♂️','🕵️‍♂️','🧙‍♂️'],
+      sports: Array.from('⚽🏀🏈⚾🎾🏐🏉🎱🏓🏸🥊🥋⛳🏹'),
+      music: Array.from('🎸🎹🥁🎷🎺🎻🪕🪘🎤🎧🎼🪗🔔📻'),
+      food: Array.from('🍔🍕🌭🥪🌮🌯🥙🍳🥞🧇🥓🍗🍟🥨'),
+      drinks: Array.from('☕🍵🧃🥤🧋🥛🍼🧉🍹🍸🥂🧊🫖🍶'),
+      nature: Array.from('🌲🌳🌴🌵🌷🌹🌺🌻🌼🍀🍁🍄🌾🌿'),
+      weather: ['☀️','🌤','⛅','🌥','☁️','🌦','🌧','⛈','🌩','❄️','☃️','💨','🌪','🌈'],
+      emotions: Array.from('😀😂🥰😎🤩🥳😴🤔😱🤯😇🤠🤡👻'),
+      clothes: Array.from('👕👖👗👘🧥👔👟👠👢🧢🎩👑🎒🕶'),
+      tech: ['💻','🖥','📱','⌨️','🖱','🖨','📷','📹','📺','🎮','🕹','🔋','💡','🔌'],
+      objects: ['🔑','🔒','🔨','🔧','✂️','📌','📎','📚','✏️','🔍','⏰','🧭','🎁','🎈'],
+      sea: Array.from('🐬🐳🐋🦈🐙🦑🦐🦞🦀🐡🐠🐟🐢🐚'),
+      insects: Array.from('🦋🐛🐜🐝🪲🐞🦗🕷🦂🦟🪰🪱🐌🪳'),
+      desserts: Array.from('🍰🎂🧁🥧🍫🍬🍭🍮🍯🍩🍪🍨🍧🍦')
+    };
 
-function getEmojiSvgHtml(emoji) {
-  const code = Array.from(emoji)
-    .map(c => c.codePointAt(0).toString(16))
-    .filter(cp => cp !== 'fe0f')
-    .join('-');
-  const url = 'https://jsdelivr.net' + code + '.svg';
-  return `
-    <div style="width:74%;height:74%;max-width:115px;max-height:115px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle, rgba(56,189,248,0.22) 0%, rgba(15,23,42,0) 72%);border-radius:50%;">
-      <img src="${url}" alt="${emoji}"
-           onerror="this.outerHTML='<span style=\\'font-size:3.2rem;line-height:1;\\'>${emoji}</span>'"
-           style="width:82% !important;height:82% !important;max-width:95px !important;max-height:95px !important;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.55));">
-    </div>
-  `;
-}
-
-
-    // Durum Değişkenleri
+    function getEmojiSvgHtml(emoji) {
+      const code = Array.from(emoji)
+        .map(c => c.codePointAt(0).toString(16))
+        .filter(cp => cp !== 'fe0f')
+        .join('-');
+      const url = 'https://jsdelivr.net' + code + '.svg';
+      return `
+        <div style="width:74%;height:74%;max-width:115px;max-height:115px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle, rgba(56,189,248,0.22) 0%, rgba(15,23,42,0) 72%);border-radius:50%;">
+          <img src="${url}" alt="${emoji}"
+               onerror="this.outerHTML='<span style=\\'font-size:3.2rem;line-height:1;\\'>${emoji}</span>'"
+               style="width:82% !important;height:82% !important;max-width:95px !important;max-height:95px !important;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.55));">
+        </div>
+      `;
+    }
     let cards = [];
     let flippedCards = [];
     let matchedPairs = 0;
@@ -515,9 +650,6 @@ function getEmojiSvgHtml(emoji) {
     let maxCombo = 0;
     let peekCredits = 2;
 
-
-	  
-    // DOM Elemanları
     const gameBoard = document.getElementById('gameBoard');
     const themeSelect = document.getElementById('themeSelect');
     const cardCountSelect = document.getElementById('cardCountSelect');
@@ -528,8 +660,50 @@ function getEmojiSvgHtml(emoji) {
     const matchScoreInfo = document.getElementById('matchScoreInfo');
     const timerInfo = document.getElementById('timerInfo');
     const winModal = document.getElementById('winModal');
+    const lbModal = document.getElementById('lbModal');
 
-    // Ortak Puan / Seri Yükleme (ortak.js yoksa güvenli yedek)
+    // Kayıtlı oyuncu adını yükle ve değişiklikleri kaydet
+    const savedPlayerName = localStorage.getItem('bb_player_name');
+    if (savedPlayerName && p1NameInput) {
+      p1NameInput.value = savedPlayerName;
+    }
+    if (p1NameInput) {
+      p1NameInput.addEventListener('input', () => {
+        localStorage.setItem('bb_player_name', p1NameInput.value.trim() || 'Oyuncu 1');
+        updateStatusBar();
+      });
+    }
+
+    // Liderlik Tablosu Pencere Kontrolleri
+    document.getElementById('openLbBtn').addEventListener('click', () => {
+      lbModal.classList.add('show');
+      document.getElementById('tabWeekly').classList.add('active');
+      document.getElementById('tabMonthly').classList.remove('active');
+      if (typeof window.loadFirebaseLeaderboard === 'function') {
+        window.loadFirebaseLeaderboard('weekly');
+      }
+    });
+
+    document.getElementById('closeLbBtn').addEventListener('click', () => {
+      lbModal.classList.remove('show');
+    });
+
+    document.getElementById('tabWeekly').addEventListener('click', () => {
+      document.getElementById('tabWeekly').classList.add('active');
+      document.getElementById('tabMonthly').classList.remove('active');
+      if (typeof window.loadFirebaseLeaderboard === 'function') {
+        window.loadFirebaseLeaderboard('weekly');
+      }
+    });
+
+    document.getElementById('tabMonthly').addEventListener('click', () => {
+      document.getElementById('tabMonthly').classList.add('active');
+      document.getElementById('tabWeekly').classList.remove('active');
+      if (typeof window.loadFirebaseLeaderboard === 'function') {
+        window.loadFirebaseLeaderboard('monthly');
+      }
+    });
+
     function loadGlobalStats() {
       const totalPts = parseInt(localStorage.getItem('zeka_toplam_puan') || '0', 10);
       const streak = parseInt(localStorage.getItem('zeka_gunluk_seri') || '1', 10);
@@ -544,18 +718,19 @@ function getEmojiSvgHtml(emoji) {
         const current = parseInt(localStorage.getItem('zeka_toplam_puan') || '0', 10);
         localStorage.setItem('zeka_toplam_puan', String(current + pts));
       }
+      if (typeof window.syncFirebaseScore === 'function') {
+        window.syncFirebaseScore(pts);
+      }
       loadGlobalStats();
     }
 
-    // SVG Bayrak Kart İçeriği Oluşturucu
     function getFlagSvgUrl(code) {
-      return `https://flagcdn.com/${code.toLowerCase()}.svg`;
+      return `https://flagcdn.com{code.toLowerCase()}.svg`;
     }
 
-    // Yedek Inline SVG (İnternet kesilirse veya APK çevrimdışı modda bozuk ikon görünmemesi için)
     function handleFlagError(imgEl, code) {
       imgEl.onerror = null;
-      const svgFallback = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="60" viewBox="0 0 80 60">
+      const svgFallback = `<svg xmlns="http://w3.org" width="80" height="60" viewBox="0 0 80 60">
         <rect width="80" height="60" rx="6" fill="#1e40af"/>
         <text x="40" y="36" font-family="Arial,sans-serif" font-size="20" font-weight="bold" fill="#ffffff" text-anchor="middle">${code.toUpperCase()}</text>
       </svg>`;
@@ -578,20 +753,20 @@ function getEmojiSvgHtml(emoji) {
       winModal.classList.remove('show');
       initGame();
     });
-	   const modalRandomBtn = document.getElementById('modalRandomBtn');
- if (modalRandomBtn) {
-   modalRandomBtn.addEventListener('click', () => {
-     winModal.classList.remove('show');
-     const opts = Array.from(themeSelect.options);
-     const others = opts.filter(o => o.value !== themeSelect.value);
-     if (others.length > 0) {
-       const pick = others.at(Math.floor(Math.random() * others.length));
-       themeSelect.value = pick.value;
-     }
-     initGame();
-   });
- }
 
+    const modalRandomBtn = document.getElementById('modalRandomBtn');
+    if (modalRandomBtn) {
+      modalRandomBtn.addEventListener('click', () => {
+        winModal.classList.remove('show');
+        const opts = Array.from(themeSelect.options);
+        const others = opts.filter(o => o.value !== themeSelect.value);
+        if (others.length > 0) {
+          const pick = others.at(Math.floor(Math.random() * others.length));
+          themeSelect.value = pick.value;
+        }
+        initGame();
+      });
+    }
 
     function initGame() {
       clearInterval(timerInterval);
@@ -614,7 +789,6 @@ function getEmojiSvgHtml(emoji) {
       gameBoard.className = `game-board grid-${count}`;
       gameBoard.innerHTML = '';
 
-      // Kart Havuzu Hazırla
       const theme = themeSelect.value;
       let selectedItems = [];
 
@@ -644,23 +818,24 @@ function getEmojiSvgHtml(emoji) {
         cardEl.dataset.pairId = item.pairId;
 
         let frontHtml = '';
-if (item.type === 'flag') {
-  frontHtml = `
-    <img class="flag-img" src="${getFlagSvgUrl(item.code)}" alt="${item.name}" onerror="handleFlagError(this, '${item.code}')">
-    <span class="flag-label">${item.name}</span>
-  `;
-} else {
-  frontHtml = getEmojiSvgHtml(item.emoji);
-}
+        if (item.type === 'flag') {
+          frontHtml = `
+            <img class="flag-img" src="${getFlagSvgUrl(item.code)}" alt="${item.name}" onerror="handleFlagError(this, '${item.code}')">
+            <span class="flag-label">${item.name}</span>
+          `;
+        } else {
+          frontHtml = getEmojiSvgHtml(item.emoji);
+        }
 
-cardEl.innerHTML = `
-  <div class="card-face card-back">?</div>
-  <div class="card-face card-front">${frontHtml}</div>
-`;
+        cardEl.innerHTML = `
+          <div class="card-face card-back">?</div>
+          <div class="card-face card-front">${frontHtml}</div>
+        `;
 
         cardEl.addEventListener('click', () => handleCardClick(cardEl, index));
         gameBoard.appendChild(cardEl);
       });
+
       comboStreak = 0;
       maxCombo = 0;
       peekCredits = 2;
@@ -671,7 +846,6 @@ cardEl.innerHTML = `
       }
       updateMemoryBestDisplay(count);
 
-      // Sadece 24 kartlık en zor seviyede başlangıçta 2 saniye kart önizlemesi (Peek)
       if (count === 24) {
         lockBoard = true;
         const allCards = document.querySelectorAll('#gameBoard .card');
@@ -684,12 +858,9 @@ cardEl.innerHTML = `
         }, 2000);
       }
 
-
-		
       updateStatusBar();
       startTimer();
     }
-
     function startTimer() {
       const mode = modeSelect.value;
       timerInterval = setInterval(() => {
@@ -740,8 +911,6 @@ cardEl.innerHTML = `
 
       cardEl.classList.add('flipped');
       flippedCards.push({ el: cardEl, index, pairId: cardEl.dataset.pairId });
-
-      // Bot hafızasına kaydet
       botMemory[index] = cardEl.dataset.pairId;
 
       if (flippedCards.length === 2) {
@@ -751,7 +920,7 @@ cardEl.innerHTML = `
       }
     }
 
-    function checkForMatch() { 
+    function checkForMatch() {
       const [first, second] = flippedCards;
       const isMatch = first.pairId === second.pairId;
       const mode = modeSelect.value;
@@ -762,25 +931,24 @@ cardEl.innerHTML = `
         delete botMemory[first.index];
         delete botMemory[second.index];
 
-        matchedPairs++; registerMemoryMatch();
+        matchedPairs++;
+        registerMemoryMatch();
         scores[currentPlayer]++;
         flippedCards = [];
         lockBoard = false;
         updateStatusBar();
 
-                    if (matchedPairs === totalPairs) {
+        if (matchedPairs === totalPairs) {
           endGame();
         } else if (mode.startsWith('bot') && currentPlayer === 2) {
           setTimeout(botPlayTurn, 650);
         }
-            } else {
+      } else {
         resetMemoryCombo();
         setTimeout(() => {
           first.el.classList.remove('flipped');
           second.el.classList.remove('flipped');
           flippedCards = [];
-
-
 
           if (mode === 'pvp' || mode.startsWith('bot')) {
             currentPlayer = currentPlayer === 1 ? 2 : 1;
@@ -803,7 +971,6 @@ cardEl.innerHTML = `
       const available = allCards.filter(c => !c.classList.contains('flipped') && !c.classList.contains('matched'));
       if (available.length < 2) return;
 
-      // Zorluk seviyesine göre hafıza kullanma ihtimali
       const smartChance = mode === 'bot-hard' ? 0.9 : mode === 'bot-normal' ? 0.5 : 0.15;
       let pairToPick = null;
 
@@ -837,8 +1004,7 @@ cardEl.innerHTML = `
         }, 450);
       }
     }
-
-        function endGame() {
+    function endGame() {
       clearInterval(timerInterval);
       const mode = modeSelect.value;
       const cardCount = parseInt(cardCountSelect.value, 10);
@@ -878,8 +1044,6 @@ cardEl.innerHTML = `
       startConfetti();
     }
 
-
-    // Konfeti Efekti
     let confettiAnim = null;
     function startConfetti() {
       const canvas = document.getElementById('confetti-canvas');
@@ -913,11 +1077,9 @@ cardEl.innerHTML = `
       if (canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
     }
 
-    // Başlangıç
     loadGlobalStats();
     initGame();
 
-    // 1.5 Saniye Hızlı Bakış (İpucu Jokeri)
     const peekHintBtn = document.getElementById('peekHintBtn');
     if (peekHintBtn) {
       peekHintBtn.addEventListener('click', () => {
@@ -939,45 +1101,41 @@ cardEl.innerHTML = `
       });
     }
 
-    // Kombo Güncelleyici (Eşleşme olduğunda çağrılır)
-   function registerMemoryMatch() {
-  try {
-    comboStreak = (typeof comboStreak === 'number' ? comboStreak : 0) + 1;
-    if (typeof maxCombo !== 'number' || comboStreak > maxCombo) maxCombo = comboStreak;
+    function registerMemoryMatch() {
+      try {
+        comboStreak = (typeof comboStreak === 'number' ? comboStreak : 0) + 1;
+        if (typeof maxCombo !== 'number' || comboStreak > maxCombo) maxCombo = comboStreak;
 
-    const infoEl = document.getElementById('turnInfo');
-    if (comboStreak >= 2 && infoEl) {
-      infoEl.textContent = `🔥 ${comboStreak}x Süper Kombo! (+${comboStreak * 15} Bonus)`;
+        const infoEl = document.getElementById('turnInfo');
+        if (comboStreak >= 2 && infoEl) {
+          infoEl.textContent = `🔥 ${comboStreak}x Süper Kombo! (+${comboStreak * 15} Bonus)`;
+        }
+
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) {
+          if (!window._memAudio) window._memAudio = new Ctx();
+          if (window._memAudio.state === 'suspended') window._memAudio.resume();
+          const osc = window._memAudio.createOscillator();
+          const gain = window._memAudio.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520 + comboStreak * 80, window._memAudio.currentTime);
+          gain.gain.setValueAtTime(0.15, window._memAudio.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, window._memAudio.currentTime + 0.25);
+          osc.connect(gain);
+          gain.connect(window._memAudio.destination);
+          osc.start();
+          osc.stop(window._memAudio.currentTime + 0.26);
+        }
+      } catch (e) {}
     }
 
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (Ctx) {
-      if (!window._memAudio) window._memAudio = new Ctx();
-      if (window._memAudio.state === 'suspended') window._memAudio.resume();
-      const osc = window._memAudio.createOscillator();
-      const gain = window._memAudio.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(520 + comboStreak * 80, window._memAudio.currentTime);
-      gain.gain.setValueAtTime(0.15, window._memAudio.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, window._memAudio.currentTime + 0.25);
-      osc.connect(gain);
-      gain.connect(window._memAudio.destination);
-      osc.start();
-      osc.stop(window._memAudio.currentTime + 0.26);
+    function resetMemoryCombo() {
+      try {
+        comboStreak = 0;
+      } catch (e) {}
     }
-  } catch (e) {}
-}
 
-
-   function resetMemoryCombo() {
-  try {
-    comboStreak = 0;
-  } catch (e) {}
-}
-
-
-    // Zorluk Bazlı Rekor Tablosu (En Az Hamle & En Hızlı Süre)
-        function updateMemoryBestDisplay(cardCount) {
+    function updateMemoryBestDisplay(cardCount) {
       const el = document.getElementById('bestRecordDisplay');
       if (!el) return;
       const bestMoves = localStorage.getItem('zeka_mem_best_moves_' + cardCount);
@@ -988,7 +1146,6 @@ cardEl.innerHTML = `
         el.textContent = `🏅 Rekor (${cardCount}): Henüz yok`;
       }
     }
-
 
     function saveMemoryRecordAndBonus(cardCount, finalMoves, elapsedSec) {
       const mKey = 'zeka_mem_best_moves_' + cardCount;
@@ -1011,8 +1168,7 @@ cardEl.innerHTML = `
       updateMemoryBestDisplay(cardCount);
       return { isNewRecord, comboBonus };
     }
-
-	  
   </script>
 </body>
 </html>
+
