@@ -3045,6 +3045,261 @@ function pauseAllKlasikLoops() {
   try { clearInterval(snTimer); } catch (e) {}
   try { clearInterval(ttTimer); } catch (e) {}
 }
+// ==================== 15 BÖLÜM & OTOMATİK BÖLÜM SEÇİCİ KAYIT SİSTEMİ ====================
+(function initLevelProgressSystem() {
+  const MAX_LVL = 15;
+  const KEYS = {
+    bricks: 'zeka_unlocked_bricks',
+    bounce: 'zeka_unlocked_bounce',
+    galaxy: 'zeka_unlocked_galaxy'
+  };
+
+  function getUnlocked(game) {
+    return Math.min(MAX_LVL, Math.max(1, parseInt(localStorage.getItem(KEYS[game]) || '1', 10)));
+  }
+
+  function unlockLevel(game, lvl) {
+    const clean = Math.min(MAX_LVL, Math.max(1, lvl));
+    if (clean > getUnlocked(game)) {
+      localStorage.setItem(KEYS[game], String(clean));
+    }
+    if (typeof refreshLevelSelectors === 'function') refreshLevelSelectors();
+  }
+
+  // 1. BLOK KIRMA: 15 Bölümlük Zengin Desen & Zırhlı Blok Sistemi
+  if (typeof buildBricksForLevel === 'function') {
+    window.buildBricksForLevel = function (lvl) {
+      unlockLevel('bricks', lvl);
+      const rows = Math.min(7, 4 + Math.floor((lvl - 1) / 3));
+      const cols = 6;
+      const pad = 8;
+      const offsetLeft = 14;
+      const offsetTop = 30;
+      const brickW = (360 - offsetLeft * 2 - pad * (cols - 1)) / cols;
+      const brickH = 20;
+      const pattern = (lvl - 1) % 8;
+
+      bbBricks = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (pattern === 1 && (c < Math.floor(r / 2) || c >= cols - Math.floor(r / 2))) continue;
+          if (pattern === 2 && (Math.abs(r - (rows - 1) / 2) + Math.abs(c - (cols - 1) / 2) > 3.6)) continue;
+          if (pattern === 3 && ((r + c) % 2 === 1 && r > 0 && r < rows - 1)) continue;
+          if (pattern === 4 && (c === 2 || c === 3) && r < rows - 2) continue;
+          if (pattern === 5 && r > 0 && r < rows - 1 && c > 0 && c < cols - 1 && lvl % 2 === 0) continue;
+          if (pattern === 6 && Math.sin(r + c) < -0.45) continue;
+          if (pattern === 7 && r % 2 === 1 && c === (r % cols)) continue;
+
+          const hp = lvl >= 8 && r === 0 ? 3 : (lvl >= 2 && r === 0 ? 2 : 1);
+          bbBricks.push({
+            x: offsetLeft + c * (brickW + pad),
+            y: offsetTop + r * (brickH + pad),
+            w: brickW,
+            h: brickH,
+            hp: hp,
+            shape: BB_SHAPES.at((r + lvl) % BB_SHAPES.length),
+            color: BB_COLORS.at((r + lvl - 1) % BB_COLORS.length)
+          });
+        }
+      }
+      if (bbBricks.length === 0) {
+        bbBricks.push({ x: 140, y: 60, w: 80, h: 22, hp: 1, shape: 'pill', color: '#38bdf8' });
+      }
+    };
+  }
+
+  // 2. BOUNCE: 15 Bölüme Genişletilmiş Harita & Bölüm Kilidi
+  if (typeof buildBounceLevel === 'function') {
+    window.BN_MAX_LEVELS = MAX_LVL;
+    const origBuildBounce = buildBounceLevel;
+    window.buildBounceLevel = function (lvl) {
+      unlockLevel('bounce', lvl);
+      if (lvl <= 7) {
+        origBuildBounce(lvl);
+        const lvEl = document.getElementById('bn-level');
+        if (lvEl) lvEl.textContent = `Bölüm: ${lvl} / ${MAX_LVL}`;
+        return;
+      }
+
+      bnBall = { x: 42, y: 165, vx: 0, vy: 0, r: 11, onGround: false };
+      bnCamX = 0;
+      bnPrevTime = 0;
+      bnPlatforms = [{ x: 0, y: 205, w: 1150 + lvl * 45, h: 35 }];
+      bnSpikes = [];
+      bnMovers = [];
+      bnSprings = [];
+      bnRings = [];
+
+      const segments = 5 + Math.floor(lvl / 3);
+      for (let i = 0; i < segments; i++) {
+        const px = 140 + i * 165;
+        const py = i % 2 === 0 ? 145 - (lvl % 3) * 8 : 95 - (lvl % 2) * 10;
+        bnPlatforms.push({ x: px, y: py, w: 82, h: 14 });
+        bnRings.push({ x: px + 41, y: py - 30, passed: false });
+
+        if (i % 2 === 1) {
+          bnSpikes.push({ x: px - 42, y: 191, w: 32 });
+          bnSprings.push({ x: px - 72, y: 195, w: 24 });
+        } else if (i > 0) {
+          bnMovers.push({
+            x: px - 35,
+            y: 188,
+            minX: px - 65,
+            maxX: px + 15,
+            vx: (1.1 + lvl * 0.04) * (i % 4 === 0 ? 1 : -1),
+            r: 10
+          });
+        }
+      }
+      const endX = 140 + segments * 165 + 40;
+      bnDoor = { x: endX, y: 155, w: 30, h: 50 };
+
+      const rEl = document.getElementById('bn-rings');
+      const lEl = document.getElementById('bn-lives');
+      const lvEl = document.getElementById('bn-level');
+      if (rEl) rEl.textContent = `⭕ Halka: 0 / ${bnRings.length}`;
+      if (lEl) lEl.textContent = `❤️ Can: ${bnLives}`;
+      if (lvEl) lvEl.textContent = `Bölüm: ${lvl} / ${MAX_LVL}`;
+    };
+  }
+  // 3. GALAKSİ SAVAŞÇISI: 15 Bölüme Genişletilmiş Filo & Boss Savaşları
+  if (typeof spawnGalaxyWave === 'function') {
+    window.GX_MAX_LEVEL = MAX_LVL;
+    window.spawnGalaxyWave = function (lvl) {
+      unlockLevel('galaxy', lvl);
+      gxEnemies = [];
+      gxEnemyBullets = [];
+      const isBossLevel = (lvl === 5 || lvl === 10 || lvl === 15);
+
+      if (isBossLevel) {
+        const bossHp = lvl === 5 ? 45 : (lvl === 10 ? 85 : 130);
+        gxEnemies.push({
+          x: 180, y: 72, w: 88, h: 48, hp: bossHp, maxHp: bossHp,
+          vx: 1.35 + lvl * 0.07, type: 'boss', shootTimer: 38
+        });
+      }
+
+      const rows = Math.min(5, 2 + Math.floor(lvl / 3));
+      const cols = isBossLevel ? 4 : 6;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const startY = isBossLevel ? 135 + r * 36 : 38 + r * 38;
+          const gapX = isBossLevel ? 72 : 52;
+          const offsetX = isBossLevel ? 68 : 48;
+          const hp = lvl >= 9 && r === 0 ? 3 : (lvl >= 4 && r === 0 ? 2 : 1);
+          gxEnemies.push({
+            x: offsetX + c * gapX,
+            y: startY,
+            w: 30,
+            h: 24,
+            hp: hp,
+            maxHp: hp,
+            vx: (0.7 + lvl * 0.09) * (r % 2 === 0 ? 1 : -1),
+            type: r === 0 ? 'ufo' : 'alien',
+            shootTimer: Math.floor(Math.random() * 120) + 50
+          });
+        }
+      }
+      const lvEl = document.getElementById('gx-level');
+      if (lvEl) lvEl.textContent = `Bölüm: ${lvl} / ${MAX_LVL}`;
+    };
+  }
+
+  function buildSelectOptions(sel, unlocked, current) {
+    sel.innerHTML = '';
+    for (let i = 1; i <= MAX_LVL; i++) {
+      const opt = document.createElement('option');
+      opt.value = String(i);
+      opt.disabled = i > unlocked;
+      opt.textContent = i <= unlocked ? `Bölüm ${i} / ${MAX_LVL}` : `🔒 Bölüm ${i}`;
+      if (i === current) opt.selected = true;
+      sel.appendChild(opt);
+    }
+  }
+
+  function refreshLevelSelectors() {
+    const bbHeader = document.querySelector('#panel-bricks .panel-header');
+    if (bbHeader) {
+      let sel = document.getElementById('bb-level-select');
+      if (!sel) {
+        sel = document.createElement('select');
+        sel.id = 'bb-level-select';
+        sel.style.cssText = 'padding:5px 8px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid rgba(56,189,248,0.4);font-weight:700;font-size:12px;cursor:pointer;';
+        sel.onchange = function () {
+          this.blur();
+          cancelAnimationFrame(bbAnimId);
+          window._bbPrev = 0;
+          bbLevel = parseInt(this.value, 10);
+          bbLives = 3;
+          bbRunning = true;
+          updateBrickHud();
+          buildBricksForLevel(bbLevel);
+          resetBallOnPaddle();
+          loopBrickGame();
+        };
+        const lvBadge = document.getElementById('bb-level');
+        if (lvBadge) lvBadge.replaceWith(sel);
+        else bbHeader.insertBefore(sel, bbHeader.lastElementChild);
+      }
+      buildSelectOptions(sel, getUnlocked('bricks'), typeof bbLevel !== 'undefined' ? bbLevel : 1);
+    }
+
+    const bnHeader = document.querySelector('#panel-bounce .panel-header');
+    if (bnHeader) {
+      let sel = document.getElementById('bn-level-select');
+      if (!sel) {
+        sel = document.createElement('select');
+        sel.id = 'bn-level-select';
+        sel.style.cssText = 'padding:5px 8px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid rgba(56,189,248,0.4);font-weight:700;font-size:12px;cursor:pointer;';
+        sel.onchange = function () {
+          this.blur();
+          cancelAnimationFrame(bnAnimId);
+          bnLevel = parseInt(this.value, 10);
+          bnLives = 3;
+          bnRunning = true;
+          buildBounceLevel(bnLevel);
+          loopBounceGame();
+        };
+        const lvBadge = document.getElementById('bn-level');
+        if (lvBadge) lvBadge.replaceWith(sel);
+        else bnHeader.insertBefore(sel, bnHeader.lastElementChild);
+      }
+      buildSelectOptions(sel, getUnlocked('bounce'), typeof bnLevel !== 'undefined' ? bnLevel : 1);
+    }
+
+    const gxHeader = document.querySelector('#panel-galaxy .panel-header');
+    if (gxHeader) {
+      let sel = document.getElementById('gx-level-select');
+      if (!sel) {
+        sel = document.createElement('select');
+        sel.id = 'gx-level-select';
+        sel.style.cssText = 'padding:5px 8px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid rgba(56,189,248,0.4);font-weight:700;font-size:12px;cursor:pointer;';
+        sel.onchange = function () {
+          this.blur();
+          cancelAnimationFrame(gxAnimId);
+          const shipSel = document.getElementById('gx-ship');
+          const spec = GX_SHIPS[shipSel ? shipSel.value : 'eagle'] || GX_SHIPS.eagle;
+          gxLevel = parseInt(this.value, 10);
+          gxLives = spec.lives;
+          gxBullets = [];
+          gxDrops = [];
+          gxPowerTimer = 0;
+          gxPrevTime = 0;
+          gxRunning = true;
+          spawnGalaxyWave(gxLevel);
+          updateGalaxyHud();
+          loopGalaxyGame();
+        };
+        const lvBadge = document.getElementById('gx-level');
+        if (lvBadge) lvBadge.replaceWith(sel);
+        else gxHeader.insertBefore(sel, gxHeader.lastElementChild);
+      }
+      buildSelectOptions(sel, getUnlocked('galaxy'), typeof gxLevel !== 'undefined' ? gxLevel : 1);
+    }
+  }
+
+  refreshLevelSelectors();
+})();
 
 
   
