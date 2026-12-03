@@ -2117,15 +2117,21 @@ function drawTetrisBoard(gameOver) {
 }
 
 startNewTetrisGame();
-// ==================== 8. BOUNCE (ZIPLAYAN TOP) ====================
+  
+// ==================== 8. BOUNCE (ZIPLAYAN TOP - 7 BÖLÜM & GELİŞMİŞ GRAFİK) ====================
 let bnAnimId = null, bnRunning = false, bnLevel = 1, bnLives = 3;
+let bnPrevTime = 0, bnSpinAngle = 0;
+const BN_MAX_LEVELS = 7;
 const bnKeys = { left: false, right: false, jump: false };
 let bnBall = { x: 40, y: 170, vx: 0, vy: 0, r: 11, onGround: false };
-let bnCamX = 0, bnPlatforms = [], bnSpikes = [], bnRings = [], bnSprings = [], bnDoor = { x: 860, y: 150, w: 28, h: 48 };
+let bnCamX = 0, bnPlatforms = [], bnSpikes = [], bnMovers = [], bnRings = [], bnSprings = [];
+let bnDoor = { x: 860, y: 150, w: 30, h: 50 };
 
 function buildBounceLevel(lvl) {
   bnBall = { x: 42, y: 165, vx: 0, vy: 0, r: 11, onGround: false };
   bnCamX = 0;
+  bnPrevTime = 0;
+  bnMovers = [];
 
   if (lvl === 1) {
     bnPlatforms = [
@@ -2136,9 +2142,9 @@ function buildBounceLevel(lvl) {
       { x: 660, y: 115, w: 110, h: 14 }
     ];
     bnSpikes = [
-      { x: 255, y: 191, w: 26 },
-      { x: 435, y: 191, w: 26 },
-      { x: 610, y: 191, w: 26 }
+      { x: 255, y: 191, w: 24 },
+      { x: 435, y: 191, w: 24 },
+      { x: 610, y: 191, w: 24 }
     ];
     bnSprings = [{ x: 625, y: 195, w: 24 }];
     bnRings = [
@@ -2147,7 +2153,7 @@ function buildBounceLevel(lvl) {
       { x: 535, y: 120, passed: false },
       { x: 715, y: 85, passed: false }
     ];
-    bnDoor = { x: 865, y: 157, w: 28, h: 48 };
+    bnDoor = { x: 865, y: 155, w: 30, h: 50 };
   } else if (lvl === 2) {
     bnPlatforms = [
       { x: 0, y: 205, w: 1040, h: 35 },
@@ -2171,8 +2177,8 @@ function buildBounceLevel(lvl) {
       { x: 610, y: 75, passed: false },
       { x: 775, y: 115, passed: false }
     ];
-    bnDoor = { x: 955, y: 157, w: 28, h: 48 };
-  } else {
+    bnDoor = { x: 955, y: 155, w: 30, h: 50 };
+  } else if (lvl === 3) {
     bnPlatforms = [
       { x: 0, y: 205, w: 1120, h: 35 },
       { x: 140, y: 150, w: 80, h: 14 },
@@ -2182,11 +2188,11 @@ function buildBounceLevel(lvl) {
       { x: 780, y: 135, w: 95, h: 14 }
     ];
     bnSpikes = [
-      { x: 225, y: 191, w: 36 },
-      { x: 390, y: 191, w: 36 },
-      { x: 545, y: 191, w: 36 },
-      { x: 715, y: 191, w: 36 },
-      { x: 895, y: 191, w: 30 }
+      { x: 225, y: 191, w: 32 },
+      { x: 390, y: 191, w: 32 },
+      { x: 545, y: 191, w: 32 },
+      { x: 715, y: 191, w: 32 },
+      { x: 895, y: 191, w: 32 }
     ];
     bnSprings = [{ x: 560, y: 195, w: 24 }, { x: 740, y: 195, w: 24 }];
     bnRings = [
@@ -2196,12 +2202,123 @@ function buildBounceLevel(lvl) {
       { x: 652, y: 65, passed: false },
       { x: 825, y: 105, passed: false }
     ];
-    bnDoor = { x: 1025, y: 157, w: 28, h: 48 };
+    bnDoor = { x: 1025, y: 155, w: 30, h: 50 };
+  } else if (lvl === 4) {
+    bnPlatforms = [
+      { x: 0, y: 205, w: 1180, h: 35 },
+      { x: 160, y: 115, w: 85, h: 14 },
+      { x: 330, y: 80, w: 90, h: 14 },
+      { x: 510, y: 135, w: 90, h: 14 },
+      { x: 690, y: 85, w: 95, h: 14 },
+      { x: 870, y: 130, w: 95, h: 14 }
+    ];
+    bnSpikes = [
+      { x: 255, y: 191, w: 40 },
+      { x: 440, y: 191, w: 40 },
+      { x: 620, y: 191, w: 40 },
+      { x: 800, y: 191, w: 40 }
+    ];
+    bnSprings = [{ x: 115, y: 195, w: 24 }, { x: 480, y: 195, w: 24 }, { x: 840, y: 195, w: 24 }];
+    bnRings = [
+      { x: 202, y: 85, passed: false },
+      { x: 375, y: 50, passed: false },
+      { x: 555, y: 105, passed: false },
+      { x: 735, y: 55, passed: false },
+      { x: 915, y: 100, passed: false }
+    ];
+    bnDoor = { x: 1085, y: 155, w: 30, h: 50 };
+  } else if (lvl === 5) {
+    bnPlatforms = [
+      { x: 0, y: 205, w: 1240, h: 35 },
+      { x: 140, y: 150, w: 90, h: 14 },
+      { x: 320, y: 115, w: 95, h: 14 },
+      { x: 510, y: 150, w: 95, h: 14 },
+      { x: 700, y: 110, w: 95, h: 14 },
+      { x: 890, y: 145, w: 100, h: 14 }
+    ];
+    bnSpikes = [
+      { x: 245, y: 191, w: 32 },
+      { x: 625, y: 191, w: 32 }
+    ];
+    bnMovers = [
+      { x: 420, y: 188, minX: 390, maxX: 495, vx: 1.1, r: 10 },
+      { x: 810, y: 188, minX: 775, maxX: 875, vx: -1.2, r: 10 }
+    ];
+    bnSprings = [{ x: 665, y: 195, w: 24 }];
+    bnRings = [
+      { x: 185, y: 120, passed: false },
+      { x: 365, y: 85, passed: false },
+      { x: 555, y: 120, passed: false },
+      { x: 745, y: 80, passed: false },
+      { x: 940, y: 115, passed: false }
+    ];
+    bnDoor = { x: 1140, y: 155, w: 30, h: 50 };
+  } else if (lvl === 6) {
+    bnPlatforms = [
+      { x: 0, y: 205, w: 1320, h: 35 },
+      { x: 120, y: 155, w: 75, h: 14 },
+      { x: 250, y: 115, w: 75, h: 14 },
+      { x: 390, y: 80, w: 80, h: 14 },
+      { x: 540, y: 120, w: 80, h: 14 },
+      { x: 690, y: 155, w: 85, h: 14 },
+      { x: 840, y: 105, w: 85, h: 14 },
+      { x: 990, y: 140, w: 95, h: 14 }
+    ];
+    bnSpikes = [
+      { x: 205, y: 191, w: 32 },
+      { x: 340, y: 191, w: 32 },
+      { x: 485, y: 191, w: 32 },
+      { x: 785, y: 191, w: 32 },
+      { x: 940, y: 191, w: 32 }
+    ];
+    bnMovers = [{ x: 610, y: 188, minX: 575, maxX: 675, vx: 1.25, r: 10 }];
+    bnSprings = [{ x: 805, y: 195, w: 24 }];
+    bnRings = [
+      { x: 157, y: 125, passed: false },
+      { x: 287, y: 85, passed: false },
+      { x: 430, y: 50, passed: false },
+      { x: 580, y: 90, passed: false },
+      { x: 882, y: 75, passed: false },
+      { x: 1037, y: 110, passed: false }
+    ];
+    bnDoor = { x: 1220, y: 155, w: 30, h: 50 };
+  } else {
+    bnPlatforms = [
+      { x: 0, y: 205, w: 1420, h: 35 },
+      { x: 130, y: 150, w: 75, h: 14 },
+      { x: 265, y: 105, w: 75, h: 14 },
+      { x: 410, y: 75, w: 80, h: 14 },
+      { x: 570, y: 130, w: 80, h: 14 },
+      { x: 730, y: 85, w: 85, h: 14 },
+      { x: 890, y: 135, w: 85, h: 14 },
+      { x: 1050, y: 95, w: 95, h: 14 }
+    ];
+    bnSpikes = [
+      { x: 215, y: 191, w: 32 },
+      { x: 355, y: 191, w: 32 },
+      { x: 505, y: 191, w: 40 },
+      { x: 825, y: 191, w: 40 },
+      { x: 1165, y: 191, w: 40 }
+    ];
+    bnMovers = [
+      { x: 660, y: 188, minX: 625, maxX: 715, vx: 1.3, r: 10 },
+      { x: 990, y: 188, minX: 955, maxX: 1045, vx: -1.35, r: 10 }
+    ];
+    bnSprings = [{ x: 690, y: 195, w: 24 }, { x: 1015, y: 195, w: 24 }];
+    bnRings = [
+      { x: 167, y: 120, passed: false },
+      { x: 302, y: 75, passed: false },
+      { x: 450, y: 45, passed: false },
+      { x: 610, y: 100, passed: false },
+      { x: 772, y: 55, passed: false },
+      { x: 932, y: 105, passed: false },
+      { x: 1097, y: 65, passed: false }
+    ];
+    bnDoor = { x: 1315, y: 155, w: 30, h: 50 };
   }
   updateBounceHud();
 }
-
-function startNewBounceGame() {
+  function startNewBounceGame() {
   cancelAnimationFrame(bnAnimId);
   bnLevel = 1;
   bnLives = 3;
@@ -2217,36 +2334,70 @@ function updateBounceHud() {
   const lvEl = document.getElementById('bn-level');
   if (rEl) rEl.textContent = `⭕ Halka: ${passed} / ${bnRings.length}`;
   if (lEl) lEl.textContent = `❤️ Can: ${bnLives}`;
-  if (lvEl) lvEl.textContent = `Bölüm: ${bnLevel}`;
+  if (lvEl) lvEl.textContent = `Bölüm: ${bnLevel} / ${BN_MAX_LEVELS}`;
 }
 
-function loopBounceGame() {
+function loopBounceGame(timestamp) {
   const canvas = document.getElementById('bn-canvas');
   if (!canvas) return;
+
+  const now = timestamp || performance.now();
+  if (!bnPrevTime) bnPrevTime = now;
+  const dt = Math.min(2.0, (now - bnPrevTime) / 16.667);
+  bnPrevTime = now;
+
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, 360, 240);
 
-  if (bnRunning) {
-    // Yatay hareket
-    if (bnKeys.left) bnBall.vx = -3.1;
-    else if (bnKeys.right) bnBall.vx = 3.1;
-    else bnBall.vx *= 0.82;
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, 240);
+  skyGrad.addColorStop(0, '#090d16');
+  skyGrad.addColorStop(0.6, '#1e1b4b');
+  skyGrad.addColorStop(1, '#0f172a');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, 360, 240);
 
-    // Zıplama
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+  for (let i = 0; i < 18; i++) {
+    const sx = ((i * 73 - bnCamX * 0.15) % 360 + 360) % 360;
+    const sy = 16 + (i * 29) % 95;
+    ctx.fillRect(sx, sy, (i % 2) + 1.5, (i % 2) + 1.5);
+  }
+  ctx.fillStyle = 'rgba(30, 41, 59, 0.65)';
+  ctx.beginPath();
+  ctx.moveTo(0, 205);
+  for (let mx = 0; mx <= 420; mx += 60) {
+    const peakH = 125 + ((mx / 60) % 3) * 22;
+    ctx.lineTo(mx - (bnCamX * 0.25) % 60, peakH);
+  }
+  ctx.lineTo(360, 205);
+  ctx.closePath();
+  ctx.fill();
+
+  if (bnRunning) {
+    const maxWalkSpeed = 2.15;
+    if (bnKeys.left) {
+      bnBall.vx = Math.max(-maxWalkSpeed, bnBall.vx - 0.35 * dt);
+    } else if (bnKeys.right) {
+      bnBall.vx = Math.min(maxWalkSpeed, bnBall.vx + 0.35 * dt);
+    } else {
+      bnBall.vx *= Math.pow(0.80, dt);
+      if (Math.abs(bnBall.vx) < 0.05) bnBall.vx = 0;
+    }
+
     if (bnKeys.jump && bnBall.onGround) {
-      bnBall.vy = -7.6;
+      bnBall.vy = -7.3;
       bnBall.onGround = false;
     }
 
-    bnBall.vy += 0.36; // Yerçekimi
-    bnBall.x += bnBall.vx;
-    bnBall.y += bnBall.vy;
+    bnBall.vy += 0.34 * dt;
+    bnBall.x += bnBall.vx * dt;
+    bnBall.y += bnBall.vy * dt;
+    bnSpinAngle += (bnBall.vx * 0.08) * dt;
     bnBall.onGround = false;
 
-    const maxLevelW = bnDoor.x + 80;
+    const maxLevelW = bnDoor.x + 85;
     bnBall.x = Math.max(bnBall.r, Math.min(maxLevelW - bnBall.r, bnBall.x));
 
-    // Platform çarpışması
     bnPlatforms.forEach(p => {
       if (
         bnBall.vy >= 0 &&
@@ -2256,12 +2407,11 @@ function loopBounceGame() {
         bnBall.y + bnBall.r <= p.y + p.h + 8
       ) {
         bnBall.y = p.y - bnBall.r;
-        bnBall.vy = bnKeys.jump ? -7.6 : 0;
+        bnBall.vy = bnKeys.jump ? -7.3 : 0;
         bnBall.onGround = true;
       }
     });
 
-    // Yaylı zıplama pedi
     bnSprings.forEach(sp => {
       if (
         bnBall.vy >= 0 &&
@@ -2270,12 +2420,11 @@ function loopBounceGame() {
         bnBall.y + bnBall.r >= sp.y &&
         bnBall.y - bnBall.r <= sp.y + 12
       ) {
-        bnBall.vy = -10.8;
+        bnBall.vy = -10.3;
         bnBall.onGround = false;
       }
     });
 
-    // Altın halkalardan geçiş
     bnRings.forEach(ring => {
       if (!ring.passed && Math.hypot(bnBall.x - ring.x, bnBall.y - ring.y) < 22) {
         ring.passed = true;
@@ -2283,28 +2432,39 @@ function loopBounceGame() {
       }
     });
 
-    // Diken çarpışması
+    let hitHazard = false;
+    bnMovers.forEach(mv => {
+      mv.x += mv.vx * dt;
+      if (mv.x <= mv.minX || mv.x >= mv.maxX) mv.vx *= -1;
+      if (Math.hypot(bnBall.x - mv.x, bnBall.y - mv.y) < bnBall.r + mv.r - 2) {
+        hitHazard = true;
+      }
+    });
+
     for (const sk of bnSpikes) {
       if (
-        bnBall.x + bnBall.r * 0.75 > sk.x &&
-        bnBall.x - bnBall.r * 0.75 < sk.x + sk.w &&
+        bnBall.x + bnBall.r * 0.72 > sk.x &&
+        bnBall.x - bnBall.r * 0.72 < sk.x + sk.w &&
         bnBall.y + bnBall.r * 0.85 > sk.y
       ) {
-        bnLives--;
-        updateBounceHud();
-        if (bnLives <= 0) {
-          bnRunning = false;
-        } else {
-          bnBall.x = 42;
-          bnBall.y = 165;
-          bnBall.vx = 0;
-          bnBall.vy = 0;
-        }
+        hitHazard = true;
         break;
       }
     }
 
-    // Tüm halkalar toplandıysa çıkış kapısını kontrol et
+    if (hitHazard) {
+      bnLives--;
+      updateBounceHud();
+      if (bnLives <= 0) {
+        bnRunning = false;
+      } else {
+        bnBall.x = 42;
+        bnBall.y = 165;
+        bnBall.vx = 0;
+        bnBall.vy = 0;
+      }
+    }
+
     const allRingsDone = bnRings.every(r => r.passed);
     if (
       allRingsDone &&
@@ -2313,51 +2473,64 @@ function loopBounceGame() {
       bnBall.y + bnBall.r > bnDoor.y
     ) {
       if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(100);
-      if (bnLevel < 3) {
+      if (bnLevel < BN_MAX_LEVELS) {
         bnLevel++;
         buildBounceLevel(bnLevel);
       } else {
         bnRunning = false;
-        ctx.fillStyle = 'rgba(15,23,42,0.86)';
+        ctx.fillStyle = 'rgba(15,23,42,0.88)';
         ctx.fillRect(0, 0, 360, 240);
         ctx.fillStyle = '#4ade80';
-        ctx.font = 'bold 20px sans-serif';
+        ctx.font = 'bold 19px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('🎉 TÜM BOUNCE BÖLÜMLERİ TAMAM!', 180, 110);
-        ctx.fillStyle = '#fff';
+        ctx.fillText('🎉 TÜM 7 BOUNCE BÖLÜMÜ TAMAM!', 180, 110);
+        ctx.fillStyle = '#fde047';
         ctx.font = 'bold 14px sans-serif';
-        ctx.fillText('+300 Zeka Puanı Kazandınız!', 180, 140);
+        ctx.fillText('+700 Zeka Puanı Kazandınız!', 180, 140);
         return;
       }
     }
 
-    // Kamera takibi
     bnCamX = Math.max(0, Math.min(maxLevelW - 360, bnBall.x - 130));
   }
 
   ctx.save();
   ctx.translate(-bnCamX, 0);
 
-  // Platformları çiz
   bnPlatforms.forEach(p => {
-    ctx.fillStyle = '#334155';
+    ctx.fillStyle = '#1e293b';
     ctx.fillRect(p.x, p.y, p.w, p.h);
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(p.x, p.y, p.w, 4);
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+    ctx.lineWidth = 1;
+    for (let bx = p.x + 16; bx < p.x + p.w; bx += 22) {
+      ctx.beginPath(); ctx.moveTo(bx, p.y + 5); ctx.lineTo(bx, p.y + p.h); ctx.stroke();
+    }
+    const topGrad = ctx.createLinearGradient(p.x, p.y, p.x + p.w, p.y);
+    topGrad.addColorStop(0, '#0284c7');
+    topGrad.addColorStop(0.5, '#38bdf8');
+    topGrad.addColorStop(1, '#0284c7');
+    ctx.fillStyle = topGrad;
+    ctx.fillRect(p.x, p.y, p.w, 5);
   });
 
-  // Zıplama pedlerini çiz
   bnSprings.forEach(sp => {
-    ctx.fillStyle = '#22c55e';
-    ctx.fillRect(sp.x, sp.y, sp.w, 10);
+    ctx.fillStyle = '#15803d';
+    ctx.fillRect(sp.x + 3, sp.y + 4, sp.w - 6, 6);
+    ctx.fillStyle = '#4ade80';
+    ctx.beginPath();
+    ctx.roundRect(sp.x, sp.y, sp.w, 5, 3);
+    ctx.fill();
   });
 
-  // Dikenleri çiz
   bnSpikes.forEach(sk => {
-    ctx.fillStyle = '#ef4444';
     const count = Math.floor(sk.w / 8);
     for (let i = 0; i < count; i++) {
       const sx = sk.x + i * 8;
+      const spGrad = ctx.createLinearGradient(sx, sk.y, sx + 8, sk.y + 14);
+      spGrad.addColorStop(0, '#fca5a5');
+      spGrad.addColorStop(0.5, '#ef4444');
+      spGrad.addColorStop(1, '#991b1b');
+      ctx.fillStyle = spGrad;
       ctx.beginPath();
       ctx.moveTo(sx, sk.y + 14);
       ctx.lineTo(sx + 4, sk.y);
@@ -2367,40 +2540,74 @@ function loopBounceGame() {
     }
   });
 
-  // Altın halkaları çiz
+  bnMovers.forEach(mv => {
+    ctx.fillStyle = '#f97316';
+    ctx.beginPath();
+    ctx.arc(mv.x, mv.y, mv.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#fef08a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(mv.x, mv.y, 4, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
   bnRings.forEach(ring => {
+    ctx.save();
     ctx.strokeStyle = ring.passed ? '#4ade80' : '#facc15';
-    ctx.lineWidth = 3.5;
+    ctx.shadowColor = ring.passed ? '#4ade80' : '#facc15';
+    ctx.shadowBlur = 8;
+    ctx.lineWidth = 3.8;
     ctx.beginPath();
     ctx.ellipse(ring.x, ring.y, 7, 17, 0, 0, Math.PI * 2);
     ctx.stroke();
+    ctx.restore();
   });
 
-  // Çıkış kapısını çiz
   const doorOpen = bnRings.every(r => r.passed);
-  ctx.fillStyle = doorOpen ? '#22c55e' : '#475569';
+  ctx.save();
+  if (doorOpen) {
+    ctx.shadowColor = '#22c55e';
+    ctx.shadowBlur = 12;
+  }
+  ctx.fillStyle = doorOpen ? '#16a34a' : '#334155';
   ctx.beginPath();
-  ctx.roundRect(bnDoor.x, bnDoor.y, bnDoor.w, bnDoor.h, [12, 12, 0, 0]);
+  ctx.roundRect(bnDoor.x, bnDoor.y, bnDoor.w, bnDoor.h, [14, 14, 0, 0]);
   ctx.fill();
+  ctx.strokeStyle = doorOpen ? '#86efac' : '#64748b';
+  ctx.lineWidth = 2;
+  ctx.stroke();
   ctx.fillStyle = '#fff';
-  ctx.font = 'bold 10px sans-serif';
+  ctx.font = 'bold 9px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(doorOpen ? 'ÇIKIŞ' : 'KİLİTLİ', bnDoor.x + bnDoor.w / 2, bnDoor.y + 28);
+  ctx.fillText(doorOpen ? 'ÇIKIŞ' : 'KİLİTLİ', bnDoor.x + bnDoor.w / 2, bnDoor.y + 30);
+  ctx.restore();
 
-  // Kırmızı Bounce topunu çiz
-  ctx.fillStyle = '#ef4444';
+  ctx.save();
+  ctx.translate(bnBall.x, bnBall.y);
+  const ballGrad = ctx.createRadialGradient(-3, -4, 2, 0, 0, bnBall.r);
+  ballGrad.addColorStop(0, '#fca5a5');
+  ballGrad.addColorStop(0.45, '#ef4444');
+  ballGrad.addColorStop(1, '#991b1b');
+  ctx.fillStyle = ballGrad;
   ctx.beginPath();
-  ctx.arc(bnBall.x, bnBall.y, bnBall.r, 0, Math.PI * 2);
+  ctx.arc(0, 0, bnBall.r, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.45)';
+
+  ctx.rotate(bnSpinAngle);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+  ctx.lineWidth = 1.8;
   ctx.beginPath();
-  ctx.arc(bnBall.x - 3, bnBall.y - 3, 3.5, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.arc(0, 0, bnBall.r - 3, 0, Math.PI * 0.7);
+  ctx.stroke();
+  ctx.restore();
 
   ctx.restore();
 
   if (!bnRunning) {
-    ctx.fillStyle = 'rgba(15,23,42,0.84)';
+    ctx.fillStyle = 'rgba(15,23,42,0.85)';
     ctx.fillRect(0, 0, 360, 240);
     ctx.fillStyle = '#f87171';
     ctx.font = 'bold 22px sans-serif';
@@ -2416,6 +2623,10 @@ function loopBounceGame() {
 }
 
 startNewBounceGame();
+
+
+
+  
 // ==================== KLASİK OYUNLAR KLAVYE DESTEĞİ ====================
 document.addEventListener('keydown', (e) => {
   const activePanel = document.querySelector('.game-panel.active')?.id;
