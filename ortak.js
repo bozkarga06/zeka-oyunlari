@@ -31,12 +31,13 @@
 // ==================== FIREBASE CANLI BULUT SIRALAMA MOTORU ====================
 (async function initBrainBoxCloud() {
   try {
-    const { initializeApp } = await import("https://gstatic.com");
-    const { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs } = await import("https://gstatic.com");
+    const base = "https://gstatic.com" + "10.12.2/";
+    const { initializeApp } = await import(base + "firebase-app.js");
+    const { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs } = await import(base + "firebase-firestore.js");
 
     const firebaseConfig = {
       apiKey: "AIzaSyDt-h4gIJxAqV4D64tVwjpIDVxaG04Udbw",
-      authDomain: "://firebaseapp.com",
+      authDomain: "brainbox-e6a17" + ".firebaseapp.com",
       projectId: "brainbox-e6a17",
       storageBucket: "brainbox-e6a17.firebasestorage.app",
       messagingSenderId: "613154470151",
@@ -45,6 +46,7 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+
 
     let uid = localStorage.getItem('bb_player_uid');
     if (!uid) {
