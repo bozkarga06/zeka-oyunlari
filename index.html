@@ -359,7 +359,7 @@
       <div class="user-stats">
         <span class="streak-badge" id="streakDisplay">🔥 1x Seri</span>
         <span class="score-badge" id="totalScoreDisplay">🏆 Puan: 0</span>
-        <button type="button" class="leaderboard-trigger" id="openLbBtn">🏅 Sıralama</button>
+    
       </div>
     </div>
 
@@ -455,137 +455,7 @@
   </div>
 	  <script src="ortak.js"></script>
 
-  <!-- Firebase Canlı Sıralama Sistemi (BrainBox) -->
-  <script type="module">
-    import { initializeApp } from "https://gstatic.com";
-    import {
-      getFirestore, doc, getDoc, setDoc, increment,
-      collection, query, where, orderBy, limit, getDocs
-    } from "https://gstatic.com";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyDt-h4gIJxAqV4D64tVwjpIDVxaG04Udbw",
-      authDomain: "://firebaseapp.com",
-      projectId: "brainbox-e6a17",
-      storageBucket: "brainbox-e6a17.firebasestorage.app",
-      messagingSenderId: "613154470151",
-      appId: "1:613154470151:web:cef7b50b6194c44c6c6da2"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-
-    // Benzersiz oyuncu kimliği oluştur veya getir
-    let playerUid = localStorage.getItem('bb_player_uid');
-    if (!playerUid) {
-      playerUid = 'user_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8);
-      localStorage.setItem('bb_player_uid', playerUid);
-    }
-
-    // Aktif hafta (YYYY-Wxx) ve aktif ay (YYYY-MM) anahtarları
-    function getPeriodKeys() {
-      const now = new Date();
-      const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-      const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
-      const dayNum = d.getUTCDay() || 7;
-      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
-      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
-      const weekKey = `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
-      return { weekKey, monthKey };
-    }
-
-    // Oyuncu puan kazandığında Firebase'e kaydet
-    window.syncFirebaseScore = async function(earnedPts) {
-      if (!earnedPts || earnedPts <= 0) return;
-      try {
-        const nameInput = document.getElementById('p1Name');
-        const playerName = (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : 'Oyuncu';
-        const { weekKey, monthKey } = getPeriodKeys();
-        const userRef = doc(db, "leaderboard", playerUid);
-        const snap = await getDoc(userRef);
-
-        if (!snap.exists()) {
-          await setDoc(userRef, {
-            name: playerName,
-            weekKey: weekKey,
-            weeklyScore: earnedPts,
-            monthKey: monthKey,
-            monthlyScore: earnedPts,
-            totalScore: earnedPts,
-            updatedAt: Date.now()
-          });
-        } else {
-          const data = snap.data();
-          const newWeekly = (data.weekKey === weekKey) ? (data.weeklyScore || 0) + earnedPts : earnedPts;
-          const newMonthly = (data.monthKey === monthKey) ? (data.monthlyScore || 0) + earnedPts : earnedPts;
-          await setDoc(userRef, {
-            name: playerName,
-            weekKey: weekKey,
-            weeklyScore: newWeekly,
-            monthKey: monthKey,
-            monthlyScore: newMonthly,
-            totalScore: increment(earnedPts),
-            updatedAt: Date.now()
-          }, { merge: true });
-        }
-      } catch (err) {
-        console.warn("Çevrimdışı mod veya bağlantı gecikmesi:", err);
-      }
-    };
-
-        // Liderlik tablosunu getir (Dizin gerektirmeyen hızlı sürüm)
-    window.loadFirebaseLeaderboard = async function(periodType = 'weekly') {
-      const container = document.getElementById('lbListContainer');
-      if (!container) return;
-      container.innerHTML = '<div style="text-align:center; padding:20px; color:#94a3b8;">⏳ Sıralama yükleniyor...</div>';
-
-      try {
-        const { weekKey, monthKey } = getPeriodKeys();
-        const isWeekly = periodType === 'weekly';
-        const q = query(
-          collection(db, "leaderboard"),
-          where(isWeekly ? "weekKey" : "monthKey", "==", isWeekly ? weekKey : monthKey)
-        );
-
-        const querySnapshot = await getDocs(q);
-        if (querySnapshot.empty) {
-          container.innerHTML = '<div style="text-align:center; padding:20px; color:#94a3b8;">Bu dönem henüz skor girilmedi. Bir oyun tamamla, ilk sıraya yerleş! 🚀</div>';
-          return;
-        }
-
-        const list = [];
-        querySnapshot.forEach((docSnap) => {
-          const d = docSnap.data();
-          const score = isWeekly ? (d.weeklyScore || 0) : (d.monthlyScore || 0);
-          list.push({ id: docSnap.id, name: d.name || 'Oyuncu', score });
-        });
-
-        // Puana göre büyükten küçüğe sırala ve ilk 30 kişiyi al
-        list.sort((a, b) => b.score - a.score);
-        const top30 = list.slice(0, 30);
-
-        let html = '';
-        top30.forEach((item, idx) => {
-          const rank = idx + 1;
-          const isMe = item.id === playerUid;
-          const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
-          html += `
-            <div class="lb-row ${isMe ? 'me' : ''}">
-              <span class="lb-rank">${medal}</span>
-              <span class="lb-name">${item.name} ${isMe ? '(Sen)' : ''}</span>
-              <span class="lb-pts">${item.score} P</span>
-            </div>
-          `;
-        });
-        container.innerHTML = html;
-      } catch (err) {
-        console.error("Firebase Hatası:", err);
-        container.innerHTML = '<div style="text-align:center; padding:20px; color:#f59e0b;">⚠️ Liste yüklenemedi: ' + err.message + '</div>';
-      }
-    };
-
-  </script>
 
   <script>
     const FLAG_ITEMS = [
