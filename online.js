@@ -1,0 +1,255 @@
+// ==================== BRAINBOX ONLINE 1v1 KARŞILAŞMA MOTORU ====================
+(async function initOnlineMultiplayer() {
+  const proto = "https" + "://";
+  const host = "w" + "://gstatic.com";
+  const base = proto + host + "/firebasejs/10.12.2/";
+
+  const { initializeApp, getApps } = await import(base + "firebase-app.js");
+  const {
+    getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot,
+    collection, query, where, limit, getDocs, deleteDoc
+  } = await import(base + "firebase-firestore.js");
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDt-h4gIJxAqV4D64tVwjpIDVxaG04Udbw",
+    authDomain: "brainbox-e6a17" + ".firebaseapp.com",
+    projectId: "brainbox-e6a17",
+    storageBucket: "brainbox-e6a17" + ".firebasestorage.app",
+    messagingSenderId: "613154470151",
+    appId: "1:613154470151:web:cef7b50b6194c44c6c6da2"
+  };
+
+  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const myUid = localStorage.getItem('bb_player_uid') || ('user_' + Date.now());
+  let currentRoomId = null;
+  let myRole = null; // 'host' (1. Oyuncu) veya 'guest' (2. Oyuncu)
+  let roomUnsub = null;
+  let lastHandledFlipCount = 0;
+
+  function getMyName() {
+    return (localStorage.getItem('zeka_oyuncu_adi') || document.getElementById('p1Name')?.value || 'Oyuncu').trim();
+  }
+
+  // Online Lobby Arayüzünü Ekle
+  function injectOnlineLobby() {
+    const modeSelect = document.getElementById('modeSelect');
+    if (!modeSelect) return;
+
+    if (!modeSelect.querySelector('option[value="online"]')) {
+      const opt = document.createElement('option');
+      opt.value = 'online';
+      opt.textContent = '🌐 Online 1v1 (Canlı)';
+      modeSelect.appendChild(opt);
+    }
+
+    if (document.getElementById('onlineLobbyBox')) return;
+    const statusPanel = document.querySelector('.status-panel');
+    if (!statusPanel) return;
+
+    const lobby = document.createElement('div');
+    lobby.id = 'onlineLobbyBox';
+    lobby.style.cssText = 'display:none;width:100%;max-width:900px;background:#1e293b;border:1.5px solid #38bdf8;border-radius:14px;padding:14px;margin-bottom:14px;text-align:center;';
+    lobby.innerHTML = `
+      <div style="font-weight:800;color:#38bdf8;font-size:1rem;margin-bottom:8px;">🌐 Online 1v1 Canlı Karşılaşma</div>
+      <div id="onlineLobbyControls" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;">
+        <button type="button" id="btnQuickMatch" style="background:#22c55e;color:#0f172a;border:none;padding:8px 14px;border-radius:9px;font-weight:800;cursor:pointer;">⚡ Hızlı Eşleş</button>
+        <button type="button" id="btnCreateRoom" style="background:#38bdf8;color:#0f172a;border:none;padding:8px 14px;border-radius:9px;font-weight:800;cursor:pointer;">🔑 Oda Kur</button>
+        <input type="text" id="joinRoomInput" placeholder="Oda Kodu (Örn: 4821)" maxlength="6" style="background:#0f172a;color:#fff;border:1px solid #475569;padding:8px 10px;border-radius:9px;width:155px;text-align:center;font-weight:700;" />
+        <button type="button" id="btnJoinRoom" style="background:#f59e0b;color:#0f172a;border:none;padding:8px 14px;border-radius:9px;font-weight:800;cursor:pointer;">🚪 Katıl</button>
+      </div>
+      <div id="onlineRoomStatus" style="margin-top:10px;font-size:0.88rem;color:#fde047;font-weight:600;"></div>
+    `;
+    statusPanel.parentNode.insertBefore(lobby, statusPanel);
+
+    document.getElementById('btnQuickMatch').onclick = quickMatch;
+    document.getElementById('btnCreateRoom').onclick = () => createRoom(false);
+    document.getElementById('btnJoinRoom').onclick = () => {
+      const code = document.getElementById('joinRoomInput').value.trim();
+      if (code) joinRoomById(code);
+    };
+
+    modeSelect.addEventListener('change', () => {
+      const isOnline = modeSelect.value === 'online';
+      lobby.style.display = isOnline ? 'block' : 'none';
+      if (!isOnline) leaveRoom();
+    });
+  }
+  function setStatus(msg) {
+    const el = document.getElementById('onlineRoomStatus');
+    if (el) el.innerHTML = msg;
+  }
+
+  async function leaveRoom() {
+    if (roomUnsub) {
+      roomUnsub();
+      roomUnsub = null;
+    }
+    if (currentRoomId && myRole === 'host') {
+      try { await deleteDoc(doc(db, "online_rooms", currentRoomId)); } catch (e) {}
+    }
+    currentRoomId = null;
+    myRole = null;
+    window._isOnlineMatchActive = false;
+    setStatus('');
+  }
+
+  async function quickMatch() {
+    setStatus('⏳ Açık rakip aranıyor...');
+    try {
+      const theme = document.getElementById('themeSelect')?.value || 'flags';
+      const cardCount = parseInt(document.getElementById('cardCountSelect')?.value || '16', 10);
+      const q = query(
+        collection(db, "online_rooms"),
+        where("status", "==", "waiting"),
+        where("isPublic", "==", true),
+        limit(10)
+      );
+      const snap = await getDocs(q);
+      let foundId = null;
+      snap.forEach(d => {
+        const data = d.data();
+        if (data.hostUid !== myUid && (Date.now() - data.createdAt < 180000)) {
+          foundId = d.id;
+        }
+      });
+
+      if (foundId) {
+        await joinRoomById(foundId);
+      } else {
+        await createRoom(true);
+      }
+    } catch (e) {
+      setStatus('⚠️ Bağlantı hatası: ' + e.message);
+    }
+  }
+
+  async function createRoom(isPublic) {
+    await leaveRoom();
+    const roomId = String(Math.floor(1000 + Math.random() * 9000));
+    const theme = document.getElementById('themeSelect')?.value || 'flags';
+    const cardCount = parseInt(document.getElementById('cardCountSelect')?.value || '16', 10);
+
+    // Oyun tahtasını başlat ve üretilen kart dizilimini al
+    if (typeof window.initGame === 'function') window.initGame();
+    const deckData = (window._currentCardsSnapshot || []).map(c => ({
+      pairId: c.pairId, type: c.type, code: c.code || '', name: c.name || '', emoji: c.emoji || ''
+    }));
+
+    currentRoomId = roomId;
+    myRole = 'host';
+    lastHandledFlipCount = 0;
+
+    await setDoc(doc(db, "online_rooms", roomId), {
+      status: 'waiting',
+      isPublic: isPublic,
+      theme: theme,
+      cardCount: cardCount,
+      hostUid: myUid,
+      hostName: getMyName(),
+      guestUid: '',
+      guestName: '',
+      turn: 1,
+      deck: deckData,
+      flips: [],
+      createdAt: Date.now()
+    });
+
+    setStatus(isPublic
+      ? `📡 Rakip bekleniyor... (Oda Kodu: <strong style="color:#38bdf8;font-size:1.1rem;">${roomId}</strong>)`
+      : `🔑 Oda Kuruldu! Arkadaşına bu kodu gönder: <strong style="color:#38bdf8;font-size:1.2rem;">${roomId}</strong>`
+    );
+
+    listenToRoom(roomId);
+  }
+
+  async function joinRoomById(roomId) {
+    await leaveRoom();
+    const ref = doc(db, "online_rooms", roomId);
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      setStatus('❌ Bu oda kodu bulunamadı!');
+      return;
+    }
+    const data = snap.data();
+    if (data.status !== 'waiting') {
+      setStatus('⚠️ Bu oda dolu veya oyun başlamış.');
+      return;
+    }
+
+    currentRoomId = roomId;
+    myRole = 'guest';
+    lastHandledFlipCount = 0;
+
+    await updateDoc(ref, {
+      status: 'playing',
+      guestUid: myUid,
+      guestName: getMyName()
+    });
+
+    listenToRoom(roomId);
+  }
+  function listenToRoom(roomId) {
+    const ref = doc(db, "online_rooms", roomId);
+    roomUnsub = onSnapshot(ref, (snap) => {
+      if (!snap.exists()) {
+        setStatus('⚠️ Rakip odadan ayrıldı veya oda kapandı.');
+        window._isOnlineMatchActive = false;
+        return;
+      }
+      const data = snap.data();
+
+      if (data.status === 'playing' && !window._isOnlineMatchActive) {
+        window._isOnlineMatchActive = true;
+        window._myOnlinePlayerNum = (myRole === 'host') ? 1 : 2;
+
+        const p1Input = document.getElementById('p1Name');
+        const p2Input = document.getElementById('p2Name');
+        if (p1Input) p1Input.value = data.hostName || '1. Oyuncu';
+        if (p2Input) p2Input.value = data.guestName || '2. Oyuncu';
+
+        setStatus(`🟢 Maç Başladı! <strong>${data.hostName}</strong> vs <strong>${data.guestName}</strong> (Sen: ${window._myOnlinePlayerNum}. Oyuncu)`);
+
+        if (typeof window.startOnlineBoardFromDeck === 'function') {
+          window.startOnlineBoardFromDeck(data.deck, data.cardCount);
+        }
+      }
+
+      // Rakibin yaptığı yeni kart açma hamlelerini uygula
+      const flips = Array.isArray(data.flips) ? data.flips : [];
+      if (flips.length > lastHandledFlipCount) {
+        for (let i = lastHandledFlipCount; i < flips.length; i++) {
+          const move = flips[i];
+          if (move.player !== window._myOnlinePlayerNum) {
+            const cardEl = document.querySelector(`#gameBoard .card[data-index="${move.index}"]`);
+            if (cardEl && typeof window.handleCardClick === 'function') {
+              window.handleCardClick(cardEl, move.index, true);
+            }
+          }
+        }
+        lastHandledFlipCount = flips.length;
+      }
+    });
+  }
+
+  // Yerel oyuncu kendi sırasında kart açtığında Firebase'e gönder
+  window.sendOnlineCardFlip = async function (cardIndex) {
+    if (!window._isOnlineMatchActive || !currentRoomId) return;
+    try {
+      const ref = doc(db, "online_rooms", currentRoomId);
+      const snap = await getDoc(ref);
+      if (!snap.exists()) return;
+      const flips = snap.data().flips || [];
+      flips.push({ player: window._myOnlinePlayerNum, index: cardIndex, t: Date.now() });
+      await updateDoc(ref, { flips: flips });
+      lastHandledFlipCount = flips.length;
+    } catch (e) {}
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', injectOnlineLobby);
+  } else {
+    injectOnlineLobby();
+  }
+})();
