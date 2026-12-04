@@ -880,12 +880,12 @@ if (window._isOnlineMatchActive && !isBot && typeof window.sendOnlineCardFlip ==
       let showCelebration = true;
       let summaryHtml = '';
 
-      if (mode === 'online') {
-        // online.js içinden oyuncunun rolünü al (1 = oda kuran, 2 = katılan)
-        const myRole = window.onlinePlayerRole || 1;
-        const myScore = myRole === 1 ? scores[1] : scores[2];
-        const oppScore = myRole === 1 ? scores[2] : scores[1];
-        const oppName = myRole === 1 ? p2 : p1;
+           if (window._isOnlineMatchActive || mode === 'online') {
+        const myNum = window._myOnlinePlayerNum || 1;
+        const myScore = myNum === 1 ? scores[1] : scores[2];
+        const oppScore = myNum === 1 ? scores[2] : scores[1];
+        const myName = myNum === 1 ? p1 : p2;
+        const oppName = myNum === 1 ? p2 : p1;
 
         if (myScore > oppScore) {
           if (modalTitle) modalTitle.textContent = '🎉 Tebrikler, Kazandınız!';
@@ -902,10 +902,12 @@ if (window._isOnlineMatchActive && !isBot && typeof window.sendOnlineCardFlip ==
         }
 
         summaryHtml = `
-          <div><strong>Sizin Skorunuz:</strong> ${myScore} Eşleşme</div>
+          <div><strong>${myName} (Siz):</strong> ${myScore} Eşleşme</div>
           <div><strong>${oppName}:</strong> ${oppScore} Eşleşme</div>
           <div><strong>Kazanılan Puan:</strong> +${earnedPoints} Puan${bonusText}</div>
         `;
+      }
+
       } else if ((mode === 'pvp' || mode === 'online' || window._isOnlineMatchActive) || mode.startsWith('bot')) {
         if (modalTitle) modalTitle.textContent = '🎉 Tebrikler!';
         const winner = scores[1] > scores[2] ? `${p1} Kazandı! 🏆` : scores[2] > scores[1] ? `${p2} Kazandı! 🤖` : 'Berabere! 🤝';
