@@ -1547,14 +1547,8 @@ function resumeActiveKlasikGame(gameId) {
   } else if (gameId === 'bounce' && typeof bnRunning !== 'undefined') {
     if (!bnRunning) startNewBounceGame();
     else { bnPrevTime = 0; loopBounceGame(); }
-  } else if (gameId === 'galaxy' && typeof gxRunning !== 'undefined') {
-    if (!gxRunning) startNewGalaxyGame();
-    else { gxPrevTime = 0; loopGalaxyGame(); }
-  }
-}
-
-// Mevcut  fonksiyonunu otomatik duraklatma ile birleştir
-window. = function (gameId) {
+  // Mevcut switchKlasikGame fonksiyonunu otomatik duraklatma ile birleştir
+window.switchKlasikGame = function (gameId) {
   document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
   const target = document.getElementById('panel-' + gameId);
   if (target) target.classList.add('active');
@@ -1562,8 +1556,15 @@ window. = function (gameId) {
   const sel = document.getElementById('klasik-game-select');
   if (sel && sel.value !== gameId) sel.value = gameId;
 
+  if (gameId === 'dino') {
+    if (typeof stopAllKlasikLoops === 'function') stopAllKlasikLoops();
+    if (typeof window.initDinoGame === 'function') window.initDinoGame('panel-dino');
+    return;
+  }
+
   resumeActiveKlasikGame(gameId);
 };
+
 
 // Telefon ekranı kilitlendiğinde veya uygulama arka plana atıldığında döngüleri durdur
 document.addEventListener('visibilitychange', () => {
