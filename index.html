@@ -863,7 +863,7 @@ if (window._isOnlineMatchActive && !isBot && typeof window.sendOnlineCardFlip ==
         }, 450);
       }
     }
-    function endGame() {
+        function endGame() {
       clearInterval(timerInterval);
       const mode = modeSelect.value;
       const cardCount = parseInt(cardCountSelect.value, 10);
@@ -875,8 +875,38 @@ if (window._isOnlineMatchActive && !isBot && typeof window.sendOnlineCardFlip ==
       const rec = saveMemoryRecordAndBonus(cardCount, moves, seconds);
       const bonusText = rec.comboBonus > 0 ? ` (+${rec.comboBonus} Kombo Bonusu)` : '';
 
+      const modalTitle = winModal.querySelector('h2');
+      let showCelebration = true;
       let summaryHtml = '';
-      if (mode === 'pvp' || mode.startsWith('bot')) {
+
+      if (mode === 'online') {
+        // online.js içinden oyuncunun rolünü al (1 = oda kuran, 2 = katılan)
+        const myRole = window.onlinePlayerRole || 1;
+        const myScore = myRole === 1 ? scores[1] : scores[2];
+        const oppScore = myRole === 1 ? scores[2] : scores[1];
+        const oppName = myRole === 1 ? p2 : p1;
+
+        if (myScore > oppScore) {
+          if (modalTitle) modalTitle.textContent = '🎉 Tebrikler, Kazandınız!';
+          document.getElementById('winSubtitle').textContent = `${oppName} karşısında galip geldiniz! 🏆`;
+          showCelebration = true;
+        } else if (myScore < oppScore) {
+          if (modalTitle) modalTitle.textContent = '😔 Maalesef Kaybettiniz';
+          document.getElementById('winSubtitle').textContent = `${oppName} bu karşılaşmayı kazandı. Tekrar deneyin!`;
+          showCelebration = false;
+        } else {
+          if (modalTitle) modalTitle.textContent = '🤝 Oyun Berabere!';
+          document.getElementById('winSubtitle').textContent = `${oppName} ile eşit skorla bitirdiniz.`;
+          showCelebration = false;
+        }
+
+        summaryHtml = `
+          <div><strong>Sizin Skorunuz:</strong> ${myScore} Eşleşme</div>
+          <div><strong>${oppName}:</strong> ${oppScore} Eşleşme</div>
+          <div><strong>Kazanılan Puan:</strong> +${earnedPoints} Puan${bonusText}</div>
+        `;
+      } else if (mode === 'pvp' || mode.startsWith('bot')) {
+        if (modalTitle) modalTitle.textContent = '🎉 Tebrikler!';
         const winner = scores[1] > scores[2] ? `${p1} Kazandı! 🏆` : scores[2] > scores[1] ? `${p2} Kazandı! 🤖` : 'Berabere! 🤝';
         document.getElementById('winSubtitle').textContent = winner;
         summaryHtml = `
@@ -885,6 +915,7 @@ if (window._isOnlineMatchActive && !isBot && typeof window.sendOnlineCardFlip ==
           <div><strong>Kazanılan Puan:</strong> +${earnedPoints} Puan${bonusText}</div>
         `;
       } else {
+        if (modalTitle) modalTitle.textContent = '🎉 Tebrikler!';
         const bestKey = `best_memory_${cardCountSelect.value}`;
         const prevBest = parseInt(localStorage.getItem(bestKey) || '999', 10);
         if (moves < prevBest) {
@@ -900,22 +931,11 @@ if (window._isOnlineMatchActive && !isBot && typeof window.sendOnlineCardFlip ==
 
       document.getElementById('winStats').innerHTML = summaryHtml;
       winModal.classList.add('show');
-      startConfetti();
+      if (showCelebration) {
+        startConfetti();
+      }
     }
 
-    let confettiAnim = null;
-    function startConfetti() {
-      const canvas = document.getElementById('confetti-canvas');
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      const pieces = Array.from({ length: 90 }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height - canvas.height,
-        size: Math.random() * 7 + 4,
-        color: ['#38bdf8', '#22c55e', '#f59e0b', '#ec4899', '#a855f7'][Math.floor(Math.random() * 5)],
-        speed: Math.random() * 3 + 2
-      }));
 
       function draw() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
