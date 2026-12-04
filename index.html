@@ -935,7 +935,19 @@ if (window._isOnlineMatchActive && !isBot && typeof window.sendOnlineCardFlip ==
         startConfetti();
       }
     }
-
+let confettiAnim = null;
+    function startConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const pieces = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        size: Math.random() * 7 + 4,
+        color: ['#38bdf8', '#22c55e', '#f59e0b', '#ec4899', '#a855f7'][Math.floor(Math.random() * 5)],
+        speed: Math.random() * 3 + 2
+      }));
 
       function draw() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
