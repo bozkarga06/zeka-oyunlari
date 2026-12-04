@@ -1547,7 +1547,13 @@ function resumeActiveKlasikGame(gameId) {
   } else if (gameId === 'bounce' && typeof bnRunning !== 'undefined') {
     if (!bnRunning) startNewBounceGame();
     else { bnPrevTime = 0; loopBounceGame(); }
-  // Mevcut switchKlasikGame fonksiyonunu otomatik duraklatma ile birleştir
+  } else if (gameId === 'galaxy' && typeof gxRunning !== 'undefined') {
+    if (!gxRunning) startNewGalaxyGame();
+    else { gxPrevTime = 0; loopGalaxyGame(); }
+  }
+}
+
+// Mevcut switchKlasikGame fonksiyonunu otomatik duraklatma ile birleştir
 window.switchKlasikGame = function (gameId) {
   document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
   const target = document.getElementById('panel-' + gameId);
@@ -1565,7 +1571,6 @@ window.switchKlasikGame = function (gameId) {
   resumeActiveKlasikGame(gameId);
 };
 
-
 // Telefon ekranı kilitlendiğinde veya uygulama arka plana atıldığında döngüleri durdur
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
@@ -1578,6 +1583,7 @@ document.addEventListener('visibilitychange', () => {
 
 // İlk açılışta yalnızca aktif olan 2048 dışındaki arka plan döngülerini durdur
 pauseAllKlasikLoops();
+
 
 
 // ==================== 5. TOP PATLATMA (BUBBLE SHOOTER) ====================
