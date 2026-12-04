@@ -466,7 +466,7 @@
   <!-- Alt Oyun Seçici -->
         <div style="display:flex;align-items:center;gap:6px;margin-bottom:14px;background:rgba(15,23,42,0.85);padding:6px;border-radius:14px;border:1px solid rgba(56,189,248,0.3);width:100%;max-width:560px;">
     <button type="button" class="action-btn" style="padding:8px 12px;font-size:0.95rem;" onclick="cycleKlasikGame(-1)">◀</button>
-    <select id="klasik-game-select" onchange="switchKlasikGame(this.value, null)" style="flex:1;padding:9px 10px;border-radius:10px;background:#1e293b;color:#fff;border:1px solid rgba(255,255,255,0.2);font-weight:800;font-size:0.95rem;cursor:pointer;text-align:center;">
+    <select id="klasik-game-select" onchange="(this.value, null)" style="flex:1;padding:9px 10px;border-radius:10px;background:#1e293b;color:#fff;border:1px solid rgba(255,255,255,0.2);font-weight:800;font-size:0.95rem;cursor:pointer;text-align:center;">
       <option value="g2048">🔢 2048</option>
       <option value="mines">💣 Mayın Tarlası</option>
       <option value="guess">🎯 Sayı Tahmin</option>
@@ -476,6 +476,8 @@
       <option value="tetris">🟦 Tetris</option>
       <option value="bounce">🔴 Bounce (Zıplayan Top)</option>
      <option value="galaxy">🚀 Galaksi Savaşçısı</option>
+      <option value="dino">🦖 Dinozor Koşusu</option>
+
 
     </select>
     <button type="button" class="action-btn" style="padding:8px 12px;font-size:0.95rem;" onclick="cycleKlasikGame(1)">▶</button>
@@ -1551,8 +1553,8 @@ function resumeActiveKlasikGame(gameId) {
   }
 }
 
-// Mevcut switchKlasikGame fonksiyonunu otomatik duraklatma ile birleştir
-window.switchKlasikGame = function (gameId) {
+// Mevcut  fonksiyonunu otomatik duraklatma ile birleştir
+window. = function (gameId) {
   document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
   const target = document.getElementById('panel-' + gameId);
   if (target) target.classList.add('active');
@@ -2738,10 +2740,12 @@ function initGalaxyStars() {
 function spawnGalaxyWave(lvl) {
   gxEnemies = [];
   gxEnemyBullets = [];
-  const isBossLevel = (lvl === 5 || lvl === 10);
+  const isBossLevel = (lvl % 5 === 0);
+
+
 
   if (isBossLevel) {
-    const bossHp = lvl === 5 ? 45 : 85;
+    const bossHp = 35 + lvl * 8;
     gxEnemies.push({
       x: 180, y: 75, w: 84, h: 46, hp: bossHp, maxHp: bossHp,
       vx: 1.4 + lvl * 0.08, type: 'boss', shootTimer: 40
@@ -3304,5 +3308,8 @@ function pauseAllKlasikLoops() {
 
   
 </script>
+  <div id="panel-dino" class="game-panel"></div>
+<script src="dino.js"></script>
+
 </body>
 </html>
