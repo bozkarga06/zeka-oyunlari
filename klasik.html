@@ -477,6 +477,7 @@
       <option value="bounce">🔴 Bounce (Zıplayan Top)</option>
      <option value="galaxy">🚀 Galaksi Savaşçısı</option>
       <option value="dino">🦖 Dinozor Koşusu</option>
+      <option value="xox">❌⭕ XOX (Tic-Tac-Toe)</option>
 
 
     </select>
@@ -3315,7 +3316,10 @@ function pauseAllKlasikLoops() {
 </script>
 
 <div id="panel-dino" class="game-panel"></div>
+<div id="panel-xox" class="game-panel"></div>
+
 <script src="dino.js"></script>
+<script src="xox.js"></script>
 <script src="efektler.js"></script>
 <script>
   document.addEventListener('DOMContentLoaded', () => {
@@ -3328,6 +3332,12 @@ function pauseAllKlasikLoops() {
           const dinoPanel = document.getElementById('panel-dino');
           if (dinoPanel) dinoPanel.classList.add('active');
           if (typeof window.initDinoGame === 'function') window.initDinoGame('panel-dino');
+        } else if (sel.value === 'xox') {
+          if (typeof stopAllKlasikLoops === 'function') stopAllKlasikLoops();
+          document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
+          const xoxPanel = document.getElementById('panel-xox');
+          if (xoxPanel) xoxPanel.classList.add('active');
+          if (typeof window.initXoxGame === 'function') window.initXoxGame('panel-xox');
         } else if (typeof window.switchKlasikGame === 'function') {
           window.switchKlasikGame(sel.value, null);
         }
@@ -3337,7 +3347,5 @@ function pauseAllKlasikLoops() {
     }
   });
 </script>
-  <script src="efektler.js"></script>
-
 </body>
 </html>
