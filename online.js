@@ -1,13 +1,23 @@
 // ==================== BRAINBOX ONLINE 1v1 KARŞILAŞMA MOTORU ====================
 (async function initOnlineMultiplayer() {
   const proto = "https" + "://";
-  const host = "w" + "://gstatic.com";
+  const host = "www." + "gstatic.com";
   const base = proto + host + "/firebasejs/10.12.2/";
 
   const { initializeApp, getApps } = await import(base + "firebase-app.js");
   const {
-    getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot,
-    collection, query, where, limit, getDocs, deleteDoc
+    getFirestore,
+    doc,
+    getDoc,
+    setDoc,
+    updateDoc,
+    onSnapshot,
+    collection,
+    query,
+    where,
+    limit,
+    getDocs,
+    deleteDoc
   } = await import(base + "firebase-firestore.js");
 
   const firebaseConfig = {
