@@ -591,7 +591,7 @@
 
     modeSelect.addEventListener('change', () => {
       const mode = modeSelect.value;
-      p2NameInput.style.display = (mode === 'pvp') ? 'inline-block' : 'none';
+      p2NameInput.style.display = ((mode === 'pvp' || mode === 'online' || window._isOnlineMatchActive) ? 'inline-block' : 'none';
       initGame();
     });
 
@@ -748,7 +748,7 @@
       const bestKey = `best_memory_${cardCountSelect.value}`;
       const bestMoves = localStorage.getItem(bestKey) || '-';
 
-      if (mode === 'pvp' || mode.startsWith('bot')) {
+      if ((mode === 'pvp' || mode === 'online' || window._isOnlineMatchActive) || mode.startsWith('bot')) {
         turnInfo.textContent = `Sıra: ${currentPlayer === 1 ? p1 : p2}`;
         matchScoreInfo.textContent = `${p1}: ${scores[1]} | ${p2}: ${scores[2]}`;
       } else {
@@ -804,14 +804,15 @@ if (window._isOnlineMatchActive && !isBot && typeof window.sendOnlineCardFlip ==
         }
       } else {
         resetMemoryCombo();
-        setTimeout(() => {
+                setTimeout(() => {
           first.el.classList.remove('flipped');
           second.el.classList.remove('flipped');
           flippedCards = [];
 
-          if (mode === 'pvp' || mode === 'online' || mode.startsWith('bot')) {
+          if ((mode === 'pvp' || mode === 'online' || window._isOnlineMatchActive) || mode.startsWith('bot')) {
             currentPlayer = currentPlayer === 1 ? 2 : 1;
           }
+
 
           lockBoard = false;
           updateStatusBar();
@@ -905,7 +906,7 @@ if (window._isOnlineMatchActive && !isBot && typeof window.sendOnlineCardFlip ==
           <div><strong>${oppName}:</strong> ${oppScore} Eşleşme</div>
           <div><strong>Kazanılan Puan:</strong> +${earnedPoints} Puan${bonusText}</div>
         `;
-      } else if (mode === 'pvp' || mode.startsWith('bot')) {
+      } else if ((mode === 'pvp' || mode === 'online' || window._isOnlineMatchActive) || mode.startsWith('bot')) {
         if (modalTitle) modalTitle.textContent = '🎉 Tebrikler!';
         const winner = scores[1] > scores[2] ? `${p1} Kazandı! 🏆` : scores[2] > scores[1] ? `${p2} Kazandı! 🤖` : 'Berabere! 🤝';
         document.getElementById('winSubtitle').textContent = winner;
