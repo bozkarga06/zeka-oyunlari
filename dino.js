@@ -1,4 +1,4 @@
-// dino.js - Sonsuz Koşu Dinozor Oyunu (Mobil & Masaüstü Uyumlu)
+// dino.js - Sonsuz Koşu Dinozor Oyunu (120Hz Ekran Korumalı & Yumuşak Hız Artışlı)
 (function () {
   let canvas, ctx;
   let dinoAnimId = null;
@@ -6,17 +6,19 @@
   let isStarted = false;
   let score = 0;
   let highScore = parseInt(localStorage.getItem('brainbox_dino_highscore') || '0', 10);
-  let gameSpeed = 5;
+  let gameSpeed = 3.2; // Yavaş ve rahat başlangıç hızı
   let frameCount = 0;
+  let lastTime = 0;
+  let distanceSinceLastObs = 0;
 
   const dino = {
     x: 45,
-    y: 140,
+    y: 132,
     width: 34,
     height: 38,
     dy: 0,
-    jumpPower: -11.5,
-    gravity: 0.58,
+    jumpPower: -10.8,
+    gravity: 0.48,
     grounded: true
   };
 
@@ -58,6 +60,7 @@
       if (dino.grounded) {
         dino.dy = dino.jumpPower;
         dino.grounded = false;
+        if (window.OyunEfekt) window.OyunEfekt.zipla();
       }
     };
 
@@ -89,8 +92,10 @@
     isStarted = true;
     isGameOver = false;
     score = 0;
-    gameSpeed = 5;
+    gameSpeed = 3.2; // Yavaş başlangıç
     frameCount = 0;
+    lastTime = 0;
+    distanceSinceLastObs = 220;
     obstacles = [];
     clouds = [
       { x: 150, y: 35, w: 45 },
@@ -99,8 +104,9 @@
     dino.y = 132;
     dino.dy = 0;
     dino.grounded = true;
+    document.getElementById('dino-score').textContent = '0';
     if (dinoAnimId) cancelAnimationFrame(dinoAnimId);
-    updateDinoLoop();
+    dinoAnimId = requestAnimationFrame(updateDinoLoop);
   }
 
   function resetDinoGame() {
@@ -108,44 +114,44 @@
   }
 
   function drawDino() {
-    // Gövde
     ctx.fillStyle = '#22c55e';
     ctx.fillRect(dino.x, dino.y + 8, 24, 24);
-    // Kafa
     ctx.fillRect(dino.x + 12, dino.y, 22, 16);
-    // Göz
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(dino.x + 26, dino.y + 4, 4, 4);
-    // Kuyruk
     ctx.fillStyle = '#16a34a';
     ctx.fillRect(dino.x - 8, dino.y + 14, 8, 10);
-    // Bacaklar (koşu animasyonu)
     ctx.fillStyle = '#15803d';
-    const legOffset = (isStarted && !isGameOver && dino.grounded) ? (Math.floor(frameCount / 6) % 2 === 0 ? 4 : -4) : 0;
+    const legOffset = (isStarted && !isGameOver && dino.grounded) ? (Math.floor(frameCount / 8) % 2 === 0 ? 4 : -4) : 0;
     ctx.fillRect(dino.x + 4, dino.y + 32, 6, 8 + legOffset);
     ctx.fillRect(dino.x + 16, dino.y + 32, 6, 8 - legOffset);
   }
 
   function spawnObstacle() {
-    const isTall = Math.random() > 0.45;
-    const isDouble = Math.random() > 0.75 && score > 150;
+    const isTall = Math.random() > 0.5;
+    const isDouble = Math.random() > 0.8 && score > 200;
     obstacles.push({
       x: canvas.width + 20,
-      y: isTall ? 130 : 142,
-      width: isDouble ? 34 : 20,
-      height: isTall ? 40 : 28
+      y: isTall ? 132 : 144,
+      width: isDouble ? 30 : 18,
+      height: isTall ? 38 : 26
     });
   }
 
-  function updateDinoLoop() {
+  function updateDinoLoop(timestamp) {
     if (isGameOver) return;
-    frameCount++;
+    if (!lastTime) lastTime = timestamp;
+    // 120Hz telefon ekranlarında bile 60FPS hızını koruyan deltaTime çarpanı
+    const dt = Math.min(2.0, (timestamp - lastTime) / 16.667);
+    lastTime = timestamp;
+    frameCount += dt;
+
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     // Bulutlar
     ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
     clouds.forEach(c => {
-      c.x -= gameSpeed * 0.25;
+      c.x -= gameSpeed * 0.25 * dt;
       if (c.x + c.w < 0) c.x = canvas.width + 20;
       ctx.fillRect(c.x, c.y, c.w, 12);
     });
@@ -158,9 +164,9 @@
     ctx.lineTo(canvas.width, 170);
     ctx.stroke();
 
-    // Dinozor fiziği
-    dino.dy += dino.gravity;
-    dino.y += dino.dy;
+    // Dinozor fiziği (dt ile uyumlu)
+    dino.dy += dino.gravity * dt;
+    dino.y += dino.dy * dt;
     if (dino.y >= 132) {
       dino.y = 132;
       dino.dy = 0;
@@ -168,30 +174,31 @@
     }
     drawDino();
 
-    // Engel üretimi
-    const spawnInterval = Math.max(55, Math.floor(105 - gameSpeed * 3));
-    if (frameCount % spawnInterval === 0) {
+    // Mesafe bazlı engel üretimi (Engeller arası mesafe her zaman dengeli kalır)
+    const stepDist = gameSpeed * dt;
+    distanceSinceLastObs += stepDist;
+    const minGap = 240 + Math.random() * 110;
+    if (distanceSinceLastObs >= minGap) {
       spawnObstacle();
+      distanceSinceLastObs = 0;
     }
 
     // Engelleri çiz ve çarpışma kontrolü yap
     for (let i = obstacles.length - 1; i >= 0; i--) {
       const obs = obstacles[i];
-      obs.x -= gameSpeed;
+      obs.x -= stepDist;
 
-      // Kaktüs çizimi
       ctx.fillStyle = '#ef4444';
       ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
       ctx.fillStyle = '#dc2626';
       ctx.fillRect(obs.x - 4, obs.y + 8, 4, 10);
       ctx.fillRect(obs.x + obs.width, obs.y + 6, 4, 10);
 
-      // Çarpışma (tolerans payı ile adil kontrol)
       if (
-        dino.x + 6 < obs.x + obs.width - 4 &&
-        dino.x + dino.width - 6 > obs.x + 4 &&
-        dino.y + 4 < obs.y + obs.height - 4 &&
-        dino.y + dino.height - 4 > obs.y + 4
+        dino.x + 7 < obs.x + obs.width - 5 &&
+        dino.x + dino.width - 7 > obs.x + 5 &&
+        dino.y + 5 < obs.y + obs.height - 5 &&
+        dino.y + dino.height - 5 > obs.y + 5
       ) {
         endDinoGame();
         return;
@@ -202,12 +209,14 @@
       }
     }
 
-    // Skor ve hız artışı
-    if (frameCount % 5 === 0) {
-      score++;
-      document.getElementById('dino-score').textContent = score;
-      if (score % 100 === 0 && gameSpeed < 12) {
-        gameSpeed += 0.4;
+    // Skor ve çok hafif hız artışı
+    const prevScore = Math.floor(score);
+    score += 0.14 * dt;
+    const curScore = Math.floor(score);
+    if (curScore !== prevScore) {
+      document.getElementById('dino-score').textContent = curScore;
+      if (curScore > 0 && curScore % 100 === 0 && gameSpeed < 7.5) {
+        gameSpeed += 0.18; // Çok kademeli ve yumuşak hızlanma
       }
     }
 
@@ -216,8 +225,11 @@
 
   function endDinoGame() {
     isGameOver = true;
-    if (score > highScore) {
-      highScore = score;
+    const finalScore = Math.floor(score);
+    if (window.OyunEfekt) window.OyunEfekt.hata();
+
+    if (finalScore > highScore) {
+      highScore = finalScore;
       localStorage.setItem('brainbox_dino_highscore', String(highScore));
       document.getElementById('dino-best').textContent = highScore;
     }
@@ -232,7 +244,7 @@
 
     ctx.fillStyle = '#f8fafc';
     ctx.font = '16px sans-serif';
-    ctx.fillText(`Skorunuz: ${score}  |  En İyi: ${highScore}`, canvas.width / 2, 115);
+    ctx.fillText(`Skorunuz: ${finalScore}  |  En İyi: ${highScore}`, canvas.width / 2, 115);
     ctx.fillStyle = '#38bdf8';
     ctx.fillText('Tekrar oynamak için ekrana dokunun', canvas.width / 2, 145);
   }
