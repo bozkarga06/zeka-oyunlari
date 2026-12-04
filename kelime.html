@@ -1482,16 +1482,72 @@ const KELIME_ANLAMLARI = {
 
 
   
+// TDK Sözlük Anlamlarını Kalıcı Hafızada (localStorage) Tut
+const TDK_MEANING_CACHE_KEY = 'brainbox_tdk_meanings_v1';
+let cachedTdkMeanings = {};
+try {
+  cachedTdkMeanings = JSON.parse(localStorage.getItem(TDK_MEANING_CACHE_KEY) || '{}');
+} catch (e) {}
+
+function trLowerForTdk(str) {
+  return str.replace(/İ/g, 'i').replace(/I/g, 'ı').toLocaleLowerCase('tr-TR');
+}
+
 function getAnagramClue(word) {
   const clean = toTrUpper(word);
+  // 1. Önce elimizdeki özel anlamlar listesine bak
   if (KELIME_ANLAMLARI[clean]) {
     return `${KELIME_ANLAMLARI[clean]} (${clean.length} harf)`;
   }
-  return `TDK Sözlük Kelimesi (${clean.length} harf)`;
+  // 2. Daha önce TDK'dan çekilip hafızaya kaydedilmişse onu göster
+  if (cachedTdkMeanings[clean]) {
+    return `${cachedTdkMeanings[clean]} (${clean.length} harf)`;
+  }
+  // 3. Henüz çekilmediyse (veya çevrimdışıysa) baş ve son harf ipucu ver
+  const ilkHarf = clean[0];
+  const sonHarf = clean[clean.length - 1];
+  return `"${ilkHarf}" ile başlar, "${sonHarf}" ile biter (${clean.length} harf)`;
+}
+
+// Bulmacadaki kelimelerin gerçek TDK anlamlarını arka planda çekip ekranı günceller
+async function fetchTdkCluesForPuzzle(puzzleObj) {
+  if (!puzzleObj || !Array.isArray(puzzleObj.targets)) return;
+  let updatedAny = false;
+
+  for (let i = 0; i < puzzleObj.targets.length; i++) {
+    const t = puzzleObj.targets[i];
+    const cleanWord = toTrUpper(t.word);
+
+    if (KELIME_ANLAMLARI[cleanWord] || cachedTdkMeanings[cleanWord]) continue;
+
+    try {
+      const queryWord = encodeURIComponent(trLowerForTdk(cleanWord));
+      const res = await fetch(`https://sozluk.gov.tr{queryWord}`);
+      if (!res.ok) continue;
+      const data = await res.json();
+
+      if (Array.isArray(data) && data[0] && Array.isArray(data[0].anlamlarListe) && data[0].anlamlarListe[0]) {
+        const anlam = data[0].anlamlarListe[0].anlam;
+        if (anlam) {
+          let kisaAnlam = anlam.replace(/^\d+\.\s*/, '').trim();
+          if (kisaAnlam.length > 78) kisaAnlam = kisaAnlam.slice(0, 75).trim() + '...';
+          cachedTdkMeanings[cleanWord] = kisaAnlam;
+          t.clue = `${kisaAnlam} (${cleanWord.length} harf)`;
+          updatedAny = true;
+        }
+      }
+    } catch (e) {}
+  }
+
+  if (updatedAny) {
+    try {
+      localStorage.setItem(TDK_MEANING_CACHE_KEY, JSON.stringify(cachedTdkMeanings));
+    } catch (e) {}
+    renderAnagram();
+  }
 }
 
 function generateAnagramFromDict(seedValue) {
-  // 50.000+ kelimelik DICT havuzunu kullan (Sözlük yüklendiyse tamamını, yüklenmediyse yedekleri al)
   const dictArray = Array.from(DICT).filter(w =>
     typeof w === 'string' &&
     w.length >= 4 &&
@@ -1499,15 +1555,12 @@ function generateAnagramFromDict(seedValue) {
     /^[A-ZÇĞİÖŞÜ]+$/.test(w)
   );
 
-  // Önce 7 ve 8 harfli kök kelimeleri filtrele
   const roots = dictArray.filter(w => (w.length === 7 || w.length === 8) && !usedAnagramRoots.has(w));
   if (roots.length === 0) return null;
 
-  // Performans için 4-7 harf arası alt kelime adaylarını önceden ayır
   const subCandidates = dictArray.filter(w => w.length >= 4 && w.length <= 7);
-
   const isSeeded = typeof seedValue === 'number';
-  const maxAttempts = Math.min(roots.length, 120); // Tarayıcıyı dondurmadan hızlıca uygun kök bul
+  const maxAttempts = Math.min(roots.length, 120);
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const idx = isSeeded
@@ -1524,11 +1577,10 @@ function generateAnagramFromDict(seedValue) {
     if (subWords.length >= 3) {
       usedAnagramRoots.add(rootWord);
 
-      // Anlamı tanımlı olan kelimelere ve uzun kelimelere öncelik ver
       const pickedSubs = subWords
         .sort((a, b) => {
-          const aKnown = KELIME_ANLAMLARI[a] ? 1 : 0;
-          const bKnown = KELIME_ANLAMLARI[b] ? 1 : 0;
+          const aKnown = (KELIME_ANLAMLARI[a] || cachedTdkMeanings[a]) ? 1 : 0;
+          const bKnown = (KELIME_ANLAMLARI[b] || cachedTdkMeanings[b]) ? 1 : 0;
           if (bKnown !== aKnown) return bKnown - aKnown;
           return b.length - a.length;
         })
@@ -1544,6 +1596,7 @@ function generateAnagramFromDict(seedValue) {
   }
   return null;
 }
+
 let isDailyAnagram = true;
 
 function updateAnagramDailyBadge(isDaily) {
@@ -1564,8 +1617,6 @@ function updateAnagramDailyBadge(isDaily) {
   }
 }
 
-
-  
 function loadAnagramPuzzle(puzzleObj) {
   currentAnagram = {
     letters: toTrUpper(puzzleObj.letters),
@@ -1582,7 +1633,9 @@ function loadAnagramPuzzle(puzzleObj) {
   poolLetters = shuffleDifferent(currentAnagram.letters.split(''));
   currentAnagram.targets.forEach((_, idx) => revealedCells[idx] = new Set());
   renderAnagram();
+  fetchTdkCluesForPuzzle(currentAnagram);
 }
+
 
 function startNewAnagramGame() {
   anagramUserTouched = true;
