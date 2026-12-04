@@ -3308,8 +3308,24 @@ function pauseAllKlasikLoops() {
 
   
 </script>
-  <div id="panel-dino" class="game-panel"></div>
-<script src="dino.js"></script>
 
+<div id="panel-dino" class="game-panel"></div>
+<script src="dino.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const sel = document.getElementById('klasik-game-select');
+    if (sel) {
+      sel.addEventListener('change', () => {
+        if (sel.value === 'dino') {
+          if (typeof stopAllKlasikLoops === 'function') stopAllKlasikLoops();
+          document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
+          const dinoPanel = document.getElementById('panel-dino');
+          if (dinoPanel) dinoPanel.classList.add('active');
+          if (typeof window.initDinoGame === 'function') window.initDinoGame('panel-dino');
+        }
+      });
+    }
+  });
+</script>
 </body>
 </html>
