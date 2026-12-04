@@ -1509,7 +1509,7 @@ function getAnagramClue(word) {
   return `"${ilkHarf}" ile başlar, "${sonHarf}" ile biter (${clean.length} harf)`;
 }
 
-// Bulmacadaki kelimelerin gerçek TDK anlamlarını arka planda çekip ekranı günceller
+// Bulmacadaki kelimelerin gerçek TDK anlamlarını CORS engelini aşarak çeker
 async function fetchTdkCluesForPuzzle(puzzleObj) {
   if (!puzzleObj || !Array.isArray(puzzleObj.targets)) return;
   let updatedAny = false;
@@ -1520,23 +1520,45 @@ async function fetchTdkCluesForPuzzle(puzzleObj) {
 
     if (KELIME_ANLAMLARI[cleanWord] || cachedTdkMeanings[cleanWord]) continue;
 
-    try {
-      const queryWord = encodeURIComponent(trLowerForTdk(cleanWord));
-      const res = await fetch(`https://sozluk.gov.tr{queryWord}`);
-      if (!res.ok) continue;
-      const data = await res.json();
+    const lowerWord = trLowerForTdk(cleanWord);
+    const encodedWord = encodeURIComponent(lowerWord);
+    let foundMeaning = '';
 
-      if (Array.isArray(data) && data[0] && Array.isArray(data[0].anlamlarListe) && data[0].anlamlarListe[0]) {
-        const anlam = data[0].anlamlarListe[0].anlam;
-        if (anlam) {
-          let kisaAnlam = anlam.replace(/^\d+\.\s*/, '').trim();
-          if (kisaAnlam.length > 78) kisaAnlam = kisaAnlam.slice(0, 75).trim() + '...';
-          cachedTdkMeanings[cleanWord] = kisaAnlam;
-          t.clue = `${kisaAnlam} (${cleanWord.length} harf)`;
-          updatedAny = true;
+    // 1. Kaynak: Resmi TDK GTS API (CORS geçidi ile)
+    try {
+      const tdkUrl = `https://sozluk.gov.tr{encodedWord}`;
+      const proxyUrl = `https://allorigins.win{encodeURIComponent(tdkUrl)}`;
+      const res = await fetch(proxyUrl);
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data) && data[0] && Array.isArray(data[0].anlamlarListe) && data[0].anlamlarListe[0]) {
+          foundMeaning = data[0].anlamlarListe[0].anlam || '';
         }
       }
     } catch (e) {}
+
+    // 2. Kaynak (Yedek): Türkçe Vikisözlük REST API (Doğrudan CORS destekler)
+    if (!foundMeaning) {
+      try {
+        const wikiRes = await fetch(`https://wiktionary.org{encodedWord}`);
+        if (wikiRes.ok) {
+          const wikiData = await wikiRes.json();
+          const trDefs = wikiData.tr || Object.values(wikiData)[0];
+          if (Array.isArray(trDefs) && trDefs[0] && Array.isArray(trDefs[0].definitions) && trDefs[0].definitions[0]) {
+            const rawHtml = trDefs[0].definitions[0].definition || '';
+            foundMeaning = rawHtml.replace(/<[^>]*>/g, '').trim();
+          }
+        }
+      } catch (e) {}
+    }
+
+    if (foundMeaning) {
+      let kisaAnlam = foundMeaning.replace(/^\d+\.\s*/, '').trim();
+      if (kisaAnlam.length > 82) kisaAnlam = kisaAnlam.slice(0, 79).trim() + '...';
+      cachedTdkMeanings[cleanWord] = kisaAnlam;
+      t.clue = `${kisaAnlam} (${cleanWord.length} harf)`;
+      updatedAny = true;
+    }
   }
 
   if (updatedAny) {
@@ -1546,6 +1568,7 @@ async function fetchTdkCluesForPuzzle(puzzleObj) {
     renderAnagram();
   }
 }
+
 
 function generateAnagramFromDict(seedValue) {
   const dictArray = Array.from(DICT).filter(w =>
