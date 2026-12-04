@@ -3312,25 +3312,28 @@ function pauseAllKlasikLoops() {
   refreshLevelSelectors();
 })();
 
-
-  
 </script>
 
 <div id="panel-dino" class="game-panel"></div>
 <script src="dino.js"></script>
+<script src="efektler.js"></script>
 <script>
   document.addEventListener('DOMContentLoaded', () => {
     const sel = document.getElementById('klasik-game-select');
     if (sel) {
-      sel.addEventListener('change', () => {
+      const handleSelectChange = () => {
         if (sel.value === 'dino') {
           if (typeof stopAllKlasikLoops === 'function') stopAllKlasikLoops();
           document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
           const dinoPanel = document.getElementById('panel-dino');
           if (dinoPanel) dinoPanel.classList.add('active');
           if (typeof window.initDinoGame === 'function') window.initDinoGame('panel-dino');
+        } else if (typeof window.switchKlasikGame === 'function') {
+          window.switchKlasikGame(sel.value, null);
         }
-      });
+      };
+      sel.addEventListener('change', handleSelectChange);
+      sel.addEventListener('input', handleSelectChange);
     }
   });
 </script>
