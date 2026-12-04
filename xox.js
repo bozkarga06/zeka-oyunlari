@@ -10,10 +10,11 @@
   let onlineRoomId = null, mySymbol = 'X', onlineUnsub = null;
   let myUid = 'xox_' + Math.random().toString(36).slice(2, 10);
 
-  const WIN_LINES = [, [3, 4, 5], [6, 7, 8],
+   const WIN_LINES = [, [3, 4, 5], [6, 7, 8],
 , [1, 4, 7], [2, 5, 8],
 , [2, 4, 6]
   ];
+
 
   async function ensureFirebase() {
     if (db && firestoreFns) return true;
