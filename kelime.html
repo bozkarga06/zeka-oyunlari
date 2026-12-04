@@ -1251,6 +1251,12 @@ function handleWordleKey(key) {
 
 function submitWordleRow() {
   const guess = wBoard[wRow].join('');
+  if (DICT.size > 500 && !DICT.has(guess)) {
+    const statusEl = document.getElementById('wordle-status');
+    statusEl.textContent = `⚠️ "${guess}" sözlükte bulunamadı!`;
+    return;
+  }
+
   const targetArr = targetWordle.split('');
   const res = Array(5).fill('absent');
   const stock = {};
@@ -1262,6 +1268,7 @@ function submitWordleRow() {
       stock[guess[i]]--;
     }
   }
+
   for (let i = 0; i < 5; i++) {
     if (res[i] !== 'correct' && stock[guess[i]] > 0) {
       res[i] = 'present';
@@ -1473,37 +1480,58 @@ const KELIME_ANLAMLARI = {
   "ŞİİR": "Duyguların dizelerle anlatımı"
 };
 
+
+  
 function getAnagramClue(word) {
   const clean = toTrUpper(word);
-  return KELIME_ANLAMLARI[clean] || "Günlük Türkçe kelime";
+  if (KELIME_ANLAMLARI[clean]) {
+    return `${KELIME_ANLAMLARI[clean]} (${clean.length} harf)`;
+  }
+  return `TDK Sözlük Kelimesi (${clean.length} harf)`;
 }
 
 function generateAnagramFromDict(seedValue) {
-  // Sadece anlamı tanımlı, bilinen kelimelerden havuz oluştur (KÜRBÜME gibi kelimeleri eler)
-  const knownWords = Object.keys(KELIME_ANLAMLARI).filter(w => DICT.has(w) || w.length >= 4);
-  const roots = knownWords.filter(w => w.length >= 7 && w.length <= 8 && !usedAnagramRoots.has(w));
+  // 50.000+ kelimelik DICT havuzunu kullan (Sözlük yüklendiyse tamamını, yüklenmediyse yedekleri al)
+  const dictArray = Array.from(DICT).filter(w =>
+    typeof w === 'string' &&
+    w.length >= 4 &&
+    w.length <= 8 &&
+    /^[A-ZÇĞİÖŞÜ]+$/.test(w)
+  );
+
+  // Önce 7 ve 8 harfli kök kelimeleri filtrele
+  const roots = dictArray.filter(w => (w.length === 7 || w.length === 8) && !usedAnagramRoots.has(w));
   if (roots.length === 0) return null;
 
+  // Performans için 4-7 harf arası alt kelime adaylarını önceden ayır
+  const subCandidates = dictArray.filter(w => w.length >= 4 && w.length <= 7);
+
   const isSeeded = typeof seedValue === 'number';
-  const maxAttempts = roots.length;
+  const maxAttempts = Math.min(roots.length, 120); // Tarayıcıyı dondurmadan hızlıca uygun kök bul
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const idx = isSeeded
-      ? (seedValue + attempt * 7) % roots.length
+      ? (seedValue + attempt * 13) % roots.length
       : Math.floor(Math.random() * roots.length);
-    const rootWord = roots.at(idx);
+    const rootWord = roots[idx];
 
-    const subWords = knownWords.filter(w =>
+    const subWords = subCandidates.filter(w =>
       w !== rootWord &&
-      w.length >= 4 &&
       w.length < rootWord.length &&
       kelimeHavuzdanUretilebilirMi(rootWord, w)
     );
 
     if (subWords.length >= 3) {
       usedAnagramRoots.add(rootWord);
+
+      // Anlamı tanımlı olan kelimelere ve uzun kelimelere öncelik ver
       const pickedSubs = subWords
-        .sort((a, b) => b.length - a.length)
+        .sort((a, b) => {
+          const aKnown = KELIME_ANLAMLARI[a] ? 1 : 0;
+          const bKnown = KELIME_ANLAMLARI[b] ? 1 : 0;
+          if (bKnown !== aKnown) return bKnown - aKnown;
+          return b.length - a.length;
+        })
         .slice(0, 5);
 
       const targets = [
@@ -1516,7 +1544,6 @@ function generateAnagramFromDict(seedValue) {
   }
   return null;
 }
-
 
 function loadAnagramPuzzle(puzzleObj) {
   currentAnagram = {
@@ -1554,13 +1581,19 @@ function startNewAnagramGame() {
 }
 
 function onDictionaryReady() {
+  // 1. Anagram henüz oynanmadıysa 50.000+ sözlükten yeni soru üret
   if (!anagramUserTouched) {
-    const dailyGenerated = generateAnagramFromDict(daySeed);
+    const dailyGenerated = generateAnagramFromDict(null);
     if (dailyGenerated) {
       loadAnagramPuzzle(dailyGenerated);
     }
   }
+  // 2. Kelime Avı (Wordle) henüz tahmin yapılmadıysa 50.000+ sözlükten 5 harfli kelime seç
+  if (wRow === 0 && wCol === 0 && !wOver) {
+    startNewWordleGame();
+  }
 }
+  
 
 function shuffleDifferent(arr) {
   const orig = arr.join('');
