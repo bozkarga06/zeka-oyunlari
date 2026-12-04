@@ -683,3 +683,63 @@
     if (document.body) obs.observe(document.body, { childList: true, subtree: true });
   }
 })();
+// ==================== GÜNLÜK GİRİŞ SERİSİ (DAILY STREAK) ====================
+(function initDailyStreak() {
+  const STREAK_KEY = 'brainbox_daily_streak_v1';
+  const DATE_KEY = 'brainbox_last_visit_date_v1';
+
+  const today = new Date();
+  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yesterdayStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
+
+  let streak = parseInt(localStorage.getItem(STREAK_KEY) || '0', 10);
+  const lastVisit = localStorage.getItem(DATE_KEY);
+  let bonusGiven = 0;
+
+  if (lastVisit !== todayStr) {
+    if (lastVisit === yesterdayStr) {
+      streak = (streak || 1) + 1;
+    } else {
+      streak = 1;
+    }
+    localStorage.setItem(STREAK_KEY, String(streak));
+    localStorage.setItem(DATE_KEY, todayStr);
+
+    if (streak > 1) {
+      bonusGiven = Math.min(250, streak * 25);
+      if (typeof addGlobalPoints === 'function') {
+        addGlobalPoints(bonusGiven);
+      } else if (window.ZekaSistemi && typeof window.ZekaSistemi.puanEkle === 'function') {
+        window.ZekaSistemi.puanEkle(bonusGiven);
+      }
+    }
+  }
+
+  window._dailyStreakCount = streak;
+
+  function updateStreakBadge() {
+    const el = document.getElementById('streakDisplay');
+    if (el) {
+      el.textContent = `🔥 ${streak} Gün Seri`;
+      el.title = `Her gün giriş yaparak serini büyüt! (Güncel seri: ${streak} gün)`;
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', updateStreakBadge);
+  } else {
+    updateStreakBadge();
+  }
+  setTimeout(updateStreakBadge, 600);
+
+  if (bonusGiven > 0) {
+    setTimeout(() => {
+      if (window.OyunEfekt && typeof window.OyunEfekt.bolumGecildi === 'function') {
+        window.OyunEfekt.bolumGecildi(`🔥 ${streak}. Gün Serisi! +${bonusGiven} Günlük Giriş Puanı`);
+      }
+    }, 900);
+  }
+})();
