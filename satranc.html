@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Satranç - Bot & Online 1v1</title>
+<style>
+  :root {
+    --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    --card-bg: rgba(30, 41, 59, 0.85);
+    --accent-glow: rgba(56, 189, 248, 0.45);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg-gradient); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 12px 10px 30px; }
+  .hub-nav { display: flex; gap: 8px; background: rgba(15, 23, 42, 0.9); padding: 8px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4); margin-bottom: 14px; width: 100%; max-width: 560px; }
+  .hub-link { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px 4px; border-radius: 13px; text-decoration: none; color: var(--text-muted); font-weight: 700; font-size: 0.78rem; transition: all 0.25s ease; border: 1px solid transparent; background: rgba(255, 255, 255, 0.03); text-align: center; }
+  .hub-link .nav-icon { font-size: 1.3rem; }
+  .hub-link.active { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border-color: rgba(125, 211, 252, 0.6); box-shadow: 0 4px 16px var(--accent-glow); }
+  .chess-wrapper { width: 100%; max-width: 560px; background: var(--card-bg); border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 14px; box-shadow: 0 12px 30px rgba(0,0,0,0.35); }
+</style>
+<script src="ortak.js"></script>
+</head>
+<body>
+
+  <nav class="hub-nav">
+    <a href="index.html" class="hub-link">
+      <span class="nav-icon">🧠</span>
+      <span>Hafıza</span>
+    </a>
+    <a href="kelime.html" class="hub-link">
+      <span class="nav-icon">🔤</span>
+      <span>Kelime</span>
+    </a>
+    <a href="klasik.html" class="hub-link">
+      <span class="nav-icon">🎮</span>
+      <span>Klasik</span>
+    </a>
+    <a href="satranc.html" class="hub-link active">
+      <span class="nav-icon">♟️</span>
+      <span>Satranç</span>
+    </a>
+  </nav>
+
+  <div id="panel-chess" class="chess-wrapper"></div>
+
+  <script src="satranc.js"></script>
+  <script src="efektler.js"></script>
+  <script>
+    const savedBg = localStorage.getItem('hub_bg_theme') || localStorage.getItem('memGameBg');
+    if (savedBg) document.documentElement.style.setProperty('--bg-gradient', savedBg);
+    window.addEventListener('DOMContentLoaded', () => {
+      if (typeof window.initChessGame === 'function') window.initChessGame('panel-chess');
+    });
+  </script>
+</body>
+</html>
