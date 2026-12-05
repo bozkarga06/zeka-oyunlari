@@ -93,13 +93,23 @@
     setTimeout(() => toast.remove(), 2200);
   }
 
-  // Tüm buton tıklamalarına otomatik hafif tıklama sesi ve sağ üste Ses Aç/Kapa butonu ekle
+    // Mevcut profil barındaki ses butonunu dinle ve ekstra yüzen buton oluşturma
   function initSoundUI() {
     document.addEventListener('pointerdown', (e) => {
       if (e.target.closest('button, .card, .kb-key, .pool-letter, .mine-cell')) {
         window.OyunEfekt.tikla();
       }
+      // Profil barındaki mevcut ses butonuna basıldığında efektler.js sesini de senkronize et
+      const soundBtn = e.target.closest('button');
+      if (soundBtn && (soundBtn.textContent.includes('🔊') || soundBtn.textContent.includes('🔇') || soundBtn.id?.toLowerCase().includes('sound') || soundBtn.id?.toLowerCase().includes('mute'))) {
+        setTimeout(() => {
+          isMuted = soundBtn.textContent.includes('🔇');
+          localStorage.setItem('brainbox_muted', String(isMuted));
+        }, 50);
+      }
     }, { passive: true });
+  }
+
 
     if (document.getElementById('brainbox-mute-btn')) return;
     const btn = document.createElement('button');
