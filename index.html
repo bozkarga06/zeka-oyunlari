@@ -349,15 +349,25 @@
   <canvas id="confetti-canvas"></canvas>
 
   <!-- Üst Menü -->
-  <header class="top-bar">
-    <div class="nav-row">
-      <nav class="nav-tabs">
-        <a href="index.html" class="nav-tab active">🧠 Hafıza Oyunu</a>
-        <a href="kelime.html" class="nav-tab">🔤 Kelime &amp; Sudoku</a>
-        <a href="klasik.html" class="nav-tab">💣 Klasik Oyunlar</a>
-	    <a href="satranc.html" class="nav-tab">♟️ Satranç</a>
+  <nav class="hub-nav">
+  <a href="index.html" class="hub-link active">
+    <span class="nav-icon">🧠</span>
+    <span>Hafıza</span>
+  </a>
+  <a href="kelime.html" class="hub-link">
+    <span class="nav-icon">🔤</span>
+    <span>Kelime</span>
+  </a>
+  <a href="klasik.html" class="hub-link">
+    <span class="nav-icon">🎮</span>
+    <span>Klasik</span>
+  </a>
+  <a href="satranc.html" class="hub-link">
+    <span class="nav-icon">♟️</span>
+    <span>Satranç</span>
+  </a>
+</nav>
 
-      </nav>
       <div class="user-stats">
         <span class="streak-badge" id="streakDisplay">🔥 1x Seri</span>
         <span class="score-badge" id="totalScoreDisplay">🏆 Puan: 0</span>
@@ -409,7 +419,6 @@
       <input type="text" id="p2Name" class="player-input" value="Oyuncu 2" maxlength="14" style="width: 90px; display:none;" title="2. Oyuncu Adı" />
 
       <button class="ctrl-btn primary" id="restartBtn">🔄 Başlat</button>
-      <button id="peekHintBtn" type="button" class="btn">💡 İpucu (2)</button>
       <span id="bestRecordDisplay" class="badge" style="padding:6px 10px;border-radius:10px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);font-size:0.82rem;font-weight:700;">🏅 Rekor: -</span>
     </div>
   </header>
@@ -1183,102 +1192,80 @@ let confettiAnim = null;
 </script>
 <script>
  <script>
-  (function upgradeIndexLayout() {
-    const style = document.createElement('style');
-    style.textContent = `
-      .unified-hub-nav {
-        display: flex; gap: 8px; background: rgba(15, 23, 42, 0.92);
-        padding: 8px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12);
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4); margin: 10px auto 12px auto;
-        width: 100%; max-width: 560px; order: -2;
-      }
-      .unified-hub-link {
-        flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-        gap: 4px; padding: 10px 4px; border-radius: 13px; text-decoration: none;
-        color: #94a3b8; font-weight: 700; font-size: 0.78rem; transition: all 0.25s ease;
-        border: 1px solid transparent; background: rgba(255, 255, 255, 0.03); text-align: center;
-      }
-      .unified-hub-link .nav-icon { font-size: 1.3rem; }
-      .unified-hub-link:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
-      .unified-hub-link.active {
-        background: linear-gradient(135deg, #0284c7, #2563eb); color: #ffffff;
-        border-color: rgba(125, 211, 252, 0.6); box-shadow: 0 4px 16px rgba(56, 189, 248, 0.45);
-      }
-      /* Profil kartını kategorilerin hemen altına hizala */
-      #zeka-profil-bar, .zeka-profil-bar, .profil-bar {
-        width: 100% !important; max-width: 560px !important;
-        margin: 0 auto 12px auto !important;
-      }
-      /* İsmi Değiştir inputunun Sıralama butonunun üzerine taşmasını önle */
-      #zeka-profil-bar input, .zeka-profil-bar input {
-        max-width: 115px !important;
-        padding: 4px 8px !important;
-        font-size: 0.85rem !important;
-      }
-      /* Eski üst menü satırını gizle; kategori, kart sayısı ve ayarlar görünür kalsın */
-      .top-bar .nav-row { display: none !important; }
-      .top-bar {
-        display: block !important;
-        width: 100% !important; max-width: 560px !important;
-        margin: 0 auto 12px auto !important;
-        border-radius: 16px !important; padding: 12px !important;
-      }
-      #gameBoard {
-        max-width: 560px !important; margin: 0 auto !important;
-      }
-    `;
-    document.head.appendChild(style);
+  <style>
+  body {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+  }
 
-    // 4'lü Kategori Menüsünü Oluştur
-    const nav = document.createElement('nav');
-    nav.id = 'index-top-hub-nav';
-    nav.className = 'unified-hub-nav';
-    nav.innerHTML = `
-      <a href="index.html" class="unified-hub-link active">
-        <span class="nav-icon">🧠</span>
-        <span>Hafıza</span>
-      </a>
-      <a href="kelime.html" class="unified-hub-link">
-        <span class="nav-icon">🔤</span>
-        <span>Kelime</span>
-      </a>
-      <a href="klasik.html" class="unified-hub-link">
-        <span class="nav-icon">🎮</span>
-        <span>Klasik</span>
-      </a>
-      <a href="satranc.html" class="unified-hub-link">
-        <span class="nav-icon">♟️</span>
-        <span>Satranç</span>
-      </a>
-    `;
+  /* 1. SIRA: Modern 4'lü Kategori Menüsü (En Üstte) */
+  .hub-nav {
+    order: 1 !important;
+    display: flex;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.92);
+    padding: 8px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    margin: 10px auto 12px auto !important;
+    width: 100%;
+    max-width: 560px;
+  }
+  .hub-link {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 10px 4px;
+    border-radius: 13px;
+    text-decoration: none;
+    color: #94a3b8;
+    font-weight: 700;
+    font-size: 0.78rem;
+    transition: all 0.25s ease;
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.03);
+    text-align: center;
+  }
+  .hub-link .nav-icon { font-size: 1.3rem; }
+  .hub-link:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+  .hub-link.active {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    color: #ffffff;
+    border-color: rgba(125, 211, 252, 0.6);
+    box-shadow: 0 4px 16px rgba(56, 189, 248, 0.45);
+  }
 
-    // ortak.js profil kartını sayfanın en başına eklese bile kategorileri her zaman EN TEPEDE tut
-    function keepNavAtTop() {
-      if (document.body.firstElementChild !== nav) {
-        document.body.insertBefore(nav, document.body.firstChild);
-      }
-      const profileCard = document.getElementById('zeka-profil-bar') || document.querySelector('.zeka-profil-bar, .profil-bar');
-      const streakEl = document.getElementById('streakDisplay');
-      if (streakEl && profileCard && !profileCard.contains(streakEl)) {
-        const targetRow = profileCard.querySelector('div') || profileCard;
-        streakEl.style.marginLeft = '6px';
-        targetRow.appendChild(streakEl);
-      }
-    }
+  /* 2. SIRA: Kullanıcı Profil Kartı (Arada) */
+  #zeka-profil-bar, .zeka-profil-bar, .profil-bar {
+    order: 2 !important;
+    width: 100% !important;
+    max-width: 560px !important;
+    margin: 0 auto 12px auto !important;
+  }
+  #zeka-profil-bar input, .zeka-profil-bar input {
+    max-width: 115px !important;
+    padding: 4px 8px !important;
+    font-size: 0.85rem !important;
+  }
 
-    keepNavAtTop();
-    setTimeout(keepNavAtTop, 100);
-    setTimeout(keepNavAtTop, 450);
+  /* 3. SIRA: Oyun Ayarları, Durum Çubuğu ve Kart Tahtası (Altta) */
+  .controls, .game-controls, .status-bar, #gameBoard, .game-board, .online-panel {
+    order: 3 !important;
+    width: 100% !important;
+    max-width: 560px !important;
+  }
 
-    // İpucu Butonunu Kaldır
-    document.querySelectorAll('button').forEach(btn => {
-      const txt = (btn.textContent || '').trim();
-      if (txt.includes('İpucu') || btn.id === 'hintBtn' || btn.id === 'ipucuBtn') {
-        btn.style.display = 'none';
-      }
-    });
-  })();
-</script>
+  /* İpucu Butonunu Kalıcı Gizle */
+  #peekHintBtn {
+    display: none !important;
+  }
+</style>
+
 
 
 </body>
