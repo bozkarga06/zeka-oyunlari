@@ -848,9 +848,13 @@
 
   function initMines() {
     clearInterval(mineInterval);
+    mineStarted = false;
+mineSeconds = 0;
+document.getElementById('mine-timer').textContent = '0';
+
     mineSeconds = 0;
     document.getElementById('mine-timer').textContent = '0';
-    mineInterval = setInterval(() => {
+    let mineStarted = false; // initMines üstüne ekleyin
       if (!mineOver) {
         mineSeconds++;
         document.getElementById('mine-timer').textContent = mineSeconds;
@@ -937,6 +941,17 @@
 
   function handleMineClick(r, c) {
     if (mineOver) return;
+    if (!mineStarted) {
+  mineStarted = true;
+  clearInterval(mineInterval);
+  mineInterval = setInterval(() => {
+    if (!mineOver) {
+      mineSeconds++;
+      document.getElementById('mine-timer').textContent = mineSeconds;
+    }
+  }, 1000);
+}
+
     if (flagMode) { toggleMineFlag(r, c); return; }
     const cell = mineGrid[r][c];
     if (cell.flag || cell.rev) return;
