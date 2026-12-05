@@ -1175,25 +1175,21 @@ let confettiAnim = null;
         background: linear-gradient(135deg, #0284c7, #2563eb); color: #ffffff;
         border-color: rgba(125, 211, 252, 0.6); box-shadow: 0 4px 16px rgba(56, 189, 248, 0.45);
       }
-      .unified-user-strip {
-        display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-        background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(56, 189, 248, 0.25);
-        border-radius: 14px; padding: 10px 14px; margin: 0 auto 12px auto;
-        width: 100%; max-width: 560px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-      }
-      /* Eski üst menü sekmelerini gizle (yerine en üstteki 4'lü menü geldi) */
-      .top-bar .nav-tabs { display: none !important; }
+      /* Eski üst menü sekmelerini ve mükerrer puan rozetini gizle */
+      .top-bar .nav-tabs,
+      #totalScoreDisplay { display: none !important; }
       .top-bar {
         max-width: 560px !important; margin: 0 auto 12px auto !important;
-        border-radius: 16px !important; padding: 12px !important;
+        border-radius: 16px !important; padding: 10px 12px !important;
       }
+      .top-bar:has(.nav-row:empty) { display: none !important; }
       #gameBoard {
         max-width: 560px !important; margin: 0 auto !important;
       }
     `;
     document.head.appendChild(style);
 
-    // 2. En Üste 4'lü Kategori Menüsünü Yerleştir
+    // 2. 4'lü Kategori Menüsünü Sayfanın EN TEPESİNE Yerleştir
     const nav = document.createElement('nav');
     nav.className = 'unified-hub-nav';
     nav.innerHTML = `
@@ -1215,36 +1211,29 @@ let confettiAnim = null;
       </a>
     `;
 
-    // 3. Araya Kullanıcı Bilgi Şeridini Yerleştir
-    const userStrip = document.createElement('div');
-    userStrip.className = 'unified-user-strip';
-    const streakEl = document.getElementById('streakDisplay');
-    const scoreEl = document.getElementById('totalScoreDisplay');
-    const p1Input = document.getElementById('p1Name');
-
-    userStrip.innerHTML = `
-      <div style="display:flex; align-items:center; gap:6px; font-weight:700; color:#f8fafc; font-size:0.9rem;">
-        <span>👤</span>
-        <span id="hub-player-label">${(p1Input && p1Input.value) ? p1Input.value : 'Oyuncu 1'}</span>
-      </div>
-      <div id="hub-user-badges" style="display:flex; align-items:center; gap:8px;"></div>
-    `;
-
-    document.body.insertBefore(userStrip, document.body.firstChild);
-    document.body.insertBefore(nav, userStrip);
-
-    const badgeContainer = document.getElementById('hub-user-badges');
-    if (streakEl && badgeContainer) badgeContainer.appendChild(streakEl);
-    if (scoreEl && badgeContainer) badgeContainer.appendChild(scoreEl);
-
-    if (p1Input) {
-      p1Input.addEventListener('input', () => {
-        const lbl = document.getElementById('hub-player-label');
-        if (lbl) lbl.textContent = p1Input.value || 'Oyuncu 1';
-      });
+    // Mevcut profil kartını (ortak.js tarafından eklenen) bul ve kategoriyi onun hemen üstüne koy
+    const profileCard = document.querySelector('.zeka-profil-bar, .profil-bar, #zeka-profil-bar') || document.body.firstElementChild;
+    if (profileCard && profileCard.parentNode) {
+      profileCard.parentNode.insertBefore(nav, profileCard);
+    } else {
+      document.body.insertBefore(nav, document.body.firstChild);
     }
 
-    // 4. İpucu Butonunu Kaldır
+    // 3. Günlük Seri (🔥 1 Gün Seri) Rozetini Üstteki Profil Kartının İçine Taşı
+    const streakEl = document.getElementById('streakDisplay');
+    if (streakEl && profileCard) {
+      const targetRow = profileCard.querySelector('div') || profileCard;
+      streakEl.style.marginLeft = '6px';
+      targetRow.appendChild(streakEl);
+    }
+
+    // 4. İçerisi boşalan eski top-bar kalıntısını temizle
+    const oldTopBar = document.querySelector('.top-bar');
+    if (oldTopBar) {
+      oldTopBar.style.display = 'none';
+    }
+
+    // 5. İpucu Butonunu Kaldır
     document.querySelectorAll('button').forEach(btn => {
       const txt = (btn.textContent || '').trim();
       if (txt.includes('İpucu') || btn.id === 'hintBtn' || btn.id === 'ipucuBtn') {
@@ -1253,7 +1242,6 @@ let confettiAnim = null;
     });
   })();
 </script>
-
 </body>
 </html>
 
