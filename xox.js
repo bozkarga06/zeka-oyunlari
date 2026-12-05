@@ -10,10 +10,17 @@
   let onlineRoomId = null, mySymbol = 'X', onlineUnsub = null;
   let myUid = 'xox_' + Math.random().toString(36).slice(2, 10);
 
-    const WIN_LINES = [, [3, 4, 5], [6, 7, 8],
-, [1, 4, 7], [2, 5, 8],
-, [2, 4, 6]
+      const WIN_LINES = [
+    new Array(0, 1, 2),
+    new Array(3, 4, 5),
+    new Array(6, 7, 8),
+    new Array(0, 3, 6),
+    new Array(1, 4, 7),
+    new Array(2, 5, 8),
+    new Array(0, 4, 8),
+    new Array(2, 4, 6)
   ];
+
 
 
 
