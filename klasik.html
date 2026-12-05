@@ -1983,19 +1983,117 @@ function drawSnakeBoard(gameOver) {
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, 360, 360);
 
-  // Yem (Elma)
-  ctx.fillStyle = '#ef4444';
+  // 1. Dama Desenli Modern Arena Zemini
+  for (let r = 0; r < SN_GRID; r++) {
+    for (let c = 0; c < SN_GRID; c++) {
+      ctx.fillStyle = (r + c) % 2 === 0 ? '#0f172a' : '#131c31';
+      ctx.fillRect(c * SN_CELL, r * SN_CELL, SN_CELL, SN_CELL);
+    }
+  }
+
+  // 2. Gösterişli Elma (Gölge, Parlama, Sap ve Yaprak)
+  const fx = snFood.x * SN_CELL + SN_CELL / 2;
+  const fy = snFood.y * SN_CELL + SN_CELL / 2 + 1;
+
+  // Elma gölgesi
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
   ctx.beginPath();
-  ctx.arc(snFood.x * SN_CELL + 10, snFood.y * SN_CELL + 10, 8, 0, Math.PI * 2);
+  ctx.ellipse(fx, fy + 7, 7, 3, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Yılan gövdesi
-  snBody.forEach((seg, idx) => {
-    ctx.fillStyle = idx === 0 ? '#4ade80' : '#16a34a';
-    ctx.beginPath();
-    ctx.roundRect(seg.x * SN_CELL + 1, seg.y * SN_CELL + 1, SN_CELL - 2, SN_CELL - 2, idx === 0 ? 7 : 5);
-    ctx.fill();
-  });
+  // Elma gövdesi (Gradyanlı kırmızı)
+  const appleGrad = ctx.createRadialGradient(fx - 3, fy - 3, 2, fx, fy, 9);
+  appleGrad.addColorStop(0, '#ff6b6b');
+  appleGrad.addColorStop(0.65, '#ef4444');
+  appleGrad.addColorStop(1, '#b91c1c');
+  ctx.fillStyle = appleGrad;
+  ctx.beginPath();
+  ctx.arc(fx, fy, 8.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Elma ışık parlaması
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+  ctx.beginPath();
+  ctx.ellipse(fx - 3, fy - 3, 2.5, 1.4, -Math.PI / 4, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Kahverengi sap
+  ctx.strokeStyle = '#92400e';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(fx, fy - 7);
+  ctx.quadraticCurveTo(fx + 1, fy - 11, fx + 3, fy - 11);
+  ctx.stroke();
+
+  // Yeşil yaprak
+  ctx.fillStyle = '#22c55e';
+  ctx.beginPath();
+  ctx.ellipse(fx + 4.5, fy - 8.5, 4, 2.2, Math.PI / 6, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 3. Gösterişli Yılan (Kuyruktan Başa Doğru Çizim)
+  for (let idx = snBody.length - 1; idx >= 0; idx--) {
+    const seg = snBody[idx];
+    const cx = seg.x * SN_CELL + SN_CELL / 2;
+    const cy = seg.y * SN_CELL + SN_CELL / 2;
+
+    if (idx === 0) {
+      // Çatal Dil (Yönüne göre dışarı uzanır)
+      const tongueLen = (Math.floor(performance.now() / 180) % 2 === 0) ? 7 : 4;
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx + snDir.x * 8, cy + snDir.y * 8);
+      ctx.lineTo(cx + snDir.x * (8 + tongueLen), cy + snDir.y * (8 + tongueLen));
+      ctx.stroke();
+
+      // Yılan Kafası
+      const headGrad = ctx.createRadialGradient(cx - 2, cy - 2, 2, cx, cy, 11);
+      headGrad.addColorStop(0, '#86efac');
+      headGrad.addColorStop(1, '#16a34a');
+      ctx.fillStyle = headGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 10.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#14532d';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Gözler (Gittiği yöne bakar)
+      const perpX = -snDir.y;
+      const perpY = snDir.x;
+      const eye1X = cx + snDir.x * 3 + perpX * 4.5;
+      const eye1Y = cy + snDir.y * 3 + perpY * 4.5;
+      const eye2X = cx + snDir.x * 3 - perpX * 4.5;
+      const eye2Y = cy + snDir.y * 3 - perpY * 4.5;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(eye1X, eye1Y, 3, 0, Math.PI * 2);
+      ctx.arc(eye2X, eye2Y, 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(eye1X + snDir.x * 1.1, eye1Y + snDir.y * 1.1, 1.5, 0, Math.PI * 2);
+      ctx.arc(eye2X + snDir.x * 1.1, eye2Y + snDir.y * 1.1, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // Gövde ve Kuyruğa Doğru İncelme
+      const ratio = 1 - (idx / (snBody.length + 3)) * 0.45;
+      const radius = Math.max(5.2, 9.2 * ratio);
+      ctx.fillStyle = idx % 2 === 0 ? '#22c55e' : '#15803d';
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sırt Pulu Deseni
+      ctx.fillStyle = 'rgba(187, 247, 208, 0.35)';
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
 
   if (gameOver) {
     ctx.fillStyle = 'rgba(15,23,42,0.82)';
@@ -2009,6 +2107,7 @@ function drawSnakeBoard(gameOver) {
     ctx.fillText(`Skor: ${snScore} (Yeni Oyun'a bas)`, 180, 195);
   }
 }
+
 
 startNewSnakeGame();
 // ==================== 7. TETRİS ====================
