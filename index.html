@@ -1152,6 +1152,107 @@ let confettiAnim = null;
     }
   })();
 </script>
+<script>
+  (function upgradeIndexLayout() {
+    // 1. Ortak Hub Navigasyon Stilini Enjekte Et
+    const style = document.createElement('style');
+    style.textContent = `
+      .unified-hub-nav {
+        display: flex; gap: 8px; background: rgba(15, 23, 42, 0.92);
+        padding: 8px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4); margin: 10px auto 12px auto;
+        width: 100%; max-width: 560px;
+      }
+      .unified-hub-link {
+        flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 4px; padding: 10px 4px; border-radius: 13px; text-decoration: none;
+        color: #94a3b8; font-weight: 700; font-size: 0.78rem; transition: all 0.25s ease;
+        border: 1px solid transparent; background: rgba(255, 255, 255, 0.03); text-align: center;
+      }
+      .unified-hub-link .nav-icon { font-size: 1.3rem; }
+      .unified-hub-link:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+      .unified-hub-link.active {
+        background: linear-gradient(135deg, #0284c7, #2563eb); color: #ffffff;
+        border-color: rgba(125, 211, 252, 0.6); box-shadow: 0 4px 16px rgba(56, 189, 248, 0.45);
+      }
+      .unified-user-strip {
+        display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+        background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(56, 189, 248, 0.25);
+        border-radius: 14px; padding: 10px 14px; margin: 0 auto 12px auto;
+        width: 100%; max-width: 560px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      }
+      /* Eski üst menü sekmelerini gizle (yerine en üstteki 4'lü menü geldi) */
+      .top-bar .nav-tabs { display: none !important; }
+      .top-bar {
+        max-width: 560px !important; margin: 0 auto 12px auto !important;
+        border-radius: 16px !important; padding: 12px !important;
+      }
+      #gameBoard {
+        max-width: 560px !important; margin: 0 auto !important;
+      }
+    `;
+    document.head.appendChild(style);
+
+    // 2. En Üste 4'lü Kategori Menüsünü Yerleştir
+    const nav = document.createElement('nav');
+    nav.className = 'unified-hub-nav';
+    nav.innerHTML = `
+      <a href="index.html" class="unified-hub-link active">
+        <span class="nav-icon">🧠</span>
+        <span>Hafıza</span>
+      </a>
+      <a href="kelime.html" class="unified-hub-link">
+        <span class="nav-icon">🔤</span>
+        <span>Kelime</span>
+      </a>
+      <a href="klasik.html" class="unified-hub-link">
+        <span class="nav-icon">🎮</span>
+        <span>Klasik</span>
+      </a>
+      <a href="satranc.html" class="unified-hub-link">
+        <span class="nav-icon">♟️</span>
+        <span>Satranç</span>
+      </a>
+    `;
+
+    // 3. Araya Kullanıcı Bilgi Şeridini Yerleştir
+    const userStrip = document.createElement('div');
+    userStrip.className = 'unified-user-strip';
+    const streakEl = document.getElementById('streakDisplay');
+    const scoreEl = document.getElementById('totalScoreDisplay');
+    const p1Input = document.getElementById('p1Name');
+
+    userStrip.innerHTML = `
+      <div style="display:flex; align-items:center; gap:6px; font-weight:700; color:#f8fafc; font-size:0.9rem;">
+        <span>👤</span>
+        <span id="hub-player-label">${(p1Input && p1Input.value) ? p1Input.value : 'Oyuncu 1'}</span>
+      </div>
+      <div id="hub-user-badges" style="display:flex; align-items:center; gap:8px;"></div>
+    `;
+
+    document.body.insertBefore(userStrip, document.body.firstChild);
+    document.body.insertBefore(nav, userStrip);
+
+    const badgeContainer = document.getElementById('hub-user-badges');
+    if (streakEl && badgeContainer) badgeContainer.appendChild(streakEl);
+    if (scoreEl && badgeContainer) badgeContainer.appendChild(scoreEl);
+
+    if (p1Input) {
+      p1Input.addEventListener('input', () => {
+        const lbl = document.getElementById('hub-player-label');
+        if (lbl) lbl.textContent = p1Input.value || 'Oyuncu 1';
+      });
+    }
+
+    // 4. İpucu Butonunu Kaldır
+    document.querySelectorAll('button').forEach(btn => {
+      const txt = (btn.textContent || '').trim();
+      if (txt.includes('İpucu') || btn.id === 'hintBtn' || btn.id === 'ipucuBtn') {
+        btn.style.display = 'none';
+      }
+    });
+  })();
+</script>
 
 </body>
 </html>
