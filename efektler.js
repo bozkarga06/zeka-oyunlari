@@ -110,29 +110,6 @@
     }, { passive: true });
   }
 
-
-    if (document.getElementById('brainbox-mute-btn')) return;
-    const btn = document.createElement('button');
-    btn.id = 'brainbox-mute-btn';
-    btn.type = 'button';
-    btn.title = 'Sesi Aç / Kapat';
-    btn.textContent = isMuted ? '🔇' : '🔊';
-    btn.style.cssText = `
-      position: fixed; bottom: 14px; right: 14px; width: 42px; height: 42px;
-      border-radius: 50%; border: 1px solid rgba(255,255,255,0.25);
-      background: rgba(15, 23, 42, 0.88); color: #fff; font-size: 1.15rem;
-      cursor: pointer; z-index: 9998; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-      display: flex; align-items: center; justify-content: center;
-    `;
-    btn.onclick = () => {
-      isMuted = !isMuted;
-      localStorage.setItem('brainbox_muted', String(isMuted));
-      btn.textContent = isMuted ? '🔇' : '🔊';
-      if (!isMuted) window.OyunEfekt.basari();
-    };
-    document.body.appendChild(btn);
-  }
-
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initSoundUI);
   } else {
