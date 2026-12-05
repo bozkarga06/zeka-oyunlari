@@ -743,3 +743,119 @@
     }, 900);
   }
 })();
+// ==================== TÜM SAYFALAR İÇİN ORTAK MODERN KATEGORİ MENÜSÜ ====================
+(function applyUnifiedHubNavDesign() {
+  const style = document.createElement('style');
+  style.id = 'unified-hub-nav-style';
+  style.textContent = `
+    .hub-nav {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 8px !important;
+      background: rgba(15, 23, 42, 0.92) !important;
+      padding: 7px 10px !important;
+      border-radius: 999px !important;
+      border: 1px solid rgba(56, 189, 248, 0.25) !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+      margin: 10px auto 12px auto !important;
+      width: fit-content !important;
+      max-width: 96vw !important;
+      flex-wrap: nowrap !important;
+    }
+
+    .hub-nav a,
+    .hub-nav .hub-link {
+      display: inline-flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 6px !important;
+      padding: 7px 14px !important;
+      border-radius: 999px !important;
+      text-decoration: none !important;
+      font-weight: 800 !important;
+      font-size: 0.85rem !important;
+      white-space: nowrap !important;
+      transition: all 0.22s ease !important;
+      border: 1.5px solid transparent !important;
+      background: rgba(30, 41, 59, 0.65) !important;
+      box-shadow: none !important;
+      min-height: auto !important;
+      flex: unset !important;
+    }
+
+    .hub-nav .nav-icon {
+      font-size: 1rem !important;
+      line-height: 1 !important;
+    }
+
+    /* 1. Sekme: Hafıza (Pembe / Mor Neon) */
+    .hub-nav a:nth-child(1) {
+      color: #f472b6 !important;
+      border-color: rgba(244, 114, 182, 0.35) !important;
+    }
+    .hub-nav a:nth-child(1).active {
+      background: linear-gradient(135deg, #db2777, #9333ea) !important;
+      color: #ffffff !important;
+      border-color: #f9a8d4 !important;
+      box-shadow: 0 0 16px rgba(236, 72, 153, 0.6) !important;
+    }
+
+    /* 2. Sekme: Kelime (Turkuaz / Yeşil Neon) */
+    .hub-nav a:nth-child(2) {
+      color: #2dd4bf !important;
+      border-color: rgba(45, 212, 191, 0.35) !important;
+    }
+    .hub-nav a:nth-child(2).active {
+      background: linear-gradient(135deg, #0d9488, #0284c7) !important;
+      color: #ffffff !important;
+      border-color: #5eead4 !important;
+      box-shadow: 0 0 16px rgba(20, 184, 166, 0.6) !important;
+    }
+
+    /* 3. Sekme: Klasik (Turuncu / Altın Neon) */
+    .hub-nav a:nth-child(3) {
+      color: #fbbf24 !important;
+      border-color: rgba(251, 191, 36, 0.35) !important;
+    }
+    .hub-nav a:nth-child(3).active {
+      background: linear-gradient(135deg, #d97706, #ea580c) !important;
+      color: #ffffff !important;
+      border-color: #fde68a !important;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.6) !important;
+    }
+
+    /* 4. Sekme: Satranç (Mavi / İndigo Neon) */
+    .hub-nav a:nth-child(4) {
+      color: #818cf8 !important;
+      border-color: rgba(129, 140, 248, 0.35) !important;
+    }
+    .hub-nav a:nth-child(4).active {
+      background: linear-gradient(135deg, #4f46e5, #2563eb) !important;
+      color: #ffffff !important;
+      border-color: #c7d2fe !important;
+      box-shadow: 0 0 16px rgba(99, 102, 241, 0.6) !important;
+    }
+
+    .hub-nav a:hover {
+      transform: translateY(-1px) !important;
+      filter: brightness(1.15) !important;
+    }
+
+    /* Mobil ekranlarda taşmayı önleyen kompakt boyut */
+    @media (max-width: 480px) {
+      .hub-nav {
+        gap: 5px !important;
+        padding: 6px 7px !important;
+      }
+      .hub-nav a,
+      .hub-nav .hub-link {
+        padding: 6px 9px !important;
+        font-size: 0.76rem !important;
+        gap: 4px !important;
+      }
+    }
+  `;
+  document.head.appendChild(style);
+})();
