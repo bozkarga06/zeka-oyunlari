@@ -846,20 +846,13 @@
     btn.textContent = flagMode ? '🚩 Bayrak Modu' : '⛏️ Kazma Modu';
   }
 
+   let mineStarted = false;
+
   function initMines() {
     clearInterval(mineInterval);
     mineStarted = false;
-mineSeconds = 0;
-document.getElementById('mine-timer').textContent = '0';
-
     mineSeconds = 0;
     document.getElementById('mine-timer').textContent = '0';
-    let mineStarted = false; // initMines üstüne ekleyin
-      if (!mineOver) {
-        mineSeconds++;
-        document.getElementById('mine-timer').textContent = mineSeconds;
-      }
-    }, 1000);
 
     const cfg = mineConfigs[curMineDiff];
     mineOver = false;
@@ -894,6 +887,7 @@ document.getElementById('mine-timer').textContent = '0';
     }
     renderMines();
   }
+
 
   function renderMines() {
     const cfg = mineConfigs[curMineDiff];
