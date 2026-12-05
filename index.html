@@ -724,25 +724,36 @@
       updateStatusBar();
     }
 
-    function startTimer() {
+        function startTimer() {
+      clearInterval(timerInterval);
       const mode = modeSelect.value;
       timerInterval = setInterval(() => {
         if (mode === 'timed') {
           seconds--;
           if (seconds <= 0) {
+            seconds = 0;
             clearInterval(timerInterval);
             lockBoard = true;
-            alert('⏱️ Süre doldu! Tekrar deneyin.');
-            initGame();
-            return;
+            const modalTitle = winModal.querySelector('h2');
+            if (modalTitle) modalTitle.textContent = '⏰ Süre Doldu!';
+            document.getElementById('winSubtitle').textContent = 'Maalesef verilen sürede tüm kartları eşleştiremediniz. Tekrar deneyin!';
+            document.getElementById('winStats').innerHTML = `
+              <div><strong>Eşleşen Çift:</strong> ${matchedPairs} / ${totalPairs}</div>
+              <div><strong>Toplam Hamle:</strong> ${moves}</div>
+            `;
+            winModal.classList.add('show');
           }
         } else {
           seconds++;
         }
-        updateTimerText();
+
+        const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
+        const secs = String(seconds % 60).padStart(2, '0');
+        const timerEl = document.getElementById('timerInfo') || document.getElementById('timer');
+        if (timerEl) timerEl.textContent = `Süre: ${mins}:${secs}`;
       }, 1000);
-      updateTimerText();
     }
+
 
     function updateTimerText() {
       const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
