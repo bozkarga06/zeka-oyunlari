@@ -3327,29 +3327,37 @@ function pauseAllKlasikLoops() {
 <script src="efektler.js"></script>
 <script>
   document.addEventListener('DOMContentLoaded', () => {
+    const origSwitch = window.switchKlasikGame;
+    window.switchKlasikGame = function (gameId, btnEl) {
+      if (gameId === 'dino' || gameId === 'xox') {
+        if (typeof stopAllKlasikLoops === 'function') stopAllKlasikLoops();
+        if (typeof pauseAllKlasikLoops === 'function') pauseAllKlasikLoops();
+        document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
+        const target = document.getElementById('panel-' + gameId);
+        if (target) target.classList.add('active');
+        const sel = document.getElementById('klasik-game-select');
+        if (sel && sel.value !== gameId) sel.value = gameId;
+
+        if (gameId === 'dino' && typeof window.initDinoGame === 'function') {
+          window.initDinoGame('panel-dino');
+        } else if (gameId === 'xox' && typeof window.initXoxGame === 'function') {
+          window.initXoxGame('panel-xox');
+        }
+        return;
+      }
+      if (typeof origSwitch === 'function') {
+        origSwitch(gameId, btnEl);
+      }
+    };
+
     const sel = document.getElementById('klasik-game-select');
     if (sel) {
-      const handleSelectChange = () => {
-        if (sel.value === 'dino') {
-          if (typeof stopAllKlasikLoops === 'function') stopAllKlasikLoops();
-          document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
-          const dinoPanel = document.getElementById('panel-dino');
-          if (dinoPanel) dinoPanel.classList.add('active');
-          if (typeof window.initDinoGame === 'function') window.initDinoGame('panel-dino');
-        } else if (sel.value === 'xox') {
-          if (typeof stopAllKlasikLoops === 'function') stopAllKlasikLoops();
-          document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
-          const xoxPanel = document.getElementById('panel-xox');
-          if (xoxPanel) xoxPanel.classList.add('active');
-          if (typeof window.initXoxGame === 'function') window.initXoxGame('panel-xox');
-        } else if (typeof window.switchKlasikGame === 'function') {
-          window.switchKlasikGame(sel.value, null);
-        }
-      };
-      sel.addEventListener('change', handleSelectChange);
-      sel.addEventListener('input', handleSelectChange);
+      const syncSelect = () => window.switchKlasikGame(sel.value, null);
+      sel.addEventListener('change', syncSelect);
+      sel.addEventListener('input', syncSelect);
     }
   });
 </script>
+
 </body>
 </html>
