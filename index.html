@@ -622,8 +622,9 @@
       });
     }
 
-    function initGame() {
+       function initGame() {
       clearInterval(timerInterval);
+      window._memTimerStarted = false;
       winModal.classList.remove('show');
       stopConfetti();
 
@@ -639,6 +640,13 @@
 
       const mode = modeSelect.value;
       seconds = (mode === 'timed') ? (count === 12 ? 45 : count === 16 ? 65 : 95) : 0;
+
+      const timerEl = document.getElementById('timerInfo') || document.getElementById('timer');
+      if (timerEl) {
+        const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
+        const secs = String(seconds % 60).padStart(2, '0');
+        timerEl.textContent = `Süre: ${mins}:${secs}`;
+      }
 
       gameBoard.className = `game-board grid-${count}`;
       gameBoard.innerHTML = '';
@@ -664,8 +672,7 @@
       }
 
       cards = [...selectedItems, ...selectedItems].sort(() => Math.random() - 0.5);
-		window._currentCardsSnapshot = cards;
-
+      window._currentCardsSnapshot = cards;
 
       cards.forEach((item, index) => {
         const cardEl = document.createElement('div');
@@ -715,8 +722,8 @@
       }
 
       updateStatusBar();
-      startTimer();
     }
+
     function startTimer() {
       const mode = modeSelect.value;
       timerInterval = setInterval(() => {
@@ -768,6 +775,17 @@ if (window._isOnlineMatchActive && !isBot && typeof window.sendOnlineCardFlip ==
       const mode = modeSelect.value;
       if (lockBoard) return;
       if (!isBot && mode.startsWith('bot') && currentPlayer === 2) return;
+		if (!window._memTimerStarted) {
+  window._memTimerStarted = true;
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    seconds++;
+    const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
+    const secs = String(seconds % 60).padStart(2, '0');
+    const timerEl = document.getElementById('timerInfo') || document.getElementById('timer');
+    if (timerEl) timerEl.textContent = `Süre: ${mins}:${secs}`;
+  }, 1000);
+}
       if (cardEl.classList.contains('flipped') || cardEl.classList.contains('matched')) return;
 
       cardEl.classList.add('flipped');
