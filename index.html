@@ -1154,7 +1154,6 @@ let confettiAnim = null;
 </script>
 <script>
   (function upgradeIndexLayout() {
-    // 1. Ortak Hub Navigasyon Stilini Enjekte Et
     const style = document.createElement('style');
     style.textContent = `
       .unified-hub-nav {
@@ -1175,21 +1174,20 @@ let confettiAnim = null;
         background: linear-gradient(135deg, #0284c7, #2563eb); color: #ffffff;
         border-color: rgba(125, 211, 252, 0.6); box-shadow: 0 4px 16px rgba(56, 189, 248, 0.45);
       }
-      /* Eski üst menü sekmelerini ve mükerrer puan rozetini gizle */
-      .top-bar .nav-tabs,
-      #totalScoreDisplay { display: none !important; }
+      /* Sadece eski üst menü satırını gizle; kategori, kart sayısı ve oyun ayarları görünür kalsın */
+      .top-bar .nav-row { display: none !important; }
       .top-bar {
+        display: block !important;
         max-width: 560px !important; margin: 0 auto 12px auto !important;
-        border-radius: 16px !important; padding: 10px 12px !important;
+        border-radius: 16px !important; padding: 12px !important;
       }
-      .top-bar:has(.nav-row:empty) { display: none !important; }
       #gameBoard {
         max-width: 560px !important; margin: 0 auto !important;
       }
     `;
     document.head.appendChild(style);
 
-    // 2. 4'lü Kategori Menüsünü Sayfanın EN TEPESİNE Yerleştir
+    // 1. En Üste 4'lü Kategori Menüsünü Yerleştir
     const nav = document.createElement('nav');
     nav.className = 'unified-hub-nav';
     nav.innerHTML = `
@@ -1211,7 +1209,6 @@ let confettiAnim = null;
       </a>
     `;
 
-    // Mevcut profil kartını (ortak.js tarafından eklenen) bul ve kategoriyi onun hemen üstüne koy
     const profileCard = document.querySelector('.zeka-profil-bar, .profil-bar, #zeka-profil-bar') || document.body.firstElementChild;
     if (profileCard && profileCard.parentNode) {
       profileCard.parentNode.insertBefore(nav, profileCard);
@@ -1219,7 +1216,7 @@ let confettiAnim = null;
       document.body.insertBefore(nav, document.body.firstChild);
     }
 
-    // 3. Günlük Seri (🔥 1 Gün Seri) Rozetini Üstteki Profil Kartının İçine Taşı
+    // 2. Günlük Seri Rozetini Profil Kartına Taşı
     const streakEl = document.getElementById('streakDisplay');
     if (streakEl && profileCard) {
       const targetRow = profileCard.querySelector('div') || profileCard;
@@ -1227,13 +1224,7 @@ let confettiAnim = null;
       targetRow.appendChild(streakEl);
     }
 
-    // 4. İçerisi boşalan eski top-bar kalıntısını temizle
-    const oldTopBar = document.querySelector('.top-bar');
-    if (oldTopBar) {
-      oldTopBar.style.display = 'none';
-    }
-
-    // 5. İpucu Butonunu Kaldır
+    // 3. İpucu Butonunu Kaldır
     document.querySelectorAll('button').forEach(btn => {
       const txt = (btn.textContent || '').trim();
       if (txt.includes('İpucu') || btn.id === 'hintBtn' || btn.id === 'ipucuBtn') {
@@ -1242,6 +1233,7 @@ let confettiAnim = null;
     });
   })();
 </script>
+
 </body>
 </html>
 
