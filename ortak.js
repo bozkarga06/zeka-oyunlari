@@ -142,7 +142,7 @@
             q = query(collection(db, "leaderboard"), orderBy("totalScore", "desc"), limit(50));
           }
 
-          const snap = await getDocs(q);
+                    const snap = await getDocs(q);
           const rows = [];
           snap.forEach(d => {
             const val = d.data();
@@ -159,7 +159,7 @@
               });
             }
           });
-                  rows.sort((a, b) => b.pts - a.pts);
+          rows.sort((a, b) => b.pts - a.pts);
           return rows;
         } catch (e) {
           console.error("Sıralama çekme hatası:", e);
@@ -191,9 +191,146 @@
     return 'Tüm Zamanların En İyileri';
   }
 
+  function injectLeaderboardStyles() {
+    if (document.getElementById('zeka-lb-style')) return;
+    const st = document.createElement('style');
+    st.id = 'zeka-lb-style';
+    st.textContent = `
+      .zrh-lb-btn { background: rgba(56, 189, 248, 0.2); border: 1px solid #38bdf8; color: #bae6fd; padding: 5px 10px; border-radius: 9px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+      .zrh-lb-panel { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+      .zrh-lb-panel.open { display: block; }
+      .zrh-lb-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+      .zrh-lb-tab { padding: 6px 4px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(30, 41, 59, 0.75); color: #cbd5e1; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+      .zrh-lb-tab.active { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border-color: #7dd3fc; }
+      .zrh-lb-list { display: flex; flex-direction: column; gap: 5px; max-height: 240px; overflow-y: auto; }
+      .zrh-lb-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-radius: 9px; background: rgba(30, 41, 59, 0.78); font-size: 0.82rem; }
+      .zrh-lb-row.me { background: rgba(16, 185, 129, 0.22); border: 1px solid #34d399; }
+      .zrh-lb-pos { display: inline-block; width: 24px; font-weight: 800; color: #fde047; }
+    `;
+    document.head.appendChild(st);
+  }
 
+  async function fetchAndRenderLeaderboard() {
+    isLoading = true;
+    renderLeaderboard();
+    if (window.BrainBoxCloud && typeof window.BrainBoxCloud.fetchLeaderboard === 'function') {
+      const rows = await window.BrainBoxCloud.fetchLeaderboard(activePeriod);
+      if (Array.isArray(rows)) liveRows = rows;
+    }
+    isLoading = false;
+    renderLeaderboard();
+  }
 
+  window.refreshOnlineLeaderboard = fetchAndRenderLeaderboard;
 
+  function renderLeaderboard() {
+    injectLeaderboardStyles();
+    const hub = document.getElementById('zeka-rank-hub');
+    if (!hub) return;
+
+    const questBtn = hub.querySelector('.zrh-quest-btn');
+    if (questBtn && !hub.querySelector('.zrh-lb-btn')) {
+      const lbBtn = document.createElement('button');
+      lbBtn.type = 'button';
+      lbBtn.className = 'zrh-lb-btn';
+      lbBtn.textContent = '🏅 Sıralama';
+      lbBtn.onclick = () => {
+        const qBox = hub.querySelector('.zrh-quests');
+        if (qBox) qBox.classList.remove('open');
+        const pBox = hub.querySelector('.zrh-lb-panel');
+        if (pBox) {
+          const opening = !pBox.classList.contains('open');
+          pBox.classList.toggle('open');
+          if (opening) fetchAndRenderLeaderboard();
+        }
+      };
+      questBtn.parentNode.insertBefore(lbBtn, questBtn);
+    }
+
+    let panel = hub.querySelector('.zrh-lb-panel');
+    const wasOpen = panel && panel.classList.contains('open');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.className = 'zrh-lb-panel';
+      hub.appendChild(panel);
+    }
+
+    const medals = ['🥇', '🥈', '🥉'];
+    let listHtml = '';
+
+    if (isLoading && liveRows.length === 0) {
+      listHtml = `<div style="text-align:center;padding:12px;color:#94a3b8;font-size:0.8rem;">⏳ Canlı sıralama yükleniyor...</div>`;
+    } else if (liveRows.length === 0) {
+      listHtml = `<div style="text-align:center;padding:12px;color:#94a3b8;font-size:0.8rem;">Henüz skor bulunamadı. Bir oyun bitir, ilk sıraya yerleş! 🚀</div>`;
+    } else {
+      const top10 = liveRows.slice(0, 10);
+      listHtml = top10.map((row, idx) => `
+        <div class="zrh-lb-row ${row.isMe ? 'me' : ''}">
+          <div>
+            <span class="zrh-lb-pos">${medals.at(idx) || (idx + 1) + '.'}</span>
+            <strong>${row.name}</strong>
+            <span style="font-size:0.74rem;color:#94a3b8;margin-left:4px;">${row.rank || ''}</span>
+          </div>
+          <span style="color:#fde047;font-weight:800;">${row.pts.toLocaleString('tr-TR')} P</span>
+        </div>
+      `).join('');
+
+      const myIndex = liveRows.findIndex(r => r.isMe);
+      if (myIndex >= 10) {
+        const meRow = liveRows[myIndex];
+        listHtml += `
+          <div style="text-align:center;color:#64748b;font-size:0.75rem;margin:2px 0;">• • •</div>
+          <div class="zrh-lb-row me">
+            <div>
+              <span class="zrh-lb-pos">${myIndex + 1}.</span>
+              <strong>${meRow.name} (Sen)</strong>
+              <span style="font-size:0.74rem;color:#94a3b8;margin-left:4px;">${meRow.rank || ''}</span>
+            </div>
+            <span style="color:#fde047;font-weight:800;">${meRow.pts.toLocaleString('tr-TR')} P</span>
+          </div>
+        `;
+      }
+    }
+
+    panel.className = 'zrh-lb-panel' + (wasOpen ? ' open' : '');
+    panel.innerHTML = `
+      <div class="zrh-lb-tabs">
+        <button type="button" class="zrh-lb-tab ${activePeriod === 'daily' ? 'active' : ''}" data-p="daily">☀️ Günlük</button>
+        <button type="button" class="zrh-lb-tab ${activePeriod === 'weekly' ? 'active' : ''}" data-p="weekly">📅 Haftalık</button>
+        <button type="button" class="zrh-lb-tab ${activePeriod === 'monthly' ? 'active' : ''}" data-p="monthly">🗓️ Aylık</button>
+        <button type="button" class="zrh-lb-tab ${activePeriod === 'all' ? 'active' : ''}" data-p="all">👑 Genel</button>
+      </div>
+      <div style="font-size:0.75rem;color:#94a3b8;margin-bottom:6px;display:flex;justify-content:space-between;">
+        <span>${getPeriodLabel(activePeriod)}</span>
+        <span>🟢 Canlı Online</span>
+      </div>
+      <div class="zrh-lb-list">${listHtml}</div>
+    `;
+
+    panel.querySelectorAll('.zrh-lb-tab').forEach(btn => {
+      btn.onclick = () => {
+        activePeriod = btn.dataset.p;
+        fetchAndRenderLeaderboard();
+      };
+    });
+  }
+
+  const observer = new MutationObserver(() => {
+    const hub = document.getElementById('zeka-rank-hub');
+    if (hub && !hub.querySelector('.zrh-lb-btn')) renderLeaderboard();
+  });
+
+  function boot() {
+    renderLeaderboard();
+    if (document.body) observer.observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
 
 (function () {
   const STORAGE_POINTS = 'zekaToplamPuan';
@@ -216,6 +353,7 @@
       }
     }
   };
+
 
   const RANKS = [
     { min: 0, title: 'Çırak', icon: '🌱' },
