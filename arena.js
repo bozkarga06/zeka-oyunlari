@@ -483,7 +483,7 @@
         }, 1600);
       }
     }, 1000);
-
+  }
 
   function revealCorrectOption(correctIdx) {
     document.querySelectorAll('#arena-options button').forEach(b => {
