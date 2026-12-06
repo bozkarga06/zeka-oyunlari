@@ -159,13 +159,26 @@
               });
             }
           });
-          rows.sort((a, b) => b.pts - a.pts);
+                  rows.sort((a, b) => b.pts - a.pts);
           return rows;
         } catch (e) {
           console.error("Sıralama çekme hatası:", e);
           return null;
         }
       }
+    };
+
+    await window.BrainBoxCloud.syncScore(0);
+  } catch (err) {
+    console.warn("Firebase modül yükleme hatası:", err);
+  }
+})();
+
+// ==================== CANLI ONLINE LİDERLİK TABLOSU ====================
+(function initLeaderboardModule() {
+  let activePeriod = 'weekly';
+  let liveRows = [];
+  let isLoading = false;
 
   function getPeriodLabel(p) {
     const now = new Date();
@@ -177,6 +190,7 @@
     }
     return 'Tüm Zamanların En İyileri';
   }
+
 
 
 
