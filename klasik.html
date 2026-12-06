@@ -2842,7 +2842,7 @@ document.addEventListener('keyup', (e) => {
 // ==================== 9. GALAKSİ SAVAŞÇISI (10 BÖLÜM & 4 GEMİ) ====================
 let gxAnimId = null, gxRunning = false, gxPrevTime = 0;
 let gxScore = 0, gxLives = 3, gxLevel = 1, gxFireCooldown = 0, gxPowerTimer = 0;
-const GX_MAX_LEVEL = 10;
+let GX_MAX_LEVEL = 100;
 
 const GX_SHIPS = {
   eagle:   { name: 'Kartal', color: '#38bdf8', accent: '#bae6fd', lives: 3, rate: 14, mode: 'double' },
@@ -3293,30 +3293,32 @@ function pauseAllKlasikLoops() {
     };
   }
   // 3. GALAKSİ SAVAŞÇISI: 15 Bölüme Genişletilmiş Filo & Boss Savaşları
-  if (typeof spawnGalaxyWave === 'function') {
+    if (typeof spawnGalaxyWave === 'function') {
+    GX_MAX_LEVEL = MAX_LVL;
     window.GX_MAX_LEVEL = MAX_LVL;
     window.spawnGalaxyWave = function (lvl) {
       unlockLevel('galaxy', lvl);
+      if (typeof refreshLevelSelectors === 'function') refreshLevelSelectors();
       gxEnemies = [];
       gxEnemyBullets = [];
-      const isBossLevel = (lvl === 5 || lvl === 10 || lvl === 15);
+      const isBossLevel = (lvl % 5 === 0);
 
       if (isBossLevel) {
-        const bossHp = lvl === 5 ? 45 : (lvl === 10 ? 85 : 130);
+        const bossHp = 45 + (lvl * 6);
         gxEnemies.push({
           x: 180, y: 72, w: 88, h: 48, hp: bossHp, maxHp: bossHp,
-          vx: 1.35 + lvl * 0.07, type: 'boss', shootTimer: 38
+          vx: Math.min(3.5, 1.35 + lvl * 0.03), type: 'boss', shootTimer: Math.max(18, 42 - Math.floor(lvl / 4))
         });
       }
 
-      const rows = Math.min(5, 2 + Math.floor(lvl / 3));
+      const rows = Math.min(5, 2 + Math.floor(lvl / 4));
       const cols = isBossLevel ? 4 : 6;
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           const startY = isBossLevel ? 135 + r * 36 : 38 + r * 38;
           const gapX = isBossLevel ? 72 : 52;
           const offsetX = isBossLevel ? 68 : 48;
-          const hp = lvl >= 9 && r === 0 ? 3 : (lvl >= 4 && r === 0 ? 2 : 1);
+          const hp = lvl >= 25 && r === 0 ? 4 : (lvl >= 10 && r === 0 ? 3 : (lvl >= 4 && r === 0 ? 2 : 1));
           gxEnemies.push({
             x: offsetX + c * gapX,
             y: startY,
@@ -3324,9 +3326,9 @@ function pauseAllKlasikLoops() {
             h: 24,
             hp: hp,
             maxHp: hp,
-            vx: (0.7 + lvl * 0.09) * (r % 2 === 0 ? 1 : -1),
+            vx: Math.min(3.2, 0.7 + lvl * 0.03) * (r % 2 === 0 ? 1 : -1),
             type: r === 0 ? 'ufo' : 'alien',
-            shootTimer: Math.floor(Math.random() * 120) + 50
+            shootTimer: Math.max(30, Math.floor(Math.random() * 110) + 50 - Math.floor(lvl / 3))
           });
         }
       }
@@ -3334,6 +3336,7 @@ function pauseAllKlasikLoops() {
       if (lvEl) lvEl.textContent = `Bölüm: ${lvl} / ${MAX_LVL}`;
     };
   }
+
 
   function buildSelectOptions(sel, unlocked, current) {
     sel.innerHTML = '';
