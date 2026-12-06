@@ -61,19 +61,24 @@
 
   <!-- Strateji Alt Sekmeleri -->
   <div class="strategy-tabs">
-    <button class="st-tab active" data-target="panel-chess" type="button">♟️ Satranç</button>
-    <button class="st-tab" data-target="panel-dama" type="button">🔴 Türk Daması</button>
-    <button class="st-tab" data-target="panel-tavla" type="button">🎲 Tavla</button>
-  </div>
+  <button class="st-tab active" data-target="panel-chess" type="button">♟️ Satranç</button>
+  <button class="st-tab" data-target="panel-dama" type="button">🔴 Türk Daması</button>
+  <button class="st-tab" data-target="panel-tavla" type="button">🎲 Tavla</button>
+  <button class="st-tab" data-target="panel-amiral" type="button">🚢 Amiral Battı</button>
+</div>
+
 
   <!-- Oyun Panelleri -->
   <div id="panel-chess" class="game-wrapper active"></div>
   <div id="panel-dama" class="game-wrapper"></div>
   <div id="panel-tavla" class="game-wrapper"></div>
+  <div id="panel-amiral" class="game-wrapper"></div>
+
 
   <script src="satranc.js"></script>
   <script src="dama.js"></script>
   <script src="tavla.js"></script>
+  <script src="amiral.js"></script>
   <script src="efektler.js"></script>
 
   <script>
@@ -82,6 +87,7 @@
 
     let damaLoaded = false;
     let tavlaLoaded = false;
+    let amiralLoaded = false;
 
     document.querySelectorAll('.st-tab').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -100,6 +106,11 @@
           tavlaLoaded = true;
           window.initTavlaGame('panel-tavla');
         }
+        if (targetId === 'panel-amiral' && !amiralLoaded && typeof window.initAmiralGame === 'function') {
+  amiralLoaded = true;
+  window.initAmiralGame('panel-amiral');
+}
+
       });
     });
 
