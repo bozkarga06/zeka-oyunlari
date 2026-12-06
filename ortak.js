@@ -859,3 +859,16 @@
   `;
   document.head.appendChild(style);
 })();
+// ==================== 4. SEKMİYİ OTOMATİK "STRATEJİ" YAP ====================
+(function renameFourthTabToStrategy() {
+  function updateTab() {
+    document.querySelectorAll('.hub-nav a:nth-child(4)').forEach(link => {
+      link.innerHTML = '<span class="nav-icon">🎯</span><span>Strateji</span>';
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', updateTab);
+  } else {
+    updateTab();
+  }
+})();
