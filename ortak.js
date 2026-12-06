@@ -561,8 +561,9 @@
       listHtml = `<div style="text-align:center;padding:12px;color:#94a3b8;font-size:0.8rem;">⏳ Canlı sıralama yükleniyor...</div>`;
     } else if (liveRows.length === 0) {
       listHtml = `<div style="text-align:center;padding:12px;color:#94a3b8;font-size:0.8rem;">Henüz skor bulunamadı. Bir oyun bitir, ilk sıraya yerleş! 🚀</div>`;
-    } else {
-      listHtml = liveRows.slice(0, 15).map((row, idx) => `
+       } else {
+      const top10 = liveRows.slice(0, 10);
+      listHtml = top10.map((row, idx) => `
         <div class="zrh-lb-row ${row.isMe ? 'me' : ''}">
           <div>
             <span class="zrh-lb-pos">${medals.at(idx) || (idx + 1) + '.'}</span>
@@ -572,7 +573,24 @@
           <span style="color:#fde047;font-weight:800;">${row.pts.toLocaleString('tr-TR')} P</span>
         </div>
       `).join('');
+
+      const myIndex = liveRows.findIndex(r => r.isMe);
+      if (myIndex >= 10) {
+        const meRow = liveRows[myIndex];
+        listHtml += `
+          <div style="text-align:center;color:#64748b;font-size:0.75rem;margin:2px 0;">• • •</div>
+          <div class="zrh-lb-row me">
+            <div>
+              <span class="zrh-lb-pos">${myIndex + 1}.</span>
+              <strong>${meRow.name} (Sen)</strong>
+              <span style="font-size:0.74rem;color:#94a3b8;margin-left:4px;">${meRow.rank || ''}</span>
+            </div>
+            <span style="color:#fde047;font-weight:800;">${meRow.pts.toLocaleString('tr-TR')} P</span>
+          </div>
+        `;
+      }
     }
+
 
     panel.className = 'zrh-lb-panel' + (wasOpen ? ' open' : '');
     panel.innerHTML = `
