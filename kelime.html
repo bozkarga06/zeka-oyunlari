@@ -2727,15 +2727,19 @@ document.querySelectorAll('.modal, .win-modal, #win-modal').forEach(el => {
   <script src="efektler.js"></script>
 <script src="queens.js"></script>
 <script src="zip.js"></script>
+<script src="queens.js"></script>
+<script src="zip.js"></script>
 <script>
-  (function injectQueensAndZipIntoKelime() {
+  (function injectQueensAndZipToSelect() {
     function setup() {
-      const firstTab = document.querySelector('[data-target^="panel-"], .sub-btn, .tab-btn, .game-tab');
       const firstPanel = document.querySelector('[id^="panel-"]');
-      if (!firstTab || !firstPanel || document.getElementById('panel-queens')) return;
+      if (!firstPanel || document.getElementById('panel-queens')) return;
 
-      const tabBar = firstTab.parentElement;
       const panelParent = firstPanel.parentElement;
+      const sel = Array.from(document.querySelectorAll('select')).find(s =>
+        Array.from(s.options).some(o => o.text.includes('Kelime Avı') || o.text.includes('Sudoku'))
+      );
+      if (!sel) return;
 
       const newGames = [
         { id: 'queens', label: '👑 Queens', init: 'initQueensGame' },
@@ -2743,39 +2747,53 @@ document.querySelectorAll('.modal, .win-modal, #win-modal').forEach(el => {
       ];
 
       newGames.forEach(g => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = firstTab.className.replace(/\bactive\b/g, '').trim();
-        btn.dataset.target = 'panel-' + g.id;
-        btn.textContent = g.label;
-        tabBar.appendChild(btn);
+        // 1. Açılır Listeye (<select>) Seçenek Ekle
+        const opt = document.createElement('option');
+        opt.value = g.id;
+        opt.textContent = g.label;
+        sel.appendChild(opt);
 
+        // 2. Oyun Panelini Oluştur
         const panel = document.createElement('div');
         panel.id = 'panel-' + g.id;
         panel.className = firstPanel.className.replace(/\bactive\b/g, '').trim();
         panelParent.appendChild(panel);
-
-        btn.addEventListener('click', () => {
-          tabBar.querySelectorAll('button').forEach(b => b.classList.remove('active'));
-          panelParent.querySelectorAll('[id^="panel-"]').forEach(p => p.classList.remove('active'));
-          btn.classList.add('active');
-          panel.classList.add('active');
-          if (!panel.dataset.loaded && typeof window[g.init] === 'function') {
-            panel.dataset.loaded = '1';
-            window[g.init]('panel-' + g.id);
-          }
-        });
       });
 
-      tabBar.querySelectorAll('button').forEach(oldBtn => {
-        if (!oldBtn.dataset.target || !['panel-queens', 'panel-zip'].includes(oldBtn.dataset.target)) {
-          oldBtn.addEventListener('click', () => {
-            ['panel-queens', 'panel-zip'].forEach(pid => {
-              const p = document.getElementById(pid);
-              if (p) p.classList.remove('active');
-            });
+      // Seçim değiştiğinde veya ok (< >) butonlarına basıldığında paneli aç
+      function handleGameSwitch() {
+        const val = sel.value;
+        if (val === 'queens' || val === 'zip') {
+          panelParent.querySelectorAll('[id^="panel-"]').forEach(p => {
+            p.classList.remove('active');
+            p.style.display = 'none';
           });
+          const target = document.getElementById('panel-' + val);
+          if (target) {
+            target.classList.add('active');
+            target.style.display = 'block';
+            if (!target.dataset.loaded) {
+              target.dataset.loaded = '1';
+              if (val === 'queens' && typeof window.initQueensGame === 'function') window.initQueensGame('panel-queens');
+              if (val === 'zip' && typeof window.initZipGame === 'function') window.initZipGame('panel-zip');
+            }
+          }
+        } else {
+          ['panel-queens', 'panel-zip'].forEach(pid => {
+            const p = document.getElementById(pid);
+            if (p) {
+              p.classList.remove('active');
+              p.style.display = 'none';
+            }
+          });
+          const normalPanel = document.getElementById('panel-' + val);
+          if (normalPanel) normalPanel.style.display = '';
         }
+      }
+
+      sel.addEventListener('change', handleGameSwitch);
+      sel.parentElement?.querySelectorAll('button').forEach(arrowBtn => {
+        arrowBtn.addEventListener('click', () => setTimeout(handleGameSwitch, 30));
       });
     }
 
@@ -2783,6 +2801,7 @@ document.querySelectorAll('.modal, .win-modal, #win-modal').forEach(el => {
     else setup();
   })();
 </script>
+
 
 </body>
 </html>
