@@ -3293,49 +3293,180 @@ function pauseAllKlasikLoops() {
     };
   }
   // 3. GALAKSİ SAVAŞÇISI: 15 Bölüme Genişletilmiş Filo & Boss Savaşları
-    if (typeof spawnGalaxyWave === 'function') {
+      if (typeof spawnGalaxyWave === 'function') {
     GX_MAX_LEVEL = MAX_LVL;
     window.GX_MAX_LEVEL = MAX_LVL;
+
+    const BOSS_TYPES = [
+      { name: '🛡️ Zırhlı Titan', w: 96, h: 50, speedMult: 1.0, hpMult: 1.15, fireRate: 38, color: '#ef4444' },
+      { name: '⚡ Hızlı Avcı', w: 72, h: 40, speedMult: 1.75, hpMult: 0.85, fireRate: 24, color: '#f59e0b' },
+      { name: '🛸 Ana Gemi', w: 108, h: 52, speedMult: 0.85, hpMult: 1.35, fireRate: 32, color: '#a855f7' },
+      { name: '☄️ Kozmik İmparator', w: 100, h: 54, speedMult: 1.35, hpMult: 1.5, fireRate: 22, color: '#ec4899' }
+    ];
+
     window.spawnGalaxyWave = function (lvl) {
       unlockLevel('galaxy', lvl);
       if (typeof refreshLevelSelectors === 'function') refreshLevelSelectors();
       gxEnemies = [];
       gxEnemyBullets = [];
+
       const isBossLevel = (lvl % 5 === 0);
+      const formationType = lvl % 5;
 
       if (isBossLevel) {
-        const bossHp = 45 + (lvl * 6);
+        const bossIdx = (Math.floor(lvl / 5) - 1) % BOSS_TYPES.length;
+        const bSpec = BOSS_TYPES[bossIdx];
+        const bossHp = Math.round((50 + lvl * 7) * bSpec.hpMult);
+
         gxEnemies.push({
-          x: 180, y: 72, w: 88, h: 48, hp: bossHp, maxHp: bossHp,
-          vx: Math.min(3.5, 1.35 + lvl * 0.03), type: 'boss', shootTimer: Math.max(18, 42 - Math.floor(lvl / 4))
+          x: 180,
+          y: 68,
+          w: bSpec.w,
+          h: bSpec.h,
+          hp: bossHp,
+          maxHp: bossHp,
+          vx: Math.min(3.8, (1.3 + lvl * 0.025) * bSpec.speedMult),
+          type: 'boss',
+          bossName: bSpec.name,
+          bossColor: bSpec.color,
+          shootTimer: Math.max(16, bSpec.fireRate - Math.floor(lvl / 6))
         });
       }
 
-      const rows = Math.min(5, 2 + Math.floor(lvl / 4));
-      const cols = isBossLevel ? 4 : 6;
-      for (let r = 0; r < rows; r++) {
+      const baseSpeed = Math.min(3.3, 0.72 + lvl * 0.028);
+      const baseShoot = Math.max(28, 115 - Math.floor(lvl / 2));
+
+      function addEnemy(x, y, rowIdx, customType) {
+        const hp = lvl >= 30 && rowIdx === 0 ? 4 : (lvl >= 12 && rowIdx === 0 ? 3 : (lvl >= 4 && r === 0 ? 2 : 1));
+        gxEnemies.push({
+          x,
+          y,
+          w: 30,
+          h: 24,
+          hp,
+          maxHp: hp,
+          vx: baseSpeed * (rowIdx % 2 === 0 ? 1 : -1),
+          type: customType || (rowIdx === 0 ? 'ufo' : 'alien'),
+          shootTimer: Math.floor(Math.random() * baseShoot) + 35
+        });
+      }
+
+      if (isBossLevel) {
+        const guardCount = Math.min(6, 3 + Math.floor(lvl / 15));
+        for (let c = 0; c < guardCount; c++) {
+          const gx = 55 + c * (250 / Math.max(1, guardCount - 1));
+          addEnemy(gx, 138, 0, 'ufo');
+          if (lvl >= 15) addEnemy(gx, 174, 1, 'alien');
+        }
+      } else if (formationType === 1) {
+        const cols = 7;
         for (let c = 0; c < cols; c++) {
-          const startY = isBossLevel ? 135 + r * 36 : 38 + r * 38;
-          const gapX = isBossLevel ? 72 : 52;
-          const offsetX = isBossLevel ? 68 : 48;
-          const hp = lvl >= 25 && r === 0 ? 4 : (lvl >= 10 && r === 0 ? 3 : (lvl >= 4 && r === 0 ? 2 : 1));
-          gxEnemies.push({
-            x: offsetX + c * gapX,
-            y: startY,
-            w: 30,
-            h: 24,
-            hp: hp,
-            maxHp: hp,
-            vx: Math.min(3.2, 0.7 + lvl * 0.03) * (r % 2 === 0 ? 1 : -1),
-            type: r === 0 ? 'ufo' : 'alien',
-            shootTimer: Math.max(30, Math.floor(Math.random() * 110) + 50 - Math.floor(lvl / 3))
-          });
+          const distFromCenter = Math.abs(c - 3);
+          const y1 = 135 - distFromCenter * 24;
+          addEnemy(42 + c * 46, y1, distFromCenter === 0 ? 0 : 1);
+          if (lvl >= 6) addEnemy(42 + c * 46, y1 - 36, 0);
+        }
+      } else if (formationType === 2) {
+        const diamondCoords = [
+          new Array(180, 36, 0),
+          new Array(130, 70, 0),
+          new Array(230, 70, 0),
+          new Array(80, 104, 1),
+          new Array(180, 104, 0),
+          new Array(280, 104, 1),
+          new Array(130, 138, 1),
+          new Array(230, 138, 1),
+          new Array(180, 172, 2)
+        ];
+        diamondCoords.forEach(([x, y, rIdx]) => addEnemy(x, y, rIdx));
+      } else if (formationType === 3) {
+        const rows = Math.min(5, 3 + Math.floor(lvl / 15));
+        for (let r = 0; r < rows; r++) {
+          addEnemy(44, 40 + r * 36, r, r === 0 ? 'ufo' : 'alien');
+          addEnemy(92, 48 + r * 36, r, 'alien');
+          addEnemy(268, 48 + r * 36, r, 'alien');
+          addEnemy(316, 40 + r * 36, r, r === 0 ? 'ufo' : 'alien');
+        }
+      } else {
+        const pyramidRows = Math.min(5, 3 + Math.floor(lvl / 12));
+        for (let r = 0; r < pyramidRows; r++) {
+          const count = pyramidRows - r + 1;
+          const totalW = (count - 1) * 48;
+          const startX = 180 - totalW / 2;
+          for (let c = 0; c < count; c++) {
+            addEnemy(startX + c * 48, 38 + r * 36, r);
+          }
         }
       }
+
+      const canvas = document.getElementById('gx-canvas');
+      if (canvas) {
+        const themes = [
+          'radial-gradient(circle at 50% 20%, #0f172a, #020617)',
+          'radial-gradient(circle at 50% 20%, #2e1065, #090d16)',
+          'radial-gradient(circle at 50% 20%, #450a0a, #090d16)',
+          'radial-gradient(circle at 50% 20%, #064e3b, #090d16)',
+          'radial-gradient(circle at 50% 20%, #1e1b4b, #020617)'
+        ];
+        canvas.style.background = themes[Math.floor((lvl - 1) / 3) % themes.length];
+      }
+
       const lvEl = document.getElementById('gx-level');
-      if (lvEl) lvEl.textContent = `Bölüm: ${lvl} / ${MAX_LVL}`;
+      if (lvEl) {
+        const bossTag = isBossLevel ? ` • ${gxEnemies[0].bossName}` : '';
+        lvEl.textContent = `Bölüm: ${lvl} / ${MAX_LVL}${bossTag}`;
+      }
     };
+
+    if (!window._gxPowerHooked) {
+      window._gxPowerHooked = true;
+      window._gxShieldUntil = 0;
+
+      setInterval(() => {
+        if (typeof gxRunning === 'undefined' || !gxRunning || !Array.isArray(gxDrops)) return;
+        gxDrops.forEach((d) => {
+          if (!d._enhanced) {
+            d._enhanced = true;
+            const roll = Math.random();
+            if (roll < 0.28) {
+              d.type = 'shield';
+              d.label = '🛡️';
+            } else if (roll < 0.50) {
+              d.type = 'bomb';
+              d.label = '💣';
+            }
+          }
+        });
+
+        if (typeof gxPlayer !== 'undefined' && gxPlayer) {
+          for (let i = gxDrops.length - 1; i >= 0; i--) {
+            const d = gxDrops[i];
+            if (Math.abs(d.x - gxPlayer.x) < 28 && Math.abs(d.y - gxPlayer.y) < 28) {
+              if (d.type === 'shield') {
+                window._gxShieldUntil = Date.now() + 8000;
+                if (window.OyunEfekt) window.OyunEfekt.basari();
+                gxDrops.splice(i, 1);
+              } else if (d.type === 'bomb') {
+                if (Array.isArray(gxEnemies)) {
+                  for (let j = gxEnemies.length - 1; j >= 0; j--) {
+                    gxEnemies[j].hp -= 35;
+                    if (gxEnemies[j].hp <= 0) {
+                      if (typeof gxScore !== 'undefined') gxScore += 25;
+                      gxEnemies.splice(j, 1);
+                    }
+                  }
+                  if (typeof updateGalaxyHud === 'function') updateGalaxyHud();
+                }
+                if (window.OyunEfekt) window.OyunEfekt.basari();
+                gxDrops.splice(i, 1);
+              }
+            }
+          }
+        }
+      }, 60);
+    }
   }
+
 
 
   function buildSelectOptions(sel, unlocked, current) {
