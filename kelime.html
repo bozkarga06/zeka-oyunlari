@@ -2725,6 +2725,64 @@ document.querySelectorAll('.modal, .win-modal, #win-modal').forEach(el => {
 });
 </script>
   <script src="efektler.js"></script>
+<script src="queens.js"></script>
+<script src="zip.js"></script>
+<script>
+  (function injectQueensAndZipIntoKelime() {
+    function setup() {
+      const firstTab = document.querySelector('[data-target^="panel-"], .sub-btn, .tab-btn, .game-tab');
+      const firstPanel = document.querySelector('[id^="panel-"]');
+      if (!firstTab || !firstPanel || document.getElementById('panel-queens')) return;
+
+      const tabBar = firstTab.parentElement;
+      const panelParent = firstPanel.parentElement;
+
+      const newGames = [
+        { id: 'queens', label: '👑 Queens', init: 'initQueensGame' },
+        { id: 'zip', label: '🔢 Sayı Yolu', init: 'initZipGame' }
+      ];
+
+      newGames.forEach(g => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = firstTab.className.replace(/\bactive\b/g, '').trim();
+        btn.dataset.target = 'panel-' + g.id;
+        btn.textContent = g.label;
+        tabBar.appendChild(btn);
+
+        const panel = document.createElement('div');
+        panel.id = 'panel-' + g.id;
+        panel.className = firstPanel.className.replace(/\bactive\b/g, '').trim();
+        panelParent.appendChild(panel);
+
+        btn.addEventListener('click', () => {
+          tabBar.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+          panelParent.querySelectorAll('[id^="panel-"]').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          panel.classList.add('active');
+          if (!panel.dataset.loaded && typeof window[g.init] === 'function') {
+            panel.dataset.loaded = '1';
+            window[g.init]('panel-' + g.id);
+          }
+        });
+      });
+
+      tabBar.querySelectorAll('button').forEach(oldBtn => {
+        if (!oldBtn.dataset.target || !['panel-queens', 'panel-zip'].includes(oldBtn.dataset.target)) {
+          oldBtn.addEventListener('click', () => {
+            ['panel-queens', 'panel-zip'].forEach(pid => {
+              const p = document.getElementById(pid);
+              if (p) p.classList.remove('active');
+            });
+          });
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);
+    else setup();
+  })();
+</script>
 
 </body>
 </html>
