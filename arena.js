@@ -307,8 +307,10 @@
     listenArenaRoom(code);
   }
 
-  function listenArenaRoom(code) {
+    function listenArenaRoom(code) {
     const { doc, onSnapshot } = firestoreFns;
+    let lastRenderedQ = -1;
+
     roomUnsub = onSnapshot(doc(db, 'arena_rooms', code), (snap) => {
       if (!snap.exists()) return;
       const data = snap.data();
@@ -348,11 +350,11 @@
           quizList = JSON.parse(data.questionsJson);
         }
         renderLiveScoreboard();
-        if (typeof data.qIndex === 'number' && data.qIndex !== qIndex) {
-          qIndex = data.qIndex;
-          runArenaQuestion();
-        } else if (qStartTime === 0) {
-          qIndex = data.qIndex || 0;
+
+        const srvQ = typeof data.qIndex === 'number' ? data.qIndex : 0;
+        if (srvQ !== lastRenderedQ) {
+          lastRenderedQ = srvQ;
+          qIndex = srvQ;
           runArenaQuestion();
         }
       } else if (data.status === 'finished') {
@@ -361,6 +363,7 @@
       }
     });
   }
+
 
   async function startOnlineArenaMatch(fillWithBots) {
     if (fillWithBots) {
@@ -453,7 +456,7 @@
     const timerEl = document.getElementById('arena-timer');
     timerEl.textContent = `⏱️ ${left}s`;
 
-    qTimer = setInterval(async () => {
+        qTimer = setInterval(async () => {
       left--;
       timerEl.textContent = `⏱️ ${Math.max(0, left)}s`;
       if (left <= 0) {
@@ -461,22 +464,26 @@
         revealCorrectOption(item.a);
         setTimeout(async () => {
           if (isHost) {
-            qIndex++;
+            const nextIdx = qIndex + 1;
             if (db && firestoreFns && roomId) {
-              const { doc, updateDoc } = firestoreFns;
-              if (qIndex >= quizList.length) {
-                await updateDoc(doc(db, 'arena_rooms', roomId), { status: 'finished', players });
+              const { doc, getDoc, updateDoc } = firestoreFns;
+              const ref = doc(db, 'arena_rooms', roomId);
+              const snap = await getDoc(ref);
+              const latestPlayers = snap.exists() ? (snap.data().players || players) : players;
+              if (nextIdx >= quizList.length) {
+                await updateDoc(ref, { status: 'finished', players: latestPlayers });
               } else {
-                await updateDoc(doc(db, 'arena_rooms', roomId), { qIndex, players });
+                await updateDoc(ref, { qIndex: nextIdx, players: latestPlayers });
               }
             } else {
+              qIndex = nextIdx;
               runArenaQuestion();
             }
           }
         }, 1600);
       }
     }, 1000);
-  }
+
 
   function revealCorrectOption(correctIdx) {
     document.querySelectorAll('#arena-options button').forEach(b => {
