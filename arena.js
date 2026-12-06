@@ -115,23 +115,28 @@
     container.innerHTML = `
       <div style="text-align:center;">
         <h2 style="font-size:1.25rem; font-weight:900; color:#fb7185; margin-bottom:4px;">🏆 BİLGİ YARIŞMASI ARENASI</h2>
-        <p style="font-size:0.82rem; color:#94a3b8; margin-bottom:12px;">10 Soru • 5 Yarışmacı • Hızlı ve Doğru Cevap Kazanır!</p>
+        <p style="font-size:0.82rem; color:#94a3b8; margin-bottom:12px;">10 Soru • Hızlı ve Doğru Cevap Kazanır!</p>
 
         <!-- Lobi Ekranı -->
         <div id="arena-lobby">
           <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
-            <button id="arena-quick-btn" type="button" style="width:100%; background:linear-gradient(135deg,#e11d48,#f59e0b); color:#fff; border:none; padding:12px; border-radius:12px; font-weight:900; font-size:0.98rem; cursor:pointer; box-shadow:0 6px 18px rgba(225,29,72,0.4);">⚡ Hızlı Arena Başlat (5 Kişilik)</button>
-            <div style="display:flex; gap:6px; justify-content:center;">
+            <button id="arena-quick-btn" type="button" style="width:100%; background:linear-gradient(135deg,#6366f1,#4f46e5); color:#fff; border:none; padding:11px; border-radius:12px; font-weight:900; font-size:0.94rem; cursor:pointer; box-shadow:0 6px 16px rgba(99,102,241,0.35);">🤖 Hızlı Arena Başlat (5 Kişilik Botlarla)</button>
+            <button id="arena-random-btn" type="button" style="width:100%; background:linear-gradient(135deg,#e11d48,#f59e0b); color:#fff; border:none; padding:12px; border-radius:12px; font-weight:900; font-size:0.96rem; cursor:pointer; box-shadow:0 6px 18px rgba(225,29,72,0.4);">⚡ Rastgele Online Eşleşme (2–5 Kişi)</button>
+
+            <div style="display:flex; gap:6px; justify-content:center; margin-top:2px;">
               <button id="arena-create-btn" type="button" style="flex:1; background:#0284c7; color:#fff; border:none; padding:9px; border-radius:10px; font-weight:800; cursor:pointer;">➕ Özel Oda Kur</button>
               <input id="arena-code-input" type="text" maxlength="4" placeholder="Oda Kodu" style="width:105px; padding:9px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#fff; text-align:center; font-weight:800;">
               <button id="arena-join-btn" type="button" style="flex:1; background:#10b981; color:#fff; border:none; padding:9px; border-radius:10px; font-weight:800; cursor:pointer;">🚪 Katıl</button>
             </div>
           </div>
 
-          <div id="arena-room-box" style="display:none; background:rgba(15,23,42,0.9); border:1px solid rgba(56,189,248,0.35); border-radius:12px; padding:10px; margin-bottom:10px;">
+          <div id="arena-room-box" style="display:none; background:rgba(15,23,42,0.92); border:1px solid rgba(56,189,248,0.4); border-radius:12px; padding:11px; margin-bottom:10px;">
             <div id="arena-room-info" style="font-weight:800; color:#38bdf8; font-size:0.9rem; margin-bottom:8px;"></div>
             <div id="arena-lobby-players" style="display:flex; flex-direction:column; gap:5px; margin-bottom:10px;"></div>
-            <button id="arena-force-start" type="button" style="width:100%; background:#22c55e; color:#fff; border:none; padding:10px; border-radius:10px; font-weight:900; cursor:pointer;">🚀 Eksikleri Botla Doldur & Başlat</button>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              <button id="arena-start-online-btn" type="button" style="display:none; width:100%; background:linear-gradient(135deg,#22c55e,#16a34a); color:#fff; border:none; padding:11px; border-radius:10px; font-weight:900; font-size:0.94rem; cursor:pointer;">🚀 Yarışmayı Başlat (2/5 Kişi)</button>
+              <button id="arena-force-start" type="button" style="display:none; width:100%; background:#334155; color:#cbd5e1; border:1px solid rgba(255,255,255,0.18); padding:8px; border-radius:9px; font-weight:800; font-size:0.82rem; cursor:pointer;">🤖 Eksikleri Botla Doldur & Başlat</button>
+            </div>
           </div>
         </div>
 
@@ -143,8 +148,7 @@
             <span id="arena-my-score" style="color:#4ade80;">Puan: 0</span>
           </div>
 
-          <!-- Canlı 5 Kişilik Mini Skor Şeridi -->
-          <div id="arena-live-scoreboard" style="display:grid; grid-template-columns:repeat(5, 1fr); gap:4px; margin-bottom:10px;"></div>
+          <div id="arena-live-scoreboard" style="display:grid; gap:4px; margin-bottom:10px;"></div>
 
           <div id="arena-question-box" style="background:linear-gradient(145deg,#1e293b,#0f172a); border:1.5px solid rgba(255,255,255,0.15); border-radius:14px; padding:16px 12px; font-size:1.02rem; font-weight:800; line-height:1.45; margin-bottom:10px; min-height:78px; display:flex; align-items:center; justify-content:center;"></div>
 
@@ -154,18 +158,22 @@
       </div>
     `;
 
-    document.getElementById('arena-quick-btn').onclick = startQuickSoloOrOnlineArena;
-    document.getElementById('arena-create-btn').onclick = createCustomArenaRoom;
+    document.getElementById('arena-quick-btn').onclick = startQuickBotArena;
+    document.getElementById('arena-random-btn').onclick = findRandomArenaMatch;
+    document.getElementById('arena-create-btn').onclick = () => createOnlineArenaRoom(false);
     document.getElementById('arena-join-btn').onclick = () => {
-      const c = (document.getElementById('arena-code-input').value || '').trim();
-      if (c.length === 4) joinCustomArenaRoom(c);
+      const c = (document.getElementById('arena-code-input').value || '').trim().toUpperCase();
+      if (c.length === 4) joinOnlineArenaRoom(c);
     };
-    document.getElementById('arena-force-start').onclick = fillBotsAndStartOnlineArena;
+    document.getElementById('arena-start-online-btn').onclick = () => startOnlineArenaMatch(false);
+    document.getElementById('arena-force-start').onclick = () => startOnlineArenaMatch(true);
   }
 
   function renderLiveScoreboard() {
     const sb = document.getElementById('arena-live-scoreboard');
     if (!sb) return;
+    const count = Math.max(2, players.length);
+    sb.style.gridTemplateColumns = `repeat(${count}, 1fr)`;
     const sorted = players.slice().sort((a, b) => b.score - a.score);
     sb.innerHTML = sorted.map((p, idx) => {
       const isMe = p.uid === myUid;
@@ -178,7 +186,10 @@
       `;
     }).join('');
   }
-  function startQuickSoloOrOnlineArena() {
+
+  function startQuickBotArena() {
+    if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+    roomId = null;
     isHost = true;
     quizList = pick10Questions();
     players = [{ uid: myUid, name: getMyName(), score: 0, isBot: false, lastGain: 0 }];
@@ -200,17 +211,49 @@
     runArenaQuestion();
   }
 
-  async function createCustomArenaRoom() {
+  async function findRandomArenaMatch() {
     const ok = await ensureFirebase();
     const box = document.getElementById('arena-room-box');
     const info = document.getElementById('arena-room-info');
     if (!ok) {
-      startQuickSoloOrOnlineArena();
+      alert('Online bağlantı kurulamadı, botlarla başlatılıyor.');
+      startQuickBotArena();
       return;
     }
+
+    box.style.display = 'block';
+    info.textContent = '🔍 Açık Arena odası aranıyor...';
+
+    const { collection, query, where, getDocs } = firestoreFns;
+    try {
+      const q = query(collection(db, 'arena_rooms'), where('isPublic', '==', true), where('status', '==', 'waiting'));
+      const snap = await getDocs(q);
+      let foundCode = null;
+      snap.forEach(d => {
+        const data = d.data();
+        const pList = Array.isArray(data.players) ? data.players : [];
+        if (!foundCode && pList.length < 5 && !pList.some(p => p.uid === myUid) && (Date.now() - (data.createdAt || 0) < 180000)) {
+          foundCode = d.id;
+        }
+      });
+
+      if (foundCode) {
+        await joinOnlineArenaRoom(foundCode);
+      } else {
+        await createOnlineArenaRoom(true);
+      }
+    } catch (e) {
+      await createOnlineArenaRoom(true);
+    }
+  }
+  async function createOnlineArenaRoom(isPublic) {
+    const ok = await ensureFirebase();
+    const box = document.getElementById('arena-room-box');
+    const info = document.getElementById('arena-room-info');
+    if (!ok) { startQuickBotArena(); return; }
     if (roomUnsub) roomUnsub();
 
-    const code = String(Math.floor(1000 + Math.random() * 9000));
+    const code = (isPublic ? 'R' : '') + String(Math.floor(isPublic ? 100 + Math.random() * 900 : 1000 + Math.random() * 9000));
     roomId = code;
     isHost = true;
     quizList = pick10Questions();
@@ -219,6 +262,7 @@
     const { doc, setDoc } = firestoreFns;
     await setDoc(doc(db, 'arena_rooms', code), {
       status: 'waiting',
+      isPublic: Boolean(isPublic),
       qIndex: 0,
       questionsJson: JSON.stringify(quizList),
       players: players,
@@ -226,11 +270,13 @@
     });
 
     box.style.display = 'block';
-    info.innerHTML = `🔑 Oda Kodu: <span style="font-size:1.15rem;color:#4ade80;">${code}</span> (En fazla 5 kişi)`;
+    info.innerHTML = isPublic
+      ? '⚡ Açık Eşleşme Lobisi Kuruldu! Rakipler bekleniyor (En az 2 kişi)...'
+      : `🔑 Özel Oda Kodu: <span style="font-size:1.15rem;color:#4ade80;">${code}</span> (En az 2 kişi)`;
     listenArenaRoom(code);
   }
 
-  async function joinCustomArenaRoom(code) {
+  async function joinOnlineArenaRoom(code) {
     const ok = await ensureFirebase();
     const box = document.getElementById('arena-room-box');
     const info = document.getElementById('arena-room-info');
@@ -239,27 +285,25 @@
     const { doc, getDoc, updateDoc } = firestoreFns;
     const ref = doc(db, 'arena_rooms', code);
     const snap = await getDoc(ref);
-    if (!snap.exists()) {
-      alert('Oda bulunamadı!');
-      return;
-    }
+    if (!snap.exists()) { alert('Oda bulunamadı!'); return; }
 
     const data = snap.data();
+    if (data.status !== 'waiting') { alert('Bu yarışma zaten başlamış!'); return; }
     const list = Array.isArray(data.players) ? data.players : [];
-    if (list.length >= 5) {
-      alert('Bu oda dolu (5/5)! Başka bir oda deneyin.');
-      return;
-    }
+    if (list.length >= 5) { alert('Bu oda dolu (5/5)!'); return; }
 
     if (roomUnsub) roomUnsub();
     roomId = code;
     isHost = false;
-    list.push({ uid: myUid, name: getMyName(), score: 0, isBot: false, lastGain: 0 });
-    await updateDoc(ref, { players: list });
+    if (!list.some(p => p.uid === myUid)) {
+      list.push({ uid: myUid, name: getMyName(), score: 0, isBot: false, lastGain: 0 });
+      await updateDoc(ref, { players: list });
+    }
 
     box.style.display = 'block';
+    document.getElementById('arena-start-online-btn').style.display = 'none';
     document.getElementById('arena-force-start').style.display = 'none';
-    info.textContent = `🟢 ${code} Nolu Odaya Katıldınız! Kurucunun başlatması bekleniyor...`;
+    info.textContent = `🟢 Lobiye Katıldınız! (${list.length}/5) — Kurucunun başlatması bekleniyor...`;
     listenArenaRoom(code);
   }
 
@@ -280,8 +324,22 @@
             </div>
           `).join('');
         }
-        if (isHost && players.length >= 5) {
-          fillBotsAndStartOnlineArena();
+
+        const startBtn = document.getElementById('arena-start-online-btn');
+        const botFillBtn = document.getElementById('arena-force-start');
+        if (isHost) {
+          if (botFillBtn) botFillBtn.style.display = 'block';
+          if (startBtn) {
+            if (players.length >= 2) {
+              startBtn.style.display = 'block';
+              startBtn.textContent = `🚀 Yarışmayı Başlat (${players.length}/5 Kişi)`;
+            } else {
+              startBtn.style.display = 'none';
+            }
+          }
+          if (players.length >= 5) {
+            startOnlineArenaMatch(false);
+          }
         }
       } else if (data.status === 'playing') {
         document.getElementById('arena-lobby').style.display = 'none';
@@ -304,17 +362,19 @@
     });
   }
 
-  async function fillBotsAndStartOnlineArena() {
-    const shuffledBots = BOT_NAMES.slice().sort(() => Math.random() - 0.5);
-    let bIdx = 0;
-    while (players.length < 5) {
-      players.push({
-        uid: 'bot_' + bIdx,
-        name: shuffledBots[bIdx++ % shuffledBots.length],
-        score: 0,
-        isBot: true,
-        lastGain: 0
-      });
+  async function startOnlineArenaMatch(fillWithBots) {
+    if (fillWithBots) {
+      const shuffledBots = BOT_NAMES.slice().sort(() => Math.random() - 0.5);
+      let bIdx = 0;
+      while (players.length < 5) {
+        players.push({
+          uid: 'bot_' + bIdx,
+          name: shuffledBots[bIdx++ % shuffledBots.length],
+          score: 0,
+          isBot: true,
+          lastGain: 0
+        });
+      }
     }
     if (db && firestoreFns && roomId) {
       const { doc, updateDoc } = firestoreFns;
@@ -332,7 +392,7 @@
   function runArenaQuestion() {
     clearInterval(qTimer);
     if (qIndex >= quizList.length) {
-      finishArenaMatch();
+      showArenaPodiumModal();
       return;
     }
 
@@ -481,11 +541,6 @@
     }
   }
 
-  function finishArenaMatch() {
-    clearInterval(qTimer);
-    showArenaPodiumModal();
-  }
-
   function showArenaPodiumModal() {
     const old = document.getElementById('arena-podium-modal');
     if (old) old.remove();
@@ -500,7 +555,7 @@
     const medals = ['🥇', '🥈', '🥉', '4.', '5.'];
     const rowsHtml = sorted.map((p, i) => `
       <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:${p.uid === myUid ? 'rgba(16,185,129,0.25)' : 'rgba(30,41,59,0.85)'};border:1px solid ${p.uid === myUid ? '#34d399' : 'rgba(255,255,255,0.1)'};margin-bottom:5px;font-size:0.88rem;">
-        <span><strong style="color:#fde047;margin-right:6px;">${medals[i]}</strong>${p.name}</span>
+        <span><strong style="color:#fde047;margin-right:6px;">${medals[i] || (i + 1) + '.'}</strong>${p.name}</span>
         <strong style="color:#38bdf8;">${p.score} P</strong>
       </div>
     `).join('');
@@ -529,9 +584,13 @@
     };
     document.getElementById('arena-again-btn').onclick = () => {
       modal.remove();
-      startQuickSoloOrOnlineArena();
+      startQuickBotArena();
     };
   }
 
   window.initArenaGame = initArenaGame;
 })();
+
+
+    
+  
