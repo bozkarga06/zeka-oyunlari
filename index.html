@@ -1272,41 +1272,6 @@ let confettiAnim = null;
     display: none !important;
   }
 </style>
-<script>
-  (function fixMemoryCountdownTimer() {
-    window.startTimer = function () {
-      if (typeof timerInterval !== 'undefined') clearInterval(timerInterval);
-      const modeEl = document.getElementById('modeSelect') || (typeof modeSelect !== 'undefined' ? modeSelect : null);
-      const isTimed = modeEl && modeEl.value === 'timed';
-
-      timerInterval = setInterval(() => {
-        if (isTimed) {
-          seconds--;
-          if (seconds <= 0) {
-            seconds = 0;
-            clearInterval(timerInterval);
-            if (typeof lockBoard !== 'undefined') lockBoard = true;
-            const modal = document.getElementById('winModal');
-            if (modal) {
-              const h2 = modal.querySelector('h2');
-              if (h2) h2.textContent = '⏰ Süre Doldu!';
-              const sub = document.getElementById('winSubtitle');
-              if (sub) sub.textContent = 'Verilen sürede tüm kartları eşleştiremediniz. Tekrar deneyin!';
-              modal.classList.add('show');
-            }
-          }
-        } else {
-          seconds++;
-        }
-
-        const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
-        const secs = String(seconds % 60).padStart(2, '0');
-        const timerEl = document.getElementById('timerInfo') || document.getElementById('timer');
-        if (timerEl) timerEl.textContent = `Süre: ${mins}:${secs}`;
-      }, 1000);
-    };
-  })();
-</script>
 
 
 
