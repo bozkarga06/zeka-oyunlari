@@ -1605,8 +1605,8 @@ let bsAnimId = null;
 let bsRunning = false;
 let bsScore = 0;
 let bsShotsLeft = 5;
-const BS_COLS = 9;
-const BS_ROWS = 11;
+const BS_COLS = 11;
+const BS_ROWS = 13;
 const BS_R = 15.5;
 const BS_COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#a855f7'];
 let bsGrid = [];
@@ -1617,8 +1617,8 @@ let bsFlying = null;
 
 function getBubbleCenter(r, c) {
   const offsetX = (r % 2 === 1) ? BS_R : 0;
-  const x = 22 + c * (BS_R * 2) + offsetX;
-  const y = 24 + r * (BS_R * 1.74);
+  const x = 17.5 + c * (BS_R * 2) + offsetX;
+  const y = 22 + r * (BS_R * 1.74);
   return { x, y };
 }
 
@@ -1656,7 +1656,6 @@ function addBubbleTopRow() {
     BS_COLORS.at(Math.floor(Math.random() * BS_COLORS.length))
   );
   bsGrid.unshift(newRow);
-  // Tek/çift satır hizasını koru
   bsGrid = bsGrid.map((row, r) => {
     const targetLen = r % 2 === 1 ? BS_COLS - 1 : BS_COLS;
     while (row.length > targetLen) row.pop();
@@ -1679,66 +1678,16 @@ function getBubbleNeighbors(r, c) {
   });
   return list;
 }
-// Tavana (0. satıra) bağlı olmayan tüm asılı topları bulur, düşürür ve bonus puan verir
-function dropFloatingBubbles() {
-  if (!Array.isArray(bsGrid) || bsGrid.length === 0) return;
-  const rows = bsGrid.length;
-  const cols = bsGrid[0].length;
-  const visited = Array.from({ length: rows }, () => Array(cols).fill(false));
-  const queue = [];
-
-  // 1. En üst satırdaki (tavana yapışık) tüm topları başlangıç noktası yap
-  for (let c = 0; c < cols; c++) {
-    if (bsGrid[0][c]) {
-      visited[0][c] = true;
-      queue.push([0, c]);
-    }
-  }
-
-  // 2. Tavana bağlı olan tüm komşu topları işaretle (Altıgen ızgara komşuları)
-  while (queue.length > 0) {
-    const [r, c] = queue.shift();
-    const isOdd = r % 2 === 1;
-    const neighbors = isOdd
-      ? [[-1, 0], [-1, 1], [0, -1], [0, 1], [1, 0], [1, 1]]
-      : [[-1, -1], [-1, 0], [0, -1], [0, 1], [1, -1], [1, 0]];
-
-    for (const [dr, dc] of neighbors) {
-      const nr = r + dr;
-      const nc = c + dc;
-      if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && !visited[nr][nc] && bsGrid[nr][nc]) {
-        visited[nr][nc] = true;
-        queue.push([nr, nc]);
-      }
-    }
-  }
-
-  // 3. Tavana bağlantısı kesilmiş (visited === false) tüm asılı topları temizle ve puan ver
-  let droppedCount = 0;
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      if (bsGrid[r][c] && !visited[r][c]) {
-        bsGrid[r][c] = null;
-        droppedCount++;
-      }
-    }
-  }
-
-  if (droppedCount > 0) {
-    if (typeof bsScore !== 'undefined') {
-      bsScore += droppedCount * 15;
-      const scEl = document.getElementById('bs-score');
-      if (scEl) scEl.textContent = bsScore;
-    }
-    if (window.OyunEfekt) window.OyunEfekt.basari();
-  }
-}
 
 function snapBubbleAndMatch(bx, by, color) {
-  let bestR = 0, bestC = 0, bestDist = Infinity;
+  let bestR = -1, bestC = -1, bestDist = Infinity;
   for (let r = 0; r < BS_ROWS; r++) {
     for (let c = 0; c < bsGrid.at(r).length; c++) {
       if (bsGrid.at(r).at(c) !== null) continue;
+      // Yalnızca tavana veya dolu bir topa bitişik hücrelere yapışabilir
+      const hasSupport = (r === 0) || getBubbleNeighbors(r, c).some(([nr, nc]) => bsGrid.at(nr).at(nc) !== null);
+      if (!hasSupport) continue;
+
       const pos = getBubbleCenter(r, c);
       const d = Math.hypot(bx - pos.x, by - pos.y);
       if (d < bestDist) {
@@ -1748,6 +1697,7 @@ function snapBubbleAndMatch(bx, by, color) {
       }
     }
   }
+  if (bestR === -1) return;
   bsGrid.at(bestR)[bestC] = color;
 
   // Aynı renk bağlı topları bul (BFS)
@@ -1769,8 +1719,9 @@ function snapBubbleAndMatch(bx, by, color) {
   if (cluster.length >= 3) {
     cluster.forEach(([pr, pc]) => { bsGrid.at(pr)[pc] = null; });
     bsScore += cluster.length * 15;
+    if (window.OyunEfekt) window.OyunEfekt.basari();
 
-    // Tavana bağlı olmayan havada asılı topları da düşür
+    // Tavana bağlı olmayan tüm asılı topları bul ve düşür
     const connected = new Set();
     const qTop = [];
     for (let c = 0; c < bsGrid.at(0).length; c++) {
@@ -1823,6 +1774,7 @@ function snapBubbleAndMatch(bx, by, color) {
     if (bsScore > 0 && window.ZekaSistemi) window.ZekaSistemi.puanEkle(Math.floor(bsScore / 3));
   }
 }
+
 
 function updateBubbleAim(clientX, clientY) {
   const canvas = document.getElementById('bs-canvas');
