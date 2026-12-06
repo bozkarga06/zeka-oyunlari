@@ -879,3 +879,55 @@
     updateTab();
   }
 })();
+// ==================== 5. ANA KATEGORİ: ARENA (MOBİLDE TAŞMASIZ 5'Lİ MENÜ) ====================
+(function injectFifthArenaTab() {
+  const st = document.createElement('style');
+  st.textContent = `
+    .hub-nav a:nth-child(5) {
+      color: #f43f5e !important;
+      border-color: rgba(244, 63, 94, 0.38) !important;
+    }
+    .hub-nav a:nth-child(5).active {
+      background: linear-gradient(135deg, #e11d48, #be123c) !important;
+      color: #ffffff !important;
+      border-color: #fda4af !important;
+      box-shadow: 0 0 16px rgba(225, 29, 72, 0.6) !important;
+    }
+    @media (max-width: 520px) {
+      .hub-nav {
+        display: grid !important;
+        grid-template-columns: repeat(5, 1fr) !important;
+        width: 96vw !important;
+        max-width: 96vw !important;
+        gap: 4px !important;
+        padding: 5px !important;
+        border-radius: 16px !important;
+      }
+      .hub-nav a, .hub-nav .hub-link {
+        flex-direction: column !important;
+        padding: 6px 2px !important;
+        font-size: 0.70rem !important;
+        gap: 2px !important;
+        border-radius: 11px !important;
+      }
+      .hub-nav .nav-icon {
+        font-size: 1.05rem !important;
+      }
+    }
+  `;
+  document.head.appendChild(st);
+
+  function addArenaLink() {
+    document.querySelectorAll('.hub-nav').forEach(nav => {
+      if (nav.querySelector('a[href="arena.html"]')) return;
+      const a = document.createElement('a');
+      a.href = 'arena.html';
+      a.className = 'hub-link' + (location.pathname.toLowerCase().includes('arena.html') ? ' active' : '');
+      a.innerHTML = '<span class="nav-icon">🏆</span><span>Arena</span>';
+      nav.appendChild(a);
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addArenaLink);
+  else addArenaLink();
+})();
