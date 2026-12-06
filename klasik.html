@@ -1607,7 +1607,7 @@ let bsScore = 0;
 let bsShotsLeft = 5;
 const BS_COLS = 9;
 const BS_ROWS = 11;
-const BS_R = 18;
+const BS_R = 15.5;
 const BS_COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#a855f7'];
 let bsGrid = [];
 let bsCurColor = BS_COLORS.at(0);
@@ -1678,6 +1678,60 @@ function getBubbleNeighbors(r, c) {
     }
   });
   return list;
+}
+// Tavana (0. satıra) bağlı olmayan tüm asılı topları bulur, düşürür ve bonus puan verir
+function dropFloatingBubbles() {
+  if (!Array.isArray(bsGrid) || bsGrid.length === 0) return;
+  const rows = bsGrid.length;
+  const cols = bsGrid[0].length;
+  const visited = Array.from({ length: rows }, () => Array(cols).fill(false));
+  const queue = [];
+
+  // 1. En üst satırdaki (tavana yapışık) tüm topları başlangıç noktası yap
+  for (let c = 0; c < cols; c++) {
+    if (bsGrid[0][c]) {
+      visited[0][c] = true;
+      queue.push([0, c]);
+    }
+  }
+
+  // 2. Tavana bağlı olan tüm komşu topları işaretle (Altıgen ızgara komşuları)
+  while (queue.length > 0) {
+    const [r, c] = queue.shift();
+    const isOdd = r % 2 === 1;
+    const neighbors = isOdd
+      ? [[-1, 0], [-1, 1], [0, -1], [0, 1], [1, 0], [1, 1]]
+      : [[-1, -1], [-1, 0], [0, -1], [0, 1], [1, -1], [1, 0]];
+
+    for (const [dr, dc] of neighbors) {
+      const nr = r + dr;
+      const nc = c + dc;
+      if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && !visited[nr][nc] && bsGrid[nr][nc]) {
+        visited[nr][nc] = true;
+        queue.push([nr, nc]);
+      }
+    }
+  }
+
+  // 3. Tavana bağlantısı kesilmiş (visited === false) tüm asılı topları temizle ve puan ver
+  let droppedCount = 0;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (bsGrid[r][c] && !visited[r][c]) {
+        bsGrid[r][c] = null;
+        droppedCount++;
+      }
+    }
+  }
+
+  if (droppedCount > 0) {
+    if (typeof bsScore !== 'undefined') {
+      bsScore += droppedCount * 15;
+      const scEl = document.getElementById('bs-score');
+      if (scEl) scEl.textContent = bsScore;
+    }
+    if (window.OyunEfekt) window.OyunEfekt.basari();
+  }
 }
 
 function snapBubbleAndMatch(bx, by, color) {
@@ -1872,7 +1926,7 @@ function loopBubbleGame() {
         for (let c = 0; c < bsGrid.at(r).length; c++) {
           if (!bsGrid.at(r).at(c)) continue;
           const pos = getBubbleCenter(r, c);
-          if (Math.hypot(bsFlying.x - pos.x, bsFlying.y - pos.y) <= BS_R * 1.82) {
+          if (Math.hypot(bsFlying.x - pos.x, bsFlying.y - pos.y) <= BS_R * 1.52) {
             hit = true;
             break;
           }
