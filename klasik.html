@@ -3642,67 +3642,74 @@ function pauseAllKlasikLoops() {
   }, 120);
 </script>
 <script>
-  // Galaksi Savaşçısı: Kırmızı kutu yerine detaylı uzay savaş gemisi Boss çizimi
-  (function upgradeGalaxyBossVisual() {
-    setInterval(() => {
-      if (typeof gxRunning === 'undefined' || !gxRunning || !Array.isArray(gxEnemies)) return;
-      const boss = gxEnemies.find(e => e.type === 'boss');
-      if (!boss) return;
+  // Galaksi Savaşçısı: Ana çizim döngüsünden hemen sonra Boss'u detaylı savaş gemisi olarak çizer
+  (function renderDetailedGalaxyBoss() {
+    function drawBossFrame() {
+      if (typeof gxRunning !== 'undefined' && gxRunning && Array.isArray(gxEnemies)) {
+        const boss = gxEnemies.find(e => e.type === 'boss');
+        const canvas = document.getElementById('gx-canvas');
+        if (boss && canvas) {
+          const ctx = canvas.getContext('2d');
+          ctx.save();
 
-      const canvas = document.getElementById('gx-canvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
+          const cx = boss.x;
+          const cy = boss.y;
+          const hw = boss.w / 2;
+          const hh = boss.h / 2;
+          const mainColor = boss.bossColor || '#ef4444';
 
-      ctx.save();
-      const cx = boss.x;
-      const cy = boss.y;
-      const hw = boss.w / 2;
-      const hh = boss.h / 2;
-      const mainColor = boss.bossColor || '#ef4444';
+          // Arkadaki eski kırmızı dikdörtgenin üzerine koyu uzay rengi çek
+          ctx.fillStyle = '#090d16';
+          ctx.fillRect(cx - hw - 3, cy - hh - 3, boss.w + 6, boss.h + 6);
 
-      // Ana Gövde (Metalik koyu zırh)
-      ctx.fillStyle = '#1e293b';
-      ctx.strokeStyle = mainColor;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy + hh + 6);          // Ön burun
-      ctx.lineTo(cx + hw * 0.45, cy + hh * 0.4);
-      ctx.lineTo(cx + hw, cy - hh * 0.2);   // Sağ kanat ucu
-      ctx.lineTo(cx + hw * 0.75, cy - hh);
-      ctx.lineTo(cx - hw * 0.75, cy - hh);
-      ctx.lineTo(cx - hw, cy - hh * 0.2);   // Sol kanat ucu
-      ctx.lineTo(cx - hw * 0.45, cy + hh * 0.4);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+          // Savaş Gemisi Gövdesi & Kanatlar
+          ctx.fillStyle = '#1e293b';
+          ctx.strokeStyle = mainColor;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy + hh + 6);            // Ön lazer burnu
+          ctx.lineTo(cx + hw * 0.42, cy + hh * 0.35);
+          ctx.lineTo(cx + hw + 4, cy - hh * 0.25); // Sağ kanat ucu
+          ctx.lineTo(cx + hw * 0.72, cy - hh);
+          ctx.lineTo(cx - hw * 0.72, cy - hh);
+          ctx.lineTo(cx - hw - 4, cy - hh * 0.25); // Sol kanat ucu
+          ctx.lineTo(cx - hw * 0.42, cy + hh * 0.35);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
 
-      // Kanat Lazer Taretleri
-      ctx.fillStyle = mainColor;
-      ctx.fillRect(cx - hw * 0.78, cy + 2, 7, 14);
-      ctx.fillRect(cx + hw * 0.78 - 7, cy + 2, 7, 14);
+          // Kanat Plazma Topları
+          ctx.fillStyle = mainColor;
+          ctx.fillRect(cx - hw * 0.78, cy + 2, 7, 14);
+          ctx.fillRect(cx + hw * 0.78 - 7, cy + 2, 7, 14);
 
-      // Merkez Plazma Çekirdeği (Parlayan kokpit)
-      const coreGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, 16);
-      coreGrad.addColorStop(0, '#ffffff');
-      coreGrad.addColorStop(0.5, mainColor);
-      coreGrad.addColorStop(1, 'transparent');
-      ctx.fillStyle = coreGrad;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 15, 0, Math.PI * 2);
-      ctx.fill();
+          // Parlayan Kokpit Çekirdeği
+          const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, 15);
+          grad.addColorStop(0, '#ffffff');
+          grad.addColorStop(0.5, mainColor);
+          grad.addColorStop(1, 'transparent');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+          ctx.fill();
 
-      // Üstte Can Barı (HP)
-      const barW = boss.w + 10;
-      const hpRatio = Math.max(0, boss.hp / (boss.maxHp || boss.hp));
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-      ctx.fillRect(cx - barW / 2, cy - hh - 14, barW, 7);
-      ctx.fillStyle = hpRatio > 0.4 ? '#22c55e' : '#ef4444';
-      ctx.fillRect(cx - barW / 2 + 1, cy - hh - 13, (barW - 2) * hpRatio, 5);
+          // Can Barı (HP)
+          const barW = boss.w + 12;
+          const hpRatio = Math.max(0, boss.hp / (boss.maxHp || boss.hp));
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+          ctx.fillRect(cx - barW / 2, cy - hh - 15, barW, 7);
+          ctx.fillStyle = hpRatio > 0.4 ? '#22c55e' : '#ef4444';
+          ctx.fillRect(cx - barW / 2 + 1, cy - hh - 14, (barW - 2) * hpRatio, 5);
 
-      ctx.restore();
-    }, 16);
+          ctx.restore();
+        }
+      }
+      requestAnimationFrame(drawBossFrame);
+    }
+    requestAnimationFrame(drawBossFrame);
   })();
 </script>
+
 
   
 </body>
