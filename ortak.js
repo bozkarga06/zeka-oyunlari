@@ -34,7 +34,8 @@
     const host = "w" + "ww.gstatic.com";
     const base = proto + host + "/firebasejs/10.12.2/";
     const { initializeApp } = await import(base + "firebase-app.js");
-    const { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs } = await import(base + "firebase-firestore.js");
+    const { getFirestore, doc, setDoc, getDoc, collection, query, where, orderBy, limit, getDocs } = await import(base + 'firebase-firestore.js');
+
 
     const firebaseConfig = {
       apiKey: "AIzaSyDt-h4gIJxAqV4D64tVwjpIDVxaG04Udbw",
@@ -127,18 +128,18 @@
           console.warn("Bulut senkronizasyon uyarısı:", e);
         }
       },
-      fetchLeaderboard: async function (period) {
+          fetchLeaderboard: async function (period) {
         try {
           const { dayKey, weekKey, monthKey } = getPeriods();
           let q;
           if (period === 'daily') {
-            q = query(collection(db, "leaderboard"), where("dayKey", "==", dayKey));
+            q = query(collection(db, "leaderboard"), where("dayKey", "==", dayKey), limit(50));
           } else if (period === 'weekly') {
-            q = query(collection(db, "leaderboard"), where("weekKey", "==", weekKey));
+            q = query(collection(db, "leaderboard"), where("weekKey", "==", weekKey), limit(50));
           } else if (period === 'monthly') {
-            q = query(collection(db, "leaderboard"), where("monthKey", "==", monthKey));
+            q = query(collection(db, "leaderboard"), where("monthKey", "==", monthKey), limit(50));
           } else {
-            q = query(collection(db, "leaderboard"));
+            q = query(collection(db, "leaderboard"), orderBy("totalScore", "desc"), limit(50));
           }
 
           const snap = await getDocs(q);
@@ -149,12 +150,14 @@
               : period === 'weekly' ? (val.weeklyScore || 0)
               : period === 'monthly' ? (val.monthlyScore || 0)
               : (val.totalScore || 0);
-            rows.push({
-              name: (val.name || 'Oyuncu') + (d.id === uid ? ' (Sen)' : ''),
-              pts: pts,
-              rank: getRankBadgeText(val.totalScore || pts),
-              isMe: d.id === uid
-            });
+            if (pts > 0 || d.id === uid) {
+              rows.push({
+                name: (val.name || 'Oyuncu') + (d.id === uid ? ' (Sen)' : ''),
+                pts: pts,
+                rank: getRankBadgeText(val.totalScore || pts),
+                isMe: d.id === uid
+              });
+            }
           });
           rows.sort((a, b) => b.pts - a.pts);
           return rows;
@@ -163,13 +166,7 @@
           return null;
         }
       }
-    };
 
-    await window.BrainBoxCloud.syncScore(0);
-  } catch (err) {
-    console.warn("Firebase modül yükleme hatası:", err);
-  }
-})();
   function getPeriodLabel(p) {
     const now = new Date();
     if (p === 'daily') return 'Bugünün En İyileri';
