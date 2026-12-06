@@ -796,26 +796,21 @@
       }
     }
 
-    function handleCardClick(cardEl, index, isBot = false) {
-		if (window._isOnlineMatchActive && !isBot && currentPlayer !== window._myOnlinePlayerNum) return;
-if (window._isOnlineMatchActive && !isBot && typeof window.sendOnlineCardFlip === 'function') {
-  window.sendOnlineCardFlip(index);
-}
+        function handleCardClick(cardEl, index, isBot = false) {
+      if (window._isOnlineMatchActive && !isBot && currentPlayer !== window._myOnlinePlayerNum) return;
+      if (window._isOnlineMatchActive && !isBot && typeof window.sendOnlineCardFlip === 'function') {
+        window.sendOnlineCardFlip(index);
+      }
 
       const mode = modeSelect.value;
       if (lockBoard) return;
       if (!isBot && mode.startsWith('bot') && currentPlayer === 2) return;
-		if (!window._memTimerStarted) {
-  window._memTimerStarted = true;
-  clearInterval(timerInterval);
-  timerInterval = setInterval(() => {
-    seconds++;
-    const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
-    const secs = String(seconds % 60).padStart(2, '0');
-    const timerEl = document.getElementById('timerInfo') || document.getElementById('timer');
-    if (timerEl) timerEl.textContent = `Süre: ${mins}:${secs}`;
-  }, 1000);
-}
+
+      if (!window._memTimerStarted) {
+        window._memTimerStarted = true;
+        startTimer();
+      }
+
       if (cardEl.classList.contains('flipped') || cardEl.classList.contains('matched')) return;
 
       cardEl.classList.add('flipped');
@@ -828,6 +823,7 @@ if (window._isOnlineMatchActive && !isBot && typeof window.sendOnlineCardFlip ==
         checkForMatch();
       }
     }
+
 
     function checkForMatch() {
       const [first, second] = flippedCards;
