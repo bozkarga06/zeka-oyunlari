@@ -3336,8 +3336,8 @@ function pauseAllKlasikLoops() {
       const baseSpeed = Math.min(3.3, 0.72 + lvl * 0.028);
       const baseShoot = Math.max(28, 115 - Math.floor(lvl / 2));
 
-      function addEnemy(x, y, rowIdx, customType) {
-        const hp = lvl >= 30 && rowIdx === 0 ? 4 : (lvl >= 12 && rowIdx === 0 ? 3 : (lvl >= 4 && r === 0 ? 2 : 1));
+            function addEnemy(x, y, rowIdx, customType) {
+        const hp = lvl >= 30 && rowIdx === 0 ? 4 : (lvl >= 12 && rowIdx === 0 ? 3 : (lvl >= 4 && rowIdx === 0 ? 2 : 1));
         gxEnemies.push({
           x,
           y,
@@ -3350,6 +3350,7 @@ function pauseAllKlasikLoops() {
           shootTimer: Math.floor(Math.random() * baseShoot) + 35
         });
       }
+
 
       if (isBossLevel) {
         const guardCount = Math.min(6, 3 + Math.floor(lvl / 15));
