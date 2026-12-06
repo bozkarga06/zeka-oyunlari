@@ -927,6 +927,177 @@
       nav.appendChild(a);
     });
   }
+// ==================== CANLI GENEL SOHBET & ODA DAVET SİSTEMİ ====================
+(function initGlobalLobbyChat() {
+  const BAD_WORDS = ['küfür1', 'küfür2', 'aptal', 'salak', 'gerizekalı', 'oç', 'amk', 'aq', 'sik', 'piç'];
+  let chatUnsub = null;
+  let lastSentAt = 0;
+
+  function cleanText(str) {
+    let out = String(str || '').trim().slice(0, 120);
+    BAD_WORDS.forEach(w => {
+      const re = new RegExp(w, 'gi');
+      out = out.replace(re, '***');
+    });
+    return out;
+  }
+
+  function injectChatUI() {
+    if (document.getElementById('zeka-chat-fab')) return;
+
+    const st = document.createElement('style');
+    st.textContent = `
+      #zeka-chat-fab {
+        position: fixed; right: 14px; bottom: 16px; z-index: 9990;
+        background: linear-gradient(135deg, #0284c7, #2563eb);
+        color: #fff; border: 1.5px solid #7dd3fc; border-radius: 999px;
+        padding: 10px 15px; font-weight: 800; font-size: 0.86rem;
+        box-shadow: 0 8px 22px rgba(2, 132, 199, 0.55); cursor: pointer;
+        display: flex; align-items: center; gap: 6px;
+      }
+      #zeka-chat-drawer {
+        position: fixed; right: 12px; bottom: 64px; z-index: 9991;
+        width: 330px; max-width: 92vw; background: rgba(15, 23, 42, 0.97);
+        border: 1.5px solid rgba(56, 189, 248, 0.45); border-radius: 16px;
+        box-shadow: 0 16px 40px rgba(0,0,0,0.75); display: none;
+        flex-direction: column; overflow: hidden; backdrop-filter: blur(8px);
+      }
+      #zeka-chat-drawer.open { display: flex; }
+      #zeka-chat-msgs {
+        height: 230px; overflow-y: auto; padding: 10px;
+        display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem;
+      }
+      .zchat-msg {
+        background: rgba(30, 41, 59, 0.88); padding: 6px 9px; border-radius: 10px;
+        color: #f1f5f9; line-height: 1.35; word-break: break-word;
+      }
+      .zchat-msg.invite {
+        background: rgba(16, 185, 129, 0.2); border: 1px solid #34d399;
+      }
+    `;
+    document.head.appendChild(st);
+
+    const fab = document.createElement('button');
+    fab.id = 'zeka-chat-fab';
+    fab.type = 'button';
+    fab.innerHTML = '💬 Sohbet';
+
+    const drawer = document.createElement('div');
+    drawer.id = 'zeka-chat-drawer';
+    drawer.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:rgba(30,41,59,0.95);border-bottom:1px solid rgba(255,255,255,0.1);">
+        <strong style="color:#38bdf8;font-size:0.88rem;">💬 Oyuncu Sohbeti & Oda Davet</strong>
+        <button id="zeka-chat-close" type="button" style="background:none;border:none;color:#94a3b8;font-size:1rem;cursor:pointer;">✖</button>
+      </div>
+      <div id="zeka-chat-msgs"><div style="color:#94a3b8;text-align:center;padding:16px;">Mesajlar yükleniyor...</div></div>
+      <div style="padding:7px 8px;background:rgba(15,23,42,0.95);border-top:1px solid rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:6px;">
+        <button id="zeka-chat-invite-btn" type="button" style="width:100%;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;padding:6px;border-radius:8px;font-weight:800;font-size:0.78rem;cursor:pointer;">📢 Aktif Oda Kodunu Sohbete Gönder</button>
+        <form id="zeka-chat-form" style="display:flex;gap:5px;">
+          <input id="zeka-chat-input" type="text" maxlength="120" placeholder="Mesaj yaz (örn: 4321 Arena gelin)..." style="flex:1;padding:7px 9px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:0.82rem;">
+          <button type="submit" style="background:#22c55e;color:#fff;border:none;padding:7px 11px;border-radius:8px;font-weight:800;cursor:pointer;">Gönder</button>
+        </form>
+      </div>
+    `;
+
+    document.body.appendChild(fab);
+    document.body.appendChild(drawer);
+
+    fab.onclick = () => {
+      const opening = !drawer.classList.contains('open');
+      drawer.classList.toggle('open');
+      if (opening) startListeningChat();
+    };
+    document.getElementById('zeka-chat-close').onclick = () => drawer.classList.remove('open');
+
+    document.getElementById('zeka-chat-form').onsubmit = async (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('zeka-chat-input');
+      const raw = inp.value;
+      if (!raw || !raw.trim()) return;
+      inp.value = '';
+      await sendChatMessage(raw, false);
+    };
+
+    document.getElementById('zeka-chat-invite-btn').onclick = async () => {
+      // Ekrandaki açık oda kodunu otomatik yakala veya kullanıcıya sor
+      const pageText = document.body.innerText || '';
+      const match = pageText.match(/Oda Kodu:\s*([A-Z0-9]{4})/i);
+      const code = match ? match[1] : prompt('Paylaşmak istediğiniz 4 haneli Oda Kodunu girin (örn: 4321):');
+      if (!code || !code.trim()) return;
+      const pageName = location.pathname.includes('arena') ? '🏆 Bilgi Arena'
+        : location.pathname.includes('satranc') ? '🎯 Strateji (Satranç/Dama/Tavla/Amiral)'
+        : location.pathname.includes('klasik') ? '🎮 XOX' : '🧠 Hafıza';
+      await sendChatMessage(`🚀 ${code.trim().toUpperCase()} nolu ${pageName} odasına rakip bekleniyor! Gelin!`, true);
+    };
+  }
+
+  async function getFirestoreChatRefs() {
+    const proto = 'https' + '://';
+    const host = 'www.' + 'gstatic.com';
+    const base = proto + host + '/firebasejs/10.12.2/';
+    const { getApps } = await import(base + 'firebase-app.js');
+    const fs = await import(base + 'firebase-firestore.js');
+    const apps = getApps();
+    if (!apps.length) return null;
+    return { db: fs.getFirestore(apps[0]), fs };
+  }
+
+  async function sendChatMessage(rawText, isInvite) {
+    if (Date.now() - lastSentAt < 2000) return;
+    const text = cleanText(rawText);
+    if (!text) return;
+    lastSentAt = Date.now();
+
+    try {
+      const refObj = await getFirestoreChatRefs();
+      if (!refObj) return;
+      const { db, fs } = refObj;
+      const sender = (localStorage.getItem('zeka_oyuncu_adi') || 'Oyuncu').slice(0, 20);
+      await fs.addDoc(fs.collection(db, 'global_chat'), {
+        sender,
+        text,
+        isInvite: Boolean(isInvite),
+        createdAt: Date.now()
+      });
+    } catch (e) {
+      console.warn('Sohbet gönderim uyarısı:', e);
+    }
+  }
+
+  async function startListeningChat() {
+    if (chatUnsub) return;
+    try {
+      const refObj = await getFirestoreChatRefs();
+      if (!refObj) return;
+      const { db, fs } = refObj;
+      const q = fs.query(fs.collection(db, 'global_chat'), fs.orderBy('createdAt', 'desc'), fs.limit(25));
+      chatUnsub = fs.onSnapshot(q, (snap) => {
+        const box = document.getElementById('zeka-chat-msgs');
+        if (!box) return;
+        const list = [];
+        snap.forEach(d => list.push(d.data()));
+        list.reverse();
+        if (list.length === 0) {
+          box.innerHTML = '<div style="color:#94a3b8;text-align:center;padding:16px;">Henüz mesaj yok. İlk mesajı sen yaz! 👋</div>';
+          return;
+        }
+        box.innerHTML = list.map(m => {
+          const safeSender = String(m.sender || 'Oyuncu').replace(/</g, '&lt;');
+          const safeText = String(m.text || '').replace(/</g, '&lt;');
+          return `
+            <div class="zchat-msg ${m.isInvite ? 'invite' : ''}">
+              <strong style="color:#38bdf8;">${safeSender}:</strong> <span>${safeText}</span>
+            </div>
+          `;
+        }).join('');
+        box.scrollTop = box.scrollHeight;
+      });
+    } catch (e) {}
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', injectChatUI);
+  else injectChatUI();
+})();
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addArenaLink);
   else addArenaLink();
