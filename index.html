@@ -733,9 +733,13 @@
       updateStatusBar();
     }
 
-           function startTimer() {
+               function startTimer() {
       clearInterval(timerInterval);
-      const isTimed = (modeSelect && modeSelect.value === 'timed');
+      const val = modeSelect ? String(modeSelect.value).toLowerCase() : '';
+      const label = (modeSelect && modeSelect.selectedIndex >= 0)
+        ? modeSelect.options[modeSelect.selectedIndex].text.toLowerCase()
+        : '';
+      const isTimed = val.includes('time') || val.includes('sure') || label.includes('zaman') || label.includes('süre');
 
       timerInterval = setInterval(() => {
         if (isTimed) {
@@ -768,7 +772,6 @@
         if (timerEl) timerEl.textContent = `Süre: ${mins}:${secs}`;
       }, 1000);
     }
-
 
 
     function updateTimerText() {
