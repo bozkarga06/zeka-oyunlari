@@ -3466,6 +3466,41 @@ function pauseAllKlasikLoops() {
     }
   });
 </script>
+<script>
+  // Blok Kırma: Topun duvarlarda sıkışmasını ve dikey/yatay kilitlenmesini önleyen koruma
+  setInterval(() => {
+    if (typeof bbRunning === 'undefined' || !bbRunning || typeof bbBall === 'undefined' || bbBall.stuck) return;
 
+    // 1. Sol veya sağ duvarın içine sıkışmayı önle ve dışarı it
+    if (bbBall.x - bbBall.r <= 2) {
+      bbBall.x = bbBall.r + 3;
+      if (bbBall.dx < 0) bbBall.dx = Math.abs(bbBall.dx);
+    } else if (bbBall.x + bbBall.r >= 358) {
+      bbBall.x = 360 - bbBall.r - 3;
+      if (bbBall.dx > 0) bbBall.dx = -Math.abs(bbBall.dx);
+    }
+
+    // 2. Top tamamen dikey (yukarı-aşağı) kilitlendiyse çapraz açı ver
+    const minComponent = 0.85;
+    if (Math.abs(bbBall.dx) < minComponent) {
+      const signX = bbBall.x < 180 ? 1 : -1;
+      bbBall.dx = signX * minComponent;
+      const spd = bbBall.speed || Math.hypot(bbBall.dx, bbBall.dy);
+      const signY = bbBall.dy >= 0 ? 1 : -1;
+      bbBall.dy = signY * Math.sqrt(Math.max(1, spd * spd - bbBall.dx * bbBall.dx));
+    }
+
+    // 3. Top tamamen yatay (sağa-sola) kilitlendiyse aşağı/yukarı açı ver
+    if (Math.abs(bbBall.dy) < minComponent) {
+      const signY = bbBall.y < 240 ? 1 : -1;
+      bbBall.dy = signY * minComponent;
+      const spd = bbBall.speed || Math.hypot(bbBall.dx, bbBall.dy);
+      const signX = bbBall.dx >= 0 ? 1 : -1;
+      bbBall.dx = signX * Math.sqrt(Math.max(1, spd * spd - bbBall.dy * bbBall.dy));
+    }
+  }, 120);
+</script>
+
+  
 </body>
 </html>
