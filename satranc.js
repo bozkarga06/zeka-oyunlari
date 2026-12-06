@@ -2,29 +2,30 @@
 (function () {
   const PIECE_VALUES = { P: 10, N: 30, B: 30, R: 50, Q: 90, K: 900 };
 
-  function getPieceSvg(code) {
+    function getPieceSvg(code) {
     if (!code) return '';
     const isW = code[0] === 'w';
     const type = code[1];
-    const fill = isW ? '#ffffff' : '#1e293b';
+    const fill = isW ? '#ffffff' : '#0f172a';
     const stroke = isW ? '#0f172a' : '#f8fafc';
-    const sw = isW ? '2.2' : '1.8';
+    const innerLine = isW ? '#334155' : '#94a3b8';
 
     const shapes = {
-      P: `<circle cx="22.5" cy="14" r="5.5"/><path d="M15 34h15l-2.5-11h-10z"/><rect x="12" y="34" width="21" height="4" rx="2"/>`,
+      P: `<circle cx="22.5" cy="14" r="5.5"/><path d="M15 34h15l-2.5-11h-10z"/><rect x="12" y="34" width="21" height="4.5" rx="2"/>`,
       R: `<path d="M13 11h4v4h3.5v-4h4v4H28v-4h4v7H13z"/><path d="M15 18h15l-1.5 15h-12z"/><rect x="12" y="33" width="21" height="4.5" rx="2"/>`,
-      N: `<path d="M15 34h16v4H13v-4l3-9-4-3 3-8 6-3 3 3 5 2-2 6-5 1 2 7z"/><circle cx="20" cy="15" r="1.4" fill="${stroke}"/>`,
-      B: `<circle cx="22.5" cy="9.5" r="2.5"/><path d="M22.5 12c-5 4-7 10-5 16h10c2-6 0-12-5-16z"/><path d="M20 19h5M22.5 16.5v5" stroke="${stroke}" stroke-width="2"/><rect x="13" y="33" width="19" height="4.5" rx="2"/>`,
+      N: `<path d="M15 34h16v4H13v-4l3-9-4-3 3-8 6-3 3 3 5 2-2 6-5 1 2 7z"/><circle cx="20" cy="15" r="1.5" fill="${stroke}"/>`,
+      B: `<circle cx="22.5" cy="9.5" r="2.6"/><path d="M22.5 12c-5 4-7 10-5 16h10c2-6 0-12-5-16z"/><path d="M19.5 19.5h6M22.5 16.5v6" stroke="${innerLine}" stroke-width="2.2"/><rect x="13" y="33" width="19" height="4.5" rx="2"/>`,
       Q: `<circle cx="11" cy="14" r="2.2"/><circle cx="17" cy="11" r="2.2"/><circle cx="22.5" cy="10" r="2.2"/><circle cx="28" cy="11" r="2.2"/><circle cx="34" cy="14" r="2.2"/><path d="M12 17l3 15h15l3-15-5.5 6-5-7-5 7z"/><rect x="13" y="33" width="19" height="4.5" rx="2"/>`,
-      K: `<path d="M22.5 7v6M19.5 10h6" stroke="${stroke}" stroke-width="2.5"/><path d="M14 19c0-4 4-6 8.5-6s8.5 2 8.5 6l-2.5 13h-12z"/><rect x="13" y="33" width="19" height="4.5" rx="2"/>`
+      K: `<path d="M22.5 6.5v6.5M19 10h7" stroke="${stroke}" stroke-width="2.6"/><path d="M14 19c0-4 4-6 8.5-6s8.5 2 8.5 6l-2.5 13h-12z"/><rect x="13" y="33" width="19" height="4.5" rx="2"/>`
     };
 
-    return `<svg viewBox="0 0 45 45" style="width:78%; height:78%; display:block; filter:drop-shadow(0 2px 2px rgba(0,0,0,0.45)); pointer-events:none;">
-      <g fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round">
+    return `<svg viewBox="0 0 45 45" style="width:82%; height:82%; display:block; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.55)); pointer-events:none;">
+      <g fill="${fill}" stroke="${stroke}" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
         ${shapes[type] || ''}
       </g>
     </svg>`;
   }
+
 
   let board = [];
   let turn = 'w';
@@ -301,6 +302,55 @@
     return all;
   }
 
+   function showChessEndModal(type, title, subtitle) {
+    const old = document.getElementById('chess-end-modal');
+    if (old) old.remove();
+
+    const isWin = type === 'win';
+    const isLose = type === 'lose';
+    const borderColor = isWin ? '#4ade80' : (isLose ? '#f87171' : '#facc15');
+    const icon = isWin ? '🏆' : (isLose ? '💔' : '🤝');
+
+    const modal = document.createElement('div');
+    modal.id = 'chess-end-modal';
+    modal.style.cssText = `
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.84);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 99999; padding: 16px; backdrop-filter: blur(4px);
+    `;
+
+    modal.innerHTML = `
+      <div style="
+        background: linear-gradient(145deg, #1e293b, #0f172a);
+        border: 2px solid ${borderColor}; border-radius: 22px;
+        padding: 24px 20px; max-width: 340px; width: 100%;
+        text-align: center; box-shadow: 0 20px 45px rgba(0,0,0,0.7);
+      ">
+        <div style="font-size: 3.2rem; margin-bottom: 8px;">${icon}</div>
+        <h2 style="color: ${borderColor}; font-size: 1.5rem; font-weight: 800; margin-bottom: 8px;">${title}</h2>
+        <p style="color: #cbd5e1; font-size: 0.95rem; line-height: 1.45; margin-bottom: 18px;">${subtitle}</p>
+        <div style="display: flex; gap: 10px;">
+          <button id="chess-modal-new" type="button" style="
+            flex: 1; padding: 11px; border-radius: 11px; border: none;
+            background: #22c55e; color: #fff; font-weight: 800; font-size: 0.92rem; cursor: pointer;
+          ">🔄 Yeni Oyun</button>
+          <button id="chess-modal-close" type="button" style="
+            flex: 1; padding: 11px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.2);
+            background: #334155; color: #e2e8f0; font-weight: 800; font-size: 0.92rem; cursor: pointer;
+          ">✖️ Kapat</button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+    document.getElementById('chess-modal-close').onclick = () => modal.remove();
+    document.getElementById('chess-modal-new').onclick = () => {
+      modal.remove();
+      if (mode === 'online' && onlineRoomId) resetOnlineChessRoom();
+      else resetChessBoard();
+    };
+  }
+
   function updateChessStatus() {
     const st = document.getElementById('chess-status');
     if (!st) return;
@@ -311,18 +361,48 @@
     if (allMoves.length === 0) {
       gameOver = true;
       if (inCheck) {
-        const winnerText = turn === 'w' ? '⚫ Siyah Kazandı (Şah Mat)!' : '⚪ Beyaz Kazandı (Şah Mat)!';
-        st.textContent = `🏆 ${winnerText}`;
+        const winnerColor = turn === 'w' ? 'b' : 'w';
+        const winnerLabel = winnerColor === 'w' ? '⚪ Beyaz' : '⚫ Siyah';
+        st.textContent = `🏆 ${winnerLabel} Kazandı (Şah Mat)!`;
         st.style.color = '#4ade80';
-        if (window.OyunEfekt) {
-          if (mode.startsWith('bot') && turn === 'b') window.OyunEfekt.basari();
-          else if (mode.startsWith('bot') && turn === 'w') window.OyunEfekt.hata();
-          else window.OyunEfekt.basari();
+
+        let resultType = 'win';
+        let modalTitle = '🏆 Tebrikler, Kazandınız!';
+        let modalSub = `${winnerLabel} şah mat ile oyunu kazandı!`;
+
+        if (mode.startsWith('bot')) {
+          if (winnerColor === 'w') {
+            modalTitle = '🏆 Şah Mat! Kazandınız!';
+            modalSub = 'Rakip şahı mat ederek zafer kazandınız! (+100 Puan)';
+            if (window.OyunEfekt) window.OyunEfekt.basari();
+            if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(100);
+          } else {
+            resultType = 'lose';
+            modalTitle = '💔 Maalesef Kaybettiniz';
+            modalSub = 'Rakip şahınızı mat etti. Yeni oyunla rövanşı alabilirsiniz!';
+            if (window.OyunEfekt) window.OyunEfekt.hata();
+          }
+        } else if (mode === 'online') {
+          if (winnerColor === myColor) {
+            modalTitle = '🏆 Tebrikler, Kazandınız!';
+            modalSub = 'Online rakibinizi şah mat ettiniz! (+100 Puan)';
+            if (window.OyunEfekt) window.OyunEfekt.basari();
+            if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(100);
+          } else {
+            resultType = 'lose';
+            modalTitle = '💔 Oyunu Kaybettiniz';
+            modalSub = 'Rakibiniz şah mat ile maçı kazandı.';
+            if (window.OyunEfekt) window.OyunEfekt.hata();
+          }
+        } else {
+          if (window.OyunEfekt) window.OyunEfekt.basari();
         }
-        if (turn === 'b' && window.ZekaSistemi) window.ZekaSistemi.puanEkle(100);
+
+        setTimeout(() => showChessEndModal(resultType, modalTitle, modalSub), 300);
       } else {
         st.textContent = '🤝 Oyun Pat (Berabere)!';
         st.style.color = '#facc15';
+        setTimeout(() => showChessEndModal('draw', '🤝 Oyun Pat (Berabere)', 'Yapılacak geçerli hamle kalmadı.'), 300);
       }
       return;
     }
@@ -340,10 +420,20 @@
     }
   }
 
-  async function onChessCellClick(r, c) {
+
+    async function onChessCellClick(r, c) {
     if (gameOver) return;
     if (mode.startsWith('bot') && turn !== 'w') return;
     if (mode === 'online' && (!onlineRoomId || turn !== myColor)) return;
+
+    // Aynı taşa 2. kez tıklandıysa seçimi iptal et ve hareket noktalarını kapat
+    if (selected && selected.r === r && selected.c === c) {
+      selected = null;
+      validMoves = [];
+      if (window.OyunEfekt) window.OyunEfekt.tikla();
+      renderChessBoard();
+      return;
+    }
 
     const clickedPiece = board[r][c];
     const moveTarget = validMoves.find(m => m.r === r && m.c === c);
@@ -375,6 +465,7 @@
     }
     renderChessBoard();
   }
+
 
   function executeChessMove(fr, fc, tr, tc) {
     const captured = board[tr][tc];
