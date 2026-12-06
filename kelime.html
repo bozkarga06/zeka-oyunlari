@@ -1117,6 +1117,14 @@ function updateDictBadge() {
     badge.textContent = `📚 Sözlük (${DICT.size} Kelime)`;
   }
 }
+(function loadAnlamlarDict() {
+  const s = document.createElement('script');
+  s.src = 'anlamlar.js?v=' + Date.now();
+  s.onload = () => {
+    if (typeof onDictionaryReady === 'function') onDictionaryReady();
+  };
+  document.head.appendChild(s);
+})();
 
 (function loadExternalDict() {
   const s = document.createElement('script');
