@@ -452,9 +452,10 @@
 
         <!-- Orta Bar (Kırık Taşlar) -->
         <div id="tavla-bar-col" style="width:28px; background:#3e1f0d; border-radius:6px; display:flex; flex-direction:column; justify-content:space-around; align-items:center; padding:6px 2px; cursor:pointer;">
-          <div style="text-align:center;">
-            ${bar.b > 0 ? `<div style="width:21px; height:21px; border-radius:50%; background:#0f172a; border:2px solid ${barSelB ? '#38bdf8' : (barMovableB ? '#facc15' : '#fff')}; box-shadow:${barMovableB ? '0 0 8px #facc15' : 'none'}; color:#facc15; font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center;">${bar.b}</div>` : ''}
+                    <div style="text-align:center;">
+            ${bar.w > 0 ? `<div style="width:22px; height:22px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #ffffff, #cbd5e1); border:2.5px solid ${barSelW ? '#38bdf8' : (barMovableW ? '#facc15' : '#0f172a')}; box-shadow:${barMovableW ? '0 0 8px #facc15' : '0 2px 5px rgba(0,0,0,0.85)'}; color:#0f172a; font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center;">${bar.w}</div>` : ''}
           </div>
+
           <div style="font-size:9px; color:#d97706; font-weight:800;">BAR</div>
           <div style="text-align:center;">
             ${bar.w > 0 ? `<div style="width:21px; height:21px; border-radius:50%; background:#ffffff; border:2px solid ${barSelW ? '#38bdf8' : (barMovableW ? '#facc15' : '#0f172a')}; box-shadow:${barMovableW ? '0 0 8px #facc15' : 'none'}; color:#0f172a; font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center;">${bar.w}</div>` : ''}
