@@ -884,9 +884,10 @@
       </div>
     </div>
 
-        <div style="font-size:0.8rem;color:#cbd5e1;text-align:center;margin-bottom:10px;">
-      Rakamları farklı 4 haneli şifreyi bul! <span style="color:#4ade80;font-weight:700;">🟩 Doğru Yer</span> • <span style="color:#facc15;font-weight:700;">🟨 Yanlış Yer</span>
+            <div style="font-size:0.8rem;color:#cbd5e1;text-align:center;margin-bottom:10px;">
+      Rakamları farklı 4 haneli şifreyi bul! <span style="color:#86efac;font-weight:700;">+ Doğru Yer</span> • <span style="color:#fde047;font-weight:700;">- Yanlış Yer</span>
     </div>
+
 
 
     <div id="mm-display" class="mm-display">
@@ -3637,7 +3638,7 @@ let mmCurrent = [];
 let mmAttempts = 0;
 const MM_MAX_ATTEMPTS = 10;
 let mmOver = false;
-let mmKeyStates = {};
+let mmFoundDigits = new Set(); // Şifrede var olduğu bilinen rakamlar (yeri gizli)
 
 function startNewMastermindGame() {
   const digits = '0123456789'.split('');
@@ -3649,7 +3650,7 @@ function startNewMastermindGame() {
   mmCurrent = [];
   mmAttempts = 0;
   mmOver = false;
-  mmKeyStates = {};
+  mmFoundDigits = new Set();
 
   document.getElementById('mm-status').textContent = `Hak: ${MM_MAX_ATTEMPTS} / ${MM_MAX_ATTEMPTS}`;
   document.getElementById('mm-history').innerHTML = '';
@@ -3670,17 +3671,13 @@ function renderMastermind() {
     btn.className = 'mm-key';
     btn.textContent = ch;
 
-    // Tüm rakamlar tekrar kullanılabilir; sadece yeşil ve sarı bulunanlara çerçeve ipucu verilir
-    const state = mmKeyStates[ch];
-    if (state === 'exact') {
-      btn.style.background = '#16a34a';
-      btn.style.border = '1.5px solid #86efac';
-    } else if (state === 'present') {
-      btn.style.background = '#ca8a04';
-      btn.style.border = '1.5px solid #fde047';
+    // Şifrede bulunduğu keşfedilen rakamları tek ortak renkle (altın sarısı) vurgula
+    if (mmFoundDigits.has(ch)) {
+      btn.style.background = 'rgba(234, 179, 8, 0.25)';
+      btn.style.border = '1.5px solid #facc15';
+      btn.style.color = '#fde047';
     }
 
-    // Sadece oyun bittiyse, 4 hane dolduysa, o anki tahminde zaten seçildiyse veya ilk haneye 0 basılıyorsa pasif yap
     btn.disabled = mmOver || mmCurrent.includes(ch) || mmCurrent.length >= 4 || (mmCurrent.length === 0 && ch === '0');
     btn.onclick = () => inputMastermindDigit(ch);
     pad.appendChild(btn);
@@ -3713,35 +3710,32 @@ function submitMastermindGuess() {
   mmAttempts++;
 
   let plus = 0;
+  let minus = 0;
   const digitBoxesHtml = mmCurrent.map((digit, idx) => {
-    let bg = '#334155';
-    let border = 'rgba(148,163,184,0.35)';
-    let color = '#e2e8f0';
+    const inSecret = mmSecret.includes(digit);
+    if (digit === mmSecret.at(idx)) plus++;
+    else if (inSecret) minus++;
 
-    if (digit === mmSecret.at(idx)) {
-      plus++;
-      bg = '#16a34a';
-      border = '#86efac';
-      color = '#ffffff';
-      mmKeyStates[digit] = 'exact';
-    } else if (mmSecret.includes(digit)) {
-      bg = '#ca8a04';
-      border = '#fde047';
-      color = '#ffffff';
-      if (mmKeyStates[digit] !== 'exact') mmKeyStates[digit] = 'present';
-    }
+    if (inSecret) mmFoundDigits.add(digit);
 
-    return `<span style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:9px; background:${bg}; border:2px solid ${border}; color:${color}; font-size:1.15rem; font-weight:900;">${digit}</span>`;
+    // Doğru yer (+) veya yanlış yer (-) ayrımı yapmadan sadece şifrede olanları altın rengiyle göster
+    const bg = inSecret ? 'rgba(234, 179, 8, 0.22)' : 'rgba(30, 41, 59, 0.9)';
+    const border = inSecret ? '#facc15' : 'rgba(148, 163, 184, 0.3)';
+    const color = inSecret ? '#fde047' : '#cbd5e1';
+
+    return `<span style="display:inline-flex; align-items:center; justify-content:center; width:30px; height:32px; border-radius:7px; background:${bg}; border:1.5px solid ${border}; color:${color}; font-size:1.05rem; font-weight:800;">${digit}</span>`;
   }).join('');
 
   const hist = document.getElementById('mm-history');
   const row = document.createElement('div');
   row.className = 'mm-row';
-  row.style.justifyContent = 'center';
-  row.style.position = 'relative';
   row.innerHTML = `
-    <span style="position:absolute; left:12px; color:#94a3b8; font-size:0.85rem;">#${mmAttempts}</span>
-    <div style="display:flex; gap:8px; align-items:center;">${digitBoxesHtml}</div>
+    <span style="color:#94a3b8;font-size:0.85rem;">#${mmAttempts}</span>
+    <div style="display:flex; gap:6px; align-items:center;">${digitBoxesHtml}</div>
+    <div class="mm-badges">
+      <span class="mm-plus">+${plus}</span>
+      <span class="mm-minus">-${minus}</span>
+    </div>
   `;
   hist.prepend(row);
 
