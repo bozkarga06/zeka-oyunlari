@@ -398,7 +398,7 @@
     return { current, next, pct };
   }
 
-  function loadDailyState() {
+    function loadDailyState() {
     const today = getTodayKey();
     let state = null;
     try {
@@ -408,13 +408,14 @@
     if (!state || state.date !== today) {
       state = {
         date: today,
-        gamesPlayed: 0,
+        klasikWins: 0,
         wordLogicWins: 0,
         dailyPts: 0,
         claimed: { q1: false, q2: false, q3: false }
       };
       saveDailyState(state);
     }
+    if (typeof state.klasikWins !== 'number') state.klasikWins = 0;
     return state;
   }
 
@@ -430,8 +431,10 @@
     const state = loadDailyState();
     state.dailyPts += amount;
     if (sourceType !== 'quest') {
-      state.gamesPlayed += 1;
       const page = location.pathname.toLowerCase();
+      if (page.includes('klasik') || sourceType === 'klasik') {
+        state.klasikWins += 1;
+      }
       if (page.includes('kelime') || sourceType === 'wordlogic') {
         state.wordLogicWins += 1;
       }
@@ -449,16 +452,16 @@
     if (state.claimed[qId]) return;
 
     const ok =
-      (qId === 'q1' && state.gamesPlayed >= 1) ||
+      (qId === 'q1' && state.klasikWins >= 1) ||
       (qId === 'q2' && state.wordLogicWins >= 1) ||
-      (qId === 'q3' && state.dailyPts >= 300);
+      (qId === 'q3' && state.dailyPts >= 500);
 
     if (!ok) return;
     state.claimed[qId] = true;
     saveDailyState(state);
     addPoints(bonus, 'quest');
   }
-
+  
   window.ZekaSistemi = {
     puanGetir: getPoints,
     puanEkle: function (pts) { addPoints(pts, 'game'); },
@@ -520,11 +523,12 @@
     const { current, next, pct } = getRankInfo(pts);
     const state = loadDailyState();
 
-    const quests = [
-      { id: 'q1', text: `Herhangi 1 oyun tamamla (${Math.min(1, state.gamesPlayed)}/1)`, bonus: 100, ready: state.gamesPlayed >= 1, done: state.claimed.q1 },
+        const quests = [
+      { id: 'q1', text: `Klasik oyun tamamla (${Math.min(1, state.klasikWins)}/1)`, bonus: 100, ready: state.klasikWins >= 1, done: state.claimed.q1 },
       { id: 'q2', text: `Kelime veya Mantık oyunu çöz (${Math.min(1, state.wordLogicWins)}/1)`, bonus: 150, ready: state.wordLogicWins >= 1, done: state.claimed.q2 },
-      { id: 'q3', text: `Bugün 300 puan topla (${Math.min(300, state.dailyPts)}/300)`, bonus: 200, ready: state.dailyPts >= 300, done: state.claimed.q3 }
+      { id: 'q3', text: `Bugün 500 puan topla (${Math.min(500, state.dailyPts)}/500)`, bonus: 200, ready: state.dailyPts >= 500, done: state.claimed.q3 }
     ];
+
 
     const readyCount = quests.filter(q => q.ready && !q.done).length;
     const nextText = next ? `Sonraki: ${next.icon} ${next.title} (${next.min.toLocaleString('tr-TR')})` : 'En Üst Rütbe!';
