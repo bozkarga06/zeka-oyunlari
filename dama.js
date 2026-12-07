@@ -44,7 +44,7 @@
     return b;
   }
 
-  function initDamaGame(containerId = 'panel-dama') {
+    function initDamaGame(containerId = 'panel-dama') {
     const container = document.getElementById(containerId);
     if (!container) return;
 
@@ -70,9 +70,15 @@
           <div id="dama-online-status" style="font-size:0.84rem; color:#38bdf8; font-weight:bold;">Rastgele eşleşin veya oda kodu kullanın.</div>
         </div>
 
-        <div id="dama-status" style="font-size:1rem; font-weight:800; color:#facc15; margin-bottom:8px;">Sıra: ⚪ Beyaz (Siz)</div>
+        <div id="dama-status" style="font-size:1rem; font-weight:800; color:#facc15; margin-bottom:6px;">Sıra: ⚪ Beyaz (Siz)</div>
+
+        <!-- Üst Oyuncu Taş & Dama Sayacı -->
+        <div id="dama-bar-top" style="max-width:368px; min-height:26px; margin:0 auto 4px; padding:3px 10px; background:rgba(15,23,42,0.82); border-radius:8px; border:1px solid rgba(148,163,184,0.22); display:flex; justify-content:space-between; align-items:center; font-size:0.8rem; color:#cbd5e1;"></div>
 
         <div id="dama-board" style="display:grid; grid-template-columns:repeat(8, minmax(0, 1fr)); grid-template-rows:repeat(8, minmax(0, 1fr)); width:100%; max-width:368px; aspect-ratio:1/1; margin:0 auto; border:5px solid #451a03; border-radius:10px; overflow:hidden; box-shadow:0 12px 28px rgba(0,0,0,0.55); touch-action:manipulation;"></div>
+
+        <!-- Alt Oyuncu Taş & Dama Sayacı -->
+        <div id="dama-bar-bottom" style="max-width:368px; min-height:26px; margin:4px auto 0; padding:3px 10px; background:rgba(15,23,42,0.82); border-radius:8px; border:1px solid rgba(148,163,184,0.22); display:flex; justify-content:space-between; align-items:center; font-size:0.8rem; color:#cbd5e1;"></div>
       </div>
     `;
 
@@ -89,10 +95,31 @@
       resetDamaBoard();
     };
 
-    document.getElementById('dama-reset-btn').onclick = () => {
+    let resetConfirmTimer = null;
+    const resetBtn = document.getElementById('dama-reset-btn');
+    resetBtn.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (resetBtn.dataset.confirm !== '1') {
+        resetBtn.dataset.confirm = '1';
+        resetBtn.textContent = '✅ Onayla';
+        resetBtn.style.background = '#dc2626';
+        clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(() => {
+          resetBtn.dataset.confirm = '0';
+          resetBtn.textContent = '🔄 Yeni Oyun';
+          resetBtn.style.background = '#22c55e';
+        }, 5000);
+        return;
+      }
+      clearTimeout(resetConfirmTimer);
+      resetBtn.dataset.confirm = '0';
+      resetBtn.textContent = '🔄 Yeni Oyun';
+      resetBtn.style.background = '#22c55e';
       if (mode === 'online' && onlineRoomId) resetOnlineDamaRoom();
       else resetDamaBoard();
     };
+
     document.getElementById('dama-random-match').onclick = findRandomDamaMatch;
     document.getElementById('dama-create-room').onclick = createOnlineDamaRoom;
     document.getElementById('dama-join-room').onclick = () => {
@@ -102,6 +129,7 @@
 
     resetDamaBoard();
   }
+
 
   function resetDamaBoard() {
     board = createInitialDamaBoard();
@@ -232,6 +260,48 @@
     botBar.innerHTML = flip ? blackHtml : whiteHtml;
   }
 
+    function updateDamaCounters(flip) {
+    const topBar = document.getElementById('dama-bar-top');
+    const botBar = document.getElementById('dama-bar-bottom');
+    if (!topBar || !botBar) return;
+
+    let wCount = 0, wKings = 0, bCount = 0, bKings = 0;
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const p = board[r][c];
+        if (!p) continue;
+        if (p[0] === 'w') {
+          wCount++;
+          if (p.length === 2) wKings++;
+        } else {
+          bCount++;
+          if (p.length === 2) bKings++;
+        }
+      }
+    }
+
+    const diff = wCount - bCount;
+    const renderSide = (icon, name, count, kings, adv) => {
+      const kingTag = kings > 0 ? `<span style="color:#facc15; margin-left:4px;">(👑 ${kings})</span>` : '';
+      const advBadge = adv > 0
+        ? `<span style="background:#16a34a; color:#fff; padding:1px 6px; border-radius:6px; font-weight:800; font-size:0.75rem;">+${adv} Taş</span>`
+        : '';
+      return `
+        <div style="font-weight:800;">
+          <span>${icon} ${name}:</span>
+          <span style="color:#38bdf8;">${count} Taş</span>${kingTag}
+        </div>
+        <div>${advBadge}</div>
+      `;
+    };
+
+    const whiteHtml = renderSide('⚪', 'Beyaz', wCount, wKings, diff > 0 ? diff : 0);
+    const blackHtml = renderSide('⚫', 'Siyah', bCount, bKings, diff < 0 ? -diff : 0);
+
+    topBar.innerHTML = flip ? whiteHtml : blackHtml;
+    botBar.innerHTML = flip ? blackHtml : whiteHtml;
+  }
+
   function renderDamaBoard() {
     const grid = document.getElementById('dama-board');
     if (!grid) return;
@@ -317,6 +387,7 @@
       grid.appendChild(cell);
     }
   }
+
 
   function showDamaEndModal(type, title, subtitle) {
     const old = document.getElementById('dama-end-modal');
