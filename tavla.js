@@ -247,20 +247,32 @@
     });
   }
 
-    function renderTavlaBoard() {
+      function renderTavlaBoard() {
     const boardEl = document.getElementById('tavla-board');
     if (!boardEl) return;
 
     const legalMoves = dice.length > 0 ? getAllLegalTavlaMoves(turn) : [];
+    const movableFromSet = new Set(legalMoves.map(m => m.from));
     const validTargets = selectedFrom !== null
       ? legalMoves.filter(m => m.from === selectedFrom).map(m => m.to)
       : [];
+
+    // Seçili taş dışarı toplanabiliyorsa Taş Topla butonunu öne çıkar
+    const bearBtn = document.getElementById('tavla-bearoff-btn');
+    if (bearBtn && bearBtn.style.display !== 'none') {
+      if (validTargets.includes('off')) {
+        bearBtn.style.boxShadow = '0 0 14px #4ade80';
+        bearBtn.style.border = '2px solid #fde047';
+      } else {
+        bearBtn.style.boxShadow = 'none';
+        bearBtn.style.border = 'none';
+      }
+    }
 
     const topLeft = new Array(12, 13, 14, 15, 16, 17);
     const topRight = new Array(18, 19, 20, 21, 22, 23);
     const botLeft = new Array(11, 10, 9, 8, 7, 6);
     const botRight = new Array(5, 4, 3, 2, 1, 0);
-
 
 
     function renderPointCol(idx, isTop) {
@@ -270,20 +282,46 @@
       const isDarkTri = idx % 2 === 0;
       const isSel = selectedFrom === idx;
       const isDest = validTargets.includes(idx);
+      const isHitTarget = isDest && count === 1 && ((turn === 'w' && val === -1) || (turn === 'b' && val === 1));
+      const isMovable = selectedFrom === null && movableFromSet.has(idx);
 
       let bgCol = isDarkTri ? '#9a3412' : '#fde68a';
-      if (isSel) bgCol = '#0284c7';
-      if (isDest) bgCol = '#16a34a';
+      let borderStyle = '1px solid rgba(0,0,0,0.22)';
+      if (isSel) {
+        bgCol = '#0284c7';
+        borderStyle = '2px solid #38bdf8';
+      } else if (isHitTarget) {
+        bgCol = '#dc2626';
+        borderStyle = '2px solid #fde047';
+      } else if (isDest) {
+        bgCol = '#16a34a';
+        borderStyle = '2px solid #86efac';
+      }
 
       let checkersHtml = '';
       const showCount = Math.min(count, 5);
       for (let k = 0; k < showCount; k++) {
+        const isTopChecker = k === showCount - 1;
         const checkerBg = isW
           ? 'radial-gradient(circle at 30% 30%, #ffffff, #cbd5e1)'
           : 'radial-gradient(circle at 30% 30%, #334155, #090d16)';
-        const checkerBorder = isW ? '#1e293b' : '#f8fafc';
-        const label = (k === showCount - 1 && count > 5) ? count : '';
-        checkersHtml += `<div style="width:82%; max-width:23px; aspect-ratio:1/1; border-radius:50%; background:${checkerBg}; border:2px solid ${checkerBorder}; box-shadow:0 2px 3px rgba(0,0,0,0.55); font-size:10px; font-weight:900; color:${isW ? '#0f172a' : '#facc15'}; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin:${isTop ? '0 0 -4px 0' : '-4px 0 0 0'};">${label}</div>`;
+        const checkerBorder = (isTopChecker && isMovable)
+          ? '#facc15'
+          : (isW ? '#1e293b' : '#f8fafc');
+        const checkerGlow = (isTopChecker && isMovable)
+          ? '0 0 8px rgba(250, 204, 21, 0.9)'
+          : '0 2px 3px rgba(0,0,0,0.55)';
+        const label = (isTopChecker && count > 5) ? count : '';
+        checkersHtml += `<div style="width:82%; max-width:23px; aspect-ratio:1/1; border-radius:50%; background:${checkerBg}; border:2px solid ${checkerBorder}; box-shadow:${checkerGlow}; font-size:10px; font-weight:900; color:${isW ? '#0f172a' : '#facc15'}; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin:${isTop ? '0 0 -4px 0' : '-4px 0 0 0'};">${label}</div>`;
+      }
+
+      let targetIndicator = '';
+      if (isHitTarget) {
+        targetIndicator = '<div style="font-size:13px; margin:auto; filter:drop-shadow(0 1px 2px #000);">💥</div>';
+      } else if (isDest && count === 0) {
+        targetIndicator = '<div style="width:11px; height:11px; border-radius:50%; background:#fff; box-shadow:0 0 6px #fff; margin:auto;"></div>';
+      } else if (isDest && count > 0) {
+        targetIndicator = '<div style="width:9px; height:9px; border-radius:50%; background:#86efac; margin:auto;"></div>';
       }
 
       return `
@@ -292,16 +330,18 @@
           border-radius:${isTop ? '0 0 11px 11px' : '11px 11px 0 0'};
           display:flex; flex-direction:${isTop ? 'column' : 'column-reverse'};
           align-items:center; padding:3px 0; cursor:pointer; position:relative;
-          border:1px solid rgba(0,0,0,0.22); overflow:hidden;
+          border:${borderStyle}; overflow:hidden;
         ">
           ${checkersHtml}
-          ${isDest && count === 0 ? '<div style="width:11px; height:11px; border-radius:50%; background:#fff; margin:auto;"></div>' : ''}
+          ${targetIndicator}
         </div>
       `;
     }
 
     const barSelW = selectedFrom === 'bar' && turn === 'w';
     const barSelB = selectedFrom === 'bar' && turn === 'b';
+    const barMovableW = selectedFrom === null && turn === 'w' && movableFromSet.has('bar');
+    const barMovableB = selectedFrom === null && turn === 'b' && movableFromSet.has('bar');
 
     boardEl.innerHTML = `
       <div style="display:grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr); gap:4px; align-items:stretch;">
@@ -314,11 +354,11 @@
         <!-- Orta Bar (Kırık Taşlar) -->
         <div id="tavla-bar-col" style="width:28px; background:#3e1f0d; border-radius:6px; display:flex; flex-direction:column; justify-content:space-around; align-items:center; padding:6px 2px; cursor:pointer;">
           <div style="text-align:center;">
-            ${bar.b > 0 ? `<div style="width:21px; height:21px; border-radius:50%; background:#0f172a; border:2px solid ${barSelB ? '#38bdf8' : '#fff'}; color:#facc15; font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center;">${bar.b}</div>` : ''}
+            ${bar.b > 0 ? `<div style="width:21px; height:21px; border-radius:50%; background:#0f172a; border:2px solid ${barSelB ? '#38bdf8' : (barMovableB ? '#facc15' : '#fff')}; box-shadow:${barMovableB ? '0 0 8px #facc15' : 'none'}; color:#facc15; font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center;">${bar.b}</div>` : ''}
           </div>
           <div style="font-size:9px; color:#d97706; font-weight:800;">BAR</div>
           <div style="text-align:center;">
-            ${bar.w > 0 ? `<div style="width:21px; height:21px; border-radius:50%; background:#ffffff; border:2px solid ${barSelW ? '#38bdf8' : '#0f172a'}; color:#0f172a; font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center;">${bar.w}</div>` : ''}
+            ${bar.w > 0 ? `<div style="width:21px; height:21px; border-radius:50%; background:#ffffff; border:2px solid ${barSelW ? '#38bdf8' : (barMovableW ? '#facc15' : '#0f172a')}; box-shadow:${barMovableW ? '0 0 8px #facc15' : 'none'}; color:#0f172a; font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center;">${bar.w}</div>` : ''}
           </div>
         </div>
 
@@ -336,6 +376,7 @@
     const barEl = document.getElementById('tavla-bar-col');
     if (barEl) barEl.onclick = onTavlaBarClick;
   }
+
 
   function showTavlaEndModal(type, title, subtitle) {
     const old = document.getElementById('tavla-end-modal');
