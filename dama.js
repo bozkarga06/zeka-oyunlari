@@ -190,12 +190,72 @@
     return allCaptures.length > 0 ? allCaptures : allNormals;
   }
 
+    function updateDamaCounters(flip) {
+    const topBar = document.getElementById('dama-bar-top');
+    const botBar = document.getElementById('dama-bar-bottom');
+    if (!topBar || !botBar) return;
+
+    let wCount = 0, wKings = 0, bCount = 0, bKings = 0;
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const p = board[r][c];
+        if (!p) continue;
+        if (p[0] === 'w') {
+          wCount++;
+          if (p.length === 2) wKings++;
+        } else {
+          bCount++;
+          if (p.length === 2) bKings++;
+        }
+      }
+    }
+
+    const diff = wCount - bCount;
+    const renderSide = (icon, name, count, kings, adv) => {
+      const kingTag = kings > 0 ? `<span style="color:#facc15; margin-left:4px;">(👑 ${kings})</span>` : '';
+      const advBadge = adv > 0
+        ? `<span style="background:#16a34a; color:#fff; padding:1px 6px; border-radius:6px; font-weight:800; font-size:0.75rem;">+${adv} Taş</span>`
+        : '';
+      return `
+        <div style="font-weight:800;">
+          <span>${icon} ${name}:</span>
+          <span style="color:#38bdf8;">${count} Taş</span>${kingTag}
+        </div>
+        <div>${advBadge}</div>
+      `;
+    };
+
+    const whiteHtml = renderSide('⚪', 'Beyaz', wCount, wKings, diff > 0 ? diff : 0);
+    const blackHtml = renderSide('⚫', 'Siyah', bCount, bKings, diff < 0 ? -diff : 0);
+
+    topBar.innerHTML = flip ? whiteHtml : blackHtml;
+    botBar.innerHTML = flip ? blackHtml : whiteHtml;
+  }
+
   function renderDamaBoard() {
     const grid = document.getElementById('dama-board');
     if (!grid) return;
     grid.innerHTML = '';
 
     const flip = (mode === 'online' && myColor === 'b');
+    updateDamaCounters(flip);
+
+    // Zorunlu yeme hamlesi olan taşları tespit et
+    const legalNow = !gameOver ? getLegalDamaMoves(board, turn, mustContinueFrom) : [];
+    const mustCaptureSet = new Set(
+      legalNow.filter(m => m.captured).map(m => `${m.fr},${m.fc}`)
+    );
+
+    // Durum çubuğunda zorunlu yeme uyarısını göster
+    if (!gameOver && mustCaptureSet.size > 0) {
+      const st = document.getElementById('dama-status');
+      if (st && !(mode.startsWith('bot') && turn === 'b')) {
+        st.style.color = '#fbbf24';
+        st.textContent = turn === 'w'
+          ? '⚠️ Sıra: ⚪ Beyaz — Taş Yeme Zorunludur!'
+          : '⚠️ Sıra: ⚫ Siyah — Taş Yeme Zorunludur!';
+      }
+    }
 
     for (let i = 0; i < 64; i++) {
       const visRow = Math.floor(i / 8);
@@ -207,8 +267,8 @@
       const isSel = selected && selected.r === r && selected.c === c;
       const isTarget = validMoves.some(m => m.tr === r && m.tc === c);
       const isLast = lastMove && ((lastMove.fr === r && lastMove.fc === c) || (lastMove.tr === r && lastMove.tc === c));
+      const isForcedCapture = mustCaptureSet.has(`${r},${c}`);
 
-      // Net ve Kontrastlı Ahşap Dama Tahtası Kareleri
       let bg = isLight ? '#f5deb3' : '#8b5a2b';
       if (isLast) bg = isLight ? '#fde047' : '#ca8a04';
       if (isSel) bg = '#38bdf8';
@@ -224,14 +284,21 @@
       if (piece) {
         const isW = piece[0] === 'w';
         const isKing = piece.length === 2;
+        const borderCol = isForcedCapture
+          ? '#ef4444'
+          : (isW ? '#1e293b' : '#f8fafc');
+        const glowStyle = isForcedCapture
+          ? '0 0 12px rgba(239, 68, 68, 0.95), 0 4px 6px rgba(0,0,0,0.55)'
+          : `0 4px 6px rgba(0,0,0,0.55), inset 0 0 0 3px ${isW ? 'rgba(148,163,184,0.35)' : 'rgba(255,255,255,0.15)'}`;
+
         const stone = document.createElement('div');
         stone.style.cssText = `
           width:78%; height:78%; border-radius:50%;
           background:${isW
             ? 'radial-gradient(circle at 32% 30%, #ffffff 0%, #f1f5f9 65%, #cbd5e1 100%)'
             : 'radial-gradient(circle at 32% 30%, #334155 0%, #0f172a 70%, #020617 100%)'};
-          border:3px solid ${isW ? '#1e293b' : '#f8fafc'};
-          box-shadow: 0 4px 6px rgba(0,0,0,0.55), inset 0 0 0 3px ${isW ? 'rgba(148,163,184,0.35)' : 'rgba(255,255,255,0.15)'};
+          border:3px solid ${borderCol};
+          box-shadow: ${glowStyle};
           display:flex; align-items:center; justify-content:center;
           font-size:1.05rem; font-weight:900; color:${isW ? '#d97706' : '#facc15'};
           pointer-events:none;
@@ -250,6 +317,7 @@
       grid.appendChild(cell);
     }
   }
+
   function showDamaEndModal(type, title, subtitle) {
     const old = document.getElementById('dama-end-modal');
     if (old) old.remove();
