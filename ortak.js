@@ -946,22 +946,30 @@
     return out;
   }
 
-  function injectChatUI() {
+    function injectChatUI() {
     if (document.getElementById('zeka-chat-fab')) return;
 
     const st = document.createElement('style');
     st.textContent = `
       #zeka-chat-fab {
-        position: fixed; right: 14px; bottom: 16px; z-index: 9990;
-        background: linear-gradient(135deg, #0284c7, #2563eb);
-        color: #fff; border: 1.5px solid #7dd3fc; border-radius: 999px;
-        padding: 10px 15px; font-weight: 800; font-size: 0.86rem;
-        box-shadow: 0 8px 22px rgba(2, 132, 199, 0.55); cursor: pointer;
-        display: flex; align-items: center; gap: 6px;
+        position: fixed; right: 6px; top: 42%; z-index: 9990;
+        width: 44px; height: 44px; padding: 0;
+        background: linear-gradient(135deg, rgba(2, 132, 199, 0.92), rgba(37, 99, 235, 0.92));
+        color: #fff; border: 1.5px solid #7dd3fc; border-radius: 50%;
+        font-weight: 800; font-size: 1.15rem;
+        box-shadow: 0 6px 18px rgba(2, 132, 199, 0.5); cursor: grab;
+        display: flex; align-items: center; justify-content: center;
+        touch-action: none; user-select: none;
+        transition: left 0.22s ease, right 0.22s ease, transform 0.15s ease;
+      }
+      #zeka-chat-fab.dragging {
+        cursor: grabbing;
+        transition: none;
+        transform: scale(1.08);
       }
       #zeka-chat-drawer {
-        position: fixed; right: 12px; bottom: 64px; z-index: 9991;
-        width: 330px; max-width: 92vw; background: rgba(15, 23, 42, 0.97);
+        position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 9991;
+        width: 340px; max-width: 94vw; background: rgba(15, 23, 42, 0.97);
         border: 1.5px solid rgba(56, 189, 248, 0.45); border-radius: 16px;
         box-shadow: 0 16px 40px rgba(0,0,0,0.75); display: none;
         flex-direction: column; overflow: hidden; backdrop-filter: blur(8px);
@@ -984,7 +992,24 @@
     const fab = document.createElement('button');
     fab.id = 'zeka-chat-fab';
     fab.type = 'button';
-    fab.innerHTML = '💬 Sohbet';
+    fab.title = 'Sohbet (Sürükleyerek taşıyabilirsiniz)';
+    fab.innerHTML = '💬';
+
+    // Kayıtlı konumu geri yükle
+    try {
+      const savedPos = JSON.parse(localStorage.getItem('zeka_chat_fab_pos') || 'null');
+      if (savedPos && typeof savedPos.top === 'number') {
+        const clampedTop = Math.max(56, Math.min(window.innerHeight - 60, savedPos.top));
+        fab.style.top = clampedTop + 'px';
+        if (savedPos.side === 'left') {
+          fab.style.left = '6px';
+          fab.style.right = 'auto';
+        } else {
+          fab.style.right = '6px';
+          fab.style.left = 'auto';
+        }
+      }
+    } catch (e) {}
 
     const drawer = document.createElement('div');
     drawer.id = 'zeka-chat-drawer';
@@ -1006,11 +1031,67 @@
     document.body.appendChild(fab);
     document.body.appendChild(drawer);
 
-    fab.onclick = () => {
-      const opening = !drawer.classList.contains('open');
-      drawer.classList.toggle('open');
-      if (opening) startListeningChat();
+    // Parmakla & Fareyle Sürükleme + En Yakın Kenara Yaslama Mantığı
+    let startX = 0, startY = 0, origLeft = 0, origTop = 0, moved = false, pointerActive = false;
+
+    fab.addEventListener('pointerdown', (e) => {
+      pointerActive = true;
+      moved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      const rect = fab.getBoundingClientRect();
+      origLeft = rect.left;
+      origTop = rect.top;
+      fab.classList.add('dragging');
+      if (fab.setPointerCapture) fab.setPointerCapture(e.pointerId);
+    });
+
+    fab.addEventListener('pointermove', (e) => {
+      if (!pointerActive) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true;
+      if (!moved) return;
+
+      const newLeft = Math.max(4, Math.min(window.innerWidth - 48, origLeft + dx));
+      const newTop = Math.max(52, Math.min(window.innerHeight - 56, origTop + dy));
+      fab.style.left = newLeft + 'px';
+      fab.style.right = 'auto';
+      fab.style.top = newTop + 'px';
+    });
+
+    const endDrag = (e) => {
+      if (!pointerActive) return;
+      pointerActive = false;
+      fab.classList.remove('dragging');
+      if (fab.releasePointerCapture && e.pointerId !== undefined) {
+        try { fab.releasePointerCapture(e.pointerId); } catch (err) {}
+      }
+
+      if (moved) {
+        const rect = fab.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const side = centerX < window.innerWidth / 2 ? 'left' : 'right';
+        if (side === 'left') {
+          fab.style.left = '6px';
+          fab.style.right = 'auto';
+        } else {
+          fab.style.right = '6px';
+          fab.style.left = 'auto';
+        }
+        try {
+          localStorage.setItem('zeka_chat_fab_pos', JSON.stringify({ side, top: Math.round(rect.top) }));
+        } catch (err) {}
+      } else {
+        const opening = !drawer.classList.contains('open');
+        drawer.classList.toggle('open');
+        if (opening) startListeningChat();
+      }
     };
+
+    fab.addEventListener('pointerup', endDrag);
+    fab.addEventListener('pointercancel', endDrag);
+
     document.getElementById('zeka-chat-close').onclick = () => drawer.classList.remove('open');
 
     document.getElementById('zeka-chat-form').onsubmit = async (e) => {
@@ -1023,7 +1104,6 @@
     };
 
     document.getElementById('zeka-chat-invite-btn').onclick = async () => {
-      // Ekrandaki açık oda kodunu otomatik yakala veya kullanıcıya sor
       const pageText = document.body.innerText || '';
       const match = pageText.match(/Oda Kodu:\s*([A-Z0-9]{4})/i);
       const code = match ? match[1] : prompt('Paylaşmak istediğiniz 4 haneli Oda Kodunu girin (örn: 4321):');
@@ -1034,6 +1114,7 @@
       await sendChatMessage(`🚀 ${code.trim().toUpperCase()} nolu ${pageName} odasına rakip bekleniyor! Gelin!`, true);
     };
   }
+
 
   async function getFirestoreChatRefs() {
     const proto = 'https' + '://';
