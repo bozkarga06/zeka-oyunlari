@@ -884,9 +884,10 @@
       </div>
     </div>
 
-    <div style="font-size:0.8rem;color:#cbd5e1;text-align:center;margin-bottom:10px;">
-      Rakamları farklı 4 haneli şifreyi bul! <span style="color:#86efac;font-weight:700;">+ Doğru Yer</span> • <span style="color:#fde047;font-weight:700;">- Yanlış Yer</span>
+        <div style="font-size:0.8rem;color:#cbd5e1;text-align:center;margin-bottom:10px;">
+      Rakamları farklı 4 haneli şifreyi bul! <span style="color:#4ade80;font-weight:700;">🟩 Doğru Yer</span> • <span style="color:#facc15;font-weight:700;">🟨 Yanlış Yer</span>
     </div>
+
 
     <div id="mm-display" class="mm-display">
       <div class="mm-slot"></div>
@@ -3636,10 +3637,10 @@ let mmCurrent = [];
 let mmAttempts = 0;
 const MM_MAX_ATTEMPTS = 10;
 let mmOver = false;
+let mmKeyStates = {};
 
 function startNewMastermindGame() {
   const digits = '0123456789'.split('');
-  // İlk rakam 0 olmasın
   const firstPool = '123456789'.split('');
   const first = firstPool.at(Math.floor(Math.random() * firstPool.length));
   const rem = digits.filter(d => d !== first).sort(() => Math.random() - 0.5);
@@ -3648,6 +3649,7 @@ function startNewMastermindGame() {
   mmCurrent = [];
   mmAttempts = 0;
   mmOver = false;
+  mmKeyStates = {};
 
   document.getElementById('mm-status').textContent = `Hak: ${MM_MAX_ATTEMPTS} / ${MM_MAX_ATTEMPTS}`;
   document.getElementById('mm-history').innerHTML = '';
@@ -3667,6 +3669,19 @@ function renderMastermind() {
     const btn = document.createElement('button');
     btn.className = 'mm-key';
     btn.textContent = ch;
+
+    const state = mmKeyStates[ch];
+    if (state === 'exact') {
+      btn.style.background = '#16a34a';
+      btn.style.border = '1.5px solid #86efac';
+    } else if (state === 'present') {
+      btn.style.background = '#ca8a04';
+      btn.style.border = '1.5px solid #fde047';
+    } else if (state === 'absent') {
+      btn.style.background = '#1e293b';
+      btn.style.color = '#64748b';
+    }
+
     btn.disabled = mmOver || mmCurrent.includes(ch) || mmCurrent.length >= 4 || (mmCurrent.length === 0 && ch === '0');
     btn.onclick = () => inputMastermindDigit(ch);
     pad.appendChild(btn);
@@ -3699,22 +3714,37 @@ function submitMastermindGuess() {
   mmAttempts++;
 
   let plus = 0;
-  let minus = 0;
-  mmCurrent.forEach((digit, idx) => {
-    if (digit === mmSecret.at(idx)) plus++;
-    else if (mmSecret.includes(digit)) minus++;
-  });
+  const digitBoxesHtml = mmCurrent.map((digit, idx) => {
+    let bg = '#334155';
+    let border = 'rgba(148,163,184,0.35)';
+    let color = '#94a3b8';
+
+    if (digit === mmSecret.at(idx)) {
+      plus++;
+      bg = '#16a34a';
+      border = '#86efac';
+      color = '#ffffff';
+      mmKeyStates[digit] = 'exact';
+    } else if (mmSecret.includes(digit)) {
+      bg = '#ca8a04';
+      border = '#fde047';
+      color = '#ffffff';
+      if (mmKeyStates[digit] !== 'exact') mmKeyStates[digit] = 'present';
+    } else {
+      if (!mmKeyStates[digit]) mmKeyStates[digit] = 'absent';
+    }
+
+    return `<span style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:9px; background:${bg}; border:2px solid ${border}; color:${color}; font-size:1.15rem; font-weight:900;">${digit}</span>`;
+  }).join('');
 
   const hist = document.getElementById('mm-history');
   const row = document.createElement('div');
   row.className = 'mm-row';
+  row.style.justifyContent = 'center';
+  row.style.position = 'relative';
   row.innerHTML = `
-    <span style="color:#94a3b8;font-size:0.85rem;">#${mmAttempts}</span>
-    <span class="mm-guess-num">${mmCurrent.join('')}</span>
-    <div class="mm-badges">
-      <span class="mm-plus">+${plus}</span>
-      <span class="mm-minus">-${minus}</span>
-    </div>
+    <span style="position:absolute; left:12px; color:#94a3b8; font-size:0.85rem;">#${mmAttempts}</span>
+    <div style="display:flex; gap:8px; align-items:center;">${digitBoxesHtml}</div>
   `;
   hist.prepend(row);
 
@@ -3740,6 +3770,7 @@ function submitMastermindGuess() {
 }
 
 startNewMastermindGame();
+
 
 // ==================== 6. HANOİ KULELERİ ====================
 let hanoiPegs = [[], [], []];
