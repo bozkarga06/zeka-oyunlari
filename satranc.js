@@ -69,7 +69,7 @@
       ['wR','wN','wB','wQ','wK','wB','wN','wR']
     ];
   }
-  function initChessGame(containerId = 'panel-chess') {
+    function initChessGame(containerId = 'panel-chess') {
     const container = document.getElementById(containerId);
     if (!container) return;
 
@@ -96,8 +96,15 @@
           <div id="chess-online-status" style="font-size:0.84rem; color:#38bdf8; font-weight:bold;">Rastgele eşleşin veya oda kodu kullanın.</div>
         </div>
 
-        <div id="chess-status" style="font-size:1rem; font-weight:800; color:#facc15; margin-bottom:8px;">Sıra: ⚪ Beyaz (Siz)</div>
+        <div id="chess-status" style="font-size:1rem; font-weight:800; color:#facc15; margin-bottom:6px;">Sıra: ⚪ Beyaz (Siz)</div>
+
+        <!-- Üst Oyuncu Alınan Taşlar & Avantaj Çubuğu -->
+        <div id="chess-bar-top" style="max-width:368px; min-height:26px; margin:0 auto 4px; padding:3px 8px; background:rgba(15,23,42,0.8); border-radius:8px; border:1px solid rgba(148,163,184,0.2); display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:#cbd5e1;"></div>
+
         <div id="chess-board" style="display:grid; grid-template-columns:repeat(8, minmax(0, 1fr)); grid-template-rows:repeat(8, minmax(0, 1fr)); width:100%; max-width:368px; aspect-ratio:1/1; margin:0 auto; border:4px solid #334155; border-radius:10px; overflow:hidden; box-shadow:0 10px 25px rgba(0,0,0,0.5); touch-action:manipulation;"></div>
+
+        <!-- Alt Oyuncu Alınan Taşlar & Avantaj Çubuğu -->
+        <div id="chess-bar-bottom" style="max-width:368px; min-height:26px; margin:4px auto 0; padding:3px 8px; background:rgba(15,23,42,0.8); border-radius:8px; border:1px solid rgba(148,163,184,0.2); display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:#cbd5e1;"></div>
       </div>
     `;
 
@@ -114,10 +121,31 @@
       resetChessBoard();
     };
 
-    document.getElementById('chess-reset-btn').onclick = () => {
+    let resetConfirmTimer = null;
+    const resetBtn = document.getElementById('chess-reset-btn');
+    resetBtn.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (resetBtn.dataset.confirm !== '1') {
+        resetBtn.dataset.confirm = '1';
+        resetBtn.textContent = '✅ Onayla';
+        resetBtn.style.background = '#dc2626';
+        clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(() => {
+          resetBtn.dataset.confirm = '0';
+          resetBtn.textContent = '🔄 Yeni Oyun';
+          resetBtn.style.background = '#22c55e';
+        }, 5000);
+        return;
+      }
+      clearTimeout(resetConfirmTimer);
+      resetBtn.dataset.confirm = '0';
+      resetBtn.textContent = '🔄 Yeni Oyun';
+      resetBtn.style.background = '#22c55e';
       if (mode === 'online' && onlineRoomId) resetOnlineChessRoom();
       else resetChessBoard();
     };
+
     document.getElementById('chess-random-match').onclick = findRandomChessMatch;
     document.getElementById('chess-create-room').onclick = createOnlineChessRoom;
     document.getElementById('chess-join-room').onclick = () => {
@@ -127,6 +155,7 @@
 
     resetChessBoard();
   }
+
 
   function resetChessBoard() {
     board = createInitialBoard();
