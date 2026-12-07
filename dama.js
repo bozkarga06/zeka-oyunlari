@@ -601,18 +601,70 @@
     } catch (e) { st.textContent = '⚠️ Eşleşme hatası, oda kodu kullanın.'; }
   }
 
+    const ONLINE_DAMA_TURN_SEC = 45;
+  let onlineDamaTimer = null;
+
+  function stopOnlineDamaTimer() {
+    if (onlineDamaTimer) {
+      clearInterval(onlineDamaTimer);
+      onlineDamaTimer = null;
+    }
+  }
+
+  function startOnlineDamaTimer(turnStartedAt, activeTurn, roomStatus) {
+    stopOnlineDamaTimer();
+    if (mode !== 'online' || roomStatus !== 'playing' || gameOver) return;
+
+    const tick = () => {
+      if (mode !== 'online' || gameOver) {
+        stopOnlineDamaTimer();
+        return;
+      }
+      const elapsed = Math.floor((Date.now() - turnStartedAt) / 1000);
+      const left = Math.max(0, ONLINE_DAMA_TURN_SEC - elapsed);
+
+      const st = document.getElementById('dama-status');
+      if (st) {
+        const isMyTurn = activeTurn === myColor;
+        const baseText = isMyTurn
+          ? `Sıra: ${myColor === 'w' ? '⚪ Beyaz' : '⚫ Siyah'} (Siz)`
+          : `⏳ Rakibin Hamlesi Bekleniyor...`;
+        const timerColor = left <= 10 ? '#f87171' : '#38bdf8';
+        st.innerHTML = `${baseText} <span style="margin-left:8px; padding:2px 8px; border-radius:8px; background:rgba(15,23,42,0.9); border:1px solid ${timerColor}; color:${timerColor}; font-size:0.88rem;">⏱️ ${left}s</span>`;
+      }
+
+      if (left <= 0) {
+        stopOnlineDamaTimer();
+        gameOver = true;
+        const iLostOnTime = (activeTurn === myColor);
+        if (iLostOnTime) {
+          if (window.OyunEfekt) window.OyunEfekt.hata();
+          showDamaEndModal('lose', '⌛ Süreniz Doldu!', '45 saniye içinde hamle yapmadığınız için oyunu hükmen kaybettiniz.');
+        } else {
+          if (window.OyunEfekt) window.OyunEfekt.basari();
+          if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(100);
+          showDamaEndModal('win', '🏆 Rakibin Süresi Doldu!', 'Rakibiniz 45 saniye içinde hamle yapmadı. Hükmen kazandınız! (+100 Puan)');
+        }
+      }
+    };
+
+    tick();
+    onlineDamaTimer = setInterval(tick, 500);
+  }
+
   async function createOnlineDamaRoom() {
     const ok = await ensureFirebase();
     const st = document.getElementById('dama-online-status');
     if (!ok) { st.textContent = '⚠️ Online bağlantı kurulamadı.'; return; }
     if (onlineUnsub) onlineUnsub();
+    stopOnlineDamaTimer();
 
     const code = String(Math.floor(1000 + Math.random() * 9000));
     onlineRoomId = code; myColor = 'w';
     const { doc, setDoc } = firestoreFns;
     await setDoc(doc(db, 'dama_rooms', code), {
       boardJson: JSON.stringify(createInitialDamaBoard()), turn: 'w', lastMove: null,
-      status: 'waiting', isPublic: false, hostUid: myUid, createdAt: Date.now()
+      status: 'waiting', isPublic: false, hostUid: myUid, turnStartedAt: Date.now(), createdAt: Date.now()
     });
     st.innerHTML = `🔑 Oda Kodu: <span style="font-size:1.1rem; color:#4ade80;">${code}</span> (Rakip bekleniyor...)`;
     listenOnlineDamaRoom(code);
@@ -627,9 +679,10 @@
     const snap = await getDoc(ref);
     if (!snap.exists()) { st.textContent = '❌ Oda bulunamadı!'; return; }
     if (onlineUnsub) onlineUnsub();
+    stopOnlineDamaTimer();
 
     onlineRoomId = code; myColor = 'b';
-    await updateDoc(ref, { status: 'playing', guestUid: myUid });
+    await updateDoc(ref, { status: 'playing', guestUid: myUid, turnStartedAt: Date.now() });
     st.textContent = '🟢 Odaya Katıldınız! (Siz: ⚫ Siyah)';
     listenOnlineDamaRoom(code);
   }
@@ -646,22 +699,31 @@
       lastMove = data.lastMove || null;
       mustContinueFrom = null; selected = null; validMoves = []; gameOver = false;
       renderDamaBoard(); updateDamaStatus();
+
+      if (data.status === 'playing' && !gameOver) {
+        const startedAt = typeof data.turnStartedAt === 'number' ? data.turnStartedAt : Date.now();
+        startOnlineDamaTimer(startedAt, turn, data.status);
+      } else {
+        stopOnlineDamaTimer();
+      }
     });
   }
 
   async function syncOnlineDamaState() {
     if (!db || !firestoreFns || !onlineRoomId) return;
+    stopOnlineDamaTimer();
     const { doc, updateDoc } = firestoreFns;
     await updateDoc(doc(db, 'dama_rooms', onlineRoomId), {
-      boardJson: JSON.stringify(board), turn, lastMove
+      boardJson: JSON.stringify(board), turn, lastMove, turnStartedAt: Date.now()
     });
   }
 
   async function resetOnlineDamaRoom() {
     if (!db || !firestoreFns || !onlineRoomId) return;
+    stopOnlineDamaTimer();
     const { doc, updateDoc } = firestoreFns;
     await updateDoc(doc(db, 'dama_rooms', onlineRoomId), {
-      boardJson: JSON.stringify(createInitialDamaBoard()), turn: 'w', lastMove: null
+      boardJson: JSON.stringify(createInitialDamaBoard()), turn: 'w', lastMove: null, turnStartedAt: Date.now()
     });
   }
 
