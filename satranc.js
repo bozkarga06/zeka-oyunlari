@@ -34,6 +34,8 @@
   let gameOver = false;
   let mode = 'bot-medium';
   let lastMove = null;
+  let movedFlags = { wK: false, wRa: false, wRh: false, bK: false, bRa: false, bRh: false };
+
 
   let db = null, firestoreFns = null;
   let onlineRoomId = null, myColor = 'w', onlineUnsub = null;
@@ -156,20 +158,18 @@
     resetChessBoard();
   }
 
-
-
-
-  
-    function resetChessBoard() {
+  function resetChessBoard() {
     board = createInitialBoard();
     turn = 'w';
     selected = null;
     validMoves = [];
     gameOver = false;
     lastMove = null;
+    movedFlags = { wK: false, wRa: false, wRh: false, bK: false, bRa: false, bRh: false };
     renderChessBoard();
     updateChessStatus();
   }
+
 
   function updateChessCapturedBars(flip) {
     const topBar = document.getElementById('chess-bar-top');
@@ -375,11 +375,23 @@
     return false;
   }
 
-  function applyMoveToBoard(b, fr, fc, tr, tc) {
+    function applyMoveToBoard(b, fr, fc, tr, tc) {
     const nb = cloneBoard(b);
     let piece = nb[fr][fc];
     if (piece === 'wP' && tr === 0) piece = 'wQ';
     if (piece === 'bP' && tr === 7) piece = 'bQ';
+
+    // Rok hamlesi ise kaleyi de şahın yanına taşı
+    if (piece && piece[1] === 'K' && Math.abs(tc - fc) === 2) {
+      if (tc === 6) { // Kısa rok (O-O)
+        nb[fr][5] = nb[fr][7];
+        nb[fr][7] = '';
+      } else if (tc === 2) { // Uzun rok (O-O-O)
+        nb[fr][3] = nb[fr][0];
+        nb[fr][0] = '';
+      }
+    }
+
     nb[tr][tc] = piece;
     nb[fr][fc] = '';
     return nb;
@@ -389,8 +401,39 @@
     const piece = b[r][c];
     if (!piece) return [];
     const color = piece[0];
-    return getPseudoMoves(b, r, c).filter(m => !isKingInCheck(applyMoveToBoard(b, r, c, m.r, m.c), color));
+    const legal = getPseudoMoves(b, r, c).filter(m => !isKingInCheck(applyMoveToBoard(b, r, c, m.r, m.c), color));
+
+    // Şah seçildiyse Kısa Rok (O-O) ve Uzun Rok (O-O-O) kontrollerini ekle
+    if (piece[1] === 'K' && b === board) {
+      const homeRow = color === 'w' ? 7 : 0;
+      const kingMoved = color === 'w' ? movedFlags.wK : movedFlags.bK;
+
+      if (!kingMoved && r === homeRow && c === 4 && !isKingInCheck(b, color)) {
+        // 1. Kısa Rok (Şah kanadı: g1 / g8)
+        const rookHMoved = color === 'w' ? movedFlags.wRh : movedFlags.bRh;
+        if (!rookHMoved && b[homeRow][7] === color + 'R' && !b[homeRow][5] && !b[homeRow][6]) {
+          const passSafe = !isKingInCheck(applyMoveToBoard(b, homeRow, 4, homeRow, 5), color);
+          const destSafe = !isKingInCheck(applyMoveToBoard(b, homeRow, 4, homeRow, 6), color);
+          if (passSafe && destSafe) {
+            legal.push({ r: homeRow, c: 6 });
+          }
+        }
+
+        // 2. Uzun Rok (Vezir kanadı: c1 / c8)
+        const rookAMoved = color === 'w' ? movedFlags.wRa : movedFlags.bRa;
+        if (!rookAMoved && b[homeRow][0] === color + 'R' && !b[homeRow][1] && !b[homeRow][2] && !b[homeRow][3]) {
+          const passSafe = !isKingInCheck(applyMoveToBoard(b, homeRow, 4, homeRow, 3), color);
+          const destSafe = !isKingInCheck(applyMoveToBoard(b, homeRow, 4, homeRow, 2), color);
+          if (passSafe && destSafe) {
+            legal.push({ r: homeRow, c: 2 });
+          }
+        }
+      }
+    }
+
+    return legal;
   }
+
 
   function getAllLegalMoves(b, color) {
     const all = [];
@@ -571,6 +614,14 @@
 
   function executeChessMove(fr, fc, tr, tc) {
     const captured = board[tr][tc];
+        // Şah veya kale hareket ettiyse (veya kale yenildiyse) ilgili rok hakkını kapat
+    if (fr === 7 && fc === 4) movedFlags.wK = true;
+    if ((fr === 7 && fc === 0) || (tr === 7 && tc === 0)) movedFlags.wRa = true;
+    if ((fr === 7 && fc === 7) || (tr === 7 && tc === 7)) movedFlags.wRh = true;
+    if (fr === 0 && fc === 4) movedFlags.bK = true;
+    if ((fr === 0 && fc === 0) || (tr === 0 && tc === 0)) movedFlags.bRa = true;
+    if ((fr === 0 && fc === 7) || (tr === 0 && tc === 7)) movedFlags.bRh = true;
+
     board = applyMoveToBoard(board, fr, fc, tr, tc);
     lastMove = { fr, fc, tr, tc };
     turn = turn === 'w' ? 'b' : 'w';
