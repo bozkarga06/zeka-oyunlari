@@ -10,6 +10,7 @@
   let rolledDice = []; // Ekranda gösterilen 2 zar
   let selectedFrom = null; // 'bar' veya 0..23
   let gameOver = false;
+  let turnSnapshot = null;
   let mode = 'bot-medium';
 
   let db = null, firestoreFns = null;
@@ -82,10 +83,12 @@
             <div>⚫ Toplanan: <span id="tv-off-b" style="color:#f87171;">0</span>/15</div>
           </div>
 
-          <div id="tavla-dice-area" style="display:flex; align-items:center; gap:8px;">
-            <button id="tavla-roll-btn" type="button" style="background:linear-gradient(135deg,#eab308,#ca8a04); color:#0f172a; border:none; padding:8px 14px; border-radius:10px; font-weight:900; font-size:0.9rem; cursor:pointer; box-shadow:0 4px 12px rgba(234,179,8,0.4);">🎲 Zar At</button>
+             <div id="tavla-dice-area" style="display:flex; align-items:center; gap:6px;">
+            <button id="tavla-roll-btn" type="button" style="background:linear-gradient(135deg,#eab308,#ca8a04); color:#0f172a; border:none; padding:8px 12px; border-radius:10px; font-weight:900; font-size:0.86rem; cursor:pointer; box-shadow:0 4px 12px rgba(234,179,8,0.4);">🎲 Zar At</button>
+            <button id="tavla-undo-btn" type="button" style="display:none; background:#f97316; color:#fff; border:none; padding:8px 10px; border-radius:10px; font-weight:800; font-size:0.82rem; cursor:pointer;">↩️ Geri Al</button>
             <div id="tavla-dice-box" style="display:flex; gap:6px;"></div>
           </div>
+
 
           <button id="tavla-bearoff-btn" type="button" style="display:none; background:#10b981; color:#fff; border:none; padding:7px 10px; border-radius:9px; font-weight:800; font-size:0.8rem; cursor:pointer;">📥 Taş Topla</button>
         </div>
@@ -112,7 +115,8 @@
       if (mode === 'online' && onlineRoomId) resetOnlineTavlaRoom();
       else resetTavlaGame();
     };
-    document.getElementById('tavla-roll-btn').onclick = onRollDiceClick;
+    document.getElementById('tavla-roll-btn').onclick = onRollDiceClick; 
+    document.getElementById('tavla-undo-btn').onclick = onUndoTavlaTurn;
     document.getElementById('tavla-bearoff-btn').onclick = onBearOffClick;
     document.getElementById('tavla-random-match').onclick = findRandomTavlaMatch;
     document.getElementById('tavla-create-room').onclick = createOnlineTavlaRoom;
@@ -418,9 +422,15 @@
       return;
     }
 
-    const myTurn = mode === 'online' ? (turn === myColor) : (!mode.startsWith('bot') || turn === 'w');
+        const myTurn = mode === 'online' ? (turn === myColor) : (!mode.startsWith('bot') || turn === 'w');
     if (rollBtn) {
       rollBtn.style.display = (dice.length === 0 && myTurn) ? 'inline-block' : 'none';
+    }
+
+    const undoBtn = document.getElementById('tavla-undo-btn');
+    if (undoBtn) {
+      const canUndo = !gameOver && turnSnapshot && turnSnapshot.turn === turn && dice.length > 0 && dice.length < turnSnapshot.dice.length && myTurn;
+      undoBtn.style.display = canUndo ? 'inline-block' : 'none';
     }
 
     const legalMoves = dice.length > 0 ? getAllLegalTavlaMoves(turn) : [];
@@ -428,6 +438,7 @@
     if (bearBtn) {
       bearBtn.style.display = (canOffSelected && myTurn) ? 'inline-block' : 'none';
     }
+
 
     if (st) {
       const turnLabel = turn === 'w' ? '⚪ Beyaz' : '⚫ Siyah';
@@ -439,7 +450,7 @@
       }
     }
   }
-  async function onRollDiceClick() {
+    async function onRollDiceClick() {
     if (gameOver || dice.length > 0) return;
     if (mode.startsWith('bot') && turn !== 'w') return;
     if (mode === 'online' && (!onlineRoomId || turn !== myColor)) return;
@@ -449,11 +460,38 @@
     rolledDice = [d1, d2];
     dice = (d1 === d2) ? [d1, d1, d1, d1] : [d1, d2];
 
+    turnSnapshot = {
+      points: points.slice(),
+      bar: { w: bar.w, b: bar.b },
+      borneOff: { w: borneOff.w, b: borneOff.b },
+      dice: dice.slice(),
+      turn: turn
+    };
+
     if (window.OyunEfekt) window.OyunEfekt.tikla();
     if (bar[turn] > 0) selectedFrom = 'bar';
 
     await checkTurnSkipOrSync();
   }
+
+  async function onUndoTavlaTurn() {
+    if (gameOver || !turnSnapshot || turnSnapshot.turn !== turn) return;
+    if (mode.startsWith('bot') && turn !== 'w') return;
+    if (mode === 'online' && (!onlineRoomId || turn !== myColor)) return;
+    if (dice.length === turnSnapshot.dice.length) return;
+
+    points = turnSnapshot.points.slice();
+    bar = { w: turnSnapshot.bar.w, b: turnSnapshot.bar.b };
+    borneOff = { w: turnSnapshot.borneOff.w, b: turnSnapshot.borneOff.b };
+    dice = turnSnapshot.dice.slice();
+    selectedFrom = bar[turn] > 0 ? 'bar' : null;
+
+    if (window.OyunEfekt) window.OyunEfekt.tikla();
+    if (mode === 'online') await syncOnlineTavlaState();
+    renderTavlaBoard();
+    updateTavlaHud();
+  }
+
 
   async function checkTurnSkipOrSync() {
     const legal = getAllLegalTavlaMoves(turn);
@@ -533,7 +571,7 @@
     if (offMove) await executeTavlaMove(offMove);
   }
 
-  async function executeTavlaMove(move) {
+    async function executeTavlaMove(move) {
     if (move.from === 'bar') {
       bar[turn]--;
     } else {
@@ -566,6 +604,7 @@
 
     if (borneOff[turn] >= 15) {
       dice = [];
+      turnSnapshot = null;
       if (mode === 'online') await syncOnlineTavlaState();
       renderTavlaBoard();
       updateTavlaHud();
@@ -574,6 +613,7 @@
 
     if (dice.length === 0) {
       rolledDice = [];
+      turnSnapshot = null;
       turn = turn === 'w' ? 'b' : 'w';
       if (mode === 'online') await syncOnlineTavlaState();
       renderTavlaBoard();
@@ -585,6 +625,7 @@
       await checkTurnSkipOrSync();
     }
   }
+
   function playTavlaBotTurn() {
     if (gameOver || turn !== 'b') return;
     const d1 = Math.floor(Math.random() * 6) + 1;
