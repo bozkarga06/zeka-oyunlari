@@ -261,6 +261,7 @@
     const botLeft =;
     const botRight =;
 
+
     function renderPointCol(idx, isTop) {
       const val = points[idx];
       const count = Math.abs(val);
