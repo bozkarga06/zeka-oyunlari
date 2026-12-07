@@ -3670,6 +3670,7 @@ function renderMastermind() {
     btn.className = 'mm-key';
     btn.textContent = ch;
 
+    // Tüm rakamlar tekrar kullanılabilir; sadece yeşil ve sarı bulunanlara çerçeve ipucu verilir
     const state = mmKeyStates[ch];
     if (state === 'exact') {
       btn.style.background = '#16a34a';
@@ -3677,11 +3678,9 @@ function renderMastermind() {
     } else if (state === 'present') {
       btn.style.background = '#ca8a04';
       btn.style.border = '1.5px solid #fde047';
-    } else if (state === 'absent') {
-      btn.style.background = '#1e293b';
-      btn.style.color = '#64748b';
     }
 
+    // Sadece oyun bittiyse, 4 hane dolduysa, o anki tahminde zaten seçildiyse veya ilk haneye 0 basılıyorsa pasif yap
     btn.disabled = mmOver || mmCurrent.includes(ch) || mmCurrent.length >= 4 || (mmCurrent.length === 0 && ch === '0');
     btn.onclick = () => inputMastermindDigit(ch);
     pad.appendChild(btn);
@@ -3717,7 +3716,7 @@ function submitMastermindGuess() {
   const digitBoxesHtml = mmCurrent.map((digit, idx) => {
     let bg = '#334155';
     let border = 'rgba(148,163,184,0.35)';
-    let color = '#94a3b8';
+    let color = '#e2e8f0';
 
     if (digit === mmSecret.at(idx)) {
       plus++;
@@ -3730,8 +3729,6 @@ function submitMastermindGuess() {
       border = '#fde047';
       color = '#ffffff';
       if (mmKeyStates[digit] !== 'exact') mmKeyStates[digit] = 'present';
-    } else {
-      if (!mmKeyStates[digit]) mmKeyStates[digit] = 'absent';
     }
 
     return `<span style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:9px; background:${bg}; border:2px solid ${border}; color:${color}; font-size:1.15rem; font-weight:900;">${digit}</span>`;
@@ -3770,6 +3767,7 @@ function submitMastermindGuess() {
 }
 
 startNewMastermindGame();
+
 
 
 // ==================== 6. HANOİ KULELERİ ====================
