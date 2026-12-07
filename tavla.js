@@ -111,7 +111,29 @@
       resetTavlaGame();
     };
 
-    document.getElementById('tavla-reset-btn').onclick = () => {
+        let resetConfirmTimer = null;
+    const resetBtn = document.getElementById('tavla-reset-btn');
+    resetBtn.onclick = () => {
+      if (resetBtn.dataset.confirm !== '1') {
+        resetBtn.dataset.confirm = '1';
+        resetBtn.textContent = '⚠️ Emin misin?';
+        resetBtn.style.background = '#dc2626';
+        clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(() => {
+          resetBtn.dataset.confirm = '0';
+          resetBtn.textContent = '🔄 Yeni Oyun';
+          resetBtn.style.background = '#22c55e';
+        }, 3000);
+        return;
+      }
+      clearTimeout(resetConfirmTimer);
+      resetBtn.dataset.confirm = '0';
+      resetBtn.textContent = '🔄 Yeni Oyun';
+      resetBtn.style.background = '#22c55e';
+      if (mode === 'online' && onlineRoomId) resetOnlineTavlaRoom();
+      else resetTavlaGame();
+    };
+
       if (mode === 'online' && onlineRoomId) resetOnlineTavlaRoom();
       else resetTavlaGame();
     };
@@ -217,14 +239,81 @@
     return moves;
   }
 
-  function getAllLegalTavlaMoves(color) {
+    function getAllLegalTavlaMoves(color) {
     const uniqueDice = Array.from(new Set(dice));
-    const all = [];
+    const singleMoves = [];
     uniqueDice.forEach(d => {
-      all.push(...getMovesForDie(color, d));
+      singleMoves.push(...getMovesForDie(color, d));
     });
-    return all;
+
+    // Kırık taş (bar) varsa veya tek zar kaldıysa sadece tekli hamleler geçerlidir
+    if (bar[color] > 0 || dice.length < 2) {
+      return singleMoves;
+    }
+
+    const comboMoves = [];
+    const seenTargets = new Set(singleMoves.map(m => `${m.from}->${m.to}`));
+
+    // Aynı taşın ardışık zarlarla (2, 3 veya 4 adımlı) ulaşabileceği kombo hedefleri bul
+    function exploreChain(originFrom, currentPos, remainingDice, stepsAcc) {
+      if (remainingDice.length === 0 || currentPos === 'off') return;
+
+      const triedDice = new Set();
+      for (let i = 0; i < remainingDice.length; i++) {
+        const d = remainingDice[i];
+        if (triedDice.has(d)) continue;
+        triedDice.add(d);
+
+        // Mevcut konumdan d zarıyla tek adım simüle et
+        const nextIdx = color === 'w' ? (currentPos - d) : (currentPos + d);
+        let nextMove = null;
+
+        if (nextIdx >= 0 && nextIdx <= 23) {
+          if (isPointOpenFor(nextIdx, color)) {
+            nextMove = { from: currentPos, to: nextIdx, die: d };
+          }
+        } else if (canBearOff(color)) {
+          // Taş toplama kontrolü (ara adımlardan sonra ev içi oluştuysa)
+          const allInHome = color === 'w'
+            ? points.every((v, idx) => idx <= 5 || idx === originFrom || v <= 0) && originFrom <= 5
+            : points.every((v, idx) => idx >= 18 || idx === originFrom || v >= 0) && originFrom >= 18;
+          if (allInHome) {
+            if ((color === 'w' && nextIdx === -1) || (color === 'b' && nextIdx === 24)) {
+              nextMove = { from: currentPos, to: 'off', die: d };
+            }
+          }
+        }
+
+        if (nextMove) {
+          const nextSteps = [...stepsAcc, nextMove];
+          const key = `${originFrom}->${nextMove.to}`;
+          if (!seenTargets.has(key)) {
+            seenTargets.add(key);
+            comboMoves.push({
+              from: originFrom,
+              to: nextMove.to,
+              die: nextMove.die,
+              steps: nextSteps
+            });
+          }
+          const nextRem = remainingDice.slice();
+          nextRem.splice(i, 1);
+          exploreChain(originFrom, nextMove.to, nextRem, nextSteps);
+        }
+      }
+    }
+
+    singleMoves.forEach(firstMove => {
+      if (firstMove.to === 'off') return;
+      const rem = dice.slice();
+      const idx = rem.indexOf(firstMove.die);
+      if (idx !== -1) rem.splice(idx, 1);
+      exploreChain(firstMove.from, firstMove.to, rem, [firstMove]);
+    });
+
+    return [...singleMoves, ...comboMoves];
   }
+
 
   function renderDiceBoxes() {
     const box = document.getElementById('tavla-dice-box');
@@ -614,34 +703,38 @@
     if (offMove) await executeTavlaMove(offMove);
   }
 
-    async function executeTavlaMove(move) {
-    if (move.from === 'bar') {
-      bar[turn]--;
-    } else {
-      points[move.from] += (turn === 'w' ? -1 : 1);
-    }
+      async function executeTavlaMove(move) {
+    const stepList = Array.isArray(move.steps) && move.steps.length > 0 ? move.steps : [move];
 
-    if (move.to === 'off') {
-      borneOff[turn]++;
-      if (window.OyunEfekt) window.OyunEfekt.basari();
-    } else {
-      const targetVal = points[move.to];
-      if (turn === 'w' && targetVal === -1) {
-        points[move.to] = 1;
-        bar.b++;
-        if (window.OyunEfekt) window.OyunEfekt.basari();
-      } else if (turn === 'b' && targetVal === 1) {
-        points[move.to] = -1;
-        bar.w++;
+    for (const step of stepList) {
+      if (step.from === 'bar') {
+        bar[turn]--;
+      } else {
+        points[step.from] += (turn === 'w' ? -1 : 1);
+      }
+
+      if (step.to === 'off') {
+        borneOff[turn]++;
         if (window.OyunEfekt) window.OyunEfekt.basari();
       } else {
-        points[move.to] += (turn === 'w' ? 1 : -1);
-        if (window.OyunEfekt) window.OyunEfekt.tikla();
+        const targetVal = points[step.to];
+        if (turn === 'w' && targetVal === -1) {
+          points[step.to] = 1;
+          bar.b++;
+          if (window.OyunEfekt) window.OyunEfekt.basari();
+        } else if (turn === 'b' && targetVal === 1) {
+          points[step.to] = -1;
+          bar.w++;
+          if (window.OyunEfekt) window.OyunEfekt.basari();
+        } else {
+          points[step.to] += (turn === 'w' ? 1 : -1);
+          if (window.OyunEfekt) window.OyunEfekt.tikla();
+        }
       }
-    }
 
-    const dieIdx = dice.indexOf(move.die);
-    if (dieIdx !== -1) dice.splice(dieIdx, 1);
+      const dieIdx = dice.indexOf(step.die);
+      if (dieIdx !== -1) dice.splice(dieIdx, 1);
+    }
 
     selectedFrom = bar[turn] > 0 ? 'bar' : null;
 
