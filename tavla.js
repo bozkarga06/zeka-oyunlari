@@ -243,7 +243,7 @@
     });
   }
 
-  function renderTavlaBoard() {
+    function renderTavlaBoard() {
     const boardEl = document.getElementById('tavla-board');
     if (!boardEl) return;
 
@@ -252,12 +252,10 @@
       ? legalMoves.filter(m => m.from === selectedFrom).map(m => m.to)
       : [];
 
-    // Üst yarı: Sol [12..17], Orta Bar, Sağ [18..23]
-    // Alt yarı: Sol [11..6], Orta Bar, Sağ [5..0]
-    const topLeft = new Array(12, 13, 14, 15, 16, 17);
-    const topRight = new Array(18, 19, 20, 21, 22, 23);
-    const botLeft = new Array(11, 10, 9, 8, 7, 6);
-    const botRight = new Array(5, 4, 3, 2, 1, 0);
+    const topLeft =;
+    const topRight =;
+    const botLeft =;
+    const botRight =;
 
     function renderPointCol(idx, isTop) {
       const val = points[idx];
@@ -279,19 +277,19 @@
           : 'radial-gradient(circle at 30% 30%, #334155, #090d16)';
         const checkerBorder = isW ? '#1e293b' : '#f8fafc';
         const label = (k === showCount - 1 && count > 5) ? count : '';
-        checkersHtml += `<div style="width:22px; height:22px; border-radius:50%; background:${checkerBg}; border:2px solid ${checkerBorder}; box-shadow:0 2px 3px rgba(0,0,0,0.55); font-size:10px; font-weight:900; color:${isW ? '#0f172a' : '#facc15'}; display:flex; align-items:center; justify-content:center; margin:${isTop ? '0 0 -4px 0' : '-4px 0 0 0'};">${label}</div>`;
+        checkersHtml += `<div style="width:82%; max-width:23px; aspect-ratio:1/1; border-radius:50%; background:${checkerBg}; border:2px solid ${checkerBorder}; box-shadow:0 2px 3px rgba(0,0,0,0.55); font-size:10px; font-weight:900; color:${isW ? '#0f172a' : '#facc15'}; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin:${isTop ? '0 0 -4px 0' : '-4px 0 0 0'};">${label}</div>`;
       }
 
       return `
         <div data-point="${idx}" style="
-          flex:1; height:128px; background:${bgCol};
-          border-radius:${isTop ? '0 0 12px 12px' : '12px 12px 0 0'};
+          width:100%; min-width:0; height:128px; background:${bgCol};
+          border-radius:${isTop ? '0 0 11px 11px' : '11px 11px 0 0'};
           display:flex; flex-direction:${isTop ? 'column' : 'column-reverse'};
-          align-items:center; padding:3px 1px; cursor:pointer; position:relative;
-          border:1px solid rgba(0,0,0,0.22);
+          align-items:center; padding:3px 0; cursor:pointer; position:relative;
+          border:1px solid rgba(0,0,0,0.22); overflow:hidden;
         ">
           ${checkersHtml}
-          ${isDest && count === 0 ? '<div style="width:12px; height:12px; border-radius:50%; background:#fff; margin:auto;"></div>' : ''}
+          ${isDest && count === 0 ? '<div style="width:11px; height:11px; border-radius:50%; background:#fff; margin:auto;"></div>' : ''}
         </div>
       `;
     }
@@ -300,28 +298,28 @@
     const barSelB = selectedFrom === 'bar' && turn === 'b';
 
     boardEl.innerHTML = `
-      <div style="display:flex; gap:4px; align-items:stretch;">
+      <div style="display:grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr); gap:4px; align-items:stretch;">
         <!-- Sol Saha -->
-        <div style="flex:6; display:flex; flex-direction:column; gap:10px; background:#d97706; padding:4px; border-radius:8px;">
-          <div style="display:flex; gap:2px;">${topLeft.map(i => renderPointCol(i, true)).join('')}</div>
-          <div style="display:flex; gap:2px;">${botLeft.map(i => renderPointCol(i, false)).join('')}</div>
+        <div style="min-width:0; display:flex; flex-direction:column; gap:10px; background:#d97706; padding:4px; border-radius:8px;">
+          <div style="display:grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap:2px;">${topLeft.map(i => renderPointCol(i, true)).join('')}</div>
+          <div style="display:grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap:2px;">${botLeft.map(i => renderPointCol(i, false)).join('')}</div>
         </div>
 
         <!-- Orta Bar (Kırık Taşlar) -->
-        <div id="tavla-bar-col" style="width:30px; background:#3e1f0d; border-radius:6px; display:flex; flex-direction:column; justify-content:space-around; align-items:center; padding:6px 2px; cursor:pointer;">
+        <div id="tavla-bar-col" style="width:28px; background:#3e1f0d; border-radius:6px; display:flex; flex-direction:column; justify-content:space-around; align-items:center; padding:6px 2px; cursor:pointer;">
           <div style="text-align:center;">
-            ${bar.b > 0 ? `<div style="width:22px; height:22px; border-radius:50%; background:#0f172a; border:2px solid ${barSelB ? '#38bdf8' : '#fff'}; color:#facc15; font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center;">${bar.b}</div>` : ''}
+            ${bar.b > 0 ? `<div style="width:21px; height:21px; border-radius:50%; background:#0f172a; border:2px solid ${barSelB ? '#38bdf8' : '#fff'}; color:#facc15; font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center;">${bar.b}</div>` : ''}
           </div>
           <div style="font-size:9px; color:#d97706; font-weight:800;">BAR</div>
           <div style="text-align:center;">
-            ${bar.w > 0 ? `<div style="width:22px; height:22px; border-radius:50%; background:#ffffff; border:2px solid ${barSelW ? '#38bdf8' : '#0f172a'}; color:#0f172a; font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center;">${bar.w}</div>` : ''}
+            ${bar.w > 0 ? `<div style="width:21px; height:21px; border-radius:50%; background:#ffffff; border:2px solid ${barSelW ? '#38bdf8' : '#0f172a'}; color:#0f172a; font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center;">${bar.w}</div>` : ''}
           </div>
         </div>
 
         <!-- Sağ Saha (Evler) -->
-        <div style="flex:6; display:flex; flex-direction:column; gap:10px; background:#d97706; padding:4px; border-radius:8px;">
-          <div style="display:flex; gap:2px;">${topRight.map(i => renderPointCol(i, true)).join('')}</div>
-          <div style="display:flex; gap:2px;">${botRight.map(i => renderPointCol(i, false)).join('')}</div>
+        <div style="min-width:0; display:flex; flex-direction:column; gap:10px; background:#d97706; padding:4px; border-radius:8px;">
+          <div style="display:grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap:2px;">${topRight.map(i => renderPointCol(i, true)).join('')}</div>
+          <div style="display:grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap:2px;">${botRight.map(i => renderPointCol(i, false)).join('')}</div>
         </div>
       </div>
     `;
@@ -332,6 +330,7 @@
     const barEl = document.getElementById('tavla-bar-col');
     if (barEl) barEl.onclick = onTavlaBarClick;
   }
+
   function showTavlaEndModal(type, title, subtitle) {
     const old = document.getElementById('tavla-end-modal');
     if (old) old.remove();
