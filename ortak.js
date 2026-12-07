@@ -1106,3 +1106,12 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addArenaLink);
   else addArenaLink();
 })();
+// ==================== SOHBET & INPUT YAZARKEN OYUN KLAVYESİNİ KORU ====================
+(function guardGameKeyboardOnInputs() {
+  window.addEventListener('keydown', function (e) {
+    const active = document.activeElement;
+    if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) {
+      e.stopImmediatePropagation();
+    }
+  }, true); // Capture fazında yakalayarak arka plandaki tüm oyun klavye dinleyicilerini durdurur
+})();
