@@ -157,7 +157,10 @@
   }
 
 
-  function resetChessBoard() {
+
+
+  
+    function resetChessBoard() {
     board = createInitialBoard();
     turn = 'w';
     selected = null;
@@ -168,12 +171,80 @@
     updateChessStatus();
   }
 
+  function updateChessCapturedBars(flip) {
+    const topBar = document.getElementById('chess-bar-top');
+    const botBar = document.getElementById('chess-bar-bottom');
+    if (!topBar || !botBar) return;
+
+    const initialCounts = {
+      wP: 8, wN: 2, wB: 2, wR: 2, wQ: 1,
+      bP: 8, bN: 2, bB: 2, bR: 2, bQ: 1
+    };
+    const currentCounts = {
+      wP: 0, wN: 0, wB: 0, wR: 0, wQ: 0,
+      bP: 0, bN: 0, bB: 0, bR: 0, bQ: 0
+    };
+
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const p = board[r][c];
+        if (p && currentCounts[p] !== undefined) currentCounts[p]++;
+      }
+    }
+
+    const stdPoints = { P: 1, N: 3, B: 3, R: 5, Q: 9 };
+    const order = ['Q', 'R', 'B', 'N', 'P'];
+
+    const capturedByWhite = [];
+    const capturedByBlack = [];
+    let whiteGain = 0;
+    let blackGain = 0;
+
+    order.forEach(type => {
+      const missingB = Math.max(0, initialCounts['b' + type] - currentCounts['b' + type]);
+      for (let i = 0; i < missingB; i++) {
+        capturedByWhite.push('b' + type);
+        whiteGain += stdPoints[type];
+      }
+      const missingW = Math.max(0, initialCounts['w' + type] - currentCounts['w' + type]);
+      for (let i = 0; i < missingW; i++) {
+        capturedByBlack.push('w' + type);
+        blackGain += stdPoints[type];
+      }
+    });
+
+    const diff = whiteGain - blackGain;
+
+    function renderBarHtml(label, capturedList, adv) {
+      const iconsHtml = capturedList.length > 0
+        ? capturedList.map(code => `<span style="display:inline-flex; width:18px; height:18px; margin-right:-3px;">${getPieceSvg(code)}</span>`).join('')
+        : '<span style="color:#64748b; font-size:0.74rem;">Alınan taş yok</span>';
+      const advBadge = adv > 0
+        ? `<span style="background:#16a34a; color:#fff; padding:1px 6px; border-radius:6px; font-weight:800; font-size:0.75rem;">+${adv}</span>`
+        : '';
+      return `
+        <div style="display:flex; align-items:center; gap:6px; overflow:hidden;">
+          <span style="font-weight:800; color:#94a3b8;">${label}</span>
+          <div style="display:flex; align-items:center;">${iconsHtml}</div>
+        </div>
+        <div>${advBadge}</div>
+      `;
+    }
+
+    const whiteHtml = renderBarHtml('⚪ Beyaz:', capturedByWhite, diff > 0 ? diff : 0);
+    const blackHtml = renderBarHtml('⚫ Siyah:', capturedByBlack, diff < 0 ? -diff : 0);
+
+    topBar.innerHTML = flip ? whiteHtml : blackHtml;
+    botBar.innerHTML = flip ? blackHtml : whiteHtml;
+  }
+
   function renderChessBoard() {
     const grid = document.getElementById('chess-board');
     if (!grid) return;
     grid.innerHTML = '';
 
     const flip = (mode === 'online' && myColor === 'b');
+    updateChessCapturedBars(flip);
     const files = ['a','b','c','d','e','f','g','h'];
 
     for (let i = 0; i < 64; i++) {
@@ -228,9 +299,11 @@
       grid.appendChild(cell);
     }
   }
+
   function inBounds(r, c) {
     return r >= 0 && r < 8 && c >= 0 && c < 8;
   }
+
 
   function getPseudoMoves(b, r, c) {
     const piece = b[r][c];
