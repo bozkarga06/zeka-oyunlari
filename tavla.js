@@ -256,10 +256,11 @@
       ? legalMoves.filter(m => m.from === selectedFrom).map(m => m.to)
       : [];
 
-    const topLeft =;
-    const topRight =;
-    const botLeft =;
-    const botRight =;
+    const topLeft = new Array(12, 13, 14, 15, 16, 17);
+    const topRight = new Array(18, 19, 20, 21, 22, 23);
+    const botLeft = new Array(11, 10, 9, 8, 7, 6);
+    const botRight = new Array(5, 4, 3, 2, 1, 0);
+
 
 
     function renderPointCol(idx, isTop) {
