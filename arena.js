@@ -817,7 +817,7 @@
     { cat: "🎬 Sinema, Müzik & Doğa", q: "Türk sinemasında 'Babam ve Oğlum' filminin senaristi ve yönetmeni kimdir?", opts: ["Nuri Bilge Ceylan", "Çağan Irmak", "Yavuz Turgul", "Ezel Akay"], a: 1 },
 
         // 📚 📚 Türk Edebiyatı & Şairler
-        { cat: "📚 Türk Edebiyatı & Şairler", q: "'Çalıkuşu' ve 'Yaprak Dökümü' romanlarının yazarı kimdir?", opts: ["Halide Edip Adıvar", "Reşat Nuri Güntekin", "Yakup Kadri Karaosmanoğlu", "Refik Halit Karay"], a: 1 },
+    { cat: "📚 Türk Edebiyatı & Şairler", q: "'Çalıkuşu' ve 'Yaprak Dökümü' romanlarının yazarı kimdir?", opts: ["Halide Edip Adıvar", "Reşat Nuri Güntekin", "Yakup Kadri Karaosmanoğlu", "Refik Halit Karay"], a: 1 },
     { cat: "📚 Türk Edebiyatı & Şairler", q: "'İnce Memed' adlı eseriyle dünya çapında tanınan Çukurova yazarı kimdir?", opts: ["Orhan Kemal", "Yaşar Kemal", "Kemal Tahir", "Fakir Baykurt"], a: 1 },
     { cat: "📚 Türk Edebiyatı & Şairler", q: "'Kürk Mantolu Madonna' romanının başkahramanı kimdir?", opts: ["Raif Efendi", "Ahmet Celal", "Ali Rıza Bey", "Mümtaz"], a: 0 },
     { cat: "📚 Türk Edebiyatı & Şairler", q: "İstiklal Marşı'mızın şairi Mehmet Akif Ersoy'un tüm şiirlerini topladığı eserin adı nedir?", opts: ["Çile", "Safahat", "Rubab-ı Şikeste", "Kendi Gök Kubbemiz"], a: 1 },
@@ -1020,7 +1020,7 @@
     { cat: "🏳️ Dünya Başkentleri & Bayraklar", q: "Bayrağında ortasında sarı güneş ve 24 kollu lacivert çark (Ashoka Çakrası) bulunan ülke hangisidir?", opts: ["Hindistan", "Nepal", "Bangladeş", "Sri Lanka"], a: 0 },
     { cat: "🏳️ Dünya Başkentleri & Bayraklar", q: "Bayrağının tamamen tek renkten (yeşil) oluştuğu dönemiyle bilinen, günümüzde kırmızı-siyah-yeşil bayrak kullanan ülke hangisidir?", opts: ["Libya", "Suudi Arabistan", "Moritanya", "Nijerya"], a: 0 },
 
-      //💡 İcatlar & Mucitler
+        //💡 İcatlar & Mucitler
     { cat: "💡 İcatlar & Mucitler", q: "Telefonun patentini alarak ticari olarak geliştiren mucit kimdir?", opts: ["Nikola Tesla", "Alexander Graham Bell", "Thomas Edison", "Guglielmo Marconi"], a: 1 },
     { cat: "💡 İcatlar & Mucitler", q: "Uzun ömürlü ticari akkor ampulü geliştiren ve fonografı icat eden mucit kimdir?", opts: ["Thomas Edison", "Nikola Tesla", "George Westinghouse", "Benjamin Franklin"], a: 0 },
     { cat: "💡 İcatlar & Mucitler", q: "Alternatif akım (AC) elektrik sistemini ve Tesla bobinini geliştiren mucit kimdir?", opts: ["Michael Faraday", "Nikola Tesla", "Alessandro Volta", "Andre-Marie Ampere"], a: 1 },
@@ -1363,9 +1363,9 @@
     return localStorage.getItem('zeka_oyuncu_adi') || 'Sen';
   }
 
-   function pick10Questions() {
-    // 7 kategorinin her birinden en az 1 soru alıp kalan 3 soruyu karışıktan tamamla
-    const cats = Array.from(new Set(QUESTIONS.map(q => q.cat)));
+     function pick10Questions() {
+    // Mevcut tüm kategorileri karıştır, en fazla 10 tanesinden 1'er soru al ve tam 10 soruda sabitle
+    const cats = Array.from(new Set(QUESTIONS.map(q => q.cat))).sort(() => Math.random() - 0.5).slice(0, 10);
     const picked = [];
     cats.forEach(c => {
       const pool = QUESTIONS.filter(q => q.cat === c).sort(() => Math.random() - 0.5);
@@ -1375,8 +1375,9 @@
     while (picked.length < 10 && remaining.length > 0) {
       picked.push(remaining.shift());
     }
-    return picked.sort(() => Math.random() - 0.5);
+    return picked.sort(() => Math.random() - 0.5).slice(0, 10);
   }
+
 
   function initArenaGame(containerId = 'panel-arena') {
     const container = document.getElementById(containerId);
