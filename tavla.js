@@ -111,21 +111,28 @@
       resetTavlaGame();
     };
 
-            let resetConfirmTimer = null;
+               let resetConfirmTimer = null;
     const resetBtn = document.getElementById('tavla-reset-btn');
-    resetBtn.onclick = () => {
+    resetBtn.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+
       if (resetBtn.dataset.confirm !== '1') {
         resetBtn.dataset.confirm = '1';
-        resetBtn.textContent = '⚠️ Emin misin?';
+        resetBtn.textContent = '✅ Onayla';
         resetBtn.style.background = '#dc2626';
+        const stEl = document.getElementById('tavla-status');
+        if (stEl) stEl.textContent = '⚠️ Sıfırlamak için 5 sn içinde "✅ Onayla" butonuna tekrar dokunun.';
         clearTimeout(resetConfirmTimer);
         resetConfirmTimer = setTimeout(() => {
           resetBtn.dataset.confirm = '0';
           resetBtn.textContent = '🔄 Yeni Oyun';
           resetBtn.style.background = '#22c55e';
-        }, 3000);
+          updateTavlaHud();
+        }, 5000);
         return;
       }
+
       clearTimeout(resetConfirmTimer);
       resetBtn.dataset.confirm = '0';
       resetBtn.textContent = '🔄 Yeni Oyun';
@@ -133,6 +140,7 @@
       if (mode === 'online' && onlineRoomId) resetOnlineTavlaRoom();
       else resetTavlaGame();
     };
+
 
     document.getElementById('tavla-roll-btn').onclick = onRollDiceClick;
     document.getElementById('tavla-undo-btn').onclick = onUndoTavlaTurn;
