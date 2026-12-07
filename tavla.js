@@ -111,7 +111,7 @@
       resetTavlaGame();
     };
 
-        let resetConfirmTimer = null;
+            let resetConfirmTimer = null;
     const resetBtn = document.getElementById('tavla-reset-btn');
     resetBtn.onclick = () => {
       if (resetBtn.dataset.confirm !== '1') {
@@ -134,10 +134,7 @@
       else resetTavlaGame();
     };
 
-      if (mode === 'online' && onlineRoomId) resetOnlineTavlaRoom();
-      else resetTavlaGame();
-    };
-    document.getElementById('tavla-roll-btn').onclick = onRollDiceClick; 
+    document.getElementById('tavla-roll-btn').onclick = onRollDiceClick;
     document.getElementById('tavla-undo-btn').onclick = onUndoTavlaTurn;
     document.getElementById('tavla-bearoff-btn').onclick = onBearOffClick;
     document.getElementById('tavla-random-match').onclick = findRandomTavlaMatch;
@@ -163,6 +160,7 @@
     renderTavlaBoard();
     updateTavlaHud();
   }
+
   function canBearOff(color) {
     if (bar[color] > 0) return false;
     if (color === 'w') {
