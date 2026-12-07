@@ -2,29 +2,66 @@
 (function () {
   const PIECE_VALUES = { P: 10, N: 30, B: 30, R: 50, Q: 90, K: 900 };
 
-    function getPieceSvg(code) {
+      function getPieceSvg(code) {
     if (!code) return '';
     const isW = code[0] === 'w';
     const type = code[1];
-    const fill = isW ? '#ffffff' : '#0f172a';
+
+    const fill = isW ? '#fffbeb' : '#111827';
     const stroke = isW ? '#0f172a' : '#f8fafc';
-    const innerLine = isW ? '#334155' : '#94a3b8';
+    const detail = isW ? '#334155' : '#cbd5e1';
 
     const shapes = {
-      P: `<circle cx="22.5" cy="14" r="5.5"/><path d="M15 34h15l-2.5-11h-10z"/><rect x="12" y="34" width="21" height="4.5" rx="2"/>`,
-      R: `<path d="M13 11h4v4h3.5v-4h4v4H28v-4h4v7H13z"/><path d="M15 18h15l-1.5 15h-12z"/><rect x="12" y="33" width="21" height="4.5" rx="2"/>`,
-      N: `<path d="M15 34h16v4H13v-4l3-9-4-3 3-8 6-3 3 3 5 2-2 6-5 1 2 7z"/><circle cx="20" cy="15" r="1.5" fill="${stroke}"/>`,
-      B: `<circle cx="22.5" cy="9.5" r="2.6"/><path d="M22.5 12c-5 4-7 10-5 16h10c2-6 0-12-5-16z"/><path d="M19.5 19.5h6M22.5 16.5v6" stroke="${innerLine}" stroke-width="2.2"/><rect x="13" y="33" width="19" height="4.5" rx="2"/>`,
-      Q: `<circle cx="11" cy="14" r="2.2"/><circle cx="17" cy="11" r="2.2"/><circle cx="22.5" cy="10" r="2.2"/><circle cx="28" cy="11" r="2.2"/><circle cx="34" cy="14" r="2.2"/><path d="M12 17l3 15h15l3-15-5.5 6-5-7-5 7z"/><rect x="13" y="33" width="19" height="4.5" rx="2"/>`,
-      K: `<path d="M22.5 6.5v6.5M19 10h7" stroke="${stroke}" stroke-width="2.6"/><path d="M14 19c0-4 4-6 8.5-6s8.5 2 8.5 6l-2.5 13h-12z"/><rect x="13" y="33" width="19" height="4.5" rx="2"/>`
+      P: `
+        <circle cx="22.5" cy="14.5" r="5.2"/>
+        <path d="M16.5 22.5h12l-1.5 2.5h-9z"/>
+        <path d="M14.5 34h16l-2.8-9h-10.4z"/>
+        <rect x="11.5" y="34" width="22" height="4.5" rx="2"/>
+      `,
+      R: `
+        <path d="M12 10h4.2v4h3.8v-4h5v4h3.8v-4H33v7.5H12z"/>
+        <path d="M14.5 17.5h16l-1.8 15.5H16.3z"/>
+        <path d="M15 22h15" stroke="${detail}" stroke-width="1.8"/>
+        <rect x="11.5" y="33" width="22" height="5" rx="2"/>
+      `,
+      N: `
+        <path d="M14 34h18v4.5H12v-4.5l3.5-8.5-4.5-3.2 3.2-8.3 6.8-3.5 2.5 3.2 5.5 1.8-2.2 6.5-5.5 1.2 2.7 6.8z"/>
+        <circle cx="19.5" cy="14.8" r="1.6" fill="${stroke}" stroke="none"/>
+        <path d="M23.5 13c2.5 2.5 3.5 6 2.5 10" fill="none" stroke="${detail}" stroke-width="1.8"/>
+        <rect x="11.5" y="34" width="22" height="4.5" rx="2"/>
+      `,
+      B: `
+        <circle cx="22.5" cy="8.2" r="2.5"/>
+        <path d="M22.5 11c-5.5 4.2-7.2 10.5-5 16.5h10c2.2-6 0.5-12.3-5-16.5z"/>
+        <path d="M19.5 17.5l6 5" stroke="${detail}" stroke-width="2.2"/>
+        <path d="M15.5 28h14l-1 5h-12z"/>
+        <rect x="11.5" y="33" width="22" height="5" rx="2"/>
+      `,
+      Q: `
+        <circle cx="10" cy="13.5" r="2.2"/>
+        <circle cx="16.2" cy="10.2" r="2.2"/>
+        <circle cx="22.5" cy="9" r="2.2"/>
+        <circle cx="28.8" cy="10.2" r="2.2"/>
+        <circle cx="35" cy="13.5" r="2.2"/>
+        <path d="M11 16.2l3.5 16.8h16l3.5-16.8-6 6.8-5.5-8.2-5.5 8.2z"/>
+        <path d="M14.5 28.5h16" stroke="${detail}" stroke-width="1.8"/>
+        <rect x="11.5" y="33" width="22" height="5" rx="2"/>
+      `,
+      K: `
+        <path d="M22.5 4.5v7M18.8 8h7.4" stroke="${stroke}" stroke-width="3"/>
+        <path d="M14 18.5c0-4.2 3.8-6.5 8.5-6.5s8.5 2.3 8.5 6.5l-2.5 14.5h-12z"/>
+        <path d="M22.5 12v21M15.5 27.5h14" fill="none" stroke="${detail}" stroke-width="1.8"/>
+        <rect x="11.5" y="33" width="22" height="5" rx="2"/>
+      `
     };
 
-    return `<svg viewBox="0 0 45 45" style="width:82%; height:82%; display:block; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.55)); pointer-events:none;">
-      <g fill="${fill}" stroke="${stroke}" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
+    return `<svg viewBox="0 0 45 45" style="width:86%; height:86%; display:block; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.6)); pointer-events:none;">
+      <g fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
         ${shapes[type] || ''}
       </g>
     </svg>`;
   }
+
 
 
   let board = [];
