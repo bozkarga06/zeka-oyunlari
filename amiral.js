@@ -77,7 +77,7 @@
     return grid;
   }
 
-  function initAmiralGame(containerId = 'panel-amiral') {
+    function initAmiralGame(containerId = 'panel-amiral') {
     const container = document.getElementById(containerId);
     if (!container) return;
 
@@ -90,7 +90,7 @@
             <option value="online">🌐 Online 1v1</option>
           </select>
           <button id="amiral-shuffle-btn" type="button" style="background:#0284c7; color:#fff; border:none; padding:8px 11px; border-radius:10px; font-weight:bold; cursor:pointer;">🔀 Filoyu Karıştır</button>
-          <button id="amiral-start-btn" type="button" style="background:#22c55e; color:#fff; border:none; padding:8px 12px; border-radius:10px; font-weight:bold; cursor:pointer;">🚀 Savaşı Başlat</button>
+          <button id="amiral-start-btn" type="button" style="background:#22c55e; color:#fff; border:none; padding:8px 12px; border-radius:10px; font-weight:bold; cursor:pointer;">🚀 Yeni Savaş</button>
         </div>
 
         <div id="amiral-online-box" style="display:none; background:rgba(15,23,42,0.9); border:1px solid rgba(56,189,248,0.4); border-radius:12px; padding:10px; margin-bottom:8px;">
@@ -103,7 +103,10 @@
           <div id="amiral-online-status" style="font-size:0.83rem; color:#38bdf8; font-weight:bold;">Filonuzu karıştırıp rakip bulun!</div>
         </div>
 
-        <div id="amiral-status" style="font-size:0.96rem; font-weight:800; color:#facc15; margin-bottom:8px;">Filonuzu inceleyin ve "Savaşı Başlat"a basın!</div>
+        <div id="amiral-status" style="font-size:0.96rem; font-weight:800; color:#facc15; margin-bottom:6px;">Filonuzu inceleyin ve "Yeni Savaş"a basın!</div>
+
+        <!-- Rakip Filo Durumu Rozetleri -->
+        <div id="amiral-enemy-fleet-bar" style="display:flex; justify-content:center; flex-wrap:wrap; gap:4px; margin-bottom:6px;"></div>
 
         <!-- Radar (Rakip Suları) -->
         <div style="margin-bottom:10px;">
@@ -131,6 +134,48 @@
       }
       resetAmiralSetup();
     };
+
+    document.getElementById('amiral-shuffle-btn').onclick = () => {
+      if (phase === 'battle' && mode === 'online') return;
+      resetAmiralSetup();
+      if (window.OyunEfekt) window.OyunEfekt.tikla();
+    };
+
+    let startConfirmTimer = null;
+    const startBtn = document.getElementById('amiral-start-btn');
+    startBtn.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const hasAnyShot = enemyShots.some(row => row.some(cell => cell !== ''));
+      if (phase === 'battle' && hasAnyShot && startBtn.dataset.confirm !== '1') {
+        startBtn.dataset.confirm = '1';
+        startBtn.textContent = '✅ Onayla';
+        startBtn.style.background = '#dc2626';
+        clearTimeout(startConfirmTimer);
+        startConfirmTimer = setTimeout(() => {
+          startBtn.dataset.confirm = '0';
+          startBtn.textContent = '🚀 Yeni Savaş';
+          startBtn.style.background = '#22c55e';
+        }, 5000);
+        return;
+      }
+      clearTimeout(startConfirmTimer);
+      startBtn.dataset.confirm = '0';
+      startBtn.textContent = '🚀 Yeni Savaş';
+      startBtn.style.background = '#22c55e';
+      startAmiralBattle();
+    };
+
+    document.getElementById('amiral-random-match').onclick = findRandomAmiralMatch;
+    document.getElementById('amiral-create-room').onclick = createOnlineAmiralRoom;
+    document.getElementById('amiral-join-room').onclick = () => {
+      const code = (document.getElementById('amiral-room-input').value || '').trim();
+      if (code.length === 4) joinOnlineAmiralRoom(code);
+    };
+
+    resetAmiralSetup();
+  }
+
 
     document.getElementById('amiral-shuffle-btn').onclick = () => {
       if (phase === 'battle' && mode === 'online') return;
@@ -195,13 +240,60 @@
     return true;
   }
 
+    function markSunkShipPerimeter(grid, shotsGrid) {
+    SHIP_DEFS.forEach(ship => {
+      if (!isShipSunk(grid, shotsGrid, ship.id)) return;
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          if (grid[r][c] === ship.id) {
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                const nr = r + dr, nc = c + dc;
+                if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && shotsGrid[nr][nc] === '') {
+                  shotsGrid[nr][nc] = 'miss';
+                }
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+
   function renderAmiralBoards() {
     const enemyEl = document.getElementById('amiral-enemy-board');
     const myEl = document.getElementById('amiral-my-board');
     const hpEl = document.getElementById('amiral-my-hp');
+    const fleetBar = document.getElementById('amiral-enemy-fleet-bar');
     if (!enemyEl || !myEl) return;
 
+    // Batırılan gemilerin etrafındaki imkansız suları otomatik işaretle
+    if (enemyGrid.length > 0 && enemyShots.length > 0) {
+      markSunkShipPerimeter(enemyGrid, enemyShots);
+    }
+    if (myGrid.length > 0 && myShots.length > 0) {
+      markSunkShipPerimeter(myGrid, myShots);
+    }
+
     if (hpEl) hpEl.textContent = String(countRemainingShipCells(myGrid, myShots));
+
+    // Rakip filo durum rozetlerini güncelle
+    if (fleetBar) {
+      fleetBar.innerHTML = SHIP_DEFS.map(ship => {
+        const sunk = enemyGrid.length > 0 && isShipSunk(enemyGrid, enemyShots, ship.id);
+        return `
+          <span style="
+            padding: 2px 7px; border-radius: 7px; font-size: 0.72rem; font-weight: 800;
+            background: ${sunk ? 'rgba(220, 38, 38, 0.25)' : 'rgba(15, 23, 42, 0.85)'};
+            border: 1px solid ${sunk ? '#f87171' : 'rgba(56, 189, 248, 0.35)'};
+            color: ${sunk ? '#fca5a5' : '#bae6fd'};
+            text-decoration: ${sunk ? 'line-through' : 'none'};
+          ">
+            ${sunk ? '💥' : '🚢'} ${ship.name} (${ship.len})
+          </span>
+        `;
+      }).join('');
+    }
 
     // 1. Rakip Suları (Ateş Tahtası)
     enemyEl.innerHTML = '';
@@ -261,6 +353,7 @@
       }
     }
   }
+
 
   function showAmiralEndModal(type, title, subtitle) {
     const old = document.getElementById('amiral-end-modal');
@@ -406,12 +499,64 @@
       renderAmiralBoards();
     }
   }
-  // ==================== ONLINE 1v1 (FIREBASE: amiral_rooms) ====================
+   // ==================== ONLINE 1v1 (FIREBASE: amiral_rooms) ====================
+  const ONLINE_AMIRAL_TURN_SEC = 45;
+  let onlineAmiralTimer = null;
+
+  function stopOnlineAmiralTimer() {
+    if (onlineAmiralTimer) {
+      clearInterval(onlineAmiralTimer);
+      onlineAmiralTimer = null;
+    }
+  }
+
+  function startOnlineAmiralTimer(turnStartedAt, activeTurn, roomStatus) {
+    stopOnlineAmiralTimer();
+    if (mode !== 'online' || roomStatus !== 'playing' || phase !== 'battle') return;
+
+    const tick = () => {
+      if (mode !== 'online' || phase !== 'battle') {
+        stopOnlineAmiralTimer();
+        return;
+      }
+      const elapsed = Math.floor((Date.now() - turnStartedAt) / 1000);
+      const left = Math.max(0, ONLINE_AMIRAL_TURN_SEC - elapsed);
+
+      const st = document.getElementById('amiral-status');
+      if (st) {
+        const isMyTurn = activeTurn === myRole;
+        const baseText = isMyTurn
+          ? '🎯 Sıra Sizde! Ateş Edin!'
+          : '⏳ Rakibin Atışı Bekleniyor...';
+        const timerColor = left <= 10 ? '#f87171' : '#38bdf8';
+        st.innerHTML = `${baseText} <span style="margin-left:8px; padding:2px 8px; border-radius:8px; background:rgba(15,23,42,0.9); border:1px solid ${timerColor}; color:${timerColor}; font-size:0.86rem;">⏱️ ${left}s</span>`;
+      }
+
+      if (left <= 0) {
+        stopOnlineAmiralTimer();
+        phase = 'over';
+        const iLostOnTime = (activeTurn === myRole);
+        if (iLostOnTime) {
+          if (window.OyunEfekt) window.OyunEfekt.hata();
+          showAmiralEndModal('lose', '⌛ Süreniz Doldu!', '45 saniye içinde atış yapmadığınız için savaşı hükmen kaybettiniz.');
+        } else {
+          if (window.OyunEfekt) window.OyunEfekt.basari();
+          if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(100);
+          showAmiralEndModal('win', '🏆 Rakibin Süresi Doldu!', 'Rakibiniz 45 saniye içinde atış yapmadı. Hükmen kazandınız! (+100 Puan)');
+        }
+      }
+    };
+
+    tick();
+    onlineAmiralTimer = setInterval(tick, 500);
+  }
+
   async function findRandomAmiralMatch() {
     const ok = await ensureFirebase();
     const st = document.getElementById('amiral-online-status');
     if (!ok) { st.textContent = '⚠️ Online bağlantı kurulamadı.'; return; }
     if (onlineUnsub) onlineUnsub();
+    stopOnlineAmiralTimer();
 
     st.textContent = '🔍 Denizde rakip aranıyor...';
     const { collection, query, where, getDocs, doc, setDoc, updateDoc } = firestoreFns;
@@ -427,7 +572,7 @@
       if (joinedCode) {
         onlineRoomId = joinedCode; myRole = 'b';
         await updateDoc(doc(db, 'amiral_rooms', joinedCode), {
-          status: 'playing', guestUid: myUid, gridB: JSON.stringify(myGrid)
+          status: 'playing', guestUid: myUid, gridB: JSON.stringify(myGrid), turnStartedAt: Date.now()
         });
         st.textContent = `⚡ Rakip Bulundu! (Oda: ${joinedCode})`;
         listenOnlineAmiralRoom(joinedCode);
@@ -437,7 +582,7 @@
         await setDoc(doc(db, 'amiral_rooms', code), {
           gridA: JSON.stringify(myGrid), shotsA: JSON.stringify(createEmptyGrid()),
           gridB: '', shotsB: JSON.stringify(createEmptyGrid()),
-          turn: 'w', status: 'waiting', isPublic: true, hostUid: myUid, createdAt: Date.now()
+          turn: 'w', status: 'waiting', isPublic: true, hostUid: myUid, turnStartedAt: Date.now(), createdAt: Date.now()
         });
         st.textContent = '⏳ Açık lobi kuruldu, rakip bekleniyor...';
         listenOnlineAmiralRoom(code);
@@ -450,6 +595,7 @@
     const st = document.getElementById('amiral-online-status');
     if (!ok) { st.textContent = '⚠️ Online bağlantı kurulamadı.'; return; }
     if (onlineUnsub) onlineUnsub();
+    stopOnlineAmiralTimer();
 
     const code = String(Math.floor(1000 + Math.random() * 9000));
     onlineRoomId = code; myRole = 'w';
@@ -457,7 +603,7 @@
     await setDoc(doc(db, 'amiral_rooms', code), {
       gridA: JSON.stringify(myGrid), shotsA: JSON.stringify(createEmptyGrid()),
       gridB: '', shotsB: JSON.stringify(createEmptyGrid()),
-      turn: 'w', status: 'waiting', isPublic: false, hostUid: myUid, createdAt: Date.now()
+      turn: 'w', status: 'waiting', isPublic: false, hostUid: myUid, turnStartedAt: Date.now(), createdAt: Date.now()
     });
     st.innerHTML = `🔑 Oda Kodu: <span style="font-size:1.1rem; color:#4ade80;">${code}</span> (Rakip bekleniyor...)`;
     listenOnlineAmiralRoom(code);
@@ -472,9 +618,10 @@
     const snap = await getDoc(ref);
     if (!snap.exists()) { st.textContent = '❌ Oda bulunamadı!'; return; }
     if (onlineUnsub) onlineUnsub();
+    stopOnlineAmiralTimer();
 
     onlineRoomId = code; myRole = 'b';
-    await updateDoc(ref, { status: 'playing', guestUid: myUid, gridB: JSON.stringify(myGrid) });
+    await updateDoc(ref, { status: 'playing', guestUid: myUid, gridB: JSON.stringify(myGrid), turnStartedAt: Date.now() });
     st.textContent = '🟢 Odaya Katıldınız! Savaş Başladı!';
     listenOnlineAmiralRoom(code);
   }
@@ -488,7 +635,7 @@
       const onSt = document.getElementById('amiral-online-status');
 
       if (data.status === 'playing') {
-        phase = 'battle';
+        if (phase !== 'over') phase = 'battle';
         if (onSt) onSt.textContent = '🟢 Online Savaş Aktif!';
         if (myRole === 'w') {
           if (data.gridB) enemyGrid = JSON.parse(data.gridB);
@@ -503,22 +650,28 @@
 
         if (countRemainingShipCells(myGrid, myShots) === 0 && phase !== 'over') {
           phase = 'over';
+          stopOnlineAmiralTimer();
           setTimeout(() => showAmiralEndModal('lose', '💔 Filonuz Batırıldı!', 'Online rakibiniz tüm gemilerinizi imha etti.'), 300);
         } else if (st && phase === 'battle') {
           st.style.color = turn === myRole ? '#4ade80' : '#facc15';
           st.textContent = turn === myRole ? '🎯 Sıra Sizde! Rakip sulara ateş edin!' : '⏳ Rakibin atışı bekleniyor...';
+          const startedAt = typeof data.turnStartedAt === 'number' ? data.turnStartedAt : Date.now();
+          startOnlineAmiralTimer(startedAt, turn, data.status);
         }
         renderAmiralBoards();
+      } else {
+        stopOnlineAmiralTimer();
       }
     });
   }
 
   async function syncOnlineAmiralState() {
     if (!db || !firestoreFns || !onlineRoomId) return;
+    stopOnlineAmiralTimer();
     const { doc, updateDoc } = firestoreFns;
-    const payload = { turn };
-    if (myRole === 'w') payload.shotsA = JSON.stringify(enemyShots);
-    else payload.shotsB = JSON.stringify(enemyShots);
+    const payload = myRole === 'w'
+      ? { shotsA: JSON.stringify(enemyShots), turn, turnStartedAt: Date.now() }
+      : { shotsB: JSON.stringify(enemyShots), turn, turnStartedAt: Date.now() };
     await updateDoc(doc(db, 'amiral_rooms', onlineRoomId), payload);
   }
 
