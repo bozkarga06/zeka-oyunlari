@@ -1614,6 +1614,8 @@ let bsCurColor = BS_COLORS.at(0);
 let bsNextColor = BS_COLORS.at(1);
 let bsAimAngle = -Math.PI / 2;
 let bsFlying = null;
+let bsFallingBalls = [];
+
 
 function getBubbleCenter(r, c) {
   const offsetX = (r % 2 === 1) ? 15.8 : 0;
@@ -1717,10 +1719,23 @@ function snapBubbleAndMatch(bx, by, color) {
     });
   }
 
-  if (cluster.length >= 3) {
-    cluster.forEach(([pr, pc]) => { bsGrid.at(pr)[pc] = null; });
+   if (cluster.length >= 3) {
+    cluster.forEach(([pr, pc]) => {
+      const pos = getBubbleCenter(pr, pc);
+      bsFallingBalls.push({
+        x: pos.x,
+        y: pos.y,
+        vx: (Math.random() - 0.5) * 3.6,
+        vy: -1.8 - Math.random() * 1.5,
+        color: bsGrid.at(pr).at(pc),
+        alpha: 1,
+        popping: true
+      });
+      bsGrid.at(pr)[pc] = null;
+    });
     bsScore += cluster.length * 15;
     if (window.OyunEfekt) window.OyunEfekt.basari();
+
 
     // Tavana bağlı olmayan tüm asılı topları bul ve düşür
     const connected = new Set();
@@ -1741,15 +1756,27 @@ function snapBubbleAndMatch(bx, by, color) {
         }
       });
     }
-    let dropped = 0;
+       let dropped = 0;
     for (let r = 0; r < BS_ROWS; r++) {
       for (let c = 0; c < bsGrid.at(r).length; c++) {
         if (bsGrid.at(r).at(c) !== null && !connected.has(`${r},${c}`)) {
+          const pos = getBubbleCenter(r, c);
+          bsFallingBalls.push({
+            x: pos.x,
+            y: pos.y,
+            vx: (Math.random() - 0.5) * 2.4,
+            vy: 0.6 + Math.random() * 1.2,
+            color: bsGrid.at(r).at(c),
+            alpha: 1,
+            popping: false
+          });
           bsGrid.at(r)[c] = null;
           dropped++;
         }
       }
     }
+
+
     bsScore += dropped * 25;
   } else {
     bsShotsLeft--;
@@ -1868,6 +1895,27 @@ function loopBubbleGame() {
       if (!col) continue;
       const pos = getBubbleCenter(r, c);
       drawGlossyBall(ctx, pos.x, pos.y, BS_R, col);
+    }
+  }
+     // Patlayan ve bağlantısı kopup aşağı dökülen topların animasyonu
+  if (bsFallingBalls.length > 0) {
+    for (let i = bsFallingBalls.length - 1; i >= 0; i--) {
+      const fb = bsFallingBalls[i];
+      fb.x += fb.vx;
+      fb.y += fb.vy;
+      fb.vy += 0.38; // Yerçekimi ivmesi
+      if (fb.popping) fb.alpha -= 0.032;
+      else if (fb.y > 410) fb.alpha -= 0.04;
+
+      if (fb.y > 500 || fb.alpha <= 0) {
+        bsFallingBalls.splice(i, 1);
+        continue;
+      }
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, fb.alpha);
+      drawGlossyBall(ctx, fb.x, fb.y, fb.popping ? BS_R * 0.88 : BS_R, fb.color);
+      ctx.restore();
     }
   }
 
