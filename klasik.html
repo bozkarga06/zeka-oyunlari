@@ -1760,6 +1760,41 @@ function snapBubbleAndMatch(bx, by, color) {
 
   updateBubbleHud();
 
+  const remainingColors = [];
+  for (let r = 0; r < BS_ROWS; r++) {
+    for (let c = 0; c < bsGrid.at(r).length; c++) {
+      const col = bsGrid.at(r).at(c);
+      if (col !== null) remainingColors.push(col);
+    }
+  }
+  if (remainingColors.length > 0) {
+    const uniqueColors = Array.from(new Set(remainingColors));
+    bsCurColor = uniqueColors.includes(bsNextColor)
+      ? bsNextColor
+      : uniqueColors.at(Math.floor(Math.random() * uniqueColors.length));
+    bsNextColor = uniqueColors.at(Math.floor(Math.random() * uniqueColors.length));
+  }
+
+
+  // Sahada kalan aktif renkleri kontrol et: az top kaldığında veya tek renk kaldığında atış topunu o renge dönüştür
+  const remainingColors = [];
+  for (let r = 0; r < BS_ROWS; r++) {
+    for (let c = 0; c < bsGrid.at(r).length; c++) {
+      const col = bsGrid.at(r).at(c);
+      if (col !== null) remainingColors.push(col);
+    }
+  }
+  if (remainingColors.length > 0) {
+    const uniqueColors = Array.from(new Set(remainingColors));
+    if (!uniqueColors.includes(bsCurColor)) {
+      bsCurColor = uniqueColors.at(Math.floor(Math.random() * uniqueColors.length));
+    }
+    if (!uniqueColors.includes(bsNextColor)) {
+      bsNextColor = uniqueColors.at(Math.floor(Math.random() * uniqueColors.length));
+    }
+  }
+
+
   // Bitiş kontrolü
   const hasAny = bsGrid.some(row => row.some(cell => cell !== null));
   if (!hasAny) {
