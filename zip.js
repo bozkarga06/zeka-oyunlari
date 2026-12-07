@@ -1,20 +1,76 @@
-// zip.js - LinkedIn Tarzı Sayı Yolu (Zip) Tam Kare Yol Bulmacası
+// zip.js - LinkedIn Tarzı Sayı Yolu (Zip) + Günün Bulmacası, Seri & Akıllı İpucu
 (function () {
   let size = 5;
+  let isDailyMode = false;
   let numbersMap = {};
+  let solutionPath = []; // Doğru Hamiltonian yolun tamamı (ipucu için)
   let maxNum = 6;
   let path = [];
   let isDragging = false;
   let seconds = 0, timer = null, solved = false;
 
-  function generateHamiltonianPath(n) {
+  // Tarih bazlı deterministik PRNG (Günün Bulmacası için)
+  function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function createRng(seedStr) {
+    if (!seedStr) return Math.random;
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < seedStr.length; i++) {
+      h ^= seedStr.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return function () {
+      h += 0x6D2B79F5;
+      let t = Math.imul(h ^ (h >>> 15), 1 | h);
+      t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function getDailyStats() {
+    try {
+      return JSON.parse(localStorage.getItem('zeka_zip_daily') || '{}');
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function recordDailyWin(elapsedSec) {
+    const today = getTodayKey();
+    const stats = getDailyStats();
+    if (stats.lastWinDate === today) return stats;
+
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
+
+    const newStreak = (stats.lastWinDate === yKey) ? (stats.streak || 0) + 1 : 1;
+    const updated = {
+      lastWinDate: today,
+      streak: newStreak,
+      bestDailySec: elapsedSec
+    };
+    localStorage.setItem('zeka_zip_daily', JSON.stringify(updated));
+    return updated;
+  }
+
+  function formatTime(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function generateHamiltonianPath(n, rng = Math.random) {
     const total = n * n;
     const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 
     for (let attempt = 0; attempt < 80; attempt++) {
       const visited = Array.from({ length: n }, () => Array(n).fill(false));
-      const startR = Math.floor(Math.random() * n);
-      const startC = Math.floor(Math.random() * n);
+      const startR = Math.floor(rng() * n);
+      const startC = Math.floor(rng() * n);
       const res = [{ r: startR, c: startC }];
       visited[startR][startC] = true;
 
@@ -29,7 +85,7 @@
               const nnr = nr + ddr, nnc = nc + ddc;
               if (nnr >= 0 && nnr < n && nnc >= 0 && nnc < n && !visited[nnr][nnc]) deg++;
             }
-            neighbors.push({ r: nr, c: nc, deg, rnd: Math.random() });
+            neighbors.push({ r: nr, c: nc, deg, rnd: rng() });
           }
         }
         neighbors.sort((a, b) => (a.deg - b.deg) || (a.rnd - b.rnd));
@@ -56,8 +112,9 @@
     return fallback;
   }
 
-  function buildZipPuzzle(n) {
-    const fullPath = generateHamiltonianPath(n);
+  function buildZipPuzzle(n, seedStr = null) {
+    const rng = createRng(seedStr);
+    const fullPath = generateHamiltonianPath(n, rng);
     const total = fullPath.length;
     const checkpointCount = n === 5 ? 6 : 8;
     const map = {};
@@ -72,6 +129,7 @@
 
     return {
       map,
+      fullPath,
       maxNum: checkpointCount,
       start: fullPath[0]
     };
@@ -81,16 +139,31 @@
     const container = document.getElementById(containerId);
     if (!container) return;
 
+    const stats = getDailyStats();
+    const today = getTodayKey();
+    const isTodayDone = stats.lastWinDate === today;
+    const streakCount = stats.streak || 0;
+
     container.innerHTML = `
       <div style="max-width:420px; margin:0 auto; padding:6px; text-align:center;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
-          <select id="zip-size-select" style="flex:1; padding:8px 10px; border-radius:10px; background:#0f172a; color:#fff; border:1px solid #38bdf8; font-weight:bold;">
-            <option value="5" selected>🟢 Kolay (5×5 Izgara)</option>
-            <option value="6">🟡 Orta (6×6 Izgara)</option>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px; background:rgba(15,23,42,0.85); padding:8px 10px; border-radius:10px; border:1px solid rgba(56,189,248,0.35);">
+          <button id="zip-daily-btn" type="button" style="background:${isTodayDone ? '#16a34a' : 'linear-gradient(135deg,#0284c7,#2563eb)'}; color:#fff; border:none; padding:7px 11px; border-radius:8px; font-weight:800; font-size:0.8rem; cursor:pointer;">
+            ${isTodayDone ? '✅ Günün Bulmacası Çözüldü' : '📅 Günün Bulmacası (6×6)'}
+          </button>
+          <span id="zip-streak-badge" style="font-size:0.82rem; font-weight:800; color:#fbbf24;">
+            🔥 Seri: ${streakCount} Gün
+          </span>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:5px; margin-bottom:8px;">
+          <select id="zip-size-select" style="flex:1; padding:8px 8px; border-radius:10px; background:#0f172a; color:#fff; border:1px solid #38bdf8; font-weight:bold; font-size:0.82rem;">
+            <option value="5" selected>🟢 Kolay (5×5)</option>
+            <option value="6">🟡 Orta (6×6)</option>
           </select>
-          <span id="zip-timer" style="background:rgba(15,23,42,0.85); padding:8px 11px; border-radius:10px; font-weight:800; color:#fde047;">⏱️ 00:00</span>
-          <button id="zip-undo-btn" type="button" style="background:#f59e0b; color:#0f172a; border:none; padding:8px 10px; border-radius:10px; font-weight:800; cursor:pointer;">↩️ Geri</button>
-          <button id="zip-new-btn" type="button" style="background:#22c55e; color:#fff; border:none; padding:8px 11px; border-radius:10px; font-weight:800; cursor:pointer;">🔄 Yeni</button>
+          <span id="zip-timer" style="background:rgba(15,23,42,0.85); padding:8px 9px; border-radius:10px; font-weight:800; color:#fde047; font-size:0.84rem;">⏱️ 00:00</span>
+          <button id="zip-undo-btn" type="button" style="background:#f59e0b; color:#0f172a; border:none; padding:8px 9px; border-radius:10px; font-weight:800; cursor:pointer; font-size:0.82rem;" title="Son Adımı Geri Al">↩️</button>
+          <button id="zip-hint-btn" type="button" style="background:#8b5cf6; color:#fff; border:none; padding:8px 9px; border-radius:10px; font-weight:800; cursor:pointer; font-size:0.82rem;" title="Sonraki 3 Adımı Göster">💡</button>
+          <button id="zip-new-btn" type="button" style="background:#22c55e; color:#fff; border:none; padding:8px 9px; border-radius:10px; font-weight:800; cursor:pointer; font-size:0.82rem;">🔄</button>
         </div>
 
         <p style="font-size:0.8rem; color:#cbd5e1; margin-bottom:8px; line-height:1.35;">
@@ -103,8 +176,24 @@
     `;
 
     const sel = document.getElementById('zip-size-select');
-    sel.onchange = () => { size = parseInt(sel.value, 10); startNewZip(); };
-    document.getElementById('zip-new-btn').onclick = startNewZip;
+    sel.onchange = () => {
+      isDailyMode = false;
+      size = parseInt(sel.value, 10);
+      startNewZip();
+    };
+
+    document.getElementById('zip-daily-btn').onclick = () => {
+      isDailyMode = true;
+      size = 6;
+      sel.value = '6';
+      startNewZip();
+    };
+
+    document.getElementById('zip-new-btn').onclick = () => {
+      isDailyMode = false;
+      startNewZip();
+    };
+
     document.getElementById('zip-undo-btn').onclick = () => {
       if (!solved && path.length > 1) {
         path.pop();
@@ -113,25 +202,56 @@
       }
     };
 
+    document.getElementById('zip-hint-btn').onclick = useZipHint;
+
     window.addEventListener('pointerup', () => { isDragging = false; });
     startNewZip();
   }
+  function useZipHint() {
+    if (solved || !solutionPath.length) return;
+
+    // Oyuncunun mevcut yolunun doğru çözümle örtüştüğü en son noktayı bul
+    let matchCount = 0;
+    for (let i = 0; i < path.length; i++) {
+      if (path[i].r === solutionPath[i].r && path[i].c === solutionPath[i].c) {
+        matchCount++;
+      } else {
+        break;
+      }
+    }
+
+    // Yanlış yola sapıldıysa doğru noktaya geri sar ve sonraki 3 adımı otomatik ekle
+    const newPath = solutionPath.slice(0, matchCount);
+    const targetLen = Math.min(solutionPath.length, matchCount + 3);
+    for (let i = matchCount; i < targetLen; i++) {
+      newPath.push({ r: solutionPath[i].r, c: solutionPath[i].c });
+    }
+
+    path = newPath;
+    if (window.OyunEfekt) window.OyunEfekt.tikla();
+    renderZipBoard();
+  }
+
   function startNewZip() {
     clearInterval(timer);
     seconds = 0;
     solved = false;
-    const puz = buildZipPuzzle(size);
+
+    const seed = isDailyMode ? `zip-daily-${getTodayKey()}` : null;
+    const puz = buildZipPuzzle(size, seed);
     numbersMap = puz.map;
+    solutionPath = puz.fullPath;
     maxNum = puz.maxNum;
     path = [puz.start];
+
+    const timerEl = document.getElementById('zip-timer');
+    if (timerEl) timerEl.textContent = '⏱️ 00:00';
 
     timer = setInterval(() => {
       if (solved) return;
       seconds++;
-      const m = String(Math.floor(seconds / 60)).padStart(2, '0');
-      const s = String(seconds % 60).padStart(2, '0');
       const el = document.getElementById('zip-timer');
-      if (el) el.textContent = `⏱️ ${m}:${s}`;
+      if (el) el.textContent = `⏱️ ${formatTime(seconds)}`;
     }, 1000);
 
     renderZipBoard();
@@ -189,16 +309,35 @@
     if (path.length === totalCells && lastNum === maxNum && !solved) {
       solved = true;
       clearInterval(timer);
-      const pts = size === 5 ? 80 : 120;
+
+      let pts = size === 5 ? 80 : 120;
+      let winMsg = `🏆 Harika! Süre: ${formatTime(seconds)} (+${pts} Puan)`;
+
+      if (isDailyMode) {
+        const alreadyDone = getDailyStats().lastWinDate === getTodayKey();
+        const updatedStats = recordDailyWin(seconds);
+        if (!alreadyDone) pts += 150;
+        winMsg = `🎉 Günün Bulmacası Tamamlandı! (${formatTime(seconds)}) • 🔥 ${updatedStats.streak} Günlük Seri! (+${pts} Puan)`;
+
+        const dailyBtn = document.getElementById('zip-daily-btn');
+        if (dailyBtn) {
+          dailyBtn.style.background = '#16a34a';
+          dailyBtn.textContent = '✅ Günün Bulmacası Çözüldü';
+        }
+        const streakBadge = document.getElementById('zip-streak-badge');
+        if (streakBadge) streakBadge.textContent = `🔥 Seri: ${updatedStats.streak} Gün`;
+      }
+
       if (window.OyunEfekt) window.OyunEfekt.basari();
       if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(pts);
       if (st) {
         st.style.color = '#4ade80';
-        st.textContent = `🏆 Harika! Tüm Kareler Dolduruldu! (+${pts} Puan)`;
+        st.textContent = winMsg;
       }
     } else if (st && !solved) {
-      st.style.color = '#38bdf8';
-      st.textContent = `Doldurulan Kare: ${path.length} / ${totalCells} • Sıradaki Sayı: ${getNextExpectedNumber()}`;
+      st.style.color = isDailyMode ? '#fbbf24' : '#38bdf8';
+      const prefix = isDailyMode ? '📅 Günlük • ' : '';
+      st.textContent = `${prefix}Kare: ${path.length}/${totalCells} • Sıradaki Sayı: ${getNextExpectedNumber()}`;
     }
 
     for (let r = 0; r < size; r++) {
