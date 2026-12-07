@@ -393,22 +393,26 @@
         borderStyle = '2px solid #86efac';
       }
 
-      let checkersHtml = '';
+            let checkersHtml = '';
       const showCount = Math.min(count, 5);
       for (let k = 0; k < showCount; k++) {
         const isTopChecker = k === showCount - 1;
         const checkerBg = isW
-          ? 'radial-gradient(circle at 30% 30%, #ffffff, #cbd5e1)'
+          ? 'radial-gradient(circle at 35% 30%, #ffffff 0%, #f1f5f9 65%, #cbd5e1 100%)'
           : 'radial-gradient(circle at 30% 30%, #334155, #090d16)';
         const checkerBorder = (isTopChecker && isMovable)
-          ? '#facc15'
-          : (isW ? '#1e293b' : '#f8fafc');
+          ? '#38bdf8'
+          : (isW ? '#0f172a' : '#f8fafc');
+        const innerRing = isW
+          ? 'inset 0 0 0 2px #ffffff, inset 0 0 0 3.5px #94a3b8'
+          : 'inset 0 0 0 2px rgba(255,255,255,0.18)';
         const checkerGlow = (isTopChecker && isMovable)
-          ? '0 0 8px rgba(250, 204, 21, 0.9)'
-          : '0 2px 3px rgba(0,0,0,0.55)';
+          ? `0 0 9px 2px #38bdf8, 0 2px 4px rgba(0,0,0,0.85), ${innerRing}`
+          : `0 2px 5px rgba(0,0,0,0.85), ${innerRing}`;
         const label = (isTopChecker && count > 5) ? count : '';
-        checkersHtml += `<div style="width:82%; max-width:23px; aspect-ratio:1/1; border-radius:50%; background:${checkerBg}; border:2px solid ${checkerBorder}; box-shadow:${checkerGlow}; font-size:10px; font-weight:900; color:${isW ? '#0f172a' : '#facc15'}; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin:${isTop ? '0 0 -4px 0' : '-4px 0 0 0'};">${label}</div>`;
+        checkersHtml += `<div style="width:84%; max-width:24px; aspect-ratio:1/1; border-radius:50%; background:${checkerBg}; border:2.5px solid ${checkerBorder}; box-shadow:${checkerGlow}; font-size:10px; font-weight:900; color:${isW ? '#0f172a' : '#facc15'}; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin:${isTop ? '0 0 -4px 0' : '-4px 0 0 0'};">${label}</div>`;
       }
+
 
       let targetIndicator = '';
       if (isHitTarget) {
