@@ -829,12 +829,64 @@
 
     setTimeout(stepBot, 550);
   }
-  // ==================== ONLINE 1v1 (FIREBASE: tavla_rooms) ====================
+// ==================== ONLINE 1v1 (FIREBASE: tavla_rooms) ====================
+  const ONLINE_TAVLA_TURN_SEC = 45;
+  let onlineTavlaTimer = null;
+
+  function stopOnlineTavlaTimer() {
+    if (onlineTavlaTimer) {
+      clearInterval(onlineTavlaTimer);
+      onlineTavlaTimer = null;
+    }
+  }
+
+  function startOnlineTavlaTimer(turnStartedAt, activeTurn, roomStatus) {
+    stopOnlineTavlaTimer();
+    if (mode !== 'online' || roomStatus !== 'playing' || gameOver) return;
+
+    const tick = () => {
+      if (mode !== 'online' || gameOver) {
+        stopOnlineTavlaTimer();
+        return;
+      }
+      const elapsed = Math.floor((Date.now() - turnStartedAt) / 1000);
+      const left = Math.max(0, ONLINE_TAVLA_TURN_SEC - elapsed);
+
+      const st = document.getElementById('tavla-status');
+      if (st) {
+        const isMyTurn = activeTurn === myColor;
+        const baseText = isMyTurn
+          ? `Sıra: ${myColor === 'w' ? '⚪ Beyaz' : '⚫ Siyah'} (Siz)`
+          : `⏳ Rakibin Hamlesi Bekleniyor...`;
+        const timerColor = left <= 10 ? '#f87171' : '#38bdf8';
+        st.innerHTML = `${baseText} <span style="margin-left:8px; padding:2px 8px; border-radius:8px; background:rgba(15,23,42,0.9); border:1px solid ${timerColor}; color:${timerColor}; font-size:0.86rem;">⏱️ ${left}s</span>`;
+      }
+
+      if (left <= 0) {
+        stopOnlineTavlaTimer();
+        gameOver = true;
+        const iLostOnTime = (activeTurn === myColor);
+        if (iLostOnTime) {
+          if (window.OyunEfekt) window.OyunEfekt.hata();
+          showTavlaEndModal('lose', '⌛ Süreniz Doldu!', '45 saniye içinde zar atıp hamlenizi tamamlamadığınız için oyunu hükmen kaybettiniz.');
+        } else {
+          if (window.OyunEfekt) window.OyunEfekt.basari();
+          if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(120);
+          showTavlaEndModal('win', '🏆 Rakibin Süresi Doldu!', 'Rakibiniz 45 saniye içinde hamle yapmadı. Hükmen kazandınız! (+120 Puan)');
+        }
+      }
+    };
+
+    tick();
+    onlineTavlaTimer = setInterval(tick, 500);
+  }
+
   async function findRandomTavlaMatch() {
     const ok = await ensureFirebase();
     const st = document.getElementById('tavla-online-status');
     if (!ok) { st.textContent = '⚠️ Online bağlantı kurulamadı.'; return; }
     if (onlineUnsub) onlineUnsub();
+    stopOnlineTavlaTimer();
 
     st.textContent = '🔍 Rakip aranıyor...';
     const { collection, query, where, getDocs, doc, setDoc, updateDoc } = firestoreFns;
@@ -849,7 +901,7 @@
 
       if (joinedCode) {
         onlineRoomId = joinedCode; myColor = 'b';
-        await updateDoc(doc(db, 'tavla_rooms', joinedCode), { status: 'playing', guestUid: myUid });
+        await updateDoc(doc(db, 'tavla_rooms', joinedCode), { status: 'playing', guestUid: myUid, turnStartedAt: Date.now() });
         st.textContent = `⚡ Rakip Bulundu! (Oda: ${joinedCode} • Siz: ⚫ Siyah)`;
         listenOnlineTavlaRoom(joinedCode);
       } else {
@@ -858,7 +910,7 @@
         const init = createInitialTavlaState();
         await setDoc(doc(db, 'tavla_rooms', code), {
           stateJson: JSON.stringify(init), turn: 'w', dice: [], rolledDice: [],
-          status: 'waiting', isPublic: true, hostUid: myUid, createdAt: Date.now()
+          status: 'waiting', isPublic: true, hostUid: myUid, turnStartedAt: Date.now(), createdAt: Date.now()
         });
         st.textContent = '⏳ Açık lobi kuruldu, rastgele rakip bekleniyor...';
         listenOnlineTavlaRoom(code);
@@ -871,6 +923,7 @@
     const st = document.getElementById('tavla-online-status');
     if (!ok) { st.textContent = '⚠️ Online bağlantı kurulamadı.'; return; }
     if (onlineUnsub) onlineUnsub();
+    stopOnlineTavlaTimer();
 
     const code = String(Math.floor(1000 + Math.random() * 9000));
     onlineRoomId = code; myColor = 'w';
@@ -878,7 +931,7 @@
     const { doc, setDoc } = firestoreFns;
     await setDoc(doc(db, 'tavla_rooms', code), {
       stateJson: JSON.stringify(init), turn: 'w', dice: [], rolledDice: [],
-      status: 'waiting', isPublic: false, hostUid: myUid, createdAt: Date.now()
+      status: 'waiting', isPublic: false, hostUid: myUid, turnStartedAt: Date.now(), createdAt: Date.now()
     });
     st.innerHTML = `🔑 Oda Kodu: <span style="font-size:1.1rem; color:#4ade80;">${code}</span> (Rakip bekleniyor...)`;
     listenOnlineTavlaRoom(code);
@@ -893,9 +946,10 @@
     const snap = await getDoc(ref);
     if (!snap.exists()) { st.textContent = '❌ Oda bulunamadı!'; return; }
     if (onlineUnsub) onlineUnsub();
+    stopOnlineTavlaTimer();
 
     onlineRoomId = code; myColor = 'b';
-    await updateDoc(ref, { status: 'playing', guestUid: myUid });
+    await updateDoc(ref, { status: 'playing', guestUid: myUid, turnStartedAt: Date.now() });
     st.textContent = '🟢 Odaya Katıldınız! (Siz: ⚫ Siyah)';
     listenOnlineTavlaRoom(code);
   }
@@ -920,30 +974,42 @@
       gameOver = false;
       renderTavlaBoard();
       updateTavlaHud();
+
+      if (data.status === 'playing' && !gameOver) {
+        const startedAt = typeof data.turnStartedAt === 'number' ? data.turnStartedAt : Date.now();
+        startOnlineTavlaTimer(startedAt, turn, data.status);
+      } else {
+        stopOnlineTavlaTimer();
+      }
     });
   }
 
   async function syncOnlineTavlaState() {
     if (!db || !firestoreFns || !onlineRoomId) return;
+    stopOnlineTavlaTimer();
     const { doc, updateDoc } = firestoreFns;
     await updateDoc(doc(db, 'tavla_rooms', onlineRoomId), {
       stateJson: JSON.stringify({ points, bar, borneOff }),
       turn,
       dice,
-      rolledDice
+      rolledDice,
+      turnStartedAt: Date.now()
     });
   }
 
   async function resetOnlineTavlaRoom() {
     if (!db || !firestoreFns || !onlineRoomId) return;
+    stopOnlineTavlaTimer();
     const { doc, updateDoc } = firestoreFns;
     await updateDoc(doc(db, 'tavla_rooms', onlineRoomId), {
       stateJson: JSON.stringify(createInitialTavlaState()),
       turn: 'w',
       dice: [],
-      rolledDice: []
+      rolledDice: [],
+      turnStartedAt: Date.now()
     });
   }
 
   window.initTavlaGame = initTavlaGame;
 })();
+
