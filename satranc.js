@@ -785,6 +785,57 @@
     }
   }
 
+   const ONLINE_TURN_LIMIT_SEC = 45;
+  let onlineTurnTimer = null;
+
+  function stopOnlineChessTimer() {
+    if (onlineTurnTimer) {
+      clearInterval(onlineTurnTimer);
+      onlineTurnTimer = null;
+    }
+  }
+
+  function startOnlineChessTimer(turnStartedAt, activeTurn, roomStatus) {
+    stopOnlineChessTimer();
+    if (mode !== 'online' || roomStatus !== 'playing' || gameOver) return;
+
+    const tick = () => {
+      if (mode !== 'online' || gameOver) {
+        stopOnlineChessTimer();
+        return;
+      }
+      const elapsed = Math.floor((Date.now() - turnStartedAt) / 1000);
+      const left = Math.max(0, ONLINE_TURN_LIMIT_SEC - elapsed);
+
+      const st = document.getElementById('chess-status');
+      if (st) {
+        const isMyTurn = activeTurn === myColor;
+        const baseText = isMyTurn
+          ? `Sıra: ${myColor === 'w' ? '⚪ Beyaz' : '⚫ Siyah'} (Siz)`
+          : `⏳ Rakibin Hamlesi Bekleniyor...`;
+        const timerColor = left <= 10 ? '#f87171' : '#38bdf8';
+        st.innerHTML = `${baseText} <span style="margin-left:8px; padding:2px 8px; border-radius:8px; background:rgba(15,23,42,0.9); border:1px solid ${timerColor}; color:${timerColor}; font-size:0.88rem;">⏱️ ${left}s</span>`;
+      }
+
+      if (left <= 0) {
+        stopOnlineChessTimer();
+        gameOver = true;
+        const iLostOnTime = (activeTurn === myColor);
+        if (iLostOnTime) {
+          if (window.OyunEfekt) window.OyunEfekt.hata();
+          showChessEndModal('lose', '⌛ Süreniz Doldu!', '45 saniye içinde hamle yapmadığınız için oyunu hükmen kaybettiniz.');
+        } else {
+          if (window.OyunEfekt) window.OyunEfekt.basari();
+          if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(120);
+          showChessEndModal('win', '🏆 Rakibin Süresi Doldu!', 'Rakibiniz 45 saniye içinde hamle yapmadı. Hükmen kazandınız! (+120 Puan)');
+        }
+      }
+    };
+
+    tick();
+    onlineTurnTimer = setInterval(tick, 500);
+  }
+
   async function createOnlineChessRoom() {
     const ok = await ensureFirebase();
     const st = document.getElementById('chess-online-status');
@@ -793,6 +844,7 @@
       return;
     }
     if (onlineUnsub) onlineUnsub();
+    stopOnlineChessTimer();
 
     const code = String(Math.floor(1000 + Math.random() * 9000));
     onlineRoomId = code;
@@ -806,6 +858,7 @@
       status: 'waiting',
       isPublic: false,
       hostUid: myUid,
+      turnStartedAt: Date.now(),
       createdAt: Date.now()
     });
 
@@ -828,10 +881,15 @@
       return;
     }
     if (onlineUnsub) onlineUnsub();
+    stopOnlineChessTimer();
 
     onlineRoomId = code;
     myColor = 'b';
-    await updateDoc(ref, { status: 'playing', guestUid: myUid });
+    await updateDoc(ref, {
+      status: 'playing',
+      guestUid: myUid,
+      turnStartedAt: Date.now()
+    });
     st.textContent = '🟢 Odaya Katıldınız! (Siz: ⚫ Siyah)';
     listenOnlineChessRoom(code);
   }
@@ -854,26 +912,37 @@
       gameOver = false;
       renderChessBoard();
       updateChessStatus();
+
+      if (data.status === 'playing' && !gameOver) {
+        const startedAt = typeof data.turnStartedAt === 'number' ? data.turnStartedAt : Date.now();
+        startOnlineChessTimer(startedAt, turn, data.status);
+      } else {
+        stopOnlineChessTimer();
+      }
     });
   }
 
   async function sendOnlineChessMove(fr, fc, tr, tc) {
     if (!db || !firestoreFns || !onlineRoomId) return;
+    stopOnlineChessTimer();
     const { doc, updateDoc } = firestoreFns;
     await updateDoc(doc(db, 'chess_rooms', onlineRoomId), {
       boardJson: JSON.stringify(applyMoveToBoard(board, fr, fc, tr, tc)),
       turn: myColor === 'w' ? 'b' : 'w',
-      lastMove: { fr, fc, tr, tc }
+      lastMove: { fr, fc, tr, tc },
+      turnStartedAt: Date.now()
     });
   }
 
   async function resetOnlineChessRoom() {
     if (!db || !firestoreFns || !onlineRoomId) return;
+    stopOnlineChessTimer();
     const { doc, updateDoc } = firestoreFns;
     await updateDoc(doc(db, 'chess_rooms', onlineRoomId), {
       boardJson: JSON.stringify(createInitialBoard()),
       turn: 'w',
-      lastMove: null
+      lastMove: null,
+      turnStartedAt: Date.now()
     });
   }
 
