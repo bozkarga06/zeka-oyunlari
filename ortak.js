@@ -1910,6 +1910,183 @@
       globalBadge.textContent = `🟢 ${realCount} Çevrimiçi`;
     }, () => {});
   }
+// ==========================================
+// 💬 TÜM ONLINE OYUNLAR İÇİN EVRENSEL EMOJİ TEPKİ SİSTEMİ
+// ==========================================
+(function initGlobalOnlineReactions() {
+  const REACTIONS = [
+    { label: '👏 Tebrikler', text: '👏 Tebrikler!' },
+    { label: '⚡ Hızlısın', text: '⚡ Çok Hızlısın!' },
+    { label: '😅 Şanslıydın', text: '😅 Şanslıydın!' },
+    { label: '🔥 Efsane', text: '🔥 Efsane Hamle!' },
+    { label: '🤝 İyi Oyun', text: '🤝 İyi Oyundu!' }
+  ];
+
+  let lastReactionId = '';
+  let cooldown = false;
+
+  function showReactionToast(sender, text) {
+    const old = document.getElementById('hub-global-toast');
+    if (old) old.remove();
+
+    const toast = document.createElement('div');
+    toast.id = 'hub-global-toast';
+    toast.style.cssText = `
+      position: fixed;
+      top: 15%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      border: 2px solid #facc15;
+      color: #ffffff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 900;
+      z-index: 100015;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.75);
+      pointer-events: none;
+      white-space: nowrap;
+      animation: hubToastAnim 2.5s ease forwards;
+    `;
+    toast.innerHTML = `
+      <style>
+        @keyframes hubToastAnim {
+          0% { opacity: 0; transform: translate(-50%, 12px) scale(0.9); }
+          15% { opacity: 1; transform: translate(-50%, 0) scale(1.04); }
+          85% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+          100% { opacity: 0; transform: translate(-50%, -14px) scale(0.95); }
+        }
+      </style>
+      <span style="color:#38bdf8;">${sender}:</span> ${text}
+    `;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2600);
+  }
+
+  function getPlayerNickname() {
+    const p1 = document.getElementById('p1Name');
+    if (p1 && p1.value.trim()) return p1.value.trim();
+    return localStorage.getItem('bb_player_name') || localStorage.getItem('hub_player_name') || 'Oyuncu';
+  }
+
+  // Ekrandaki aktif online oda kodunu otomatik bul
+  function detectActiveRoomInfo() {
+    const path = window.location.pathname.toLowerCase();
+    // Arena'nın kendi özel emoji sistemi varsa çakışma yapma
+    if (path.includes('arena')) return null;
+
+    // Sayfadaki oda kodu giriş kutularını veya durum metinlerini tara
+    const inputs = ['tavla-room-input', 'amiral-room-input', 'chess-room-input', 'dama-room-input', 'roomCodeInput', 'onlineRoomInput'];
+    for (const id of inputs) {
+      const el = document.getElementById(id);
+      if (el && el.value && el.value.trim().length >= 4) {
+        return el.value.trim().toUpperCase();
+      }
+    }
+
+    // Status metinlerinde 4 haneli oda kodu varsa yakala
+    const statusEls = document.querySelectorAll('[id$="-online-status"], #onlineStatus, #roomStatus');
+    for (const st of statusEls) {
+      const m = st.textContent.match(/\b([A-Z0-9]{4,5})\b/);
+      if (m && (st.textContent.includes('Oda') || st.textContent.includes('Bağlandı') || st.textContent.includes('Rakip'))) {
+        return m[1];
+      }
+    }
+    return null;
+  }
+
+  async function initEmojiBar() {
+    if (window.location.pathname.toLowerCase().includes('arena')) return;
+
+    for (let i = 0; i < 20; i++) {
+      if (window.db) break;
+      await new Promise(r => setTimeout(r, 250));
+    }
+    const fbDb = window.db;
+    if (!fbDb) return;
+
+    let fbFns = null;
+    try {
+      const hostName = ['www', 'gstatic', 'com'].join('.');
+      const modUrl = 'https://' + hostName + '/firebasejs/10.12.2/firebase-firestore.js';
+      fbFns = await import(modUrl);
+    } catch (e) {
+      return;
+    }
+
+    const { doc, setDoc, onSnapshot } = fbFns;
+    const mySession = sessionStorage.getItem('hub_live_uid') || ('u_' + Math.random().toString(36).slice(2, 8));
+
+    // Oyun alanının altına hızlı emoji çubuğu yerleştir
+    const guideFooter = document.getElementById('game-guide-footer');
+    if (!guideFooter || document.getElementById('hub-universal-emoji-bar')) return;
+
+    const bar = document.createElement('div');
+    bar.id = 'hub-universal-emoji-bar';
+    bar.style.cssText = 'display:flex;justify-content:center;gap:5px;flex-wrap:wrap;background:rgba(15,23,42,0.88);border:1px solid rgba(250,204,21,0.3);border-radius:12px;padding:7px;margin-bottom:8px;';
+
+    bar.innerHTML = REACTIONS.map(r => `
+      <button type="button" class="hub-uni-react" data-text="${r.text}" style="background:#1e293b;border:1px solid rgba(148,163,184,0.35);color:#f8fafc;padding:5px 9px;border-radius:999px;font-size:0.74rem;font-weight:800;cursor:pointer;">
+        ${r.label}
+      </button>
+    `).join('');
+
+    guideFooter.parentNode.insertBefore(bar, guideFooter);
+
+    let unsubRoomReact = null;
+    let watchedRoom = null;
+
+    // Aktif oda varsa o odanın tepkilerini canlı dinle
+    setInterval(() => {
+      const activeRoom = detectActiveRoomInfo();
+      if (activeRoom && activeRoom !== watchedRoom) {
+        watchedRoom = activeRoom;
+        if (unsubRoomReact) unsubRoomReact();
+        unsubRoomReact = onSnapshot(doc(fbDb, 'online_presence', 'react_' + activeRoom), (snap) => {
+          if (!snap.exists()) return;
+          const d = snap.data();
+          if (d.id && d.id !== lastReactionId) {
+            lastReactionId = d.id;
+            if (d.senderUid !== mySession && (Date.now() - (d.ts || 0) < 10000)) {
+              showReactionToast(d.senderName, d.text);
+            }
+          }
+        }, () => {});
+      }
+    }, 2000);
+
+    bar.querySelectorAll('.hub-uni-react').forEach(btn => {
+      btn.onclick = async () => {
+        if (cooldown) return;
+        cooldown = true;
+        setTimeout(() => { cooldown = false; }, 2500);
+
+        const text = btn.dataset.text;
+        const senderName = getPlayerNickname();
+        showReactionToast(senderName, text);
+        if (window.OyunEfekt) window.OyunEfekt.tikla();
+
+        const activeRoom = detectActiveRoomInfo();
+        if (activeRoom) {
+          const reactId = mySession + '_' + Date.now();
+          lastReactionId = reactId;
+          await setDoc(doc(fbDb, 'online_presence', 'react_' + activeRoom), {
+            id: reactId,
+            senderUid: mySession,
+            senderName: senderName,
+            text: text,
+            ts: Date.now()
+          }).catch(() => {});
+        }
+      };
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(initEmojiBar, 500);
+  });
+})();
 
 
 
