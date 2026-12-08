@@ -1578,12 +1578,62 @@
     listenArenaRoom(code);
   }
 
-    function listenArenaRoom(code) {
-    const { doc, onSnapshot } = firestoreFns;
+      function handleArenaForfeitWin(reasonText) {
+    clearInterval(qTimer);
+    if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+    const old = document.getElementById('arena-podium-modal');
+    if (old) old.remove();
+
+    const reward = 150;
+    if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(reward);
+    if (window.OyunEfekt) window.OyunEfekt.basari();
+
+    const modal = document.createElement('div');
+    modal.id = 'arena-podium-modal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.86);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px;backdrop-filter:blur(4px);';
+    modal.innerHTML = `
+      <div style="background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid #22c55e;border-radius:22px;padding:24px 18px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 45px rgba(0,0,0,0.75);">
+        <div style="font-size:3.2rem;margin-bottom:8px;">🏆</div>
+        <h2 style="color:#4ade80;font-size:1.35rem;font-weight:900;margin-bottom:6px;">Hükmen Kazandınız!</h2>
+        <p style="color:#cbd5e1;font-size:0.88rem;margin-bottom:10px;">${reasonText}</p>
+        <p style="color:#fde047;font-size:0.9rem;font-weight:800;margin-bottom:18px;">+${reward} Genel Puan Kazandınız!</p>
+        <button id="arena-forfeit-close" type="button" style="width:100%;padding:12px;border-radius:11px;border:none;background:#22c55e;color:#0f172a;font-weight:900;font-size:0.95rem;cursor:pointer;">✅ Tamam</button>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    document.getElementById('arena-forfeit-close').onclick = () => {
+      modal.remove();
+      roomId = null;
+      document.getElementById('arena-stage').style.display = 'none';
+      document.getElementById('arena-lobby').style.display = 'block';
+    };
+  }
+
+  function listenArenaRoom(code) {
+    const { doc, onSnapshot, updateDoc } = firestoreFns;
     let lastRenderedQ = -1;
 
+    // Sayfadan çıkışta veya sekme kapanışında odadan ayrıldığını bildir
+    const leaveRoomHandler = () => {
+      if (!db || !firestoreFns || !roomId) return;
+      const remaining = players.filter(p => p.uid !== myUid);
+      updateDoc(doc(db, 'arena_rooms', roomId), {
+        players: remaining,
+        leftUid: myUid
+      }).catch(() => {});
+    };
+    window.removeEventListener('beforeunload', window._arenaLeaveFn);
+    window._arenaLeaveFn = leaveRoomHandler;
+    window.addEventListener('beforeunload', leaveRoomHandler);
+
     roomUnsub = onSnapshot(doc(db, 'arena_rooms', code), (snap) => {
-      if (!snap.exists()) return;
+      if (!snap.exists()) {
+        if (document.getElementById('arena-stage').style.display === 'block') {
+          handleArenaForfeitWin('Rakip odadan ayrıldığı için yarışma tamamlandı.');
+        }
+        return;
+      }
+
       const data = snap.data();
       players = Array.isArray(data.players) ? data.players : [];
 
@@ -1596,6 +1646,12 @@
               <span style="color:#4ade80;">Hazır ✓</span>
             </div>
           `).join('');
+        }
+
+        // Kurucu bekleme odasından ayrıldıysa ilk sıradaki kişi kurucu olur
+        const humans = players.filter(p => !p.isBot);
+        if (humans.length > 0 && humans[0].uid === myUid) {
+          isHost = true;
         }
 
         const startBtn = document.getElementById('arena-start-online-btn');
@@ -1617,6 +1673,20 @@
       } else if (data.status === 'playing') {
         document.getElementById('arena-lobby').style.display = 'none';
         document.getElementById('arena-stage').style.display = 'block';
+
+        // Odadaki gerçek insan oyuncularını kontrol et
+        const activeHumans = players.filter(p => !p.isBot);
+        if (activeHumans.length === 1 && activeHumans[0].uid === myUid) {
+          updateDoc(doc(db, 'arena_rooms', code), { status: 'finished' }).catch(() => {});
+          handleArenaForfeitWin('Rakibiniz yarışmadan ayrıldı!');
+          return;
+        }
+
+        // Eğer eski kurucu ayrıldıysa ve birden fazla oyuncu kaldıysa ilk sıradaki yeni kurucu olur
+        if (activeHumans.length > 1 && activeHumans[0].uid === myUid && !isHost) {
+          isHost = true;
+        }
+
         if (data.questionsJson && quizList.length === 0) {
           quizList = JSON.parse(data.questionsJson);
         }
@@ -1630,10 +1700,12 @@
         }
       } else if (data.status === 'finished') {
         clearInterval(qTimer);
+        if (roomUnsub) { roomUnsub(); roomUnsub = null; }
         showArenaPodiumModal();
       }
     });
   }
+
 
 
   async function startOnlineArenaMatch(fillWithBots) {
