@@ -598,20 +598,52 @@
     }
   }
 
+   function launchChampConfetti() {
+    const colors = ['#facc15', '#f43f5e', '#38bdf8', '#4ade80', '#a855f7', '#fb923c'];
+    for (let i = 0; i < 65; i++) {
+      const piece = document.createElement('div');
+      const size = 6 + Math.random() * 7;
+      piece.style.cssText = `
+        position: fixed;
+        top: -15px;
+        left: ${Math.random() * 100}vw;
+        width: ${size}px;
+        height: ${size * 1.4}px;
+        background: ${colors[Math.floor(Math.random() * colors.length)]};
+        border-radius: 2px;
+        z-index: 100001;
+        pointer-events: none;
+        transform: rotate(${Math.random() * 360}deg);
+        transition: top ${2.2 + Math.random() * 1.8}s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 3s linear, opacity 0.6s ease;
+      `;
+      document.body.appendChild(piece);
+      requestAnimationFrame(() => {
+        piece.style.top = '105vh';
+        piece.style.transform = `rotate(${360 + Math.random() * 720}deg) translateX(${(Math.random() - 0.5) * 140}px)`;
+      });
+      setTimeout(() => {
+        piece.style.opacity = '0';
+        setTimeout(() => piece.remove(), 600);
+      }, 2800);
+    }
+  }
+
   function showArenaPodiumModal() {
     const old = document.getElementById('arena-podium-modal');
     if (old) old.remove();
 
     const sorted = players.slice().sort((a, b) => b.score - a.score);
     const myRank = sorted.findIndex(p => p.uid === myUid) + 1;
-    const reward = myRank === 1 ? 150 : (myRank === 2 ? 100 : (myRank === 3 ? 60 : 25));
+    const isChamp = myRank === 1;
+    const reward = isChamp ? 150 : (myRank === 2 ? 100 : (myRank === 3 ? 60 : 25));
 
     if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(reward);
     if (myRank <= 3 && window.OyunEfekt) window.OyunEfekt.basari();
+    if (isChamp) launchChampConfetti();
 
     const medals = ['🥇', '🥈', '🥉', '4.', '5.'];
     const rowsHtml = sorted.map((p, i) => `
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:${p.uid === myUid ? 'rgba(16,185,129,0.25)' : 'rgba(30,41,59,0.85)'};border:1px solid ${p.uid === myUid ? '#34d399' : 'rgba(255,255,255,0.1)'};margin-bottom:5px;font-size:0.88rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:${p.uid === myUid ? (isChamp ? 'rgba(250,204,21,0.22)' : 'rgba(16,185,129,0.25)') : 'rgba(30,41,59,0.85)'};border:1px solid ${p.uid === myUid ? (isChamp ? '#facc15' : '#34d399') : 'rgba(255,255,255,0.1)'};margin-bottom:5px;font-size:0.88rem;">
         <span><strong style="color:#fde047;margin-right:6px;">${medals[i] || (i + 1) + '.'}</strong>${p.name}</span>
         <strong style="color:#38bdf8;">${p.score} P</strong>
       </div>
@@ -619,15 +651,41 @@
 
     const modal = document.createElement('div');
     modal.id = 'arena-podium-modal';
-    modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.86);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px;backdrop-filter:blur(4px);';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.88);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px;backdrop-filter:blur(5px);';
+
+    const cardBorder = isChamp ? '3px solid #facc15' : '2px solid #f43f5e';
+    const cardShadow = isChamp
+      ? '0 0 40px rgba(250, 204, 21, 0.55), 0 20px 50px rgba(0,0,0,0.85)'
+      : '0 20px 45px rgba(0,0,0,0.75)';
+    const cardBg = isChamp
+      ? 'linear-gradient(145deg, #2e1065 0%, #1e1b4b 50%, #0f172a 100%)'
+      : 'linear-gradient(145deg, #1e293b, #0f172a)';
+
     modal.innerHTML = `
-      <div style="background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid #f43f5e;border-radius:22px;padding:22px 18px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 45px rgba(0,0,0,0.75);">
-        <div style="font-size:3rem;margin-bottom:6px;">${myRank === 1 ? '🏆' : (myRank <= 3 ? '🎖️' : '🎯')}</div>
-        <h2 style="color:#fb7185;font-size:1.4rem;font-weight:900;margin-bottom:4px;">Arena Sıralaması (${myRank}. Oldunuz!)</h2>
-        <p style="color:#4ade80;font-size:0.86rem;font-weight:700;margin-bottom:12px;">+${reward} Genel Puan Kazandınız!</p>
+      <style>
+        @keyframes champBounce {
+          0%, 100% { transform: scale(1) rotate(0deg); }
+          25% { transform: scale(1.18) rotate(-6deg); }
+          50% { transform: scale(1.12) rotate(6deg); }
+          75% { transform: scale(1.18) rotate(-3deg); }
+        }
+        .champ-trophy-anim {
+          display: inline-block;
+          animation: champBounce 1.4s ease-in-out infinite;
+          filter: drop-shadow(0 0 18px rgba(250, 204, 21, 0.85));
+        }
+      </style>
+      <div style="background:${cardBg};border:${cardBorder};border-radius:22px;padding:22px 18px;max-width:360px;width:100%;text-align:center;box-shadow:${cardShadow};">
+        <div class="${isChamp ? 'champ-trophy-anim' : ''}" style="font-size:${isChamp ? '3.8rem' : '3rem'};margin-bottom:6px;">
+          ${isChamp ? '👑' : (myRank <= 3 ? '🎖️' : '🎯')}
+        </div>
+        <h2 style="color:${isChamp ? '#facc15' : '#fb7185'};font-size:${isChamp ? '1.48rem' : '1.35rem'};font-weight:900;margin-bottom:4px;text-shadow:${isChamp ? '0 2px 12px rgba(250,204,21,0.4)' : 'none'};">
+          ${isChamp ? 'ARENA ŞAMPİYONU! (1. Oldunuz!)' : `Arena Sıralaması (${myRank}. Oldunuz!)`}
+        </h2>
+        <p style="color:#4ade80;font-size:0.88rem;font-weight:800;margin-bottom:12px;">+${reward} Genel Puan Kazandınız!</p>
         <div style="text-align:left;margin-bottom:16px;">${rowsHtml}</div>
         <div style="display:flex;gap:10px;">
-          <button id="arena-again-btn" type="button" style="flex:1;padding:11px;border-radius:11px;border:none;background:#e11d48;color:#fff;font-weight:800;cursor:pointer;">🔄 Tekrar Yarış</button>
+          <button id="arena-again-btn" type="button" style="flex:1;padding:11px;border-radius:11px;border:none;background:${isChamp ? 'linear-gradient(135deg,#f59e0b,#d97706)' : '#e11d48'};color:${isChamp ? '#0f172a' : '#fff'};font-weight:900;cursor:pointer;">🔄 Tekrar Yarış</button>
           <button id="arena-close-btn" type="button" style="flex:1;padding:11px;border-radius:11px;border:1px solid rgba(255,255,255,0.2);background:#334155;color:#e2e8f0;font-weight:800;cursor:pointer;">✖️ Kapat</button>
         </div>
       </div>
@@ -644,6 +702,7 @@
       startQuickBotArena();
     };
   }
+
 
   window.initArenaGame = initArenaGame;
 })();
