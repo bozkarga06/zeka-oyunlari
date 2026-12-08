@@ -375,62 +375,7 @@
       </div>
     </div>
 
-    <!-- Kompakt Ayarlar -->
-    <div class="controls-bar">
-      <select id="themeSelect">
-        <option value="flags">🏳️ Ülke Bayrakları</option>
-        <option value="fruits">🍎 Meyveler</option>
-        <option value="animals">🦁 Hayvanlar</option>
-        <option value="vehicles">🚗 Taşıtlar</option>
-        <option value="landmarks">🌍 Dünya Simgeleri</option>
-        <option value="space">🪐 Uzay & Gezegenler</option>
-        <option value="professions">👨‍⚕️ Meslekler</option>
-        <option value="sports">⚽ Sporlar</option>
-        <option value="music">🎸 Müzik Aletleri</option>
-        <option value="food">🍔 Yiyecekler</option>
-        <option value="drinks">☕ İçecekler</option>
-        <option value="nature">🌲 Doğa & Bitkiler</option>
-        <option value="weather">⛅ Hava Durumu</option>
-        <option value="emotions">😄 Duygular</option>
-        <option value="clothes">👕 Kıyafetler</option>
-        <option value="tech">💻 Teknoloji</option>
-        <option value="objects">🔑 Günlük Eşyalar</option>
-        <option value="sea">🐬 Deniz Canlıları</option>
-        <option value="insects">🦋 Böcekler</option>
-        <option value="desserts">🍰 Tatlılar</option>
-      </select>
-
-      <select id="cardCountSelect" title="Kart Sayısı">
-        <option value="12">Kolay (12 Kart)</option>
-        <option value="16" selected>Orta (16 Kart)</option>
-        <option value="24">Zor (24 Kart)</option>
-      </select>
-
-      <select id="modeSelect" title="Oyun Modu">
-        <option value="solo">👤 Tek Kişilik</option>
-        <option value="timed">⏱️ Zamana Karşı</option>
-        <option value="pvp">👥 2 Kişilik (1v1)</option>
-        <option value="bot-easy">🤖 Bot: Acemi</option>
-        <option value="bot-normal">🤖 Bot: Normal</option>
-        <option value="bot-hard">🤖 Bot: Usta</option>
-      </select>
-
-      <input type="text" id="p1Name" class="player-input" value="Oyuncu 1" maxlength="14" style="width: 95px;" title="Oyuncu Adınız (Sıralamada Görünür)" />
-      <input type="text" id="p2Name" class="player-input" value="Oyuncu 2" maxlength="14" style="width: 90px; display:none;" title="2. Oyuncu Adı" />
-
-      <button class="ctrl-btn primary" id="restartBtn">🔄 Başlat</button>
-      <span id="bestRecordDisplay" class="badge" style="padding:6px 10px;border-radius:10px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);font-size:0.82rem;font-weight:700;">🏅 Rekor: -</span>
-    </div>
-  </header>
-
-  <!-- Durum Çubuğu -->
-  <div class="status-panel">
-    <div id="turnInfo" class="turn-indicator">Sıra: Oyuncu 1</div>
-    <div id="matchScoreInfo">Hamle: 0 | En İyi: -</div>
-    <div id="timerInfo">Süre: 00:00</div>
-  </div>
-
-<!-- 🏆 BİLGİ YARIŞMASI ARENASI MEYDAN OKUMA KARTI -->
+	<!-- 🏆 BİLGİ YARIŞMASI ARENASI MEYDAN OKUMA KARTI -->
 <style>
   .arena-hero-banner {
     width: 100%;
@@ -568,6 +513,60 @@
   </div>
 </section>
 
+    <!-- Kompakt Ayarlar -->
+    <div class="controls-bar">
+      <select id="themeSelect">
+        <option value="flags">🏳️ Ülke Bayrakları</option>
+        <option value="fruits">🍎 Meyveler</option>
+        <option value="animals">🦁 Hayvanlar</option>
+        <option value="vehicles">🚗 Taşıtlar</option>
+        <option value="landmarks">🌍 Dünya Simgeleri</option>
+        <option value="space">🪐 Uzay & Gezegenler</option>
+        <option value="professions">👨‍⚕️ Meslekler</option>
+        <option value="sports">⚽ Sporlar</option>
+        <option value="music">🎸 Müzik Aletleri</option>
+        <option value="food">🍔 Yiyecekler</option>
+        <option value="drinks">☕ İçecekler</option>
+        <option value="nature">🌲 Doğa & Bitkiler</option>
+        <option value="weather">⛅ Hava Durumu</option>
+        <option value="emotions">😄 Duygular</option>
+        <option value="clothes">👕 Kıyafetler</option>
+        <option value="tech">💻 Teknoloji</option>
+        <option value="objects">🔑 Günlük Eşyalar</option>
+        <option value="sea">🐬 Deniz Canlıları</option>
+        <option value="insects">🦋 Böcekler</option>
+        <option value="desserts">🍰 Tatlılar</option>
+      </select>
+
+      <select id="cardCountSelect" title="Kart Sayısı">
+        <option value="12">Kolay (12 Kart)</option>
+        <option value="16" selected>Orta (16 Kart)</option>
+        <option value="24">Zor (24 Kart)</option>
+      </select>
+
+      <select id="modeSelect" title="Oyun Modu">
+        <option value="solo">👤 Tek Kişilik</option>
+        <option value="timed">⏱️ Zamana Karşı</option>
+        <option value="pvp">👥 2 Kişilik (1v1)</option>
+        <option value="bot-easy">🤖 Bot: Acemi</option>
+        <option value="bot-normal">🤖 Bot: Normal</option>
+        <option value="bot-hard">🤖 Bot: Usta</option>
+      </select>
+
+      <input type="text" id="p1Name" class="player-input" value="Oyuncu 1" maxlength="14" style="width: 95px;" title="Oyuncu Adınız (Sıralamada Görünür)" />
+      <input type="text" id="p2Name" class="player-input" value="Oyuncu 2" maxlength="14" style="width: 90px; display:none;" title="2. Oyuncu Adı" />
+
+      <button class="ctrl-btn primary" id="restartBtn">🔄 Başlat</button>
+      <span id="bestRecordDisplay" class="badge" style="padding:6px 10px;border-radius:10px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);font-size:0.82rem;font-weight:700;">🏅 Rekor: -</span>
+    </div>
+  </header>
+
+  <!-- Durum Çubuğu -->
+  <div class="status-panel">
+    <div id="turnInfo" class="turn-indicator">Sıra: Oyuncu 1</div>
+    <div id="matchScoreInfo">Hamle: 0 | En İyi: -</div>
+    <div id="timerInfo">Süre: 00:00</div>
+  </div>
 	
   <!-- Oyun Tahtası -->
   <main id="gameBoard" class="game-board grid-16"></main>
