@@ -1865,15 +1865,15 @@
       sessionStorage.setItem('hub_live_uid', sessionUid);
     }
 
-        let fbFns = null;
+            let fbFns = null;
     try {
-      const p = 'https' + '://';
-      const h = 'w' + 'https://gstatic.com';
-      const path = '/firebasejs/10.12.2/firebase-firestore.js';
-      fbFns = await import(p + h + path);
+      const hostName = ['www', 'gstatic', 'com'].join('.');
+      const modUrl = 'https://' + hostName + '/firebasejs/10.12.2/firebase-firestore.js';
+      fbFns = await import(modUrl);
     } catch (e) {
       return;
     }
+
 
 
     const { doc, setDoc, deleteDoc, collection, query, where, onSnapshot } = fbFns;
