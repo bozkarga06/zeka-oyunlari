@@ -306,7 +306,7 @@
     };
   }
 
-  function listenArenaRoom(code) {
+    function listenArenaRoom(code) {
     const { doc, onSnapshot, updateDoc } = firestoreFns;
     let lastRenderedQ = -1;
 
@@ -357,6 +357,15 @@
           }
         }
       } else if (data.status === 'playing') {
+        // Rövanş başladıysa açık olan sonuç penceresini kapat
+        const podiumModal = document.getElementById('arena-podium-modal');
+        if (podiumModal) {
+          podiumModal.remove();
+          clearInterval(rematchCountdownTimer);
+          lastRenderedQ = -1;
+          quizList = [];
+        }
+
         document.getElementById('arena-lobby').style.display = 'none';
         document.getElementById('arena-stage').style.display = 'block';
 
@@ -383,7 +392,7 @@
           qIndex = srvQ;
           runArenaQuestion();
         }
-           } else if (data.status === 'finished') {
+      } else if (data.status === 'finished') {
         clearInterval(qTimer);
         if (!document.getElementById('arena-podium-modal')) {
           showArenaPodiumModal();
@@ -396,8 +405,8 @@
           }
         });
       }
-
-
+    });
+  }
 
   async function startOnlineArenaMatch(fillWithBots) {
     if (fillWithBots) {
