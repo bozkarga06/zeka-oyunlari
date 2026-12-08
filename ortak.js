@@ -1197,51 +1197,53 @@
   }, true); // Capture fazında yakalayarak arka plandaki tüm oyun klavye dinleyicilerini durdurur
 })();
 // ==========================================
-// 📖 MERKEZİ OYUN KURALLARI & KULLANIM KILAVUZU
+// 📖 MERKEZİ OYUN KURALLARI & KULLANIM KILAVUZU (TÜM OYUNLAR)
 // ==========================================
 (function initGameGuides() {
   const GUIDES = {
     hafiza: {
-      title: '🧠 Hafıza (Eşleşme) Oyunu Nasıl Oynanır?',
+      title: '🧠 Hafıza (Eşleşme) Oyunları',
       rules: [
-        'Kapalı kartlardan ikisini açarak aynı görsele sahip çiftleri bulmaya çalışın.',
-        'Ne kadar az hamlede ve ne kadar kısa sürede bitirirseniz o kadar yüksek rekor kırarsınız.',
-        'Tek Kişilik, Zamana Karşı, 2 Kişilik (1v1) veya Botlara karşı oynayabilirsiniz.',
-        'Online oynamak için alt kısımdaki eşleşme kutusundan oda kurabilir veya 4 haneli kodla katılabilirsiniz.'
+        'Kart Eşleştirme: Kapalı kartlardan ikisini açarak aynı görsele sahip çiftleri en az hamlede bulmaya çalışın.',
+        'Oyun Modları: Tek Kişilik, Zamana Karşı, Yan Yana 2 Kişilik (1v1) veya Botlara (Acemi, Normal, Usta) karşı oynayabilirsiniz.',
+        'Online Eşleşme: Alt kısımdaki online kutusundan "Oda Kur" ile 4 haneli kod oluşturup arkadaşınızı davet edebilir veya doğrudan eşleşebilirsiniz.'
       ]
     },
     kelime: {
-      title: '🔤 Kelime Oyunları Nasıl Oynanır?',
+      title: '🔤 Kelime Oyunları Rehberi',
       rules: [
-        'Verilen ipuçları veya harf dizilimlerinden gizli kelimeyi tahmin etmeye çalışın.',
-        'Doğru konumdaki harfler yeşil, kelimede olup yeri yanlış olan harfler sarı renkle gösterilir.',
-        'Seri galibiyetler ve hızlı tahminler ekstra Zeka Puanı kazandırır.'
+        'Kelime Bulmaca (Wordle): 5-6 harfli gizli kelimeyi tahmin edin. Yeşil kutu harfin doğru yerde olduğunu, sarı kutu kelimede olup yerinin yanlış olduğunu gösterir.',
+        'Adam Asmaca: İpucu kategorisine göre harf seçerek gizli kelimeyi hakkınız bitmeden tamamlayın.',
+        'Kelime Türetme / Karışık Harfler: Verilen harfleri doğru sırayla birleştirerek anlamlı kelimeler oluşturun ve süre dolmadan en yüksek puana ulaşın.',
+        'İpucu: Seri galibiyetler ve az denemede bilmek ekstra Zeka Puanı kazandırır.'
       ]
     },
     klasik: {
-      title: '🎮 Klasik Oyunlar Nasıl Oynanır?',
+      title: '🎮 Klasik & Zeka Oyunları Rehberi',
       rules: [
-        'Seçtiğiniz klasik oyunun yönergelerini takip ederek en yüksek skora ulaşmaya çalışın.',
-        'Mobil cihazlarda dokunmatik kontrollerle, bilgisayarda fare veya yön tuşlarıyla oynayabilirsiniz.',
-        'Oyun bittiğinde kazandığınız puanlar otomatik olarak profilinize eklenir.'
+        '2048: Yön tuşlarıyla (veya ekranda kaydırarak) aynı sayıdaki blokları birleştirip 2048 sayısına ulaşmaya çalışın.',
+        'Mayın Tarlası: Sayılar o karenin etrafındaki 8 komşu karede kaç mayın olduğunu gösterir. Mayın olduğunu düşündüğünüz karelere bayrak koyun.',
+        'Sudoku: 9x9 tabloda her satır, her sütun ve her 3x3 kutuda 1’den 9’a kadar rakamların yalnızca bir kez yer almasını sağlayın.',
+        'XOX (Tic-Tac-Toe): Yatay, dikey veya çapraz olarak 3 işaretinizi (X veya O) yan yana getiren ilk oyuncu kazanır.',
+        'Yılan & Tetris: Engellere ve kendi kuyruğunuza çarpmadan yemleri toplayın veya düşen bloklarla tam satırlar oluşturarak alanı temizleyin.'
       ]
     },
     satranc: {
-      title: '🎯 Strateji Oyunları (Satranç, Dama, Tavla, Amiral Battı)',
+      title: '🎯 Strateji & Masa Oyunları Rehberi',
       rules: [
-        '♟️ Satranç: Rakip şahı mat etmeye çalışın. Taşa tıkladığınızda gidebileceği kareler işaretlenir.',
-        '🔴 Türk Daması: Taşlar ileri ve yanlara hareket eder. Rakip taşın arkasındaki kare boşsa üzerinden atlayarak yersiniz; en çok taş yeme zorunluluğu vardır.',
-        '🎲 Tavla: Zar atın ve 15 pulunuzu kendi iç sahanıza toplayıp dışarı çıkarın. Tek kalan rakip pulu kırabilirsiniz.',
-        '🚢 Amiral Battı: Filoyu gizlice yerleştirin ve rakip sulara ateş ederek tüm 5 gemiyi (Amiral, Kruvazör, Muhrip, Denizaltı, Hücumbot) batırın.',
-        '🌐 Tüm strateji oyunlarında "Online 1v1" modunu seçip 4 haneli oda koduyla arkadaşınızla oynayabilirsiniz.'
+        '♟️ Satranç: Rakip şahı tehdit altında bırakıp kaçacak yer bırakmayarak (Şah-Mat) oyunu kazanın. Taşa tıkladığınızda hamle yapabileceği kareler gösterilir.',
+        '🔴 Türk Daması: Taşlar ileri, sağa ve sola bir kare gider (geriye gitmez). Rakip taşın arkası boşsa üzerinden atlayarak yersiniz; en çok taş yeme zorunluluğu vardır. Son sıraya ulaşan taş "Dama" olur.',
+        '🎲 Tavla: Zar atarak 15 pulunuzu kendi iç sahanıza toplayın ve dışarı çıkarın. Tek kalan rakip pulu kırabilirsiniz; kırılan pul oyuna girmeden başka hamle yapılamaz.',
+        '🚢 Amiral Battı: Gemilerinizi gizlice yerleştirin (1 Amiral, 1 Kruvazör, 1 Muhrip, 1 Denizaltı, 1 Hücumbot). Sırayla ateş ederek rakibin tüm filosunu batırın.',
+        '🌐 Online 1v1: Tüm masa oyunlarında mod seçiciden "Online 1v1" seçerek rastgele rakip bulabilir veya 4 haneli kodla oda kurabilirsiniz.'
       ]
     },
     arena: {
-      title: '🏆 Bilgi Yarışması Arenası Nasıl Oynanır?',
+      title: '🏆 Bilgi Yarışması Arenası (5 Kişilik Canlı Düello)',
       rules: [
-        'En fazla 5 oyuncunun aynı anda yarıştığı 10 soruluk canlı bilgi düellosudur.',
-        'Her soru için süreniz kısıtlıdır; doğru cevabı ne kadar hızlı verirseniz o kadar fazla puan alırsınız.',
-        'Yarışma sonunda ilk 3 dereceye giren oyuncular ekstra Zeka Puanı ödülü kazanır.'
+        'Canlı Yarışma: En fazla 5 oyuncunun aynı anda katıldığı 10 soruluk genel kültür ve zeka düellosudur.',
+        'Hız Bonusu: Her soru için süreniz kısıtlıdır. Doğru cevabı ne kadar hızlı işaretlerseniz o kadar yüksek puan kazanırsınız.',
+        'Ödüller: Yarışma sonunda 1. olan +150, 2. olan +100, 3. olan +60, diğer katılımcılar +25 Zeka Puanı kazanır.'
       ]
     }
   };
@@ -1260,10 +1262,10 @@
     if (old) old.remove();
 
     const sectionsHtml = Object.values(GUIDES).map(g => `
-      <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(56,189,248,0.25); border-radius:12px; padding:12px; margin-bottom:10px;">
+      <div style="background:rgba(15,23,42,0.88); border:1px solid rgba(56,189,248,0.28); border-radius:12px; padding:12px; margin-bottom:10px;">
         <div style="font-weight:800; color:#38bdf8; font-size:0.95rem; margin-bottom:6px;">${g.title}</div>
-        <ul style="margin:0; padding-left:18px; color:#e2e8f0; font-size:0.82rem; line-height:1.5;">
-          ${g.rules.map(r => `<li style="margin-bottom:4px;">${r}</li>`).join('')}
+        <ul style="margin:0; padding-left:18px; color:#e2e8f0; font-size:0.82rem; line-height:1.55;">
+          ${g.rules.map(r => `<li style="margin-bottom:5px;">${r}</li>`).join('')}
         </ul>
       </div>
     `).join('');
@@ -1272,14 +1274,14 @@
     modal.id = 'all-guides-modal';
     modal.style.cssText = 'position:fixed; inset:0; background:rgba(2,6,23,0.88); z-index:99999; display:flex; align-items:center; justify-content:center; padding:14px; backdrop-filter:blur(4px);';
     modal.innerHTML = `
-      <div style="background:linear-gradient(145deg,#1e293b,#0f172a); border:2px solid #38bdf8; border-radius:20px; padding:18px; max-width:520px; width:100%; max-height:85vh; display:flex; flex-direction:column; box-shadow:0 20px 50px rgba(0,0,0,0.8);">
+      <div style="background:linear-gradient(145deg,#1e293b,#0f172a); border:2px solid #38bdf8; border-radius:20px; padding:18px; max-width:540px; width:100%; max-height:85vh; display:flex; flex-direction:column; box-shadow:0 20px 50px rgba(0,0,0,0.8);">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:8px;">
-          <h2 style="color:#facc15; font-size:1.15rem; font-weight:900; margin:0;">📚 Platform Kullanım Kılavuzu</h2>
+          <h2 style="color:#facc15; font-size:1.15rem; font-weight:900; margin:0;">📚 Tüm Oyunlar Kullanım Kılavuzu</h2>
           <button id="close-guide-modal" type="button" style="background:#ef4444; color:#fff; border:none; border-radius:8px; padding:5px 10px; font-weight:800; cursor:pointer;">✖ Kapat</button>
         </div>
         <div style="overflow-y:auto; padding-right:4px; text-align:left;">
-          <div style="background:rgba(250,204,21,0.12); border:1px solid rgba(250,204,21,0.35); border-radius:12px; padding:10px; margin-bottom:12px; font-size:0.82rem; color:#fef08a;">
-            <strong>💡 Genel İpucu:</strong> Tüm oyunlardan kazandığınız puanlar profilinizde toplanır. Üst menüdeki <strong>Sıralama</strong> ve <strong>Görevler</strong> butonlarından haftalık/aylık durumunuzu takip edebilirsiniz.
+          <div style="background:rgba(250,204,21,0.12); border:1px solid rgba(250,204,21,0.35); border-radius:12px; padding:10px; margin-bottom:12px; font-size:0.82rem; color:#fef08a; line-height:1.45;">
+            <strong>💡 Puan & Rütbe Sistemi:</strong> Tüm oyunlardan kazandığınız puanlar tek profilde birleşir. Üst menüdeki <strong>Sıralama</strong> ve <strong>Görevler</strong> butonlarından günlük hedeflerinizi ve liderlik tablosunu takip edebilirsiniz.
           </div>
           ${sectionsHtml}
         </div>
@@ -1306,8 +1308,8 @@
         </summary>
         <div style="margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.1);">
           <div style="font-weight:800; color:#fde047; font-size:0.88rem; margin-bottom:6px;">${current.title}</div>
-          <ul style="margin:0 0 12px 0; padding-left:18px; color:#cbd5e1; font-size:0.82rem; line-height:1.5;">
-            ${current.rules.map(r => `<li style="margin-bottom:4px;">${r}</li>`).join('')}
+          <ul style="margin:0 0 12px 0; padding-left:18px; color:#cbd5e1; font-size:0.82rem; line-height:1.55;">
+            ${current.rules.map(r => `<li style="margin-bottom:5px;">${r}</li>`).join('')}
           </ul>
           <button id="open-full-guide-btn" type="button" style="width:100%; background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; border:none; padding:9px; border-radius:10px; font-weight:800; font-size:0.83rem; cursor:pointer;">
             📚 Tüm Oyunların Kullanım Kılavuzunu Göster
