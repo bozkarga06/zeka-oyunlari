@@ -860,7 +860,3 @@
 
   window.initArenaGame = initArenaGame;
 })();
-
-
-    
-  
