@@ -30,11 +30,11 @@
     <a href="arena.html" class="hub-link active"><span class="nav-icon">🏆</span><span>Arena</span></a>
   </nav>
 
-  <div id="panel-arena" class="arena-wrapper"></div>
+    <div id="panel-arena" class="arena-wrapper"></div>
 
-   <script src="arena.js"></script>
+  <script src="arena.js?v=5"></script>
   <script src="efektler.js"></script>
-  <script>
+
     const savedBg = localStorage.getItem('hub_bg_theme') || localStorage.getItem('memGameBg');
     if (savedBg) document.documentElement.style.setProperty('--bg-gradient', savedBg);
     window.addEventListener('DOMContentLoaded', () => {
