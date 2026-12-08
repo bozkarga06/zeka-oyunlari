@@ -1445,59 +1445,6 @@
     });
   }
 
-  // 4. KÜÇÜK YÜZEN SES & TİTREŞİM KONTROL DÜĞMELERİ
-  function setupFloatingControls() {
-    if (document.getElementById('hub-quick-controls')) return;
-
-    const bar = document.createElement('div');
-    bar.id = 'hub-quick-controls';
-    bar.style.cssText = `
-      position: fixed;
-      bottom: 12px;
-      right: 12px;
-      z-index: 99990;
-      display: flex;
-      gap: 6px;
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 5px 8px;
-      border-radius: 999px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
-      backdrop-filter: blur(4px);
-    `;
-
-    const btnStyle = 'background:none;border:none;font-size:1.05rem;cursor:pointer;padding:2px 4px;line-height:1;';
-
-    const soundBtn = document.createElement('button');
-    soundBtn.type = 'button';
-    soundBtn.title = 'Sesi Aç / Kapat';
-    soundBtn.style.cssText = btnStyle;
-    soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
-
-    const vibBtn = document.createElement('button');
-    vibBtn.type = 'button';
-    vibBtn.title = 'Titreşimi Aç / Kapat';
-    vibBtn.style.cssText = btnStyle;
-    vibBtn.textContent = vibEnabled ? '📳' : '📴';
-
-    soundBtn.onclick = () => {
-      soundEnabled = !soundEnabled;
-      soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
-      applyAudioSettings();
-      if (soundEnabled && window.OyunEfekt) window.OyunEfekt.tikla();
-    };
-
-    vibBtn.onclick = () => {
-      vibEnabled = !vibEnabled;
-      vibBtn.textContent = vibEnabled ? '📳' : '📴';
-      applyAudioSettings();
-      if (vibEnabled && navigator.vibrate) navigator.vibrate(40);
-    };
-
-    bar.appendChild(soundBtn);
-    bar.appendChild(vibBtn);
-    document.body.appendChild(bar);
-  }
 
   window.addEventListener('DOMContentLoaded', () => {
     applyAudioSettings();
@@ -1843,5 +1790,82 @@
       document.body.appendChild(btn);
       updateQuestBadge();
     }
+  });
+})();
+// ==========================================
+// 🔒 PLAY STORE HAZIRLIK: AYARLAR (SES/TİTREŞİM) & GİZLİLİK POLİTİKASI
+// ==========================================
+(function initPlayStoreSettingsAndPrivacy() {
+  function showPrivacyPolicyModal() {
+    const old = document.getElementById('hub-privacy-modal');
+    if (old) old.remove();
+
+    const modal = document.createElement('div');
+    modal.id = 'hub-privacy-modal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.88);z-index:100006;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);';
+    modal.innerHTML = `
+      <div style="background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid #38bdf8;border-radius:20px;padding:20px 16px;max-width:500px;width:100%;max-height:82vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,0.85);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.12);padding-bottom:8px;">
+          <h3 style="color:#facc15;font-size:1.1rem;font-weight:900;margin:0;">🔒 Gizlilik Politikası & Kullanım Koşulları</h3>
+          <button id="close-privacy-modal" type="button" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:5px 10px;font-weight:800;cursor:pointer;">✖ Kapat</button>
+        </div>
+        <div style="overflow-y:auto;text-align:left;color:#cbd5e1;font-size:0.82rem;line-height:1.55;padding-right:4px;">
+          <p style="margin-bottom:8px;"><strong>1. Toplanan Veriler:</strong> Uygulamamız kullanıcıların yalnızca kendi belirledikleri takma adları (oyuncu adı), oyun içi puanları ve liderlik tablosu sıralama verilerini işler. T.C. kimlik numarası, e-posta, telefon numarası veya konum bilgisi talep edilmez.</p>
+          <p style="margin-bottom:8px;"><strong>2. Yerel Depolama (Local Storage):</strong> Ses/titreşim tercihleri, günlük giriş serisi, kazanılan rütbeler ve çözülen soru geçmişi yalnızca cihazınızın yerel hafızasında saklanır.</p>
+          <p style="margin-bottom:8px;"><strong>3. Çevrimiçi Oyun ve Veritabanı Güvenliği:</strong> Online 1v1 ve Arena düello odaları yalnızca anlık eşleşme ve skor senkronizasyonu amacıyla güvenli bulut altyapısı üzerinden geçici olarak tutulur.</p>
+          <p style="margin-bottom:8px;"><strong>4. Çocukların Gizliliği:</strong> Uygulama tüm yaş gruplarına uygun zeka ve strateji oyunları içerir; zararlı veya kişisel veri toplayan üçüncü taraf içerikler barındırmaz.</p>
+          <p style="margin-bottom:0;color:#94a3b8;font-size:0.76rem;">Sürüm: 1.0.0 • Tüm hakları saklıdır.</p>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    document.getElementById('close-privacy-modal').onclick = () => modal.remove();
+    modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+      const guideFooter = document.getElementById('game-guide-footer');
+      if (!guideFooter || document.getElementById('hub-unified-settings-bar')) return;
+
+      let soundOn = localStorage.getItem('hub_sound_enabled') !== 'false';
+      let vibOn = localStorage.getItem('hub_vib_enabled') !== 'false';
+
+      const bar = document.createElement('div');
+      bar.id = 'hub-unified-settings-bar';
+      bar.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;background:rgba(15,23,42,0.9);border:1px solid rgba(56,189,248,0.3);border-radius:12px;padding:8px 10px;margin-top:8px;';
+
+      bar.innerHTML = `
+        <div style="display:flex;gap:6px;">
+          <button id="unified-sound-btn" type="button" style="background:#1e293b;border:1px solid #475569;color:#f8fafc;padding:6px 10px;border-radius:8px;font-size:0.78rem;font-weight:800;cursor:pointer;">
+            ${soundOn ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı'}
+          </button>
+          <button id="unified-vib-btn" type="button" style="background:#1e293b;border:1px solid #475569;color:#f8fafc;padding:6px 10px;border-radius:8px;font-size:0.78rem;font-weight:800;cursor:pointer;">
+            ${vibOn ? '📳 Titreşim: Açık' : '📴 Titreşim: Kapalı'}
+          </button>
+        </div>
+        <button id="unified-privacy-btn" type="button" style="background:rgba(56,189,248,0.15);border:1px solid rgba(56,189,248,0.4);color:#7dd3fc;padding:6px 10px;border-radius:8px;font-size:0.78rem;font-weight:800;cursor:pointer;">
+          🔒 Gizlilik Politikası
+        </button>
+      `;
+
+      guideFooter.appendChild(bar);
+
+      document.getElementById('unified-sound-btn').onclick = () => {
+        soundOn = !soundOn;
+        localStorage.setItem('hub_sound_enabled', String(soundOn));
+        document.getElementById('unified-sound-btn').textContent = soundOn ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı';
+        if (soundOn && window.OyunEfekt) window.OyunEfekt.tikla();
+      };
+
+      document.getElementById('unified-vib-btn').onclick = () => {
+        vibOn = !vibOn;
+        localStorage.setItem('hub_vib_enabled', String(vibOn));
+        document.getElementById('unified-vib-btn').textContent = vibOn ? '📳 Titreşim: Açık' : '📴 Titreşim: Kapalı';
+        if (vibOn && navigator.vibrate) navigator.vibrate(40);
+      };
+
+      document.getElementById('unified-privacy-btn').onclick = showPrivacyPolicyModal;
+    }, 300);
   });
 })();
