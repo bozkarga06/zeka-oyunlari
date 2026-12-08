@@ -46,12 +46,13 @@
       appId: "1:613154470151:web:cef7b50b6194c44c6c6da2"
     };
 
-    const app = initializeApp(firebaseConfig);
+        const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
     window.db = db;
     window.firebaseConfig = firebaseConfig;
-    const db = getFirestore(app);
 
     let uid = localStorage.getItem('bb_player_uid');
+
     if (!uid) {
       uid = 'user_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8);
       localStorage.setItem('bb_player_uid', uid);
