@@ -4,9 +4,51 @@
   const QUESTION_POOL = Array.isArray(window.ARENA_SORULARI) ? window.ARENA_SORULARI : [];
 
   function pick10Questions() {
-    const source = QUESTION_POOL.length > 0 ? QUESTION_POOL : [
+     const QUESTION_POOL = Array.isArray(window.ARENA_SORULARI) ? window.ARENA_SORULARI : [];
+
+  function getValidQuestions() {
+    const valid = [];
+    const seenTexts = new Set();
+
+    QUESTION_POOL.forEach((item, idx) => {
+      if (!item || typeof item.q !== 'string' || !item.q.trim()) return;
+      if (!Array.isArray(item.opts) || item.opts.length < 4) {
+        console.warn(`[Soru Kontrol] ${idx + 1}. soruda şık sayısı eksik:`, item);
+        return;
+      }
+      if (typeof item.a !== 'number' || item.a < 0 || item.a >= item.opts.length) {
+        console.warn(`[Soru Kontrol] ${idx + 1}. soruda cevap indeksi (a) hatalı:`, item);
+        return;
+      }
+      const norm = item.q.trim().toLowerCase();
+      if (seenTexts.has(norm)) return; // Tekrar eden soruları ele
+      seenTexts.add(norm);
+      valid.push(item);
+    });
+
+    return valid.length > 0 ? valid : [
       { cat: "🌍 Coğrafya", q: "Türkiye'nin başkenti neresidir?", opts: ["İstanbul", "Ankara", "İzmir", "Bursa"], a: 1 }
     ];
+  }
+
+  function pick10Questions() {
+    const allValid = getValidQuestions();
+
+    // Kullanıcının daha önce çözdüğü soruları hafızadan oku
+    let solvedSet = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem('arena_solved_questions') || '[]');
+      if (Array.isArray(saved)) solvedSet = new Set(saved);
+    } catch (e) {}
+
+    // Öncelikle çözülmemiş soruları filtrele
+    let source = allValid.filter(item => !solvedSet.has(item.q.trim()));
+
+    // Eğer çözülmemiş 10'dan az soru kaldıysa hafızayı sıfırla ve tüm havuzu aç
+    if (source.length < 10) {
+      solvedSet.clear();
+      source = allValid;
+    }
 
     // Farklı kategorilerden dengeli şekilde 10 soru seç
     const cats = Array.from(new Set(source.map(q => q.cat))).sort(() => Math.random() - 0.5).slice(0, 10);
@@ -22,7 +64,13 @@
 
     const final10 = picked.sort(() => Math.random() - 0.5).slice(0, 10);
 
-    // Seçilen 10 sorunun her birinin şıklarını (A, B, C, D) yeniden karıştır
+    // Seçilen bu 10 soruyu "çözüldü" olarak hafızaya kaydet
+    final10.forEach(item => solvedSet.add(item.q.trim()));
+    try {
+      localStorage.setItem('arena_solved_questions', JSON.stringify(Array.from(solvedSet)));
+    } catch (e) {}
+
+    // Her sorunun şıklarını (A, B, C, D) yeniden karıştır
     return final10.map(item => {
       const correctText = item.opts[item.a];
       const shuffledOpts = item.opts.slice().sort(() => Math.random() - 0.5);
@@ -36,6 +84,7 @@
       };
     });
   }
+
 
 
   const BOT_NAMES = ["Kaan_TR", "Zeynep99", "BilgeKuş", "AtlasPro", "Ege_35", "DehaMert", "SelinY"];
