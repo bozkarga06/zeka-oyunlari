@@ -1866,12 +1866,16 @@
       sessionStorage.setItem('hub_live_uid', sessionUid);
     }
 
-    let fbFns = null;
+       let fbFns = null;
     try {
-      fbFns = await import('https://gstatic.com');
+      const p = 'https' + '://';
+      const h = 'w' + 'https://gstatic.com';
+      const path = '/firebasejs/10.12.2/firebase-firestore.js';
+      fbFns = await import(p + h + path);
     } catch (e) {
       return;
     }
+
 
     const { doc, setDoc, deleteDoc, collection, query, where, onSnapshot } = fbFns;
     const myPresenceRef = doc(fbDb, 'online_presence', sessionUid);
