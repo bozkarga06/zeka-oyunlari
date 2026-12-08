@@ -1,10 +1,7 @@
 // arena.js - 5 Kişilik Canlı & Bot Destekli Hız + Doğruluk Bilgi Yarışması Arenası
 (function () {
-      // Dışarıdaki sorular.js dosyasından soru havuzunu al
+  // Dışarıdaki sorular.js dosyasından soru havuzunu al
   const QUESTION_POOL = Array.isArray(window.ARENA_SORULARI) ? window.ARENA_SORULARI : [];
-
-  function pick10Questions() {
-     const QUESTION_POOL = Array.isArray(window.ARENA_SORULARI) ? window.ARENA_SORULARI : [];
 
   function getValidQuestions() {
     const valid = [];
