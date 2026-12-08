@@ -1323,3 +1323,188 @@
     if (fullBtn) fullBtn.onclick = showAllGuidesModal;
   });
 })();
+// ==========================================
+// 📱 MOBİL DENEYİM PAKETİ (OFFLINE, GERİ TUŞU, SES/TİTREŞİM)
+// ==========================================
+(function initMobileExperiencePack() {
+  // 1. GLOBAL SES & TİTREŞİM AYARI
+  let soundEnabled = localStorage.getItem('hub_sound_enabled') !== 'false';
+  let vibEnabled = localStorage.getItem('hub_vib_enabled') !== 'false';
+
+  // Mevcut OyunEfekt sistemini global ayara bağla
+  function applyAudioSettings() {
+    localStorage.setItem('hub_sound_enabled', String(soundEnabled));
+    localStorage.setItem('hub_vib_enabled', String(vibEnabled));
+
+    if (window.OyunEfekt) {
+      if (!window.OyunEfekt._origPatched) {
+        window.OyunEfekt._origPatched = true;
+        const methods = ['tikla', 'basari', 'hata', 'kazan', 'kart'];
+        methods.forEach(m => {
+          if (typeof window.OyunEfekt[m] === 'function') {
+            const origFn = window.OyunEfekt[m].bind(window.OyunEfekt);
+            window.OyunEfekt[m] = function (...args) {
+              if (localStorage.getItem('hub_sound_enabled') === 'false') return;
+              return origFn(...args);
+            };
+          }
+        });
+      }
+    }
+
+    // Titreşim API'sini global ayara bağla
+    if (navigator.vibrate && !navigator._vibPatched) {
+      navigator._vibPatched = true;
+      const origVibrate = navigator.vibrate.bind(navigator);
+      navigator.vibrate = function (pattern) {
+        if (localStorage.getItem('hub_vib_enabled') === 'false') return false;
+        return origVibrate(pattern);
+      };
+    }
+  }
+
+  // 2. İNTERNET BAĞLANTISI (OFFLINE / ONLINE) ŞERİDİ
+  function setupNetworkBanner() {
+    const banner = document.createElement('div');
+    banner.id = 'hub-network-banner';
+    banner.style.cssText = `
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100002;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      transition: transform 0.3s ease, background 0.3s ease;
+      transform: translateY(-100%);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    `;
+    document.body.appendChild(banner);
+
+    function updateOnlineStatus(isInitial) {
+      if (!navigator.onLine) {
+        banner.style.background = '#b91c1c';
+        banner.style.color = '#ffffff';
+        banner.textContent = '📡 Çevrimdışı Moddasınız — Botlara karşı oynamaya devam edebilirsiniz.';
+        banner.style.transform = 'translateY(0)';
+      } else if (!isInitial) {
+        banner.style.background = '#15803d';
+        banner.style.color = '#ffffff';
+        banner.textContent = '🟢 İnternet Bağlantısı Yenilendi!';
+        banner.style.transform = 'translateY(0)';
+        setTimeout(() => {
+          if (navigator.onLine) banner.style.transform = 'translateY(-100%)';
+        }, 2800);
+      }
+    }
+
+    window.addEventListener('offline', () => updateOnlineStatus(false));
+    window.addEventListener('online', () => updateOnlineStatus(false));
+    updateOnlineStatus(true);
+  }
+
+  // 3. ANDROID GERİ TUŞU & ÇIKIŞ KORUMASI
+  function setupBackButtonGuard() {
+    // Tarayıcı geçmişine koruma katmanı ekle
+    window.history.pushState({ hubGuard: true }, '', window.location.href);
+
+    window.addEventListener('popstate', () => {
+      // Kullanıcı geri tuşuna bastığında hemen çıkmasını engelle, onay sor
+      window.history.pushState({ hubGuard: true }, '', window.location.href);
+
+      if (document.getElementById('hub-exit-modal')) return;
+
+      const modal = document.createElement('div');
+      modal.id = 'hub-exit-modal';
+      modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.86);z-index:100003;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);';
+      modal.innerHTML = `
+        <div style="background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid #38bdf8;border-radius:20px;padding:22px 18px;max-width:330px;width:100%;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,0.75);">
+          <div style="font-size:2.6rem;margin-bottom:6px;">🚪</div>
+          <h3 style="color:#f8fafc;font-size:1.15rem;font-weight:900;margin-bottom:6px;">Oyundan Çıkmak İstiyor musunuz?</h3>
+          <p style="color:#94a3b8;font-size:0.84rem;margin-bottom:16px;">Devam eden maçınız varsa ilerlemeniz kaybolabilir.</p>
+          <div style="display:flex;gap:10px;">
+            <button id="hub-stay-btn" type="button" style="flex:1.2;padding:11px;border-radius:11px;border:none;background:#22c55e;color:#0f172a;font-weight:900;cursor:pointer;">🎮 Oyuna Dön</button>
+            <button id="hub-leave-btn" type="button" style="flex:0.8;padding:11px;border-radius:11px;border:1px solid rgba(255,255,255,0.2);background:#334155;color:#e2e8f0;font-weight:800;cursor:pointer;">Çık</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+
+      document.getElementById('hub-stay-btn').onclick = () => modal.remove();
+      document.getElementById('hub-leave-btn').onclick = () => {
+        modal.remove();
+        // Ana sayfadaysa uygulamayı kapatmayı dene, alt sayfadaysa ana sayfaya dön
+        if (window.location.pathname.endsWith('index.html') || window.location.pathname === '/' || window.location.pathname.endsWith('/')) {
+          window.history.go(-2);
+        } else {
+          window.location.href = 'index.html';
+        }
+      };
+    });
+  }
+
+  // 4. KÜÇÜK YÜZEN SES & TİTREŞİM KONTROL DÜĞMELERİ
+  function setupFloatingControls() {
+    if (document.getElementById('hub-quick-controls')) return;
+
+    const bar = document.createElement('div');
+    bar.id = 'hub-quick-controls';
+    bar.style.cssText = `
+      position: fixed;
+      bottom: 12px;
+      right: 12px;
+      z-index: 99990;
+      display: flex;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 5px 8px;
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+      backdrop-filter: blur(4px);
+    `;
+
+    const btnStyle = 'background:none;border:none;font-size:1.05rem;cursor:pointer;padding:2px 4px;line-height:1;';
+
+    const soundBtn = document.createElement('button');
+    soundBtn.type = 'button';
+    soundBtn.title = 'Sesi Aç / Kapat';
+    soundBtn.style.cssText = btnStyle;
+    soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+
+    const vibBtn = document.createElement('button');
+    vibBtn.type = 'button';
+    vibBtn.title = 'Titreşimi Aç / Kapat';
+    vibBtn.style.cssText = btnStyle;
+    vibBtn.textContent = vibEnabled ? '📳' : '📴';
+
+    soundBtn.onclick = () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+      applyAudioSettings();
+      if (soundEnabled && window.OyunEfekt) window.OyunEfekt.tikla();
+    };
+
+    vibBtn.onclick = () => {
+      vibEnabled = !vibEnabled;
+      vibBtn.textContent = vibEnabled ? '📳' : '📴';
+      applyAudioSettings();
+      if (vibEnabled && navigator.vibrate) navigator.vibrate(40);
+    };
+
+    bar.appendChild(soundBtn);
+    bar.appendChild(vibBtn);
+    document.body.appendChild(bar);
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    applyAudioSettings();
+    setupNetworkBanner();
+    setupBackButtonGuard();
+    setupFloatingControls();
+    // efektler.js sonradan yüklenirse ses ayarını tekrar bağla
+    setTimeout(applyAudioSettings, 500);
+  });
+})();
