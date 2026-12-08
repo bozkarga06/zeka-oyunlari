@@ -85,7 +85,7 @@
   }
 
 
-  function initArenaGame(containerId = 'panel-arena') {
+    function initArenaGame(containerId = 'panel-arena') {
     const container = document.getElementById(containerId);
     if (!container) return;
 
@@ -129,12 +129,11 @@
 
           <div id="arena-question-box" style="background:linear-gradient(145deg,#1e293b,#0f172a); border:1.5px solid rgba(255,255,255,0.15); border-radius:14px; padding:16px 12px; font-size:1.02rem; font-weight:800; line-height:1.45; margin-bottom:10px; min-height:78px; display:flex; align-items:center; justify-content:center;"></div>
 
-            <div style="display:flex; justify-content:flex-end; margin-bottom:6px;">
-  <button id="arena-joker-5050" type="button" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9); color:#fff; border:1px solid #c4b5fd; padding:5px 11px; border-radius:999px; font-size:0.78rem; font-weight:800; cursor:pointer; box-shadow:0 3px 10px rgba(139,92,246,0.35);">
-    ⚖️ 50:50 Jokeri (1 Hak)
-  </button>
-</div>
-
+          <div style="display:flex; justify-content:flex-end; margin-bottom:6px;">
+            <button id="arena-joker-5050" type="button" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9); color:#fff; border:1px solid #c4b5fd; padding:5px 11px; border-radius:999px; font-size:0.78rem; font-weight:800; cursor:pointer; box-shadow:0 3px 10px rgba(139,92,246,0.35);">
+              ⚖️ 50:50 Jokeri (1 Hak)
+            </button>
+          </div>
 
           <div id="arena-options" style="display:grid; grid-template-columns:1fr; gap:8px;"></div>
           <div id="arena-feedback" style="margin-top:8px; font-weight:800; font-size:0.9rem; min-height:22px;"></div>
@@ -151,7 +150,37 @@
     };
     document.getElementById('arena-start-online-btn').onclick = () => startOnlineArenaMatch(false);
     document.getElementById('arena-force-start').onclick = () => startOnlineArenaMatch(true);
+
+    // ⚖️ 50:50 Jokeri Tıklama Olayı
+    const jokerBtn = document.getElementById('arena-joker-5050');
+    if (jokerBtn) {
+      jokerBtn.onclick = () => {
+        if (joker5050Used || answeredThisQ || qIndex >= quizList.length) return;
+        const item = quizList[qIndex];
+        const wrongIndices = [0, 1, 2, 3]
+          .filter(i => i !== item.a)
+          .sort(() => Math.random() - 0.5)
+          .slice(0, 2);
+
+        document.querySelectorAll('#arena-options button').forEach(btn => {
+          const idx = parseInt(btn.dataset.idx, 10);
+          if (wrongIndices.includes(idx)) {
+            btn.disabled = true;
+            btn.style.opacity = '0.25';
+            btn.style.pointerEvents = 'none';
+            btn.style.textDecoration = 'line-through';
+          }
+        });
+
+        joker5050Used = true;
+        jokerBtn.disabled = true;
+        jokerBtn.style.opacity = '0.45';
+        jokerBtn.textContent = '⚖️ 50:50 Kullanıldı';
+        if (window.OyunEfekt) window.OyunEfekt.tikla();
+      };
+    }
   }
+
 
   function renderLiveScoreboard() {
     const sb = document.getElementById('arena-live-scoreboard');
