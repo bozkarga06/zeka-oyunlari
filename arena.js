@@ -383,14 +383,19 @@
           qIndex = srvQ;
           runArenaQuestion();
         }
-      } else if (data.status === 'finished') {
+           } else if (data.status === 'finished') {
         clearInterval(qTimer);
-        if (roomUnsub) { roomUnsub(); roomUnsub = null; }
-        showArenaPodiumModal();
+        if (!document.getElementById('arena-podium-modal')) {
+          showArenaPodiumModal();
+        }
+        // Podyum açıkken "Tekrar Oyna"ya basanların yanında yeşil tik göster
+        players.forEach(p => {
+          const badge = document.querySelector(`.rematch-badge[data-uid="${p.uid}"]`);
+          if (badge) {
+            badge.textContent = p.wantsRematch ? '✓ Tekrar Oynuyor' : '';
+          }
+        });
       }
-    });
-  }
-
 
 
 
@@ -628,9 +633,12 @@
     }
   }
 
-    function showArenaPodiumModal() {
+     let rematchCountdownTimer = null;
+
+  function showArenaPodiumModal() {
     const old = document.getElementById('arena-podium-modal');
     if (old) old.remove();
+    clearInterval(rematchCountdownTimer);
 
     const sorted = players.slice().sort((a, b) => b.score - a.score);
     const myRank = sorted.findIndex(p => p.uid === myUid) + 1;
@@ -641,18 +649,18 @@
     if (myRank <= 3 && window.OyunEfekt) window.OyunEfekt.basari();
     if (isChamp) launchChampConfetti();
 
+    const isOnlineRoom = Boolean(db && firestoreFns && roomId);
+
     const medals = ['🥇', '🥈', '🥉', '4.', '5.'];
     const rowsHtml = sorted.map((p, i) => `
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:${p.uid === myUid ? (isChamp ? 'rgba(250,204,21,0.22)' : 'rgba(16,185,129,0.25)') : 'rgba(30,41,59,0.85)'};border:1px solid ${p.uid === myUid ? (isChamp ? '#facc15' : '#34d399') : 'rgba(255,255,255,0.1)'};margin-bottom:5px;font-size:0.88rem;">
-        <span><strong style="color:#fde047;margin-right:6px;">${medals[i] || (i + 1) + '.'}</strong>${p.name}</span>
+      <div id="podium-row-${p.uid}" style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:${p.uid === myUid ? (isChamp ? 'rgba(250,204,21,0.22)' : 'rgba(16,185,129,0.25)') : 'rgba(30,41,59,0.85)'};border:1px solid ${p.uid === myUid ? (isChamp ? '#facc15' : '#34d399') : 'rgba(255,255,255,0.1)'};margin-bottom:5px;font-size:0.88rem;">
+        <span>
+          <strong style="color:#fde047;margin-right:6px;">${medals[i] || (i + 1) + '.'}</strong>${p.name}
+          <span class="rematch-badge" data-uid="${p.uid}" style="margin-left:6px;font-size:0.75rem;color:#4ade80;font-weight:800;"></span>
+        </span>
         <strong style="color:#38bdf8;">${p.score} P</strong>
       </div>
     `).join('');
-
-    const isOnlineRoom = Boolean(db && firestoreFns && roomId);
-    const againBtnText = isOnlineRoom
-      ? (isHost ? '🔄 Aynı Rakiplerle Tekrar Yarış' : '🔄 Rövanş İste / Bekle')
-      : '🔄 Tekrar Yarış';
 
     const modal = document.createElement('div');
     modal.id = 'arena-podium-modal';
@@ -684,14 +692,22 @@
         <div class="${isChamp ? 'champ-trophy-anim' : ''}" style="font-size:${isChamp ? '3.8rem' : '3rem'};margin-bottom:6px;">
           ${isChamp ? '👑' : (myRank <= 3 ? '🎖️' : '🎯')}
         </div>
-        <h2 style="color:${isChamp ? '#facc15' : '#fb7185'};font-size:${isChamp ? '1.48rem' : '1.35rem'};font-weight:900;margin-bottom:4px;text-shadow:${isChamp ? '0 2px 12px rgba(250,204,21,0.4)' : 'none'};">
+        <h2 style="color:${isChamp ? '#facc15' : '#fb7185'};font-size:${isChamp ? '1.48rem' : '1.35rem'};font-weight:900;margin-bottom:4px;">
           ${isChamp ? 'ARENA ŞAMPİYONU! (1. Oldunuz!)' : `Arena Sıralaması (${myRank}. Oldunuz!)`}
         </h2>
-        <p style="color:#4ade80;font-size:0.88rem;font-weight:800;margin-bottom:12px;">+${reward} Genel Puan Kazandınız!</p>
-        <div style="text-align:left;margin-bottom:14px;">${rowsHtml}</div>
-        <div id="arena-rematch-status" style="font-size:0.8rem;color:#38bdf8;font-weight:700;margin-bottom:10px;min-height:18px;"></div>
+        <p style="color:#4ade80;font-size:0.88rem;font-weight:800;margin-bottom:10px;">+${reward} Genel Puan Kazandınız!</p>
+        <div style="text-align:left;margin-bottom:12px;">${rowsHtml}</div>
+
+        ${isOnlineRoom ? `
+          <div id="arena-rematch-timer-box" style="background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:7px;margin-bottom:12px;font-size:0.82rem;color:#38bdf8;font-weight:800;">
+            ⏳ Rövanş Karar Süresi: <span id="rematch-sec" style="color:#facc15;font-size:0.95rem;">15</span> sn
+          </div>
+        ` : ''}
+
         <div style="display:flex;gap:10px;">
-          <button id="arena-again-btn" type="button" style="flex:1.4;padding:11px;border-radius:11px;border:none;background:${isChamp ? 'linear-gradient(135deg,#f59e0b,#d97706)' : '#e11d48'};color:${isChamp ? '#0f172a' : '#fff'};font-weight:900;cursor:pointer;">${againBtnText}</button>
+          <button id="arena-again-btn" type="button" style="flex:1.4;padding:11px;border-radius:11px;border:none;background:${isChamp ? 'linear-gradient(135deg,#f59e0b,#d97706)' : '#e11d48'};color:${isChamp ? '#0f172a' : '#fff'};font-weight:900;cursor:pointer;">
+            🔄 Tekrar Oyna
+          </button>
           <button id="arena-close-btn" type="button" style="flex:0.8;padding:11px;border-radius:11px;border:1px solid rgba(255,255,255,0.2);background:#334155;color:#e2e8f0;font-weight:800;cursor:pointer;">✖️ Çık</button>
         </div>
       </div>
@@ -699,43 +715,138 @@
 
     document.body.appendChild(modal);
 
-    document.getElementById('arena-close-btn').onclick = () => {
+    const exitToLobby = async (msg) => {
+      clearInterval(rematchCountdownTimer);
       modal.remove();
+      if (db && firestoreFns && roomId) {
+        const { doc, getDoc, updateDoc } = firestoreFns;
+        const ref = doc(db, 'arena_rooms', roomId);
+        const snap = await getDoc(ref).catch(() => null);
+        if (snap && snap.exists()) {
+          const leftPlayers = (snap.data().players || []).filter(p => p.uid !== myUid);
+          await updateDoc(ref, { players: leftPlayers }).catch(() => {});
+        }
+      }
       if (roomUnsub) { roomUnsub(); roomUnsub = null; }
       roomId = null;
       document.getElementById('arena-stage').style.display = 'none';
       document.getElementById('arena-lobby').style.display = 'block';
-    };
-
-    document.getElementById('arena-again-btn').onclick = async () => {
-      if (isOnlineRoom) {
-        const { doc, updateDoc } = firestoreFns;
-        const ref = doc(db, 'arena_rooms', roomId);
-        const statusEl = document.getElementById('arena-rematch-status');
-
-        if (isHost) {
-          // Kurucu: Yeni 10 soru seç, herkesin puanını sıfırla ve rövanşı başlat!
-          const newQuestions = pick10Questions();
-          const resetPlayers = players.map(p => ({ ...p, score: 0, lastGain: 0 }));
-          await updateDoc(ref, {
-            status: 'playing',
-            qIndex: 0,
-            rematchCount: Date.now(),
-            questionsJson: JSON.stringify(newQuestions),
-            players: resetPlayers
-          });
-        } else {
-          // Misafir oyuncu: Kurucuya rövanş isteği gönder ve bekle
-          if (statusEl) statusEl.textContent = '⏳ Kurucunun rövanşı başlatması bekleniyor...';
-          await updateDoc(ref, { rematchWantedBy: getMyName() }).catch(() => {});
+      if (msg) {
+        const info = document.getElementById('arena-room-info');
+        const box = document.getElementById('arena-room-box');
+        if (box && info) {
+          box.style.display = 'block';
+          info.textContent = msg;
         }
-      } else {
-        modal.remove();
-        startQuickBotArena();
       }
     };
+
+    document.getElementById('arena-close-btn').onclick = () => exitToLobby();
+
+    let myVotedRematch = false;
+
+    document.getElementById('arena-again-btn').onclick = async () => {
+      if (!isOnlineRoom) {
+        clearInterval(rematchCountdownTimer);
+        modal.remove();
+        startQuickBotArena();
+        return;
+      }
+
+      if (myVotedRematch) return;
+      myVotedRematch = true;
+
+      const againBtn = document.getElementById('arena-again-btn');
+      if (againBtn) {
+        againBtn.textContent = '✅ Hazırsın (Bekleniyor...)';
+        againBtn.style.background = '#16a34a';
+        againBtn.style.color = '#fff';
+      }
+
+      const { doc, getDoc, updateDoc } = firestoreFns;
+      const ref = doc(db, 'arena_rooms', roomId);
+      const snap = await getDoc(ref);
+      if (!snap.exists()) return;
+
+      const roomData = snap.data();
+      const updatedPlayers = (roomData.players || players).map(p =>
+        p.uid === myUid ? { ...p, wantsRematch: true } : p
+      );
+
+      await updateDoc(ref, { players: updatedPlayers });
+
+      // Odadaki tüm gerçek oyuncular "Tekrar Oyna"ya bastıysa beklemeden 3 sn içinde başlat!
+      const humanPlayers = updatedPlayers.filter(p => !p.isBot);
+      if (humanPlayers.length >= 2 && humanPlayers.every(p => p.wantsRematch)) {
+        triggerOnlineRematch(updatedPlayers);
+      }
+    };
+
+    // Online odada 15 saniyelik karar geri sayımı
+    if (isOnlineRoom) {
+      let secLeft = 15;
+      rematchCountdownTimer = setInterval(async () => {
+        secLeft--;
+        const secEl = document.getElementById('rematch-sec');
+        if (secEl) secEl.textContent = Math.max(0, secLeft);
+
+        if (secLeft <= 0) {
+          clearInterval(rematchCountdownTimer);
+
+          // Süre bittiğinde "Tekrar Oyna"ya basmadıysan otomatik lobiye çık
+          if (!myVotedRematch) {
+            exitToLobby('⏳ Rövanş süresi dolduğu için lobiye döndünüz.');
+            return;
+          }
+
+          // Basanlar arasından ilk sıradaki kişi rövanşı başlatır
+          const { doc, getDoc } = firestoreFns;
+          const snap = await getDoc(doc(db, 'arena_rooms', roomId)).catch(() => null);
+          if (!snap || !snap.exists()) return;
+
+          const roomData = snap.data();
+          if (roomData.status === 'playing') return; // Zaten başladıysa dur
+
+          const readyPlayers = (roomData.players || []).filter(p => p.wantsRematch || p.isBot);
+          const readyHumans = readyPlayers.filter(p => !p.isBot);
+
+          if (readyHumans.length < 2) {
+            exitToLobby('ℹ️ Diğer oyuncular ayrıldığı için rövanş iptal edildi.');
+          } else if (readyHumans[0].uid === myUid) {
+            triggerOnlineRematch(readyPlayers);
+          }
+        }
+      }, 1000);
+    }
   }
 
+  async function triggerOnlineRematch(participantList) {
+    if (!db || !firestoreFns || !roomId) return;
+    const { doc, updateDoc } = firestoreFns;
+    const ref = doc(db, 'arena_rooms', roomId);
+
+    const timerBox = document.getElementById('arena-rematch-timer-box');
+    if (timerBox) timerBox.innerHTML = '🚀 <span style="color:#4ade80;">Tüm oyuncular hazır! Yeni yarışma başlıyor...</span>';
+
+    // Sadece "Tekrar Oyna" diyen oyuncuları al ve puanlarını sıfırla
+    const cleanPlayers = participantList
+      .filter(p => p.wantsRematch || p.isBot)
+      .map(p => ({ ...p, score: 0, lastGain: 0, wantsRematch: false }));
+
+    isHost = true;
+    const newQuestions = pick10Questions();
+
+    setTimeout(async () => {
+      await updateDoc(ref, {
+        status: 'playing',
+        qIndex: 0,
+        leftUid: null,
+        rematchId: Date.now(),
+        questionsJson: JSON.stringify(newQuestions),
+        players: cleanPlayers
+      }).catch(() => {});
+    }, 2500);
+  }
 
 
   window.initArenaGame = initArenaGame;
