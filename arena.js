@@ -1455,7 +1455,7 @@
           <div style="font-weight:800; color:#38bdf8;">${p.score}</div>
         </div>
       `;
-    }).join('');
+    }).join('');   
   }
 
   function startQuickBotArena() {
