@@ -1803,20 +1803,20 @@
     const timerEl = document.getElementById('arena-timer');
     timerEl.textContent = `⏱️ ${left}s`;
 
-           qTimer = setInterval(async () => {
+              qTimer = setInterval(async () => {
       left--;
       timerEl.textContent = `⏱️ ${Math.max(0, left)}s`;
       if (left <= 0) {
         clearInterval(qTimer);
         revealCorrectOption(item.a);
 
-        // Kurucu normal şekilde 1.6 sn sonra sonraki soruya geçer.
-        // Kurucu değilsek 4.5 sn bekleriz; kurucudan ses çıkmazsa (bağlantısı koptuysa) oyunu devralırız!
-        const waitMs = isHost ? 1600 : 4500;
+        // Kurucu 1.6 sn sonra soruyu ilerletir.
+        // Kurucu değilsek 6 sn bekleriz (saat farklarını tolere etmek için); kurucu tamamen düştüyse devralırız.
+        const waitMs = isHost ? 1600 : 6000;
         const currentQSnapshot = qIndex;
 
         setTimeout(async () => {
-          // Eğer bu arada kurucu soruyu zaten ilerlettiyse işlem yapma
+          // Kurucu soruyu zaten ilerlettiyse veya oyun bittiyse hiçbir şey yapma
           if (qIndex !== currentQSnapshot) return;
 
           const nextIdx = qIndex + 1;
@@ -1824,24 +1824,15 @@
             const { doc, getDoc, updateDoc } = firestoreFns;
             const ref = doc(db, 'arena_rooms', roomId);
             const snap = await getDoc(ref);
-            if (!snap.exists()) {
-              handleArenaForfeitWin('Rakibin bağlantısı koptu!');
-              return;
-            }
+            if (!snap.exists()) return;
+
             const roomData = snap.data();
-            // Kurucu son anda ilerlettiyse dur
+            // Sunucuda soru zaten ilerlediyse veya oyun bittiyse dur
             if (roomData.qIndex !== currentQSnapshot || roomData.status === 'finished') return;
 
-            // Kurucu cevap vermediği için artık yeni kurucu biziz
+            // Kurucu 6 saniye boyunca ilerletmediyse (gerçekten bağlantısı koptuysa) artık yeni kurucu biziz
             isHost = true;
-            const latestPlayers = (roomData.players || players).filter(p => p.uid === myUid || p.isBot);
-
-            // Odada tek gerçek oyuncu biz kaldıysak hükmen galip bitir
-            if (latestPlayers.filter(p => !p.isBot).length <= 1) {
-              await updateDoc(ref, { status: 'finished', players: latestPlayers }).catch(() => {});
-              handleArenaForfeitWin('Rakibin bağlantısı koptu!');
-              return;
-            }
+            const latestPlayers = roomData.players || players;
 
             if (nextIdx >= quizList.length) {
               await updateDoc(ref, { status: 'finished', players: latestPlayers });
@@ -1856,6 +1847,7 @@
       }
     }, 1000);
   }
+
 
 
   function revealCorrectOption(correctIdx) {
