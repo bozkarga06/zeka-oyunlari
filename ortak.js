@@ -1850,8 +1850,7 @@
 // ==========================================
 (function initRealPresenceAndPlayStoreBar() {
   // 1. GERÇEK CANLI AKTİF KULLANICI SAYACI (FIREBASE FIRESTORE)
-    async function startRealLivePresence() {
-    // window.db hazır olana kadar en fazla 5 saniye bekle
+     async function startRealLivePresence() {
     for (let i = 0; i < 20; i++) {
       if (window.db) break;
       await new Promise(r => setTimeout(r, 250));
@@ -1866,16 +1865,15 @@
       sessionStorage.setItem('hub_live_uid', sessionUid);
     }
 
-       let fbFns = null;
+    let fbFns = null;
     try {
       const p = 'https' + '://';
       const h = 'w' + 'https://gstatic.com';
-      const path = '/firebasejs/10.12.2/firebase-firestore.js';
-      fbFns = await import(p + h + path);
+      const f = '/firebasejs/10.12.2/firebase-firestore.js';
+      fbFns = await import(p + h + f);
     } catch (e) {
       return;
     }
-
 
     const { doc, setDoc, deleteDoc, collection, query, where, onSnapshot } = fbFns;
     const myPresenceRef = doc(fbDb, 'online_presence', sessionUid);
@@ -1900,7 +1898,7 @@
         const realCount = Math.max(1, snap.size);
         pill.innerHTML = `<span class="arena-pulse-dot"></span> 5 KİŞİLİK ARENA • 🟢 ${realCount} Aktif`;
       }, (err) => {
-        console.warn('Canlı sayaç izin/bağlantı uyarısı:', err.message);
+        console.warn('Canlı sayaç uyarısı:', err.message);
       });
     }
   }
