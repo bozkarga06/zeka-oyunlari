@@ -32,14 +32,38 @@
 
   <div id="panel-arena" class="arena-wrapper"></div>
 
-  <script src="arena.js"></script>
+   <script src="arena.js"></script>
   <script src="efektler.js"></script>
   <script>
     const savedBg = localStorage.getItem('hub_bg_theme') || localStorage.getItem('memGameBg');
     if (savedBg) document.documentElement.style.setProperty('--bg-gradient', savedBg);
     window.addEventListener('DOMContentLoaded', () => {
-      if (typeof window.initArenaGame === 'function') window.initArenaGame('panel-arena');
+      if (typeof window.initArenaGame === 'function') {
+        window.initArenaGame('panel-arena');
+
+        // Ana sayfadan gelen (?auto=random veya ?auto=room) otomatik başlatma
+        const params = new URLSearchParams(window.location.search);
+        const auto = params.get('auto');
+        if (auto === 'random') {
+          window.history.replaceState({}, document.title, window.location.pathname);
+          setTimeout(() => {
+            const btn = document.querySelector('#panel-arena button');
+            // "Rastgele" yazan butonu bul ve tıkla
+            const allBtns = Array.from(document.querySelectorAll('#panel-arena button'));
+            const randomBtn = allBtns.find(b => b.textContent.includes('Rastgele'));
+            if (randomBtn) randomBtn.click();
+          }, 200);
+        } else if (auto === 'room') {
+          window.history.replaceState({}, document.title, window.location.pathname);
+          setTimeout(() => {
+            const allBtns = Array.from(document.querySelectorAll('#panel-arena button'));
+            const createBtn = allBtns.find(b => b.textContent.includes('Oda Kur'));
+            if (createBtn) createBtn.click();
+          }, 200);
+        }
+      }
     });
   </script>
+
 </body>
 </html>
