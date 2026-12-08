@@ -430,44 +430,7 @@
     <div id="timerInfo">Süre: 00:00</div>
   </div>
 
-  <!-- Oyun Tahtası -->
-  <main id="gameBoard" class="game-board grid-16"></main>
-
-  <!-- Tebrik Kutusu -->
-  <div id="winModal" class="modal-overlay">
-    <div class="modal-box">
-      <h2>🎉 Tebrikler!</h2>
-      <p id="winSubtitle">Tüm eşleşmeleri başarıyla tamamladınız.</p>
-      <div class="modal-stats" id="winStats"></div>
-      <div class="modal-actions">
-        <button class="modal-btn btn-back" id="modalBackBtn">⬅️ Geri Dön</button>
-        <button class="modal-btn btn-again" id="modalAgainBtn">🔄 Tekrar Oyna</button>
-        <button id="modalRandomBtn" type="button" class="modal-btn" style="background:#16a34a; color:#fff;">🎲 Sonraki Oyun</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Canlı Haftalık & Aylık Liderlik Tablosu -->
-  <div id="lbModal" class="modal-overlay">
-    <div class="modal-box">
-      <h2 style="color: var(--warning);">🏆 Canlı Liderlik Tablosu</h2>
-      <p style="font-size: 0.82rem; color: var(--text-muted);">Tüm oyuncuların gerçek zamanlı puan sıralaması</p>
-      <div class="lb-tabs">
-        <button type="button" class="lb-tab-btn active" id="tabWeekly">📅 Bu Hafta</button>
-        <button type="button" class="lb-tab-btn" id="tabMonthly">🗓️ Bu Ay</button>
-      </div>
-      <div class="lb-list" id="lbListContainer">
-        <div style="text-align:center; padding:20px; color:var(--text-muted);">Yükleniyor...</div>
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="modal-btn btn-back" id="closeLbBtn">Kapat</button>
-      </div>
-    </div>
-  </div>
-	  <script src="ortak.js"></script>
-	  <script src="online.js"></script>
-
-     <!-- 🏆 BİLGİ YARIŞMASI ARENASI MEYDAN OKUMA KARTI -->
+<!-- 🏆 BİLGİ YARIŞMASI ARENASI MEYDAN OKUMA KARTI -->
 <style>
   .arena-hero-banner {
     width: 100%;
@@ -605,7 +568,45 @@
   </div>
 </section>
 
+	
+  <!-- Oyun Tahtası -->
+  <main id="gameBoard" class="game-board grid-16"></main>
 
+  <!-- Tebrik Kutusu -->
+  <div id="winModal" class="modal-overlay">
+    <div class="modal-box">
+      <h2>🎉 Tebrikler!</h2>
+      <p id="winSubtitle">Tüm eşleşmeleri başarıyla tamamladınız.</p>
+      <div class="modal-stats" id="winStats"></div>
+      <div class="modal-actions">
+        <button class="modal-btn btn-back" id="modalBackBtn">⬅️ Geri Dön</button>
+        <button class="modal-btn btn-again" id="modalAgainBtn">🔄 Tekrar Oyna</button>
+        <button id="modalRandomBtn" type="button" class="modal-btn" style="background:#16a34a; color:#fff;">🎲 Sonraki Oyun</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Canlı Haftalık & Aylık Liderlik Tablosu -->
+  <div id="lbModal" class="modal-overlay">
+    <div class="modal-box">
+      <h2 style="color: var(--warning);">🏆 Canlı Liderlik Tablosu</h2>
+      <p style="font-size: 0.82rem; color: var(--text-muted);">Tüm oyuncuların gerçek zamanlı puan sıralaması</p>
+      <div class="lb-tabs">
+        <button type="button" class="lb-tab-btn active" id="tabWeekly">📅 Bu Hafta</button>
+        <button type="button" class="lb-tab-btn" id="tabMonthly">🗓️ Bu Ay</button>
+      </div>
+      <div class="lb-list" id="lbListContainer">
+        <div style="text-align:center; padding:20px; color:var(--text-muted);">Yükleniyor...</div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn btn-back" id="closeLbBtn">Kapat</button>
+      </div>
+    </div>
+  </div>
+	  <script src="ortak.js"></script>
+	  <script src="online.js"></script>
+
+     
 
   <script>
     const FLAG_ITEMS = [
