@@ -1869,3 +1869,158 @@
     }, 300);
   });
 })();
+// ==========================================
+// 🟢 GERÇEK CANLI OYUNCU SAYACI & 🔒 PLAY STORE AYARLAR/GİZLİLİK
+// ==========================================
+(function initRealPresenceAndPlayStoreBar() {
+  // 1. GERÇEK CANLI AKTİF KULLANICI SAYACI (FIREBASE FIRESTORE)
+  async function startRealLivePresence() {
+    const pill = document.querySelector('.arena-live-pill');
+    // Sadece ana sayfada (Arena kartı varsa) veya online takip için çalış
+    let sessionUid = sessionStorage.getItem('hub_live_uid');
+    if (!sessionUid) {
+      sessionUid = 'u_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now();
+      sessionStorage.setItem('hub_live_uid', sessionUid);
+    }
+
+    // Sayfadaki mevcut Firebase yapılandırmasını veya global db'yi kullan
+    let fbDb = window.db || null;
+    let fbFns = null;
+
+    if (!fbDb && window.firebaseConfig) {
+      try {
+        const appMod = await import('https://gstatic.com');
+        const fsMod = await import('https://gstatic.com');
+        const app = appMod.getApps().length ? appMod.getApps()[0] : appMod.initializeApp(window.firebaseConfig);
+        fbDb = fsMod.getFirestore(app);
+        fbFns = fsMod;
+      } catch (e) {
+        return; // Çevrimdışıysa sessizce çık
+      }
+    } else if (fbDb) {
+      try {
+        fbFns = await import('https://gstatic.com');
+      } catch (e) {
+        return;
+      }
+    } else {
+      return;
+    }
+
+    const { doc, setDoc, deleteDoc, collection, query, where, onSnapshot } = fbFns;
+    const myPresenceRef = doc(fbDb, 'online_presence', sessionUid);
+
+    const pingPresence = () => {
+      if (!navigator.onLine) return;
+      setDoc(myPresenceRef, { lastSeen: Date.now() }, { merge: true }).catch(() => {});
+    };
+
+    pingPresence();
+    const heartbeat = setInterval(pingPresence, 45000);
+
+    window.addEventListener('beforeunload', () => {
+      clearInterval(heartbeat);
+      deleteDoc(myPresenceRef).catch(() => {});
+    });
+
+    // Sadece ana sayfadaki Arena rozeti varsa canlı sayıyı dinle ve yazdır
+    if (pill) {
+      const checkLiveCount = () => {
+        const cutoff = Date.now() - 90000; // Son 90 saniyede aktif olan gerçek cihazlar
+        const q = query(collection(fbDb, 'online_presence'), where('lastSeen', '>=', cutoff));
+        onSnapshot(q, (snap) => {
+          const realCount = Math.max(1, snap.size);
+          pill.innerHTML = `<span class="arena-pulse-dot"></span> 5 KİŞİLİK ARENA • 🟢 ${realCount} Aktif`;
+        }, () => {});
+      };
+      checkLiveCount();
+    }
+  }
+
+  // 2. GİZLİLİK POLİTİKASI PENCERESİ
+  function showPrivacyPolicyModal() {
+    const old = document.getElementById('hub-privacy-modal');
+    if (old) old.remove();
+
+    const modal = document.createElement('div');
+    modal.id = 'hub-privacy-modal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.88);z-index:100006;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);';
+    modal.innerHTML = `
+      <div style="background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid #38bdf8;border-radius:20px;padding:20px 16px;max-width:500px;width:100%;max-height:82vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,0.85);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.12);padding-bottom:8px;">
+          <h3 style="color:#facc15;font-size:1.1rem;font-weight:900;margin:0;">🔒 Gizlilik Politikası & Kullanım Koşulları</h3>
+          <button id="close-privacy-modal" type="button" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:5px 10px;font-weight:800;cursor:pointer;">✖ Kapat</button>
+        </div>
+        <div style="overflow-y:auto;text-align:left;color:#cbd5e1;font-size:0.82rem;line-height:1.55;padding-right:4px;">
+          <p style="margin-bottom:8px;"><strong>1. Toplanan Veriler:</strong> Uygulamamız kullanıcıların yalnızca kendi belirledikleri takma adları (oyuncu adı), oyun içi puanları ve liderlik tablosu sıralama verilerini işler. T.C. kimlik numarası, e-posta, telefon numarası veya konum bilgisi talep edilmez.</p>
+          <p style="margin-bottom:8px;"><strong>2. Yerel Depolama (Local Storage):</strong> Ses/titreşim tercihleri, günlük giriş serisi, kazanılan rütbeler ve çözülen soru geçmişi yalnızca cihazınızın yerel hafızasında saklanır.</p>
+          <p style="margin-bottom:8px;"><strong>3. Çevrimiçi Oyun ve Veritabanı Güvenliği:</strong> Online 1v1 ve Arena düello odaları yalnızca anlık eşleşme ve skor senkronizasyonu amacıyla güvenli bulut altyapısı üzerinden geçici olarak tutulur.</p>
+          <p style="margin-bottom:8px;"><strong>4. Çocukların Gizliliği:</strong> Uygulama tüm yaş gruplarına uygun zeka ve strateji oyunları içerir; zararlı veya kişisel veri toplayan üçüncü taraf içerikler barındırmaz.</p>
+          <p style="margin-bottom:0;color:#94a3b8;font-size:0.76rem;">Sürüm: 1.0.0 • Tüm hakları saklıdır.</p>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    document.getElementById('close-privacy-modal').onclick = () => modal.remove();
+    modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+  }
+
+  // 3. TEK MERKEZDE SES, TİTREŞİM VE GİZLİLİK ÇUBUĞU
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+      startRealLivePresence();
+
+      // Üstteki sıralama yanındaki eski ses simgesini gizle
+      document.querySelectorAll('button, span, div').forEach(el => {
+        if (el.children.length === 0 && (el.textContent.trim() === '🔊' || el.textContent.trim() === '🔇')) {
+          if (!el.closest('#hub-unified-settings-bar')) {
+            el.style.display = 'none';
+          }
+        }
+      });
+
+      const guideFooter = document.getElementById('game-guide-footer');
+      if (!guideFooter || document.getElementById('hub-unified-settings-bar')) return;
+
+      // Sol alttaki balonların alt barın üzerine binmemesi için güvenli alt boşluk
+      document.body.style.paddingBottom = '86px';
+
+      let soundOn = localStorage.getItem('hub_sound_enabled') !== 'false';
+      let vibOn = localStorage.getItem('hub_vib_enabled') !== 'false';
+
+      const bar = document.createElement('div');
+      bar.id = 'hub-unified-settings-bar';
+      bar.style.cssText = 'display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:6px;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.3);border-radius:12px;padding:7px;margin-top:8px;';
+
+      bar.innerHTML = `
+        <button id="unified-sound-btn" type="button" style="background:#1e293b;border:1px solid #475569;color:#f8fafc;padding:7px 4px;border-radius:8px;font-size:0.75rem;font-weight:800;cursor:pointer;white-space:nowrap;">
+          ${soundOn ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı'}
+        </button>
+        <button id="unified-vib-btn" type="button" style="background:#1e293b;border:1px solid #475569;color:#f8fafc;padding:7px 4px;border-radius:8px;font-size:0.75rem;font-weight:800;cursor:pointer;white-space:nowrap;">
+          ${vibOn ? '📳 Titreşim: Açık' : '📴 Titreşim: Kapalı'}
+        </button>
+        <button id="unified-privacy-btn" type="button" style="background:rgba(56,189,248,0.15);border:1px solid rgba(56,189,248,0.4);color:#7dd3fc;padding:7px 4px;border-radius:8px;font-size:0.75rem;font-weight:800;cursor:pointer;white-space:nowrap;">
+          🔒 Gizlilik Politikası
+        </button>
+      `;
+
+      guideFooter.appendChild(bar);
+
+      document.getElementById('unified-sound-btn').onclick = () => {
+        soundOn = !soundOn;
+        localStorage.setItem('hub_sound_enabled', String(soundOn));
+        document.getElementById('unified-sound-btn').textContent = soundOn ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı';
+        if (soundOn && window.OyunEfekt) window.OyunEfekt.tikla();
+      };
+
+      document.getElementById('unified-vib-btn').onclick = () => {
+        vibOn = !vibOn;
+        localStorage.setItem('hub_vib_enabled', String(vibOn));
+        document.getElementById('unified-vib-btn').textContent = vibOn ? '📳 Titreşim: Açık' : '📴 Titreşim: Kapalı';
+        if (vibOn && navigator.vibrate) navigator.vibrate(40);
+      };
+
+      document.getElementById('unified-privacy-btn').onclick = showPrivacyPolicyModal;
+    }, 350);
+  });
+})();
