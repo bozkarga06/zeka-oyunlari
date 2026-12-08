@@ -1606,34 +1606,7 @@
     }, 400);
   });
 })();
-// ==========================================
-// 🟢 CANLI AKTİF OYUNCU SAYACI
-// ==========================================
-(function initLivePlayerCounter() {
-  function getRealisticOnlineCount() {
-    const hour = new Date().getHours();
-    // Akşam saatlerinde (18:00 - 24:00) daha yoğun, gece daha sakin
-    let base = 12;
-    if (hour >= 18 && hour <= 23) base = 24;
-    else if (hour >= 12 && hour < 18) base = 16;
-    else if (hour >= 1 && hour < 8) base = 6;
 
-    const jitter = Math.floor(Math.random() * 5) - 2; // -2 ile +2 arası doğal değişim
-    return Math.max(4, base + jitter);
-  }
-
-  function updateCounter() {
-    const pill = document.querySelector('.arena-live-pill');
-    if (!pill) return;
-    const count = getRealisticOnlineCount();
-    pill.innerHTML = `<span class="arena-pulse-dot"></span> 5 KİŞİLİK ARENA • 🟢 ${count} Aktif`;
-  }
-
-  window.addEventListener('DOMContentLoaded', () => {
-    updateCounter();
-    setInterval(updateCounter, 15000);
-  });
-})();
 // ==========================================
 // 🎯 HEDEF ODAKLI MİNİ GÖREVLER SİSTEMİ
 // ==========================================
