@@ -458,17 +458,21 @@
           <div style="display:grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap:2px;">${botLeft.map(i => renderPointCol(i, false)).join('')}</div>
         </div>
 
-        <!-- Orta Bar (Kırık Taşlar) -->
+      <!-- Orta Bar (Kırık Taşlar) -->
         <div id="tavla-bar-col" style="width:28px; background:#3e1f0d; border-radius:6px; display:flex; flex-direction:column; justify-content:space-around; align-items:center; padding:6px 2px; cursor:pointer;">
-                    <div style="text-align:center;">
-            ${bar.w > 0 ? `<div style="width:22px; height:22px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #ffffff, #cbd5e1); border:2.5px solid ${barSelW ? '#38bdf8' : (barMovableW ? '#facc15' : '#0f172a')}; box-shadow:${barMovableW ? '0 0 8px #facc15' : '0 2px 5px rgba(0,0,0,0.85)'}; color:#0f172a; font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center;">${bar.w}</div>` : ''}
+          <!-- Siyah Kırık Taşlar (bar.b) -->
+          <div style="text-align:center;">
+            ${bar.b > 0 ? `<div style="width:22px; height:22px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #334155 0%, #1e293b 55%, #090d16 100%); border:2px solid ${barSelB ? '#38bdf8' : (barMovableB ? '#facc15' : '#64748b')}; box-shadow:${barMovableB ? '0 0 8px #facc15' : '0 2px 4px rgba(0,0,0,0.85), inset 0 0 0 2px rgba(148,163,184,0.25)'}; color:#facc15; font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center;">${bar.b}</div>` : ''}
           </div>
 
           <div style="font-size:9px; color:#d97706; font-weight:800;">BAR</div>
+
+          <!-- Beyaz Kırık Taşlar (bar.w) -->
           <div style="text-align:center;">
-            ${bar.w > 0 ? `<div style="width:21px; height:21px; border-radius:50%; background:#ffffff; border:2px solid ${barSelW ? '#38bdf8' : (barMovableW ? '#facc15' : '#0f172a')}; box-shadow:${barMovableW ? '0 0 8px #facc15' : 'none'}; color:#0f172a; font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center;">${bar.w}</div>` : ''}
+            ${bar.w > 0 ? `<div style="width:22px; height:22px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #ffffff 0%, #fef3c7 65%, #f59e0b 100%); border:2px solid ${barSelW ? '#38bdf8' : (barMovableW ? '#facc15' : '#b45309')}; box-shadow:${barMovableW ? '0 0 8px #facc15' : '0 2px 4px rgba(0,0,0,0.75), inset 0 0 0 2px rgba(255,255,255,0.85)'}; color:#78350f; font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center;">${bar.w}</div>` : ''}
           </div>
         </div>
+
 
         <!-- Sağ Saha (Evler) -->
         <div style="min-width:0; display:flex; flex-direction:column; gap:10px; background:#d97706; padding:4px; border-radius:8px;">
