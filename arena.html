@@ -30,25 +30,22 @@
     <a href="arena.html" class="hub-link active"><span class="nav-icon">🏆</span><span>Arena</span></a>
   </nav>
 
-    <div id="panel-arena" class="arena-wrapper"></div>
+     <div id="panel-arena" class="arena-wrapper"></div>
 
   <script src="arena.js?v=5"></script>
   <script src="efektler.js"></script>
-
+  <script>
     const savedBg = localStorage.getItem('hub_bg_theme') || localStorage.getItem('memGameBg');
     if (savedBg) document.documentElement.style.setProperty('--bg-gradient', savedBg);
     window.addEventListener('DOMContentLoaded', () => {
       if (typeof window.initArenaGame === 'function') {
         window.initArenaGame('panel-arena');
 
-        // Ana sayfadan gelen (?auto=random veya ?auto=room) otomatik başlatma
         const params = new URLSearchParams(window.location.search);
         const auto = params.get('auto');
         if (auto === 'random') {
           window.history.replaceState({}, document.title, window.location.pathname);
           setTimeout(() => {
-            const btn = document.querySelector('#panel-arena button');
-            // "Rastgele" yazan butonu bul ve tıkla
             const allBtns = Array.from(document.querySelectorAll('#panel-arena button'));
             const randomBtn = allBtns.find(b => b.textContent.includes('Rastgele'));
             if (randomBtn) randomBtn.click();
@@ -64,6 +61,5 @@
       }
     });
   </script>
-
 </body>
 </html>
