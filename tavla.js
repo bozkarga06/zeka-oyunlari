@@ -393,24 +393,32 @@
         borderStyle = '2px solid #86efac';
       }
 
-            let checkersHtml = '';
+                 let checkersHtml = '';
       const showCount = Math.min(count, 5);
       for (let k = 0; k < showCount; k++) {
         const isTopChecker = k === showCount - 1;
+
+        // Beyaz: Fildişi/krem tonlu | Siyah: Derin antrasit/siyah tonlu
         const checkerBg = isW
-          ? 'radial-gradient(circle at 35% 30%, #ffffff 0%, #f1f5f9 65%, #cbd5e1 100%)'
-          : 'radial-gradient(circle at 30% 30%, #334155, #090d16)';
+          ? 'radial-gradient(circle at 35% 30%, #ffffff 0%, #fef3c7 65%, #f59e0b 100%)'
+          : 'radial-gradient(circle at 35% 30%, #334155 0%, #1e293b 55%, #090d16 100%)';
+
+        // Dış kenarlık artık zıt renk değil, kendi renginin doğal tonu
         const checkerBorder = (isTopChecker && isMovable)
           ? '#38bdf8'
-          : (isW ? '#0f172a' : '#f8fafc');
+          : (isW ? '#b45309' : '#64748b');
+
+        // İç kabartma halkası (Satranç taşı derinliği)
         const innerRing = isW
-          ? 'inset 0 0 0 2px #ffffff, inset 0 0 0 3.5px #94a3b8'
-          : 'inset 0 0 0 2px rgba(255,255,255,0.18)';
+          ? 'inset 0 0 0 2px rgba(255, 255, 255, 0.85), inset 0 0 0 3.5px rgba(180, 83, 9, 0.35)'
+          : 'inset 0 0 0 2px rgba(148, 163, 184, 0.25), inset 0 0 0 3.5px rgba(0, 0, 0, 0.65)';
+
         const checkerGlow = (isTopChecker && isMovable)
-          ? `0 0 9px 2px #38bdf8, 0 2px 4px rgba(0,0,0,0.85), ${innerRing}`
-          : `0 2px 5px rgba(0,0,0,0.85), ${innerRing}`;
+          ? `0 0 9px 2px #38bdf8, 0 2px 4px rgba(0,0,0,0.75), ${innerRing}`
+          : `0 2px 4px rgba(0,0,0,0.75), ${innerRing}`;
+
         const label = (isTopChecker && count > 5) ? count : '';
-        checkersHtml += `<div style="width:84%; max-width:24px; aspect-ratio:1/1; border-radius:50%; background:${checkerBg}; border:2.5px solid ${checkerBorder}; box-shadow:${checkerGlow}; font-size:10px; font-weight:900; color:${isW ? '#0f172a' : '#facc15'}; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin:${isTop ? '0 0 -4px 0' : '-4px 0 0 0'};">${label}</div>`;
+        checkersHtml += `<div style="width:84%; max-width:24px; aspect-ratio:1/1; border-radius:50%; background:${checkerBg}; border:2px solid ${checkerBorder}; box-shadow:${checkerGlow}; font-size:10px; font-weight:900; color:${isW ? '#78350f' : '#facc15'}; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin:${isTop ? '0 0 -4px 0' : '-4px 0 0 0'};">${label}</div>`;
       }
 
 
