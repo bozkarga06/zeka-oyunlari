@@ -1970,31 +1970,30 @@
     return localStorage.getItem('bb_player_name') || localStorage.getItem('hub_player_name') || 'Oyuncu';
   }
 
-  // Ekrandaki aktif online oda kodunu otomatik bul
+   // Ekrandaki aktif online oda kodunu her iki cihazda %100 aynı olacak şekilde yakala
   function detectActiveRoomInfo() {
     const path = window.location.pathname.toLowerCase();
-    // Arena'nın kendi özel emoji sistemi varsa çakışma yapma
     if (path.includes('arena')) return null;
 
-    // Sayfadaki oda kodu giriş kutularını veya durum metinlerini tara
-    const inputs = ['tavla-room-input', 'amiral-room-input', 'chess-room-input', 'dama-room-input', 'roomCodeInput', 'onlineRoomInput'];
-    for (const id of inputs) {
-      const el = document.getElementById(id);
-      if (el && el.value && el.value.trim().length >= 4) {
-        return el.value.trim().toUpperCase();
-      }
+    // 1. Önce sayfadaki oda kodu giriş kutularına bak (Katılan oyuncu burada yazar)
+    const inputs = document.querySelectorAll('input[id*="room"], input[id*="code"], input[placeholder*="Kod"], input[placeholder*="Oda"]');
+    for (const el of inputs) {
+      const val = (el.value || '').trim().toUpperCase();
+      if (/^[A-Z0-9]{4,6}$/.test(val)) return val;
     }
 
-    // Status metinlerinde 4 haneli oda kodu varsa yakala
-    const statusEls = document.querySelectorAll('[id$="-online-status"], #onlineStatus, #roomStatus');
+    // 2. Durum (status) yazılarındaki oda kodunu yakala (Örn: "Oda Kodu: 4821" veya "R512")
+    const statusEls = document.querySelectorAll('[id*="online-status"], [id*="room-info"], #onlineStatus, #roomStatus');
     for (const st of statusEls) {
-      const m = st.textContent.match(/\b([A-Z0-9]{4,5})\b/);
-      if (m && (st.textContent.includes('Oda') || st.textContent.includes('Bağlandı') || st.textContent.includes('Rakip'))) {
-        return m[1];
-      }
+      const txt = (st.textContent || '').toUpperCase();
+      // "KODU: 1234" veya "ODA: R123" gibi kalıpları veya 4-5 haneli kodları yakala
+      const codeMatch = txt.match(/(?:KODU?|ODA|ROOM)[\s:]*([A-Z0-9]{4,6})/) || txt.match(/\b(R\d{3,4}|\d{4})\b/);
+      if (codeMatch) return codeMatch[1];
     }
+
     return null;
   }
+
 
   async function initEmojiBar() {
     if (window.location.pathname.toLowerCase().includes('arena')) return;
