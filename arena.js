@@ -135,11 +135,19 @@
             </button>
           </div>
 
-          <div id="arena-options" style="display:grid; grid-template-columns:1fr; gap:8px;"></div>
+                   <div id="arena-options" style="display:grid; grid-template-columns:1fr; gap:8px;"></div>
           <div id="arena-feedback" style="margin-top:8px; font-weight:800; font-size:0.9rem; min-height:22px;"></div>
+
+          <div id="arena-emoji-bar" style="display:flex; justify-content:center; gap:6px; margin-top:10px; flex-wrap:wrap;">
+            <button type="button" class="arena-react-btn" data-msg="👏 Tebrikler!" style="background:rgba(30,41,59,0.9); border:1px solid rgba(56,189,248,0.35); color:#e2e8f0; padding:5px 10px; border-radius:999px; font-size:0.76rem; font-weight:800; cursor:pointer;">👏 Tebrikler</button>
+            <button type="button" class="arena-react-btn" data-msg="⚡ Çok Hızlısın!" style="background:rgba(30,41,59,0.9); border:1px solid rgba(250,204,21,0.35); color:#fde047; padding:5px 10px; border-radius:999px; font-size:0.76rem; font-weight:800; cursor:pointer;">⚡ Hızlısın</button>
+            <button type="button" class="arena-react-btn" data-msg="😅 Şanslıydın!" style="background:rgba(30,41,59,0.9); border:1px solid rgba(168,85,247,0.35); color:#d8b4fe; padding:5px 10px; border-radius:999px; font-size:0.76rem; font-weight:800; cursor:pointer;">😅 Şanslıydın</button>
+            <button type="button" class="arena-react-btn" data-msg="🔥 Efsane!" style="background:rgba(30,41,59,0.9); border:1px solid rgba(244,63,94,0.35); color:#fda4af; padding:5px 10px; border-radius:999px; font-size:0.76rem; font-weight:800; cursor:pointer;">🔥 Efsane</button>
+          </div>
         </div>
       </div>
     `;
+
 
     document.getElementById('arena-quick-btn').onclick = startQuickBotArena;
     document.getElementById('arena-random-btn').onclick = findRandomArenaMatch;
@@ -181,6 +189,29 @@
     }
   }
 
+    // 💬 Hızlı Rakip Tepkisi (Emoji) Gönderme
+    let reactCooldown = false;
+    document.querySelectorAll('.arena-react-btn').forEach(btn => {
+      btn.onclick = async () => {
+        if (reactCooldown) return;
+        reactCooldown = true;
+        setTimeout(() => { reactCooldown = false; }, 3000);
+
+        const msgText = btn.dataset.msg;
+        const senderName = getMyName();
+        showFloatingReaction(senderName, msgText);
+        if (window.OyunEfekt) window.OyunEfekt.tikla();
+
+        if (db && firestoreFns && roomId) {
+          const { doc, updateDoc } = firestoreFns;
+          await updateDoc(doc(db, 'arena_rooms', roomId), {
+            lastReaction: { uid: myUid, name: senderName, text: msgText, ts: Date.now() }
+          }).catch(() => {});
+        }
+      };
+    });
+
+      
 
   function renderLiveScoreboard() {
     const sb = document.getElementById('arena-live-scoreboard');
@@ -354,6 +385,38 @@
     };
   }
 
+  let lastShownReactionTs = 0;
+
+  function showFloatingReaction(sender, text) {
+    const old = document.getElementById('arena-reaction-toast');
+    if (old) old.remove();
+
+    const toast = document.createElement('div');
+    toast.id = 'arena-reaction-toast';
+    toast.style.cssText = `
+      position: fixed;
+      top: 18%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      border: 2px solid #facc15;
+      color: #ffffff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 900;
+      z-index: 100005;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.65);
+      pointer-events: none;
+      animation: popInOut 2.4s ease forwards;
+    `;
+    toast.innerHTML = `<style>@keyframes popInOut { 0% { opacity:0; transform:translate(-50%, 10px) scale(0.9); } 15% { opacity:1; transform:translate(-50%, 0) scale(1.03); } 85% { opacity:1; transform:translate(-50%, 0) scale(1); } 100% { opacity:0; transform:translate(-50%, -12px) scale(0.95); } }</style><span style="color:#38bdf8;">${sender}:</span> ${text}`;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2500);
+  }
+
+
+      
     function listenArenaRoom(code) {
     const { doc, onSnapshot, updateDoc } = firestoreFns;
     let lastRenderedQ = -1;
@@ -376,6 +439,13 @@
 
       const data = snap.data();
       players = Array.isArray(data.players) ? data.players : [];
+      if (data.lastReaction && data.lastReaction.ts && data.lastReaction.ts !== lastShownReactionTs) {
+        lastShownReactionTs = data.lastReaction.ts;
+        if (data.lastReaction.uid !== myUid) {
+          showFloatingReaction(data.lastReaction.name, data.lastReaction.text);
+        }
+      }
+
 
       if (data.status === 'waiting') {
         const listEl = document.getElementById('arena-lobby-players');
