@@ -1450,11 +1450,11 @@
     applyAudioSettings();
     setupNetworkBanner();
     setupBackButtonGuard();
-    setupFloatingControls();
     // efektler.js sonradan yüklenirse ses ayarını tekrar bağla
     setTimeout(applyAudioSettings, 500);
   });
 })();
+
 // ==========================================
 // 🏅 RÜTBE SİSTEMİ & GÜNLÜK GİRİŞ ÖDÜL SANDIĞI
 // ==========================================
