@@ -1609,9 +1609,10 @@
     };
   }
 
-  function listenArenaRoom(code) {
+    function listenArenaRoom(code) {
     const { doc, onSnapshot, updateDoc } = firestoreFns;
     let lastRenderedQ = -1;
+    let hadMultipleHumans = false;
 
     // Sayfadan çıkışta veya sekme kapanışında odadan ayrıldığını bildir
     const leaveRoomHandler = () => {
@@ -1648,7 +1649,6 @@
           `).join('');
         }
 
-        // Kurucu bekleme odasından ayrıldıysa ilk sıradaki kişi kurucu olur
         const humans = players.filter(p => !p.isBot);
         if (humans.length > 0 && humans[0].uid === myUid) {
           isHost = true;
@@ -1674,15 +1674,19 @@
         document.getElementById('arena-lobby').style.display = 'none';
         document.getElementById('arena-stage').style.display = 'block';
 
-        // Odadaki gerçek insan oyuncularını kontrol et
         const activeHumans = players.filter(p => !p.isBot);
-        if (activeHumans.length === 1 && activeHumans[0].uid === myUid) {
+        if (activeHumans.length >= 2) {
+          hadMultipleHumans = true;
+        }
+
+        // Sadece maç en az 2 gerçek insanla başladıysa ve sonradan 1 kişi kaldıysa hükmen galip bitir
+        if (hadMultipleHumans && activeHumans.length === 1 && activeHumans[0].uid === myUid) {
           updateDoc(doc(db, 'arena_rooms', code), { status: 'finished' }).catch(() => {});
           handleArenaForfeitWin('Rakibiniz yarışmadan ayrıldı!');
           return;
         }
 
-        // Eğer eski kurucu ayrıldıysa ve birden fazla oyuncu kaldıysa ilk sıradaki yeni kurucu olur
+        // Eski kurucu ayrıldıysa ve birden fazla insan kaldıysa sıradaki yeni kurucu olur
         if (activeHumans.length > 1 && activeHumans[0].uid === myUid && !isHost) {
           isHost = true;
         }
@@ -1904,14 +1908,17 @@
 
     renderLiveScoreboard();
 
-    if (db && firestoreFns && roomId) {
+       if (db && firestoreFns && roomId) {
       const { doc, getDoc, updateDoc } = firestoreFns;
       const ref = doc(db, 'arena_rooms', roomId);
       const snap = await getDoc(ref);
       if (snap.exists()) {
         const srvPlayers = snap.data().players || [];
         const target = srvPlayers.find(p => p.uid === myUid);
-        if (target && me) target.score = me.score;
+        if (target && me) {
+          target.score = Math.max(target.score || 0, me.score);
+          target.lastGain = me.lastGain;
+        }
         await updateDoc(ref, { players: srvPlayers });
       }
     }
