@@ -122,7 +122,7 @@
       </div>
     `;
 
-        const modeSel = document.getElementById('amiral-mode-select');
+            const modeSel = document.getElementById('amiral-mode-select');
     modeSel.value = mode;
     modeSel.onchange = () => {
       mode = modeSel.value;
@@ -176,25 +176,6 @@
     resetAmiralSetup();
   }
 
-
-
-    document.getElementById('amiral-shuffle-btn').onclick = () => {
-      if (phase === 'battle' && mode === 'online') return;
-      resetAmiralSetup();
-      if (window.OyunEfekt) window.OyunEfekt.tikla();
-    };
-
-    document.getElementById('amiral-start-btn').onclick = startAmiralBattle;
-    document.getElementById('amiral-random-match').onclick = findRandomAmiralMatch;
-    document.getElementById('amiral-create-room').onclick = createOnlineAmiralRoom;
-    document.getElementById('amiral-join-room').onclick = () => {
-      const code = (document.getElementById('amiral-room-input').value || '').trim();
-      if (code.length === 4) joinOnlineAmiralRoom(code);
-    };
-
-    resetAmiralSetup();
-  }
-
   function resetAmiralSetup() {
     myGrid = generateRandomFleet();
     myShots = createEmptyGrid();
@@ -213,6 +194,7 @@
     }
     renderAmiralBoards();
   }
+
 
   function startAmiralBattle() {
     if (mode === 'online') {
