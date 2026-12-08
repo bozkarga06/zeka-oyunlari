@@ -628,7 +628,7 @@
     }
   }
 
-  function showArenaPodiumModal() {
+    function showArenaPodiumModal() {
     const old = document.getElementById('arena-podium-modal');
     if (old) old.remove();
 
@@ -648,6 +648,11 @@
         <strong style="color:#38bdf8;">${p.score} P</strong>
       </div>
     `).join('');
+
+    const isOnlineRoom = Boolean(db && firestoreFns && roomId);
+    const againBtnText = isOnlineRoom
+      ? (isHost ? '🔄 Aynı Rakiplerle Tekrar Yarış' : '🔄 Rövanş İste / Bekle')
+      : '🔄 Tekrar Yarış';
 
     const modal = document.createElement('div');
     modal.id = 'arena-podium-modal';
@@ -683,25 +688,54 @@
           ${isChamp ? 'ARENA ŞAMPİYONU! (1. Oldunuz!)' : `Arena Sıralaması (${myRank}. Oldunuz!)`}
         </h2>
         <p style="color:#4ade80;font-size:0.88rem;font-weight:800;margin-bottom:12px;">+${reward} Genel Puan Kazandınız!</p>
-        <div style="text-align:left;margin-bottom:16px;">${rowsHtml}</div>
+        <div style="text-align:left;margin-bottom:14px;">${rowsHtml}</div>
+        <div id="arena-rematch-status" style="font-size:0.8rem;color:#38bdf8;font-weight:700;margin-bottom:10px;min-height:18px;"></div>
         <div style="display:flex;gap:10px;">
-          <button id="arena-again-btn" type="button" style="flex:1;padding:11px;border-radius:11px;border:none;background:${isChamp ? 'linear-gradient(135deg,#f59e0b,#d97706)' : '#e11d48'};color:${isChamp ? '#0f172a' : '#fff'};font-weight:900;cursor:pointer;">🔄 Tekrar Yarış</button>
-          <button id="arena-close-btn" type="button" style="flex:1;padding:11px;border-radius:11px;border:1px solid rgba(255,255,255,0.2);background:#334155;color:#e2e8f0;font-weight:800;cursor:pointer;">✖️ Kapat</button>
+          <button id="arena-again-btn" type="button" style="flex:1.4;padding:11px;border-radius:11px;border:none;background:${isChamp ? 'linear-gradient(135deg,#f59e0b,#d97706)' : '#e11d48'};color:${isChamp ? '#0f172a' : '#fff'};font-weight:900;cursor:pointer;">${againBtnText}</button>
+          <button id="arena-close-btn" type="button" style="flex:0.8;padding:11px;border-radius:11px;border:1px solid rgba(255,255,255,0.2);background:#334155;color:#e2e8f0;font-weight:800;cursor:pointer;">✖️ Çık</button>
         </div>
       </div>
     `;
 
     document.body.appendChild(modal);
+
     document.getElementById('arena-close-btn').onclick = () => {
       modal.remove();
+      if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+      roomId = null;
       document.getElementById('arena-stage').style.display = 'none';
       document.getElementById('arena-lobby').style.display = 'block';
     };
-    document.getElementById('arena-again-btn').onclick = () => {
-      modal.remove();
-      startQuickBotArena();
+
+    document.getElementById('arena-again-btn').onclick = async () => {
+      if (isOnlineRoom) {
+        const { doc, updateDoc } = firestoreFns;
+        const ref = doc(db, 'arena_rooms', roomId);
+        const statusEl = document.getElementById('arena-rematch-status');
+
+        if (isHost) {
+          // Kurucu: Yeni 10 soru seç, herkesin puanını sıfırla ve rövanşı başlat!
+          const newQuestions = pick10Questions();
+          const resetPlayers = players.map(p => ({ ...p, score: 0, lastGain: 0 }));
+          await updateDoc(ref, {
+            status: 'playing',
+            qIndex: 0,
+            rematchCount: Date.now(),
+            questionsJson: JSON.stringify(newQuestions),
+            players: resetPlayers
+          });
+        } else {
+          // Misafir oyuncu: Kurucuya rövanş isteği gönder ve bekle
+          if (statusEl) statusEl.textContent = '⏳ Kurucunun rövanşı başlatması bekleniyor...';
+          await updateDoc(ref, { rematchWantedBy: getMyName() }).catch(() => {});
+        }
+      } else {
+        modal.remove();
+        startQuickBotArena();
+      }
     };
   }
+
 
 
   window.initArenaGame = initArenaGame;
