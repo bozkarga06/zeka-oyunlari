@@ -1892,17 +1892,25 @@
       deleteDoc(myPresenceRef).catch(() => {});
     });
 
-    if (pill) {
-      const cutoff = Date.now() - 120000;
-      const q = query(collection(fbDb, 'online_presence'), where('lastSeen', '>=', cutoff));
-      onSnapshot(q, (snap) => {
-        const realCount = Math.max(1, snap.size);
+       // Tüm sayfalarda ortak canlı aktif oyuncu sayacı
+    const cutoff = Date.now() - 120000;
+    const q = query(collection(fbDb, 'online_presence'), where('lastSeen', '>=', cutoff));
+    onSnapshot(q, (snap) => {
+      const realCount = Math.max(1, snap.size);
+      if (pill) {
         pill.innerHTML = `<span class="arena-pulse-dot"></span> 5 KİŞİLİK ARENA • 🟢 ${realCount} Aktif`;
-      }, (err) => {
-        console.warn('Canlı sayaç uyarısı:', err.message);
-      });
-    }
+      }
+      let globalBadge = document.getElementById('hub-global-online-badge');
+      if (!globalBadge) {
+        globalBadge = document.createElement('div');
+        globalBadge.id = 'hub-global-online-badge';
+        globalBadge.style.cssText = 'position:fixed;bottom:12px;right:12px;z-index:99990;background:rgba(15,23,42,0.9);border:1px solid rgba(74,222,128,0.4);color:#4ade80;padding:5px 10px;border-radius:999px;font-size:0.75rem;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,0.4);backdrop-filter:blur(4px);';
+        document.body.appendChild(globalBadge);
+      }
+      globalBadge.textContent = `🟢 ${realCount} Çevrimiçi`;
+    }, () => {});
   }
+
 
 
   // 2. GİZLİLİK POLİTİKASI PENCERESİ
