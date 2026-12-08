@@ -1687,3 +1687,161 @@
     setInterval(updateCounter, 15000);
   });
 })();
+// ==========================================
+// 🎯 HEDEF ODAKLI MİNİ GÖREVLER SİSTEMİ
+// ==========================================
+(function initTargetQuests() {
+  const QUEST_DEFS = [
+    { id: 'q_arena_win', icon: '🏆', title: 'Arena Şampiyonu', desc: 'Bilgi Yarışması Arenası’nda 1. ol', reward: 150 },
+    { id: 'q_strat_win', icon: '♟️', title: 'Strateji Ustası', desc: 'Strateji oyunlarında (Satranç/Dama/Tavla) maç kazan', reward: 120 },
+    { id: 'q_amiral_win', icon: '🚢', title: 'Amiral Avcısı', desc: 'Amiral Battı’da tüm rakip gemileri batır', reward: 100 },
+    { id: 'q_hafiza_win', icon: '🧠', title: 'Keskin Hafıza', desc: 'Hafıza (Eşleşme) oyununda bir tur tamamla', reward: 80 }
+  ];
+
+  function getWeekKey() {
+    const now = new Date();
+    const firstJan = new Date(now.getFullYear(), 0, 1);
+    const weekNo = Math.ceil((((now - firstJan) / 86400000) + firstJan.getDay() + 1) / 7);
+    return `hub_quests_${now.getFullYear()}_w${weekNo}`;
+  }
+
+  function loadQuestState() {
+    try {
+      return JSON.parse(localStorage.getItem(getWeekKey()) || '{}');
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveQuestState(st) {
+    localStorage.setItem(getWeekKey(), JSON.stringify(st));
+  }
+
+  // Diğer oyunlardan kazanma sinyali yakala
+  window.completeTargetQuest = function (questId) {
+    const st = loadQuestState();
+    if (!st[questId]) {
+      st[questId] = { done: true, claimed: false };
+      saveQuestState(st);
+      updateQuestBadge();
+    }
+  };
+
+  // Mevcut oyunların kazanma anlarını otomatik algıla
+  function hookGameWins() {
+    const path = window.location.pathname.toLowerCase();
+
+    if (window.ZekaSistemi && typeof window.ZekaSistemi.puanEkle === 'function' && !window.ZekaSistemi._questPatched) {
+      window.ZekaSistemi._questPatched = true;
+      const origPuanEkle = window.ZekaSistemi.puanEkle.bind(window.ZekaSistemi);
+      window.ZekaSistemi.puanEkle = function (pts) {
+        if (path.includes('arena') && pts >= 150) window.completeTargetQuest('q_arena_win');
+        else if (path.includes('satranc') && pts >= 100) {
+          // Amiral Battı veya diğer strateji oyunları
+          if (document.getElementById('amiral-status')) window.completeTargetQuest('q_amiral_win');
+          else window.completeTargetQuest('q_strat_win');
+        } else if (path.includes('index') || path === '/' || path.endsWith('/')) {
+          if (pts >= 20) window.completeTargetQuest('q_hafiza_win');
+        }
+        return origPuanEkle(pts);
+      };
+    }
+  }
+
+  function updateQuestBadge() {
+    const btn = document.getElementById('hub-target-quest-btn');
+    if (!btn) return;
+    const st = loadQuestState();
+    const claimable = QUEST_DEFS.filter(q => st[q.id]?.done && !st[q.id]?.claimed).length;
+    btn.innerHTML = claimable > 0
+      ? `🎯 Görevler <span style="background:#ef4444;color:#fff;padding:1px 6px;border-radius:999px;font-size:0.72rem;margin-left:3px;">${claimable}</span>`
+      : '🎯 Hedefler';
+  }
+
+  function openQuestModal() {
+    const old = document.getElementById('hub-quest-modal');
+    if (old) old.remove();
+
+    const st = loadQuestState();
+    const rowsHtml = QUEST_DEFS.map(q => {
+      const info = st[q.id] || { done: false, claimed: false };
+      let actionHtml = `<span style="font-size:0.75rem;color:#94a3b8;font-weight:700;">Devam Ediyor</span>`;
+      if (info.claimed) {
+        actionHtml = `<span style="font-size:0.76rem;color:#4ade80;font-weight:800;">✅ Alındı</span>`;
+      } else if (info.done) {
+        actionHtml = `<button type="button" class="claim-tq-btn" data-qid="${q.id}" style="background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:none;padding:6px 10px;border-radius:8px;font-weight:900;font-size:0.76rem;cursor:pointer;">🎁 +${q.reward} P Al</button>`;
+      }
+
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;border-radius:12px;background:rgba(15,23,42,0.88);border:1px solid ${info.done ? '#4ade80' : 'rgba(56,189,248,0.25)'};margin-bottom:8px;text-align:left;">
+          <div>
+            <div style="font-weight:800;color:#f8fafc;font-size:0.88rem;">${q.icon} ${q.title}</div>
+            <div style="font-size:0.76rem;color:#94a3b8;">${q.desc}</div>
+          </div>
+          <div style="flex-shrink:0;">${actionHtml}</div>
+        </div>
+      `;
+    }).join('');
+
+    const modal = document.createElement('div');
+    modal.id = 'hub-quest-modal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.86);z-index:100004;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);';
+    modal.innerHTML = `
+      <div style="background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid #f59e0b;border-radius:20px;padding:20px 16px;max-width:380px;width:100%;text-align:center;box-shadow:0 18px 45px rgba(0,0,0,0.8);">
+        <h3 style="color:#facc15;font-size:1.18rem;font-weight:900;margin-bottom:4px;">🎯 Haftalık Hedef Görevler</h3>
+        <p style="color:#cbd5e1;font-size:0.8rem;margin-bottom:14px;">Görevleri tamamla, ekstra Zeka Puanı ödüllerini topla!</p>
+        <div>${rowsHtml}</div>
+        <button id="close-tq-modal" type="button" style="width:100%;margin-top:8px;padding:10px;border-radius:10px;border:none;background:#334155;color:#f8fafc;font-weight:800;cursor:pointer;">Kapat</button>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+    document.getElementById('close-tq-modal').onclick = () => modal.remove();
+    modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+
+    document.querySelectorAll('.claim-tq-btn').forEach(btn => {
+      btn.onclick = () => {
+        const qid = btn.dataset.qid;
+        const qObj = QUEST_DEFS.find(x => x.id === qid);
+        const cur = loadQuestState();
+        if (qObj && cur[qid]?.done && !cur[qid]?.claimed) {
+          cur[qid].claimed = true;
+          saveQuestState(cur);
+          if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(qObj.reward);
+          if (window.OyunEfekt) window.OyunEfekt.basari();
+          updateQuestBadge();
+          openQuestModal();
+        }
+      };
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(hookGameWins, 600);
+
+    if (!document.getElementById('hub-target-quest-btn')) {
+      const btn = document.createElement('button');
+      btn.id = 'hub-target-quest-btn';
+      btn.type = 'button';
+      btn.style.cssText = `
+        position: fixed;
+        bottom: 48px;
+        left: 12px;
+        z-index: 99990;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1.5px solid #f59e0b;
+        color: #fde047;
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+        backdrop-filter: blur(4px);
+      `;
+      btn.onclick = openQuestModal;
+      document.body.appendChild(btn);
+      updateQuestBadge();
+    }
+  });
+})();
