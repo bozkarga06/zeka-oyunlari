@@ -1799,34 +1799,60 @@
     const timerEl = document.getElementById('arena-timer');
     timerEl.textContent = `⏱️ ${left}s`;
 
-        qTimer = setInterval(async () => {
+           qTimer = setInterval(async () => {
       left--;
       timerEl.textContent = `⏱️ ${Math.max(0, left)}s`;
       if (left <= 0) {
         clearInterval(qTimer);
         revealCorrectOption(item.a);
+
+        // Kurucu normal şekilde 1.6 sn sonra sonraki soruya geçer.
+        // Kurucu değilsek 4.5 sn bekleriz; kurucudan ses çıkmazsa (bağlantısı koptuysa) oyunu devralırız!
+        const waitMs = isHost ? 1600 : 4500;
+        const currentQSnapshot = qIndex;
+
         setTimeout(async () => {
-          if (isHost) {
-            const nextIdx = qIndex + 1;
-            if (db && firestoreFns && roomId) {
-              const { doc, getDoc, updateDoc } = firestoreFns;
-              const ref = doc(db, 'arena_rooms', roomId);
-              const snap = await getDoc(ref);
-              const latestPlayers = snap.exists() ? (snap.data().players || players) : players;
-              if (nextIdx >= quizList.length) {
-                await updateDoc(ref, { status: 'finished', players: latestPlayers });
-              } else {
-                await updateDoc(ref, { qIndex: nextIdx, players: latestPlayers });
-              }
-            } else {
-              qIndex = nextIdx;
-              runArenaQuestion();
+          // Eğer bu arada kurucu soruyu zaten ilerlettiyse işlem yapma
+          if (qIndex !== currentQSnapshot) return;
+
+          const nextIdx = qIndex + 1;
+          if (db && firestoreFns && roomId) {
+            const { doc, getDoc, updateDoc } = firestoreFns;
+            const ref = doc(db, 'arena_rooms', roomId);
+            const snap = await getDoc(ref);
+            if (!snap.exists()) {
+              handleArenaForfeitWin('Rakibin bağlantısı koptu!');
+              return;
             }
+            const roomData = snap.data();
+            // Kurucu son anda ilerlettiyse dur
+            if (roomData.qIndex !== currentQSnapshot || roomData.status === 'finished') return;
+
+            // Kurucu cevap vermediği için artık yeni kurucu biziz
+            isHost = true;
+            const latestPlayers = (roomData.players || players).filter(p => p.uid === myUid || p.isBot);
+
+            // Odada tek gerçek oyuncu biz kaldıysak hükmen galip bitir
+            if (latestPlayers.filter(p => !p.isBot).length <= 1) {
+              await updateDoc(ref, { status: 'finished', players: latestPlayers }).catch(() => {});
+              handleArenaForfeitWin('Rakibin bağlantısı koptu!');
+              return;
+            }
+
+            if (nextIdx >= quizList.length) {
+              await updateDoc(ref, { status: 'finished', players: latestPlayers });
+            } else {
+              await updateDoc(ref, { qIndex: nextIdx, players: latestPlayers });
+            }
+          } else {
+            qIndex = nextIdx;
+            runArenaQuestion();
           }
-        }, 1600);
+        }, waitMs);
       }
     }, 1000);
   }
+
 
   function revealCorrectOption(correctIdx) {
     document.querySelectorAll('#arena-options button').forEach(b => {
