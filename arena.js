@@ -49,6 +49,18 @@
   let qStartTime = 0;
   let qTimer = null;
   let answeredThisQ = false;
+  let joker5050Used = false;
+
+  function resetArenaJoker() {
+    joker5050Used = false;
+    const jBtn = document.getElementById('arena-joker-5050');
+    if (jBtn) {
+      jBtn.disabled = false;
+      jBtn.style.opacity = '1';
+      jBtn.textContent = '⚖️ 50:50 Jokeri (1 Hak)';
+    }
+  }
+
 
   async function ensureFirebase() {
     if (db && firestoreFns) return true;
@@ -116,6 +128,13 @@
           <div id="arena-live-scoreboard" style="display:grid; gap:4px; margin-bottom:10px;"></div>
 
           <div id="arena-question-box" style="background:linear-gradient(145deg,#1e293b,#0f172a); border:1.5px solid rgba(255,255,255,0.15); border-radius:14px; padding:16px 12px; font-size:1.02rem; font-weight:800; line-height:1.45; margin-bottom:10px; min-height:78px; display:flex; align-items:center; justify-content:center;"></div>
+
+            <div style="display:flex; justify-content:flex-end; margin-bottom:6px;">
+  <button id="arena-joker-5050" type="button" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9); color:#fff; border:1px solid #c4b5fd; padding:5px 11px; border-radius:999px; font-size:0.78rem; font-weight:800; cursor:pointer; box-shadow:0 3px 10px rgba(139,92,246,0.35);">
+    ⚖️ 50:50 Jokeri (1 Hak)
+  </button>
+</div>
+
 
           <div id="arena-options" style="display:grid; grid-template-columns:1fr; gap:8px;"></div>
           <div id="arena-feedback" style="margin-top:8px; font-weight:800; font-size:0.9rem; min-height:22px;"></div>
