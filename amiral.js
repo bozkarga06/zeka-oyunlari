@@ -122,7 +122,7 @@
       </div>
     `;
 
-    const modeSel = document.getElementById('amiral-mode-select');
+        const modeSel = document.getElementById('amiral-mode-select');
     modeSel.value = mode;
     modeSel.onchange = () => {
       mode = modeSel.value;
@@ -175,6 +175,7 @@
 
     resetAmiralSetup();
   }
+
 
 
     document.getElementById('amiral-shuffle-btn').onclick = () => {
