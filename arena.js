@@ -1547,7 +1547,7 @@
     listenArenaRoom(code);
   }
 
-  async function joinOnlineArenaRoom(code) {
+    async function joinOnlineArenaRoom(code) {
     const ok = await ensureFirebase();
     const box = document.getElementById('arena-room-box');
     const info = document.getElementById('arena-room-info');
@@ -1566,6 +1566,9 @@
     if (roomUnsub) roomUnsub();
     roomId = code;
     isHost = false;
+    quizList = [];
+    qIndex = 0;
+
     if (!list.some(p => p.uid === myUid)) {
       list.push({ uid: myUid, name: getMyName(), score: 0, isBot: false, lastGain: 0 });
       await updateDoc(ref, { players: list });
@@ -1578,7 +1581,7 @@
     listenArenaRoom(code);
   }
 
-      function handleArenaForfeitWin(reasonText) {
+  function handleArenaForfeitWin(reasonText) {
     clearInterval(qTimer);
     if (roomUnsub) { roomUnsub(); roomUnsub = null; }
     const old = document.getElementById('arena-podium-modal');
@@ -1609,12 +1612,11 @@
     };
   }
 
-    function listenArenaRoom(code) {
+  function listenArenaRoom(code) {
     const { doc, onSnapshot, updateDoc } = firestoreFns;
     let lastRenderedQ = -1;
-    let hadMultipleHumans = false;
 
-    // Sayfadan çıkışta veya sekme kapanışında odadan ayrıldığını bildir
+    // Sadece kullanıcı sayfayı gerçekten kapattığında odadan ayrıldığını bildir
     const leaveRoomHandler = () => {
       if (!db || !firestoreFns || !roomId) return;
       const remaining = players.filter(p => p.uid !== myUid);
@@ -1628,12 +1630,7 @@
     window.addEventListener('beforeunload', leaveRoomHandler);
 
     roomUnsub = onSnapshot(doc(db, 'arena_rooms', code), (snap) => {
-      if (!snap.exists()) {
-        if (document.getElementById('arena-stage').style.display === 'block') {
-          handleArenaForfeitWin('Rakip odadan ayrıldığı için yarışma tamamlandı.');
-        }
-        return;
-      }
+      if (!snap.exists()) return;
 
       const data = snap.data();
       players = Array.isArray(data.players) ? data.players : [];
@@ -1647,11 +1644,6 @@
               <span style="color:#4ade80;">Hazır ✓</span>
             </div>
           `).join('');
-        }
-
-        const humans = players.filter(p => !p.isBot);
-        if (humans.length > 0 && humans[0].uid === myUid) {
-          isHost = true;
         }
 
         const startBtn = document.getElementById('arena-start-online-btn');
@@ -1674,21 +1666,16 @@
         document.getElementById('arena-lobby').style.display = 'none';
         document.getElementById('arena-stage').style.display = 'block';
 
-        const activeHumans = players.filter(p => !p.isBot);
-        if (activeHumans.length >= 2) {
-          hadMultipleHumans = true;
-        }
-
-        // Sadece maç en az 2 gerçek insanla başladıysa ve sonradan 1 kişi kaldıysa hükmen galip bitir
-        if (hadMultipleHumans && activeHumans.length === 1 && activeHumans[0].uid === myUid) {
-          updateDoc(doc(db, 'arena_rooms', code), { status: 'finished' }).catch(() => {});
-          handleArenaForfeitWin('Rakibiniz yarışmadan ayrıldı!');
-          return;
-        }
-
-        // Eski kurucu ayrıldıysa ve birden fazla insan kaldıysa sıradaki yeni kurucu olur
-        if (activeHumans.length > 1 && activeHumans[0].uid === myUid && !isHost) {
-          isHost = true;
+        // Gerçek bir oyuncu sayfayı kapatıp ayrıldıysa (leftUid oluştuysa) ve 1 insan kaldıysa hükmen bitir
+        if (data.leftUid && data.leftUid !== myUid) {
+          const remainingHumans = players.filter(p => !p.isBot);
+          if (remainingHumans.length <= 1) {
+            updateDoc(doc(db, 'arena_rooms', code), { status: 'finished' }).catch(() => {});
+            handleArenaForfeitWin('Rakibiniz yarışmadan ayrıldı!');
+            return;
+          } else if (remainingHumans[0].uid === myUid) {
+            isHost = true;
+          }
         }
 
         if (data.questionsJson && quizList.length === 0) {
@@ -1709,6 +1696,7 @@
       }
     });
   }
+
 
 
 
