@@ -47,6 +47,8 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    window.db = db;
+    window.firebaseConfig = firebaseConfig;
     const db = getFirestore(app);
 
     let uid = localStorage.getItem('bb_player_uid');
