@@ -1508,3 +1508,154 @@
     setTimeout(applyAudioSettings, 500);
   });
 })();
+// ==========================================
+// 🏅 RÜTBE SİSTEMİ & GÜNLÜK GİRİŞ ÖDÜL SANDIĞI
+// ==========================================
+(function initRankAndDailyReward() {
+  const RANKS = [
+    { min: 0, title: 'Acemi Çırak', icon: '🥉', color: '#cbd5e1' },
+    { min: 1500, title: 'Bilgi Avcısı', icon: '🎯', color: '#38bdf8' },
+    { min: 4000, title: 'Zeka Ustası', icon: '🥈', color: '#4ade80' },
+    { min: 8000, title: 'Strateji Dehası', icon: '🥇', color: '#facc15' },
+    { min: 15000, title: 'Arena Efsanesi', icon: '💎', color: '#f43f5e' }
+  ];
+
+  function getCurrentPoints() {
+    // Mevcut puan deposunu otomatik algıla
+    const keys = ['zeka_toplam_puan', 'totalScore', 'hub_total_score', 'memGameTotalScore'];
+    for (const k of keys) {
+      const val = parseInt(localStorage.getItem(k) || '', 10);
+      if (!isNaN(val) && val > 0) return val;
+    }
+    const scoreEl = document.getElementById('totalScoreDisplay');
+    if (scoreEl) {
+      const m = scoreEl.textContent.match(/\d+/);
+      if (m) return parseInt(m[0], 10);
+    }
+    return 0;
+  }
+
+  function getRankInfo(pts) {
+    let current = RANKS[0];
+    let next = null;
+    for (let i = 0; i < RANKS.length; i++) {
+      if (pts >= RANKS[i].min) {
+        current = RANKS[i];
+        next = RANKS[i + 1] || null;
+      }
+    }
+    return { current, next };
+  }
+
+  function showRankModal() {
+    const old = document.getElementById('hub-rank-modal');
+    if (old) old.remove();
+
+    const pts = getCurrentPoints();
+    const { current, next } = getRankInfo(pts);
+
+    const listHtml = RANKS.map(r => {
+      const unlocked = pts >= r.min;
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:${r.title === current.title ? 'rgba(56,189,248,0.22)' : 'rgba(15,23,42,0.85)'};border:1px solid ${unlocked ? r.color : 'rgba(255,255,255,0.1)'};margin-bottom:6px;font-size:0.85rem;opacity:${unlocked ? '1' : '0.55'};">
+          <span><strong style="margin-right:6px;">${r.icon}</strong><strong style="color:${r.color};">${r.title}</strong></span>
+          <span style="color:#94a3b8;font-weight:700;">${r.min.toLocaleString('tr-TR')} P</span>
+        </div>
+      `;
+    }).join('');
+
+    const modal = document.createElement('div');
+    modal.id = 'hub-rank-modal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.86);z-index:100004;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);';
+    modal.innerHTML = `
+      <div style="background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid ${current.color};border-radius:20px;padding:20px 16px;max-width:350px;width:100%;text-align:center;box-shadow:0 18px 45px rgba(0,0,0,0.8);">
+        <div style="font-size:2.8rem;margin-bottom:4px;">${current.icon}</div>
+        <h3 style="color:${current.color};font-size:1.2rem;font-weight:900;margin-bottom:2px;">${current.title}</h3>
+        <p style="color:#cbd5e1;font-size:0.82rem;margin-bottom:12px;">
+          Mevcut Puanınız: <strong>${pts.toLocaleString('tr-TR')}</strong>
+          ${next ? `<br><span style="color:#facc15;">Sonraki Rütbe (${next.title}): ${(next.min - pts).toLocaleString('tr-TR')} P kaldı</span>` : '<br><span style="color:#4ade80;">En Yüksek Rütbedesiniz!</span>'}
+        </p>
+        <div style="text-align:left;margin-bottom:14px;">${listHtml}</div>
+        <button id="close-rank-modal" type="button" style="width:100%;padding:10px;border-radius:10px;border:none;background:#38bdf8;color:#0f172a;font-weight:900;cursor:pointer;">Tamam</button>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    document.getElementById('close-rank-modal').onclick = () => modal.remove();
+    modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+  }
+
+  function renderRankBadge() {
+    if (document.getElementById('hub-rank-pill')) return;
+    const pts = getCurrentPoints();
+    const { current } = getRankInfo(pts);
+
+    const pill = document.createElement('button');
+    pill.id = 'hub-rank-pill';
+    pill.type = 'button';
+    pill.style.cssText = `
+      position: fixed;
+      bottom: 12px;
+      left: 12px;
+      z-index: 99990;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1.5px solid ${current.color};
+      color: ${current.color};
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+      backdrop-filter: blur(4px);
+    `;
+    pill.innerHTML = `${current.icon} ${current.title}`;
+    pill.onclick = showRankModal;
+    document.body.appendChild(pill);
+  }
+
+  function checkDailyReward() {
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const lastClaim = localStorage.getItem('hub_daily_reward_date');
+    if (lastClaim === todayStr) return;
+
+    let streak = parseInt(localStorage.getItem('hub_daily_streak') || '0', 10) + 1;
+    const bonus = Math.min(250, 50 + (streak - 1) * 25);
+
+    setTimeout(() => {
+      if (document.getElementById('hub-daily-modal')) return;
+      const modal = document.createElement('div');
+      modal.id = 'hub-daily-modal';
+      modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.86);z-index:100005;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(5px);';
+      modal.innerHTML = `
+        <div style="background:linear-gradient(145deg,#31102f,#0f172a);border:2px solid #facc15;border-radius:22px;padding:24px 18px;max-width:340px;width:100%;text-align:center;box-shadow:0 0 35px rgba(250,204,21,0.4);">
+          <div style="font-size:3.5rem;margin-bottom:6px;">🎁</div>
+          <h3 style="color:#facc15;font-size:1.25rem;font-weight:900;margin-bottom:4px;">Günlük Giriş Ödülü!</h3>
+          <p style="color:#cbd5e1;font-size:0.86rem;margin-bottom:10px;">Giriş Serisi: <strong style="color:#4ade80;">${streak}. Gün</strong></p>
+          <div style="background:rgba(250,204,21,0.16);border:1px solid #facc15;border-radius:12px;padding:10px;margin-bottom:16px;font-size:1.1rem;font-weight:900;color:#fde047;">
+            +${bonus} Zeka Puanı
+          </div>
+          <button id="claim-daily-btn" type="button" style="width:100%;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#facc15,#f59e0b);color:#0f172a;font-weight:900;font-size:0.95rem;cursor:pointer;">🎉 Ödülü Al</button>
+        </div>
+      `;
+      document.body.appendChild(modal);
+
+      document.getElementById('claim-daily-btn').onclick = () => {
+        localStorage.setItem('hub_daily_reward_date', todayStr);
+        localStorage.setItem('hub_daily_streak', String(streak));
+        if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(bonus);
+        if (window.OyunEfekt) window.OyunEfekt.basari();
+        modal.remove();
+        const pill = document.getElementById('hub-rank-pill');
+        if (pill) pill.remove();
+        renderRankBadge();
+      };
+    }, 900);
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+      renderRankBadge();
+      checkDailyReward();
+    }, 400);
+  });
+})();
