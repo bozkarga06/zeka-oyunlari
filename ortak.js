@@ -1850,36 +1850,26 @@
 // ==========================================
 (function initRealPresenceAndPlayStoreBar() {
   // 1. GERÇEK CANLI AKTİF KULLANICI SAYACI (FIREBASE FIRESTORE)
-  async function startRealLivePresence() {
+    async function startRealLivePresence() {
+    // window.db hazır olana kadar en fazla 5 saniye bekle
+    for (let i = 0; i < 20; i++) {
+      if (window.db) break;
+      await new Promise(r => setTimeout(r, 250));
+    }
+    const fbDb = window.db;
+    if (!fbDb) return;
+
     const pill = document.querySelector('.arena-live-pill');
-    // Sadece ana sayfada (Arena kartı varsa) veya online takip için çalış
     let sessionUid = sessionStorage.getItem('hub_live_uid');
     if (!sessionUid) {
       sessionUid = 'u_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now();
       sessionStorage.setItem('hub_live_uid', sessionUid);
     }
 
-    // Sayfadaki mevcut Firebase yapılandırmasını veya global db'yi kullan
-    let fbDb = window.db || null;
     let fbFns = null;
-
-    if (!fbDb && window.firebaseConfig) {
-      try {
-        const appMod = await import('https://gstatic.com');
-        const fsMod = await import('https://gstatic.com');
-        const app = appMod.getApps().length ? appMod.getApps()[0] : appMod.initializeApp(window.firebaseConfig);
-        fbDb = fsMod.getFirestore(app);
-        fbFns = fsMod;
-      } catch (e) {
-        return; // Çevrimdışıysa sessizce çık
-      }
-    } else if (fbDb) {
-      try {
-        fbFns = await import('https://gstatic.com');
-      } catch (e) {
-        return;
-      }
-    } else {
+    try {
+      fbFns = await import('https://gstatic.com');
+    } catch (e) {
       return;
     }
 
@@ -1899,19 +1889,18 @@
       deleteDoc(myPresenceRef).catch(() => {});
     });
 
-    // Sadece ana sayfadaki Arena rozeti varsa canlı sayıyı dinle ve yazdır
     if (pill) {
-      const checkLiveCount = () => {
-        const cutoff = Date.now() - 90000; // Son 90 saniyede aktif olan gerçek cihazlar
-        const q = query(collection(fbDb, 'online_presence'), where('lastSeen', '>=', cutoff));
-        onSnapshot(q, (snap) => {
-          const realCount = Math.max(1, snap.size);
-          pill.innerHTML = `<span class="arena-pulse-dot"></span> 5 KİŞİLİK ARENA • 🟢 ${realCount} Aktif`;
-        }, () => {});
-      };
-      checkLiveCount();
+      const cutoff = Date.now() - 120000;
+      const q = query(collection(fbDb, 'online_presence'), where('lastSeen', '>=', cutoff));
+      onSnapshot(q, (snap) => {
+        const realCount = Math.max(1, snap.size);
+        pill.innerHTML = `<span class="arena-pulse-dot"></span> 5 KİŞİLİK ARENA • 🟢 ${realCount} Aktif`;
+      }, (err) => {
+        console.warn('Canlı sayaç izin/bağlantı uyarısı:', err.message);
+      });
     }
   }
+
 
   // 2. GİZLİLİK POLİTİKASI PENCERESİ
   function showPrivacyPolicyModal() {
