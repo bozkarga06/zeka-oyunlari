@@ -48,34 +48,65 @@
     return Array.from({ length: SIZE }, () => Array(SIZE).fill(''));
   }
 
-  function generateRandomFleet() {
-    const grid = createEmptyGrid();
-    for (const ship of SHIP_DEFS) {
-      let placed = false;
-      let tries = 0;
-      while (!placed && tries < 200) {
-        tries++;
-        const horiz = Math.random() < 0.5;
-        const r = Math.floor(Math.random() * (horiz ? SIZE : SIZE - ship.len + 1));
-        const c = Math.floor(Math.random() * (horiz ? SIZE - ship.len + 1 : SIZE));
-        let ok = true;
-        for (let i = 0; i < ship.len; i++) {
-          const nr = horiz ? r : r + i;
-          const nc = horiz ? c + i : c;
-          if (grid[nr][nc] !== '') { ok = false; break; }
-        }
-        if (ok) {
+    function generateRandomFleet() {
+    while (true) {
+      const grid = createEmptyGrid();
+      let placedCount = 0;
+
+      for (const ship of SHIP_DEFS) {
+        let placed = false;
+        let tries = 0;
+
+        while (!placed && tries < 200) {
+          tries++;
+          const horiz = Math.random() < 0.5;
+          const r = Math.floor(Math.random() * (horiz ? SIZE : SIZE - ship.len + 1));
+          const c = Math.floor(Math.random() * (horiz ? SIZE - ship.len + 1 : SIZE));
+          let ok = true;
+
           for (let i = 0; i < ship.len; i++) {
             const nr = horiz ? r : r + i;
             const nc = horiz ? c + i : c;
-            grid[nr][nc] = ship.id;
+
+            // Hedef kare ve etrafındaki 8 komşu kare tamamen boş olmalı
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                const checkR = nr + dr;
+                const checkC = nc + dc;
+                if (checkR >= 0 && checkR < SIZE && checkC >= 0 && checkC < SIZE) {
+                  if (grid[checkR][checkC] !== '') {
+                    ok = false;
+                    break;
+                  }
+                }
+              }
+              if (!ok) break;
+            }
+            if (!ok) break;
           }
-          placed = true;
+
+          if (ok) {
+            for (let i = 0; i < ship.len; i++) {
+              const nr = horiz ? r : r + i;
+              const nc = horiz ? c + i : c;
+              grid[nr][nc] = ship.id;
+            }
+            placed = true;
+            placedCount++;
+          }
         }
+
+        // Eğer bir gemi 200 denemede yerleşemediyse döngüyü kır ve sıfırdan tahta kur
+        if (!placed) break;
+      }
+
+      // Tüm gemiler eksiksiz yerleştiyse tahtayı döndür
+      if (placedCount === SHIP_DEFS.length) {
+        return grid;
       }
     }
-    return grid;
   }
+
 
     function initAmiralGame(containerId = 'panel-amiral') {
     const container = document.getElementById(containerId);
