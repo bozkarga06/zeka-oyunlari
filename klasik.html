@@ -2383,207 +2383,205 @@ function drawTetrisBoard(gameOver) {
 
 startNewTetrisGame();
   
-// ==================== 8. BOUNCE (ZIPLAYAN TOP - 7 BÖLÜM & GELİŞMİŞ GRAFİK) ====================
+// ==================== 8. BOUNCE (ZIPLAYAN TOP - 7 ÖZGÜN BÖLÜM & GELİŞMİŞ FİZİK) ====================
 let bnAnimId = null, bnRunning = false, bnLevel = 1, bnLives = 3;
 let bnPrevTime = 0, bnSpinAngle = 0;
 const BN_MAX_LEVELS = 7;
 const bnKeys = { left: false, right: false, jump: false };
-let bnBall = { x: 40, y: 170, vx: 0, vy: 0, r: 11, onGround: false };
+let bnBall = { x: 40, y: 170, vx: 0, vy: 0, r: 11, onGround: false, coyoteTimer: 0, jumpBuffer: 0 };
 let bnCamX = 0, bnPlatforms = [], bnSpikes = [], bnMovers = [], bnRings = [], bnSprings = [];
 let bnDoor = { x: 860, y: 150, w: 30, h: 50 };
 
+const BN_THEMES = {
+  1: { skyTop: '#090d16', skyMid: '#1e1b4b', skyBot: '#0f172a', mtn: 'rgba(30, 41, 59, 0.7)', platTop1: '#0284c7', platTop2: '#38bdf8' },
+  2: { skyTop: '#052e16', skyMid: '#064e3b', skyBot: '#022c22', mtn: 'rgba(6, 78, 59, 0.65)', platTop1: '#059669', platTop2: '#34d399' },
+  3: { skyTop: '#2e1065', skyMid: '#581c87', skyBot: '#1e1b4b', mtn: 'rgba(88, 28, 135, 0.6)', platTop1: '#9333ea', platTop2: '#e879f9' },
+  4: { skyTop: '#451a03', skyMid: '#78350f', skyBot: '#1c1917', mtn: 'rgba(120, 53, 15, 0.65)', platTop1: '#d97706', platTop2: '#fbbf24' },
+  5: { skyTop: '#082f49', skyMid: '#0c4a6e', skyBot: '#0f172a', mtn: 'rgba(14, 116, 144, 0.6)', platTop1: '#06b6d4', platTop2: '#67e8f9' },
+  6: { skyTop: '#450a0a', skyMid: '#7f1d1d', skyBot: '#18181b', mtn: 'rgba(127, 29, 29, 0.65)', platTop1: '#dc2626', platTop2: '#f87171' },
+  7: { skyTop: '#09090b', skyMid: '#312e81', skyBot: '#1e1b4b', mtn: 'rgba(67, 56, 202, 0.6)', platTop1: '#eab308', platTop2: '#fef08a' }
+};
+
 function buildBounceLevel(lvl) {
-  bnBall = { x: 42, y: 165, vx: 0, vy: 0, r: 11, onGround: false };
+  bnBall = { x: 42, y: 165, vx: 0, vy: 0, r: 11, onGround: false, coyoteTimer: 0, jumpBuffer: 0 };
   bnCamX = 0;
   bnPrevTime = 0;
   bnMovers = [];
 
   if (lvl === 1) {
     bnPlatforms = [
-      { x: 0, y: 205, w: 940, h: 35 },
-      { x: 150, y: 155, w: 95, h: 14 },
-      { x: 310, y: 120, w: 100, h: 14 },
-      { x: 490, y: 150, w: 95, h: 14 },
-      { x: 660, y: 115, w: 110, h: 14 }
+      { x: 0, y: 205, w: 380, h: 35 },
+      { x: 440, y: 205, w: 540, h: 35 },
+      { x: 140, y: 150, w: 110, h: 14 },
+      { x: 320, y: 115, w: 140, h: 14 },
+      { x: 520, y: 150, w: 110, h: 14 },
+      { x: 690, y: 110, w: 120, h: 14 }
     ];
-    bnSpikes = [
-      { x: 255, y: 191, w: 24 },
-      { x: 435, y: 191, w: 24 },
-      { x: 610, y: 191, w: 24 }
-    ];
-    bnSprings = [{ x: 625, y: 195, w: 24 }];
+    bnSpikes = [{ x: 265, y: 191, w: 24 }, { x: 560, y: 191, w: 24 }];
+    bnSprings = [{ x: 465, y: 195, w: 24 }];
     bnRings = [
-      { x: 195, y: 125, passed: false },
-      { x: 360, y: 90, passed: false },
-      { x: 535, y: 120, passed: false },
-      { x: 715, y: 85, passed: false }
+      { x: 195, y: 120, passed: false },
+      { x: 390, y: 85, passed: false },
+      { x: 575, y: 120, passed: false },
+      { x: 750, y: 80, passed: false }
     ];
-    bnDoor = { x: 865, y: 155, w: 30, h: 50 };
+    bnDoor = { x: 905, y: 155, w: 30, h: 50 };
   } else if (lvl === 2) {
     bnPlatforms = [
-      { x: 0, y: 205, w: 1040, h: 35 },
-      { x: 130, y: 155, w: 85, h: 14 },
-      { x: 265, y: 110, w: 85, h: 14 },
-      { x: 410, y: 155, w: 95, h: 14 },
-      { x: 565, y: 105, w: 90, h: 14 },
-      { x: 725, y: 145, w: 100, h: 14 }
+      { x: 0, y: 205, w: 1080, h: 35 },
+      { x: 120, y: 155, w: 95, h: 14 },
+      { x: 260, y: 110, w: 130, h: 14 },
+      { x: 440, y: 85, w: 140, h: 14 },
+      { x: 430, y: 160, w: 120, h: 14 },
+      { x: 640, y: 125, w: 120, h: 14 },
+      { x: 810, y: 155, w: 100, h: 14 }
     ];
     bnSpikes = [
-      { x: 215, y: 191, w: 32 },
-      { x: 355, y: 191, w: 32 },
-      { x: 515, y: 191, w: 32 },
-      { x: 675, y: 191, w: 32 }
+      { x: 220, y: 191, w: 32 },
+      { x: 360, y: 191, w: 32 },
+      { x: 560, y: 191, w: 40 },
+      { x: 740, y: 191, w: 32 }
     ];
-    bnSprings = [{ x: 525, y: 195, w: 24 }];
+    bnSprings = [{ x: 315, y: 195, w: 24 }, { x: 610, y: 195, w: 24 }];
     bnRings = [
-      { x: 170, y: 125, passed: false },
-      { x: 305, y: 80, passed: false },
-      { x: 455, y: 125, passed: false },
-      { x: 610, y: 75, passed: false },
-      { x: 775, y: 115, passed: false }
+      { x: 165, y: 125, passed: false },
+      { x: 325, y: 80, passed: false },
+      { x: 510, y: 55, passed: false },
+      { x: 490, y: 130, passed: false },
+      { x: 860, y: 125, passed: false }
     ];
-    bnDoor = { x: 955, y: 155, w: 30, h: 50 };
+    bnDoor = { x: 995, y: 155, w: 30, h: 50 };
   } else if (lvl === 3) {
     bnPlatforms = [
-      { x: 0, y: 205, w: 1120, h: 35 },
-      { x: 140, y: 150, w: 80, h: 14 },
-      { x: 290, y: 105, w: 80, h: 14 },
-      { x: 450, y: 145, w: 85, h: 14 },
-      { x: 610, y: 95, w: 85, h: 14 },
-      { x: 780, y: 135, w: 95, h: 14 }
+      { x: 0, y: 205, w: 250, h: 35 },
+      { x: 320, y: 205, w: 240, h: 35 },
+      { x: 640, y: 205, w: 220, h: 35 },
+      { x: 940, y: 205, w: 220, h: 35 },
+      { x: 180, y: 145, w: 110, h: 14 },
+      { x: 370, y: 105, w: 120, h: 14 },
+      { x: 550, y: 145, w: 110, h: 14 },
+      { x: 730, y: 100, w: 120, h: 14 },
+      { x: 870, y: 145, w: 95, h: 14 }
     ];
-    bnSpikes = [
-      { x: 225, y: 191, w: 32 },
-      { x: 390, y: 191, w: 32 },
-      { x: 545, y: 191, w: 32 },
-      { x: 715, y: 191, w: 32 },
-      { x: 895, y: 191, w: 32 }
-    ];
-    bnSprings = [{ x: 560, y: 195, w: 24 }, { x: 740, y: 195, w: 24 }];
+    bnSpikes = [{ x: 410, y: 191, w: 32 }, { x: 720, y: 191, w: 32 }];
+    bnSprings = [{ x: 215, y: 195, w: 24 }, { x: 525, y: 195, w: 24 }, { x: 825, y: 195, w: 24 }];
     bnRings = [
-      { x: 180, y: 120, passed: false },
-      { x: 330, y: 75, passed: false },
-      { x: 492, y: 115, passed: false },
-      { x: 652, y: 65, passed: false },
-      { x: 825, y: 105, passed: false }
+      { x: 235, y: 115, passed: false },
+      { x: 430, y: 75, passed: false },
+      { x: 605, y: 115, passed: false },
+      { x: 790, y: 70, passed: false },
+      { x: 915, y: 115, passed: false }
     ];
-    bnDoor = { x: 1025, y: 155, w: 30, h: 50 };
+    bnDoor = { x: 1080, y: 155, w: 30, h: 50 };
   } else if (lvl === 4) {
     bnPlatforms = [
-      { x: 0, y: 205, w: 1180, h: 35 },
-      { x: 160, y: 115, w: 85, h: 14 },
-      { x: 330, y: 80, w: 90, h: 14 },
-      { x: 510, y: 135, w: 90, h: 14 },
-      { x: 690, y: 85, w: 95, h: 14 },
-      { x: 870, y: 130, w: 95, h: 14 }
+      { x: 0, y: 205, w: 1200, h: 35 },
+      { x: 130, y: 145, w: 120, h: 14 },
+      { x: 300, y: 95, w: 150, h: 14 },
+      { x: 300, y: 160, w: 150, h: 14 },
+      { x: 520, y: 125, w: 110, h: 14 },
+      { x: 690, y: 80, w: 140, h: 14 },
+      { x: 890, y: 135, w: 120, h: 14 }
     ];
     bnSpikes = [
-      { x: 255, y: 191, w: 40 },
-      { x: 440, y: 191, w: 40 },
-      { x: 620, y: 191, w: 40 },
-      { x: 800, y: 191, w: 40 }
+      { x: 255, y: 191, w: 32 },
+      { x: 465, y: 191, w: 40 },
+      { x: 645, y: 191, w: 32 },
+      { x: 840, y: 191, w: 40 }
     ];
-    bnSprings = [{ x: 115, y: 195, w: 24 }, { x: 480, y: 195, w: 24 }, { x: 840, y: 195, w: 24 }];
+    bnSprings = [{ x: 100, y: 195, w: 24 }, { x: 610, y: 195, w: 24 }];
     bnRings = [
-      { x: 202, y: 85, passed: false },
-      { x: 375, y: 50, passed: false },
-      { x: 555, y: 105, passed: false },
-      { x: 735, y: 55, passed: false },
-      { x: 915, y: 100, passed: false }
+      { x: 190, y: 115, passed: false },
+      { x: 375, y: 65, passed: false },
+      { x: 375, y: 132, passed: false },
+      { x: 760, y: 50, passed: false },
+      { x: 950, y: 105, passed: false }
     ];
-    bnDoor = { x: 1085, y: 155, w: 30, h: 50 };
+    bnDoor = { x: 1115, y: 155, w: 30, h: 50 };
   } else if (lvl === 5) {
     bnPlatforms = [
-      { x: 0, y: 205, w: 1240, h: 35 },
-      { x: 140, y: 150, w: 90, h: 14 },
-      { x: 320, y: 115, w: 95, h: 14 },
-      { x: 510, y: 150, w: 95, h: 14 },
-      { x: 700, y: 110, w: 95, h: 14 },
-      { x: 890, y: 145, w: 100, h: 14 }
+      { x: 0, y: 205, w: 560, h: 35 },
+      { x: 630, y: 205, w: 630, h: 35 },
+      { x: 140, y: 150, w: 105, h: 14 },
+      { x: 310, y: 110, w: 115, h: 14 },
+      { x: 510, y: 135, w: 150, h: 14 },
+      { x: 730, y: 100, w: 110, h: 14 },
+      { x: 910, y: 145, w: 115, h: 14 }
     ];
-    bnSpikes = [
-      { x: 245, y: 191, w: 32 },
-      { x: 625, y: 191, w: 32 }
-    ];
+    bnSpikes = [{ x: 255, y: 191, w: 32 }, { x: 865, y: 191, w: 32 }];
     bnMovers = [
-      { x: 420, y: 188, minX: 390, maxX: 495, vx: 1.1, r: 10 },
-      { x: 810, y: 188, minX: 775, maxX: 875, vx: -1.2, r: 10 }
+      { x: 420, y: 188, minX: 370, maxX: 520, vx: 1.2, r: 10 },
+      { x: 780, y: 188, minX: 680, maxX: 830, vx: -1.3, r: 10 }
     ];
-    bnSprings = [{ x: 665, y: 195, w: 24 }];
+    bnSprings = [{ x: 480, y: 195, w: 24 }, { x: 655, y: 195, w: 24 }];
     bnRings = [
-      { x: 185, y: 120, passed: false },
-      { x: 365, y: 85, passed: false },
-      { x: 555, y: 120, passed: false },
-      { x: 745, y: 80, passed: false },
-      { x: 940, y: 115, passed: false }
+      { x: 192, y: 120, passed: false },
+      { x: 367, y: 80, passed: false },
+      { x: 585, y: 105, passed: false },
+      { x: 785, y: 70, passed: false },
+      { x: 967, y: 115, passed: false }
     ];
-    bnDoor = { x: 1140, y: 155, w: 30, h: 50 };
+    bnDoor = { x: 1170, y: 155, w: 30, h: 50 };
   } else if (lvl === 6) {
     bnPlatforms = [
-      { x: 0, y: 205, w: 1320, h: 35 },
-      { x: 120, y: 155, w: 75, h: 14 },
-      { x: 250, y: 115, w: 75, h: 14 },
-      { x: 390, y: 80, w: 80, h: 14 },
-      { x: 540, y: 120, w: 80, h: 14 },
-      { x: 690, y: 155, w: 85, h: 14 },
-      { x: 840, y: 105, w: 85, h: 14 },
-      { x: 990, y: 140, w: 95, h: 14 }
+      { x: 0, y: 205, w: 300, h: 35 },
+      { x: 380, y: 205, w: 330, h: 35 },
+      { x: 790, y: 205, w: 550, h: 35 },
+      { x: 130, y: 155, w: 90, h: 14 },
+      { x: 270, y: 115, w: 110, h: 14 },
+      { x: 430, y: 80, w: 120, h: 14 },
+      { x: 600, y: 125, w: 115, h: 14 },
+      { x: 750, y: 155, w: 105, h: 14 },
+      { x: 910, y: 105, w: 110, h: 14 },
+      { x: 1070, y: 145, w: 105, h: 14 }
     ];
-    bnSpikes = [
-      { x: 205, y: 191, w: 32 },
-      { x: 340, y: 191, w: 32 },
-      { x: 485, y: 191, w: 32 },
-      { x: 785, y: 191, w: 32 },
-      { x: 940, y: 191, w: 32 }
-    ];
-    bnMovers = [{ x: 610, y: 188, minX: 575, maxX: 675, vx: 1.25, r: 10 }];
-    bnSprings = [{ x: 805, y: 195, w: 24 }];
+    bnSpikes = [{ x: 450, y: 191, w: 32 }, { x: 880, y: 191, w: 40 }, { x: 1030, y: 191, w: 32 }];
+    bnMovers = [{ x: 560, y: 188, minX: 510, maxX: 670, vx: 1.35, r: 10 }];
+    bnSprings = [{ x: 265, y: 195, w: 24 }, { x: 840, y: 195, w: 24 }];
     bnRings = [
-      { x: 157, y: 125, passed: false },
-      { x: 287, y: 85, passed: false },
-      { x: 430, y: 50, passed: false },
-      { x: 580, y: 90, passed: false },
-      { x: 882, y: 75, passed: false },
-      { x: 1037, y: 110, passed: false }
+      { x: 175, y: 125, passed: false },
+      { x: 325, y: 85, passed: false },
+      { x: 490, y: 50, passed: false },
+      { x: 655, y: 95, passed: false },
+      { x: 965, y: 75, passed: false },
+      { x: 1122, y: 115, passed: false }
     ];
-    bnDoor = { x: 1220, y: 155, w: 30, h: 50 };
+    bnDoor = { x: 1255, y: 155, w: 30, h: 50 };
   } else {
     bnPlatforms = [
-      { x: 0, y: 205, w: 1420, h: 35 },
-      { x: 130, y: 150, w: 75, h: 14 },
-      { x: 265, y: 105, w: 75, h: 14 },
-      { x: 410, y: 75, w: 80, h: 14 },
-      { x: 570, y: 130, w: 80, h: 14 },
-      { x: 730, y: 85, w: 85, h: 14 },
-      { x: 890, y: 135, w: 85, h: 14 },
-      { x: 1050, y: 95, w: 95, h: 14 }
+      { x: 0, y: 205, w: 340, h: 35 },
+      { x: 420, y: 205, w: 400, h: 35 },
+      { x: 900, y: 205, w: 540, h: 35 },
+      { x: 130, y: 150, w: 95, h: 14 },
+      { x: 280, y: 105, w: 115, h: 14 },
+      { x: 450, y: 75, w: 130, h: 14 },
+      { x: 460, y: 145, w: 120, h: 14 },
+      { x: 650, y: 115, w: 115, h: 14 },
+      { x: 830, y: 150, w: 110, h: 14 },
+      { x: 1000, y: 95, w: 115, h: 14 },
+      { x: 1170, y: 140, w: 105, h: 14 }
     ];
-    bnSpikes = [
-      { x: 215, y: 191, w: 32 },
-      { x: 355, y: 191, w: 32 },
-      { x: 505, y: 191, w: 40 },
-      { x: 825, y: 191, w: 40 },
-      { x: 1165, y: 191, w: 40 }
-    ];
+    bnSpikes = [{ x: 230, y: 191, w: 32 }, { x: 520, y: 191, w: 40 }, { x: 950, y: 191, w: 40 }, { x: 1130, y: 191, w: 32 }];
     bnMovers = [
-      { x: 660, y: 188, minX: 625, maxX: 715, vx: 1.3, r: 10 },
-      { x: 990, y: 188, minX: 955, maxX: 1045, vx: -1.35, r: 10 }
+      { x: 670, y: 188, minX: 600, maxX: 780, vx: 1.4, r: 10 },
+      { x: 1050, y: 188, minX: 995, maxX: 1115, vx: -1.45, r: 10 }
     ];
-    bnSprings = [{ x: 690, y: 195, w: 24 }, { x: 1015, y: 195, w: 24 }];
+    bnSprings = [{ x: 305, y: 195, w: 24 }, { x: 785, y: 195, w: 24 }, { x: 1100, y: 195, w: 24 }];
     bnRings = [
-      { x: 167, y: 120, passed: false },
-      { x: 302, y: 75, passed: false },
-      { x: 450, y: 45, passed: false },
-      { x: 610, y: 100, passed: false },
-      { x: 772, y: 55, passed: false },
-      { x: 932, y: 105, passed: false },
-      { x: 1097, y: 65, passed: false }
+      { x: 177, y: 120, passed: false },
+      { x: 337, y: 75, passed: false },
+      { x: 515, y: 45, passed: false },
+      { x: 520, y: 118, passed: false },
+      { x: 707, y: 85, passed: false },
+      { x: 1057, y: 65, passed: false },
+      { x: 1222, y: 110, passed: false }
     ];
-    bnDoor = { x: 1315, y: 155, w: 30, h: 50 };
+    bnDoor = { x: 1350, y: 155, w: 30, h: 50 };
   }
   updateBounceHud();
 }
-  function startNewBounceGame() {
+
+function startNewBounceGame() {
   cancelAnimationFrame(bnAnimId);
   bnLevel = 1;
   bnLives = 3;
@@ -2601,7 +2599,6 @@ function updateBounceHud() {
   if (lEl) lEl.textContent = `❤️ Can: ${bnLives}`;
   if (lvEl) lvEl.textContent = `Bölüm: ${bnLevel} / ${BN_MAX_LEVELS}`;
 }
-
 function loopBounceGame(timestamp) {
   const canvas = document.getElementById('bn-canvas');
   if (!canvas) return;
@@ -2611,13 +2608,14 @@ function loopBounceGame(timestamp) {
   const dt = Math.min(2.0, (now - bnPrevTime) / 16.667);
   bnPrevTime = now;
 
+  const theme = BN_THEMES[bnLevel] || BN_THEMES[1];
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, 360, 240);
 
   const skyGrad = ctx.createLinearGradient(0, 0, 0, 240);
-  skyGrad.addColorStop(0, '#090d16');
-  skyGrad.addColorStop(0.6, '#1e1b4b');
-  skyGrad.addColorStop(1, '#0f172a');
+  skyGrad.addColorStop(0, theme.skyTop);
+  skyGrad.addColorStop(0.6, theme.skyMid);
+  skyGrad.addColorStop(1, theme.skyBot);
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, 360, 240);
 
@@ -2627,31 +2625,49 @@ function loopBounceGame(timestamp) {
     const sy = 16 + (i * 29) % 95;
     ctx.fillRect(sx, sy, (i % 2) + 1.5, (i % 2) + 1.5);
   }
-  ctx.fillStyle = 'rgba(30, 41, 59, 0.65)';
+  ctx.fillStyle = theme.mtn;
   ctx.beginPath();
-  ctx.moveTo(0, 205);
+  ctx.moveTo(0, 240);
   for (let mx = 0; mx <= 420; mx += 60) {
-    const peakH = 125 + ((mx / 60) % 3) * 22;
+    const peakH = 120 + (((mx / 60) + bnLevel) % 3) * 24;
     ctx.lineTo(mx - (bnCamX * 0.25) % 60, peakH);
   }
-  ctx.lineTo(360, 205);
+  ctx.lineTo(360, 240);
   ctx.closePath();
   ctx.fill();
 
   if (bnRunning) {
-    const maxWalkSpeed = 2.15;
+    const maxWalkSpeed = 2.85;
+    const accel = bnBall.onGround ? 0.52 : 0.44;
     if (bnKeys.left) {
-      bnBall.vx = Math.max(-maxWalkSpeed, bnBall.vx - 0.35 * dt);
+      bnBall.vx = Math.max(-maxWalkSpeed, bnBall.vx - accel * dt);
     } else if (bnKeys.right) {
-      bnBall.vx = Math.min(maxWalkSpeed, bnBall.vx + 0.35 * dt);
+      bnBall.vx = Math.min(maxWalkSpeed, bnBall.vx + accel * dt);
     } else {
-      bnBall.vx *= Math.pow(0.80, dt);
+      const friction = bnBall.onGround ? 0.80 : 0.91;
+      bnBall.vx *= Math.pow(friction, dt);
       if (Math.abs(bnBall.vx) < 0.05) bnBall.vx = 0;
     }
 
-    if (bnKeys.jump && bnBall.onGround) {
-      bnBall.vy = -7.3;
+    if (bnBall.onGround) {
+      bnBall.coyoteTimer = 7;
+    } else if (bnBall.coyoteTimer > 0) {
+      bnBall.coyoteTimer -= dt;
+    }
+
+    if (bnKeys.jump) {
+      bnBall.jumpBuffer = 6;
+    } else if (bnBall.jumpBuffer > 0) {
+      bnBall.jumpBuffer -= dt;
+    }
+
+    if (bnBall.jumpBuffer > 0 && bnBall.coyoteTimer > 0) {
+      bnBall.vy = -7.85;
+      if (bnKeys.right) bnBall.vx = Math.max(bnBall.vx, 2.75);
+      if (bnKeys.left) bnBall.vx = Math.min(bnBall.vx, -2.75);
       bnBall.onGround = false;
+      bnBall.coyoteTimer = 0;
+      bnBall.jumpBuffer = 0;
     }
 
     bnBall.vy += 0.34 * dt;
@@ -2666,14 +2682,23 @@ function loopBounceGame(timestamp) {
     bnPlatforms.forEach(p => {
       if (
         bnBall.vy >= 0 &&
-        bnBall.x + bnBall.r * 0.7 > p.x &&
-        bnBall.x - bnBall.r * 0.7 < p.x + p.w &&
+        bnBall.x + bnBall.r * 0.72 > p.x &&
+        bnBall.x - bnBall.r * 0.72 < p.x + p.w &&
         bnBall.y + bnBall.r >= p.y &&
-        bnBall.y + bnBall.r <= p.y + p.h + 8
+        bnBall.y + bnBall.r <= p.y + p.h + 9
       ) {
         bnBall.y = p.y - bnBall.r;
-        bnBall.vy = bnKeys.jump ? -7.3 : 0;
-        bnBall.onGround = true;
+        if (bnKeys.jump || bnBall.jumpBuffer > 0) {
+          bnBall.vy = -7.85;
+          if (bnKeys.right) bnBall.vx = Math.max(bnBall.vx, 2.75);
+          if (bnKeys.left) bnBall.vx = Math.min(bnBall.vx, -2.75);
+          bnBall.onGround = false;
+          bnBall.coyoteTimer = 0;
+          bnBall.jumpBuffer = 0;
+        } else {
+          bnBall.vy = 0;
+          bnBall.onGround = true;
+        }
       }
     });
 
@@ -2685,19 +2710,23 @@ function loopBounceGame(timestamp) {
         bnBall.y + bnBall.r >= sp.y &&
         bnBall.y - bnBall.r <= sp.y + 12
       ) {
-        bnBall.vy = -10.3;
+        bnBall.vy = -10.8;
+        if (bnKeys.right) bnBall.vx = Math.max(bnBall.vx, 2.85);
+        if (bnKeys.left) bnBall.vx = Math.min(bnBall.vx, -2.85);
         bnBall.onGround = false;
+        bnBall.coyoteTimer = 0;
       }
     });
 
     bnRings.forEach(ring => {
-      if (!ring.passed && Math.hypot(bnBall.x - ring.x, bnBall.y - ring.y) < 22) {
+      if (!ring.passed && Math.hypot(bnBall.x - ring.x, bnBall.y - ring.y) < 23) {
         ring.passed = true;
         updateBounceHud();
       }
     });
 
-    let hitHazard = false;
+    let hitHazard = bnBall.y - bnBall.r > 245;
+
     bnMovers.forEach(mv => {
       mv.x += mv.vx * dt;
       if (mv.x <= mv.minX || mv.x >= mv.maxX) mv.vx *= -1;
@@ -2710,7 +2739,8 @@ function loopBounceGame(timestamp) {
       if (
         bnBall.x + bnBall.r * 0.72 > sk.x &&
         bnBall.x - bnBall.r * 0.72 < sk.x + sk.w &&
-        bnBall.y + bnBall.r * 0.85 > sk.y
+        bnBall.y + bnBall.r * 0.85 > sk.y &&
+        bnBall.y - bnBall.r < sk.y + 14
       ) {
         hitHazard = true;
         break;
@@ -2727,6 +2757,8 @@ function loopBounceGame(timestamp) {
         bnBall.y = 165;
         bnBall.vx = 0;
         bnBall.vy = 0;
+        bnBall.coyoteTimer = 0;
+        bnBall.jumpBuffer = 0;
       }
     }
 
@@ -2771,9 +2803,9 @@ function loopBounceGame(timestamp) {
       ctx.beginPath(); ctx.moveTo(bx, p.y + 5); ctx.lineTo(bx, p.y + p.h); ctx.stroke();
     }
     const topGrad = ctx.createLinearGradient(p.x, p.y, p.x + p.w, p.y);
-    topGrad.addColorStop(0, '#0284c7');
-    topGrad.addColorStop(0.5, '#38bdf8');
-    topGrad.addColorStop(1, '#0284c7');
+    topGrad.addColorStop(0, theme.platTop1);
+    topGrad.addColorStop(0.5, theme.platTop2);
+    topGrad.addColorStop(1, theme.platTop1);
     ctx.fillStyle = topGrad;
     ctx.fillRect(p.x, p.y, p.w, 5);
   });
@@ -2830,6 +2862,7 @@ function loopBounceGame(timestamp) {
     ctx.stroke();
     ctx.restore();
   });
+
 
   const doorOpen = bnRings.every(r => r.passed);
   ctx.save();
