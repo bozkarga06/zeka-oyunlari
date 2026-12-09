@@ -1,4 +1,4 @@
-const CACHE_NAME = 'oyun-merkezi-offline-v1';
+const CACHE_NAME = 'oyun-merkezi-offline-v2';
 
 const OFFLINE_ASSETS = [
   './',
@@ -51,9 +51,14 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
-  // Firebase / canlı sohbet / harici API isteklerini önbelleğe alma
   const reqUrl = event.request.url;
+
+  // Sadece http/https isteklerini yakala (chrome-extension vb. istekleri yoksay)
+  if (!reqUrl.startsWith('http')) return;
+
+  // Sadece kendi sitemizin dosyalarını önbelleğe al, harici API/Firebase isteklerini atla
   if (
+    !reqUrl.startsWith(self.location.origin) ||
     reqUrl.includes('firebase') ||
     reqUrl.includes('googleapis') ||
     reqUrl.includes('gstatic')
@@ -64,14 +69,13 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
+        if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
           const cloned = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, cloned));
         }
         return networkResponse;
       })
       .catch(() => {
-        // ?v=2 gibi sürüm parametrelerini yok sayarak eşleştir
         return caches.match(event.request, { ignoreSearch: true }).then((cached) => {
           if (cached) return cached;
           if (event.request.mode === 'navigate') {
