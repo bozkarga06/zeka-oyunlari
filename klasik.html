@@ -2386,7 +2386,7 @@ startNewTetrisGame();
 // ==================== 8. BOUNCE (ZIPLAYAN TOP - 7 ÖZGÜN BÖLÜM & GELİŞMİŞ FİZİK) ====================
 let bnAnimId = null, bnRunning = false, bnLevel = 1, bnLives = 3;
 let bnPrevTime = 0, bnSpinAngle = 0;
-const BN_MAX_LEVELS = 7;
+const BN_MAX_LEVELS = Infinity;;
 const bnKeys = { left: false, right: false, jump: false };
 let bnBall = { x: 40, y: 170, vx: 0, vy: 0, r: 11, onGround: false, coyoteTimer: 0, jumpBuffer: 0 };
 let bnCamX = 0, bnPlatforms = [], bnSpikes = [], bnMovers = [], bnRings = [], bnSprings = [];
@@ -2597,7 +2597,8 @@ function updateBounceHud() {
   const lvEl = document.getElementById('bn-level');
   if (rEl) rEl.textContent = `⭕ Halka: ${passed} / ${bnRings.length}`;
   if (lEl) lEl.textContent = `❤️ Can: ${bnLives}`;
-  if (lvEl) lvEl.textContent = `Bölüm: ${bnLevel} / ${BN_MAX_LEVELS}`;
+  if (lvEl) lvEl.textContent = `Bölüm: ${bnLevel}`;
+
 }
 function loopBounceGame(timestamp) {
   const canvas = document.getElementById('bn-canvas');
@@ -2762,7 +2763,7 @@ function loopBounceGame(timestamp) {
       }
     }
 
-    const allRingsDone = bnRings.every(r => r.passed);
+        const allRingsDone = bnRings.every(r => r.passed);
     if (
       allRingsDone &&
       bnBall.x + bnBall.r > bnDoor.x &&
@@ -2770,23 +2771,10 @@ function loopBounceGame(timestamp) {
       bnBall.y + bnBall.r > bnDoor.y
     ) {
       if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(100);
-      if (bnLevel < BN_MAX_LEVELS) {
-        bnLevel++;
-        buildBounceLevel(bnLevel);
-      } else {
-        bnRunning = false;
-        ctx.fillStyle = 'rgba(15,23,42,0.88)';
-        ctx.fillRect(0, 0, 360, 240);
-        ctx.fillStyle = '#4ade80';
-        ctx.font = 'bold 19px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('🎉 TÜM 7 BOUNCE BÖLÜMÜ TAMAM!', 180, 110);
-        ctx.fillStyle = '#fde047';
-        ctx.font = 'bold 14px sans-serif';
-        ctx.fillText('+700 Zeka Puanı Kazandınız!', 180, 140);
-        return;
-      }
+      bnLevel++;
+      buildBounceLevel(bnLevel);
     }
+
 
     bnCamX = Math.max(0, Math.min(maxLevelW - 360, bnBall.x - 130));
   }
