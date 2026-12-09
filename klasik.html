@@ -2810,6 +2810,8 @@ function loopBounceGame(timestamp) {
     ) {
       if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(100);
       bnLevel++;
+if (window.OyunKayit) window.OyunKayit.kaydet('bounce', bnLevel);
+buildBounceLevel(bnLevel);
       buildBounceLevel(bnLevel);
     }
 
@@ -3454,6 +3456,8 @@ function loopGalaxyGame(timestamp) {
       if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(80);
       if (gxLevel < GX_MAX_LEVEL) {
         gxLevel++;
+if (window.OyunKayit) window.OyunKayit.kaydet('galaxy', gxLevel);
+
         spawnGalaxyWave(gxLevel);
         updateGalaxyHud();
       } else {
