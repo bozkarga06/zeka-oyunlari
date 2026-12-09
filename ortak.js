@@ -2188,8 +2188,9 @@ window.addEventListener('DOMContentLoaded', () => {
       if (vibOn) window.hubTitresim(60);
     };
 
-    if (typeof showPrivacyPolicyModal === 'function') {
+        if (typeof showPrivacyPolicyModal === 'function') {
       document.getElementById('unified-privacy-btn').onclick = showPrivacyPolicyModal;
     }
   }, 350);
 });
+})();
