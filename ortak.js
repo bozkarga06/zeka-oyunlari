@@ -2196,4 +2196,81 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   }, 350);
 });
+  // ==========================================
+// 💾 OYUN İLERLEME KAYDI & DEVAM ET SİSTEMİ
+// ==========================================
+(function initGameProgressSaver() {
+  window.OyunKayit = {
+    kaydet(oyunAdi, bolum) {
+      const mevcut = Number(localStorage.getItem('hub_save_' + oyunAdi) || 1);
+      if (bolum > mevcut) {
+        localStorage.setItem('hub_save_' + oyunAdi, String(bolum));
+      }
+      this.butonlariGuncelle();
+    },
+    getir(oyunAdi) {
+      return Math.max(1, Number(localStorage.getItem('hub_save_' + oyunAdi) || 1));
+    },
+    butonlariGuncelle() {
+      // 1. BOUNCE DEVAM ET BUTONU
+      const bnPanel = document.querySelector('#panel-bounce .panel-header');
+      const bnKayit = this.getir('bounce');
+      if (bnPanel) {
+        let btn = document.getElementById('bn-continue-btn');
+        if (bnKayit > 1) {
+          if (!btn) {
+            btn = document.createElement('button');
+            btn.id = 'bn-continue-btn';
+            btn.type = 'button';
+            btn.className = 'action-btn';
+            btn.style.cssText = 'background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-weight:800;';
+            bnPanel.appendChild(btn);
+          }
+          btn.textContent = `▶️ Devam Et (Bölüm ${bnKayit})`;
+          btn.onclick = () => {
+            if (typeof bnLevel !== 'undefined' && typeof buildBounceLevel === 'function') {
+              cancelAnimationFrame(bnAnimId);
+              bnLevel = bnKayit;
+              bnLives = 3;
+              bnRunning = true;
+              buildBounceLevel(bnLevel);
+              loopBounceGame();
+            }
+          };
+        }
+      }
+
+      // 2. GALAKSİ SAVAŞÇISI DEVAM ET BUTONU
+      const gxPanel = document.querySelector('#panel-galaxy .panel-header');
+      const gxKayit = this.getir('galaxy');
+      if (gxPanel) {
+        let btn = document.getElementById('gx-continue-btn');
+        if (gxKayit > 1) {
+          if (!btn) {
+            btn = document.createElement('button');
+            btn.id = 'gx-continue-btn';
+            btn.type = 'button';
+            btn.className = 'action-btn';
+            btn.style.cssText = 'background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-weight:800;';
+            gxPanel.appendChild(btn);
+          }
+          btn.textContent = `▶️ Devam Et (Bölüm ${gxKayit})`;
+          btn.onclick = () => {
+            if (typeof gxLevel !== 'undefined' && typeof startNewGalaxyGame === 'function') {
+              startNewGalaxyGame();
+              gxLevel = gxKayit;
+              if (typeof spawnGalaxyWave === 'function') spawnGalaxyWave(gxLevel);
+              if (typeof updateGalaxyHud === 'function') updateGalaxyHud();
+            }
+          };
+        }
+      }
+    }
+  };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => window.OyunKayit.butonlariGuncelle(), 400);
+  });
+})();
+
 })();
