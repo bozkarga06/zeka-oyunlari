@@ -954,17 +954,18 @@
 
     const st = document.createElement('style');
     st.textContent = `
-      #zeka-chat-fab {
+         #zeka-chat-fab {
         position: fixed; right: 6px; top: 42%; z-index: 9990;
-        width: 44px; height: 44px; padding: 0;
-        background: linear-gradient(135deg, rgba(2, 132, 199, 0.92), rgba(37, 99, 235, 0.92));
-        color: #fff; border: 1.5px solid #7dd3fc; border-radius: 50%;
-        font-weight: 800; font-size: 1.15rem;
-        box-shadow: 0 6px 18px rgba(2, 132, 199, 0.5); cursor: grab;
-        display: flex; align-items: center; justify-content: center;
-        touch-action: none; user-select: none;
+        height: 30px; padding: 0 10px;
+        background: linear-gradient(135deg, rgba(2, 132, 199, 0.90), rgba(37, 99, 235, 0.90));
+        color: #fff; border: 1.5px solid #7dd3fc; border-radius: 999px;
+        font-weight: 800; font-size: 0.74rem; letter-spacing: 0.2px;
+        box-shadow: 0 4px 14px rgba(2, 132, 199, 0.45); cursor: grab;
+        display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+        touch-action: none; user-select: none; white-space: nowrap;
         transition: left 0.22s ease, right 0.22s ease, transform 0.15s ease;
       }
+
       #zeka-chat-fab.dragging {
         cursor: grabbing;
         transition: none;
@@ -996,7 +997,8 @@
     fab.id = 'zeka-chat-fab';
     fab.type = 'button';
     fab.title = 'Sohbet (Sürükleyerek taşıyabilirsiniz)';
-    fab.innerHTML = '💬';
+    fab.innerHTML = '💬 <span>Sohbet</span>';
+
 
     // Kayıtlı konumu geri yükle
     try {
