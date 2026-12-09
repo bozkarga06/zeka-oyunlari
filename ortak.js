@@ -1412,11 +1412,9 @@
 
   // 3. ANDROID GERİ TUŞU & ÇIKIŞ KORUMASI
   function setupBackButtonGuard() {
-    // Tarayıcı geçmişine koruma katmanı ekle
     window.history.pushState({ hubGuard: true }, '', window.location.href);
 
     window.addEventListener('popstate', () => {
-      // Kullanıcı geri tuşuna bastığında hemen çıkmasını engelle, onay sor
       window.history.pushState({ hubGuard: true }, '', window.location.href);
 
       if (document.getElementById('hub-exit-modal')) return;
@@ -1440,7 +1438,6 @@
       document.getElementById('hub-stay-btn').onclick = () => modal.remove();
       document.getElementById('hub-leave-btn').onclick = () => {
         modal.remove();
-        // Ana sayfadaysa uygulamayı kapatmayı dene, alt sayfadaysa ana sayfaya dön
         if (window.location.pathname.endsWith('index.html') || window.location.pathname === '/' || window.location.pathname.endsWith('/')) {
           window.history.go(-2);
         } else {
@@ -1450,13 +1447,17 @@
     });
   }
 
-
   window.addEventListener('DOMContentLoaded', () => {
     applyAudioSettings();
     setupNetworkBanner();
     setupBackButtonGuard();
     // efektler.js sonradan yüklenirse ses ayarını tekrar bağla
     setTimeout(applyAudioSettings, 500);
+
+    // 4. ÇEVRİMDIŞI (OFFLINE) ÇALIŞMA DESTEĞİNİ BAŞLAT
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
   });
 })();
 
