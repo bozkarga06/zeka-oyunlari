@@ -2118,61 +2118,78 @@
   }
 
   // 3. TEK MERKEZDE SES, TİTREŞİM VE GİZLİLİK ÇUBUĞU
-  window.addEventListener('DOMContentLoaded', () => {
-    setTimeout(() => {
-      startRealLivePresence();
+window.addEventListener('DOMContentLoaded', () => {
+  // Orijinal titreşim fonksiyonunu sakla ve ayara göre kontrol et
+  const _origVibrate = navigator.vibrate ? navigator.vibrate.bind(navigator) : null;
+  window.hubTitresim = function (pattern = 40) {
+    const vibEnabled = localStorage.getItem('hub_vib_enabled') !== 'false';
+    if (vibEnabled && _origVibrate) {
+      try { _origVibrate(pattern); } catch (e) {}
+    }
+  };
 
-      // Üstteki sıralama yanındaki eski ses simgesini gizle
-      document.querySelectorAll('button, span, div').forEach(el => {
-        if (el.children.length === 0 && (el.textContent.trim() === '🔊' || el.textContent.trim() === '🔇')) {
-          if (!el.closest('#hub-unified-settings-bar')) {
-            el.style.display = 'none';
-          }
+  // Oyun içindeki tüm navigator.vibrate çağrılarını merkezi ayara bağla
+  if (_origVibrate) {
+    navigator.vibrate = function (pattern) {
+      if (localStorage.getItem('hub_vib_enabled') === 'false') return false;
+      try { return _origVibrate(pattern); } catch (e) { return false; }
+    };
+  }
+
+  setTimeout(() => {
+    if (typeof startRealLivePresence === 'function') startRealLivePresence();
+
+    // Üstteki sıralama yanındaki eski ses simgesini gizle
+    document.querySelectorAll('button, span, div').forEach(el => {
+      if (el.children.length === 0 && (el.textContent.trim() === '🔊' || el.textContent.trim() === '🔇')) {
+        if (!el.closest('#hub-unified-settings-bar')) {
+          el.style.display = 'none';
         }
-      });
+      }
+    });
 
-      const guideFooter = document.getElementById('game-guide-footer');
-      if (!guideFooter || document.getElementById('hub-unified-settings-bar')) return;
+    const guideFooter = document.getElementById('game-guide-footer');
+    if (!guideFooter || document.getElementById('hub-unified-settings-bar')) return;
 
-      // Sol alttaki balonların alt barın üzerine binmemesi için güvenli alt boşluk
-      document.body.style.paddingBottom = '86px';
+    document.body.style.paddingBottom = '86px';
 
-      let soundOn = localStorage.getItem('hub_sound_enabled') !== 'false';
-      let vibOn = localStorage.getItem('hub_vib_enabled') !== 'false';
+    let soundOn = localStorage.getItem('hub_sound_enabled') !== 'false';
+    let vibOn = localStorage.getItem('hub_vib_enabled') !== 'false';
 
-      const bar = document.createElement('div');
-      bar.id = 'hub-unified-settings-bar';
-      bar.style.cssText = 'display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:6px;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.3);border-radius:12px;padding:7px;margin-top:8px;';
+    const bar = document.createElement('div');
+    bar.id = 'hub-unified-settings-bar';
+    bar.style.cssText = 'display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:6px;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.3);border-radius:12px;padding:7px;margin-top:8px;';
 
-      bar.innerHTML = `
-        <button id="unified-sound-btn" type="button" style="background:#1e293b;border:1px solid #475569;color:#f8fafc;padding:7px 4px;border-radius:8px;font-size:0.75rem;font-weight:800;cursor:pointer;white-space:nowrap;">
-          ${soundOn ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı'}
-        </button>
-        <button id="unified-vib-btn" type="button" style="background:#1e293b;border:1px solid #475569;color:#f8fafc;padding:7px 4px;border-radius:8px;font-size:0.75rem;font-weight:800;cursor:pointer;white-space:nowrap;">
-          ${vibOn ? '📳 Titreşim: Açık' : '📴 Titreşim: Kapalı'}
-        </button>
-        <button id="unified-privacy-btn" type="button" style="background:rgba(56,189,248,0.15);border:1px solid rgba(56,189,248,0.4);color:#7dd3fc;padding:7px 4px;border-radius:8px;font-size:0.75rem;font-weight:800;cursor:pointer;white-space:nowrap;">
-          🔒 Gizlilik Politikası
-        </button>
-      `;
+    bar.innerHTML = `
+      <button id="unified-sound-btn" type="button" style="background:#1e293b;border:1px solid #475569;color:#f8fafc;padding:7px 4px;border-radius:8px;font-size:0.75rem;font-weight:800;cursor:pointer;white-space:nowrap;">
+        ${soundOn ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı'}
+      </button>
+      <button id="unified-vib-btn" type="button" style="background:#1e293b;border:1px solid #475569;color:#f8fafc;padding:7px 4px;border-radius:8px;font-size:0.75rem;font-weight:800;cursor:pointer;white-space:nowrap;">
+        ${vibOn ? '📳 Titreşim: Açık' : '📴 Titreşim: Kapalı'}
+      </button>
+      <button id="unified-privacy-btn" type="button" style="background:rgba(56,189,248,0.15);border:1px solid rgba(56,189,248,0.4);color:#7dd3fc;padding:7px 4px;border-radius:8px;font-size:0.75rem;font-weight:800;cursor:pointer;white-space:nowrap;">
+        🔒 Gizlilik Politikası
+      </button>
+    `;
 
-      guideFooter.appendChild(bar);
+    guideFooter.appendChild(bar);
 
-      document.getElementById('unified-sound-btn').onclick = () => {
-        soundOn = !soundOn;
-        localStorage.setItem('hub_sound_enabled', String(soundOn));
-        document.getElementById('unified-sound-btn').textContent = soundOn ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı';
-        if (soundOn && window.OyunEfekt) window.OyunEfekt.tikla();
-      };
+    document.getElementById('unified-sound-btn').onclick = () => {
+      soundOn = !soundOn;
+      localStorage.setItem('hub_sound_enabled', String(soundOn));
+      document.getElementById('unified-sound-btn').textContent = soundOn ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı';
+      if (soundOn && window.OyunEfekt && window.OyunEfekt.tikla) window.OyunEfekt.tikla();
+    };
 
-      document.getElementById('unified-vib-btn').onclick = () => {
-        vibOn = !vibOn;
-        localStorage.setItem('hub_vib_enabled', String(vibOn));
-        document.getElementById('unified-vib-btn').textContent = vibOn ? '📳 Titreşim: Açık' : '📴 Titreşim: Kapalı';
-        if (vibOn && navigator.vibrate) navigator.vibrate(40);
-      };
+    document.getElementById('unified-vib-btn').onclick = () => {
+      vibOn = !vibOn;
+      localStorage.setItem('hub_vib_enabled', String(vibOn));
+      document.getElementById('unified-vib-btn').textContent = vibOn ? '📳 Titreşim: Açık' : '📴 Titreşim: Kapalı';
+      if (vibOn) window.hubTitresim(60);
+    };
 
+    if (typeof showPrivacyPolicyModal === 'function') {
       document.getElementById('unified-privacy-btn').onclick = showPrivacyPolicyModal;
-    }, 350);
-  });
-})();
+    }
+  }, 350);
+});
