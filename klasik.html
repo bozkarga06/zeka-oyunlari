@@ -2393,13 +2393,22 @@ let bnCamX = 0, bnPlatforms = [], bnSpikes = [], bnMovers = [], bnRings = [], bn
 let bnDoor = { x: 860, y: 150, w: 30, h: 50 };
 
 const BN_THEMES = {
-  1: { skyTop: '#090d16', skyMid: '#1e1b4b', skyBot: '#0f172a', mtn: 'rgba(30, 41, 59, 0.7)', platTop1: '#0284c7', platTop2: '#38bdf8' },
-  2: { skyTop: '#052e16', skyMid: '#064e3b', skyBot: '#022c22', mtn: 'rgba(6, 78, 59, 0.65)', platTop1: '#059669', platTop2: '#34d399' },
-  3: { skyTop: '#2e1065', skyMid: '#581c87', skyBot: '#1e1b4b', mtn: 'rgba(88, 28, 135, 0.6)', platTop1: '#9333ea', platTop2: '#e879f9' },
-  4: { skyTop: '#451a03', skyMid: '#78350f', skyBot: '#1c1917', mtn: 'rgba(120, 53, 15, 0.65)', platTop1: '#d97706', platTop2: '#fbbf24' },
-  5: { skyTop: '#082f49', skyMid: '#0c4a6e', skyBot: '#0f172a', mtn: 'rgba(14, 116, 144, 0.6)', platTop1: '#06b6d4', platTop2: '#67e8f9' },
-  6: { skyTop: '#450a0a', skyMid: '#7f1d1d', skyBot: '#18181b', mtn: 'rgba(127, 29, 29, 0.65)', platTop1: '#dc2626', platTop2: '#f87171' },
-  7: { skyTop: '#09090b', skyMid: '#312e81', skyBot: '#1e1b4b', mtn: 'rgba(67, 56, 202, 0.6)', platTop1: '#eab308', platTop2: '#fef08a' }
+  1:  { skyTop: '#090d16', skyMid: '#1e1b4b', skyBot: '#0f172a', mtn: 'rgba(30, 41, 59, 0.7)', platTop1: '#0284c7', platTop2: '#38bdf8' },
+  2:  { skyTop: '#052e16', skyMid: '#064e3b', skyBot: '#022c22', mtn: 'rgba(6, 78, 59, 0.65)', platTop1: '#059669', platTop2: '#34d399' },
+  3:  { skyTop: '#2e1065', skyMid: '#581c87', skyBot: '#1e1b4b', mtn: 'rgba(88, 28, 135, 0.6)', platTop1: '#9333ea', platTop2: '#e879f9' },
+  4:  { skyTop: '#451a03', skyMid: '#78350f', skyBot: '#1c1917', mtn: 'rgba(120, 53, 15, 0.65)', platTop1: '#d97706', platTop2: '#fbbf24' },
+  5:  { skyTop: '#082f49', skyMid: '#0c4a6e', skyBot: '#0f172a', mtn: 'rgba(14, 116, 144, 0.6)', platTop1: '#06b6d4', platTop2: '#67e8f9' },
+  6:  { skyTop: '#450a0a', skyMid: '#7f1d1d', skyBot: '#18181b', mtn: 'rgba(127, 29, 29, 0.65)', platTop1: '#dc2626', platTop2: '#f87171' },
+  7:  { skyTop: '#09090b', skyMid: '#312e81', skyBot: '#1e1b4b', mtn: 'rgba(67, 56, 202, 0.6)', platTop1: '#eab308', platTop2: '#fef08a' },
+  8:  { skyTop: '#042f2e', skyMid: '#115e59', skyBot: '#0f172a', mtn: 'rgba(15, 118, 110, 0.65)', platTop1: '#14b8a6', platTop2: '#5eead4' },
+  9:  { skyTop: '#4c0519', skyMid: '#881337', skyBot: '#18181b', mtn: 'rgba(159, 18, 57, 0.6)', platTop1: '#e11d48', platTop2: '#fda4af' },
+  10: { skyTop: '#172554', skyMid: '#1e3a8a', skyBot: '#090d16', mtn: 'rgba(29, 78, 216, 0.6)', platTop1: '#2563eb', platTop2: '#93c5fd' },
+  11: { skyTop: '#1a2e05', skyMid: '#365314', skyBot: '#0f172a', mtn: 'rgba(63, 98, 18, 0.65)', platTop1: '#65a30d', platTop2: '#bef264' },
+  12: { skyTop: '#431407', skyMid: '#7c2d12', skyBot: '#1c1917', mtn: 'rgba(154, 52, 18, 0.65)', platTop1: '#ea580c', platTop2: '#fdba74' },
+  13: { skyTop: '#3b0764', skyMid: '#701a75', skyBot: '#18181b', mtn: 'rgba(134, 25, 143, 0.6)', platTop1: '#c026d3', platTop2: '#f0abfc' },
+  14: { skyTop: '#0c0a09', skyMid: '#292524', skyBot: '#090d16', mtn: 'rgba(68, 64, 60, 0.7)', platTop1: '#f59e0b', platTop2: '#fde68a' },
+  15: { skyTop: '#020617', skyMid: '#0f172a', skyBot: '#1e1b4b', mtn: 'rgba(51, 65, 85, 0.65)', platTop1: '#38bdf8', platTop2: '#e0f2fe' },
+  16: { skyTop: '#31102f', skyMid: '#831843', skyBot: '#1e1b4b', mtn: 'rgba(157, 23, 77, 0.6)', platTop1: '#db2777', platTop2: '#f9a8d4' }
 };
 
 function buildBounceLevel(lvl) {
@@ -2410,103 +2419,64 @@ function buildBounceLevel(lvl) {
 
   if (lvl === 1) {
     bnPlatforms = [
-      { x: 0, y: 205, w: 380, h: 35 },
-      { x: 440, y: 205, w: 540, h: 35 },
-      { x: 140, y: 150, w: 110, h: 14 },
-      { x: 320, y: 115, w: 140, h: 14 },
-      { x: 520, y: 150, w: 110, h: 14 },
-      { x: 690, y: 110, w: 120, h: 14 }
+      { x: 0, y: 205, w: 380, h: 35 }, { x: 440, y: 205, w: 540, h: 35 },
+      { x: 140, y: 150, w: 110, h: 14 }, { x: 320, y: 115, w: 140, h: 14 },
+      { x: 520, y: 150, w: 110, h: 14 }, { x: 690, y: 110, w: 120, h: 14 }
     ];
     bnSpikes = [{ x: 265, y: 191, w: 24 }, { x: 560, y: 191, w: 24 }];
     bnSprings = [{ x: 465, y: 195, w: 24 }];
     bnRings = [
-      { x: 195, y: 120, passed: false },
-      { x: 390, y: 85, passed: false },
-      { x: 575, y: 120, passed: false },
-      { x: 750, y: 80, passed: false }
+      { x: 195, y: 120, passed: false }, { x: 390, y: 85, passed: false },
+      { x: 575, y: 120, passed: false }, { x: 750, y: 80, passed: false }
     ];
     bnDoor = { x: 905, y: 155, w: 30, h: 50 };
   } else if (lvl === 2) {
     bnPlatforms = [
       { x: 0, y: 205, w: 1080, h: 35 },
-      { x: 120, y: 155, w: 95, h: 14 },
-      { x: 260, y: 110, w: 130, h: 14 },
-      { x: 440, y: 85, w: 140, h: 14 },
-      { x: 430, y: 160, w: 120, h: 14 },
-      { x: 640, y: 125, w: 120, h: 14 },
-      { x: 810, y: 155, w: 100, h: 14 }
+      { x: 120, y: 155, w: 95, h: 14 }, { x: 260, y: 110, w: 130, h: 14 },
+      { x: 440, y: 85, w: 140, h: 14 }, { x: 430, y: 160, w: 120, h: 14 },
+      { x: 640, y: 125, w: 120, h: 14 }, { x: 810, y: 155, w: 100, h: 14 }
     ];
-    bnSpikes = [
-      { x: 220, y: 191, w: 32 },
-      { x: 360, y: 191, w: 32 },
-      { x: 560, y: 191, w: 40 },
-      { x: 740, y: 191, w: 32 }
-    ];
+    bnSpikes = [{ x: 220, y: 191, w: 32 }, { x: 360, y: 191, w: 32 }, { x: 560, y: 191, w: 40 }, { x: 740, y: 191, w: 32 }];
     bnSprings = [{ x: 315, y: 195, w: 24 }, { x: 610, y: 195, w: 24 }];
     bnRings = [
-      { x: 165, y: 125, passed: false },
-      { x: 325, y: 80, passed: false },
-      { x: 510, y: 55, passed: false },
-      { x: 490, y: 130, passed: false },
-      { x: 860, y: 125, passed: false }
+      { x: 165, y: 125, passed: false }, { x: 325, y: 80, passed: false },
+      { x: 510, y: 55, passed: false }, { x: 490, y: 130, passed: false }, { x: 860, y: 125, passed: false }
     ];
     bnDoor = { x: 995, y: 155, w: 30, h: 50 };
   } else if (lvl === 3) {
     bnPlatforms = [
-      { x: 0, y: 205, w: 250, h: 35 },
-      { x: 320, y: 205, w: 240, h: 35 },
-      { x: 640, y: 205, w: 220, h: 35 },
-      { x: 940, y: 205, w: 220, h: 35 },
-      { x: 180, y: 145, w: 110, h: 14 },
-      { x: 370, y: 105, w: 120, h: 14 },
-      { x: 550, y: 145, w: 110, h: 14 },
-      { x: 730, y: 100, w: 120, h: 14 },
-      { x: 870, y: 145, w: 95, h: 14 }
+      { x: 0, y: 205, w: 250, h: 35 }, { x: 320, y: 205, w: 240, h: 35 },
+      { x: 640, y: 205, w: 220, h: 35 }, { x: 940, y: 205, w: 220, h: 35 },
+      { x: 180, y: 145, w: 110, h: 14 }, { x: 370, y: 105, w: 120, h: 14 },
+      { x: 550, y: 145, w: 110, h: 14 }, { x: 730, y: 100, w: 120, h: 14 }, { x: 870, y: 145, w: 95, h: 14 }
     ];
     bnSpikes = [{ x: 410, y: 191, w: 32 }, { x: 720, y: 191, w: 32 }];
     bnSprings = [{ x: 215, y: 195, w: 24 }, { x: 525, y: 195, w: 24 }, { x: 825, y: 195, w: 24 }];
     bnRings = [
-      { x: 235, y: 115, passed: false },
-      { x: 430, y: 75, passed: false },
-      { x: 605, y: 115, passed: false },
-      { x: 790, y: 70, passed: false },
-      { x: 915, y: 115, passed: false }
+      { x: 235, y: 115, passed: false }, { x: 430, y: 75, passed: false },
+      { x: 605, y: 115, passed: false }, { x: 790, y: 70, passed: false }, { x: 915, y: 115, passed: false }
     ];
     bnDoor = { x: 1080, y: 155, w: 30, h: 50 };
   } else if (lvl === 4) {
     bnPlatforms = [
       { x: 0, y: 205, w: 1200, h: 35 },
-      { x: 130, y: 145, w: 120, h: 14 },
-      { x: 300, y: 95, w: 150, h: 14 },
-      { x: 300, y: 160, w: 150, h: 14 },
-      { x: 520, y: 125, w: 110, h: 14 },
-      { x: 690, y: 80, w: 140, h: 14 },
-      { x: 890, y: 135, w: 120, h: 14 }
+      { x: 130, y: 145, w: 120, h: 14 }, { x: 300, y: 95, w: 150, h: 14 },
+      { x: 300, y: 160, w: 150, h: 14 }, { x: 520, y: 125, w: 110, h: 14 },
+      { x: 690, y: 80, w: 140, h: 14 }, { x: 890, y: 135, w: 120, h: 14 }
     ];
-    bnSpikes = [
-      { x: 255, y: 191, w: 32 },
-      { x: 465, y: 191, w: 40 },
-      { x: 645, y: 191, w: 32 },
-      { x: 840, y: 191, w: 40 }
-    ];
+    bnSpikes = [{ x: 255, y: 191, w: 32 }, { x: 465, y: 191, w: 40 }, { x: 645, y: 191, w: 32 }, { x: 840, y: 191, w: 40 }];
     bnSprings = [{ x: 100, y: 195, w: 24 }, { x: 610, y: 195, w: 24 }];
     bnRings = [
-      { x: 190, y: 115, passed: false },
-      { x: 375, y: 65, passed: false },
-      { x: 375, y: 132, passed: false },
-      { x: 760, y: 50, passed: false },
-      { x: 950, y: 105, passed: false }
+      { x: 190, y: 115, passed: false }, { x: 375, y: 65, passed: false },
+      { x: 375, y: 132, passed: false }, { x: 760, y: 50, passed: false }, { x: 950, y: 105, passed: false }
     ];
     bnDoor = { x: 1115, y: 155, w: 30, h: 50 };
   } else if (lvl === 5) {
     bnPlatforms = [
-      { x: 0, y: 205, w: 560, h: 35 },
-      { x: 630, y: 205, w: 630, h: 35 },
-      { x: 140, y: 150, w: 105, h: 14 },
-      { x: 310, y: 110, w: 115, h: 14 },
-      { x: 510, y: 135, w: 150, h: 14 },
-      { x: 730, y: 100, w: 110, h: 14 },
-      { x: 910, y: 145, w: 115, h: 14 }
+      { x: 0, y: 205, w: 560, h: 35 }, { x: 630, y: 205, w: 630, h: 35 },
+      { x: 140, y: 150, w: 105, h: 14 }, { x: 310, y: 110, w: 115, h: 14 },
+      { x: 510, y: 135, w: 150, h: 14 }, { x: 730, y: 100, w: 110, h: 14 }, { x: 910, y: 145, w: 115, h: 14 }
     ];
     bnSpikes = [{ x: 255, y: 191, w: 32 }, { x: 865, y: 191, w: 32 }];
     bnMovers = [
@@ -2515,51 +2485,33 @@ function buildBounceLevel(lvl) {
     ];
     bnSprings = [{ x: 480, y: 195, w: 24 }, { x: 655, y: 195, w: 24 }];
     bnRings = [
-      { x: 192, y: 120, passed: false },
-      { x: 367, y: 80, passed: false },
-      { x: 585, y: 105, passed: false },
-      { x: 785, y: 70, passed: false },
-      { x: 967, y: 115, passed: false }
+      { x: 192, y: 120, passed: false }, { x: 367, y: 80, passed: false },
+      { x: 585, y: 105, passed: false }, { x: 785, y: 70, passed: false }, { x: 967, y: 115, passed: false }
     ];
     bnDoor = { x: 1170, y: 155, w: 30, h: 50 };
   } else if (lvl === 6) {
     bnPlatforms = [
-      { x: 0, y: 205, w: 300, h: 35 },
-      { x: 380, y: 205, w: 330, h: 35 },
-      { x: 790, y: 205, w: 550, h: 35 },
-      { x: 130, y: 155, w: 90, h: 14 },
-      { x: 270, y: 115, w: 110, h: 14 },
-      { x: 430, y: 80, w: 120, h: 14 },
-      { x: 600, y: 125, w: 115, h: 14 },
-      { x: 750, y: 155, w: 105, h: 14 },
-      { x: 910, y: 105, w: 110, h: 14 },
-      { x: 1070, y: 145, w: 105, h: 14 }
+      { x: 0, y: 205, w: 300, h: 35 }, { x: 380, y: 205, w: 330, h: 35 }, { x: 790, y: 205, w: 550, h: 35 },
+      { x: 130, y: 155, w: 90, h: 14 }, { x: 270, y: 115, w: 110, h: 14 },
+      { x: 430, y: 80, w: 120, h: 14 }, { x: 600, y: 125, w: 115, h: 14 },
+      { x: 750, y: 155, w: 105, h: 14 }, { x: 910, y: 105, w: 110, h: 14 }, { x: 1070, y: 145, w: 105, h: 14 }
     ];
     bnSpikes = [{ x: 450, y: 191, w: 32 }, { x: 880, y: 191, w: 40 }, { x: 1030, y: 191, w: 32 }];
     bnMovers = [{ x: 560, y: 188, minX: 510, maxX: 670, vx: 1.35, r: 10 }];
     bnSprings = [{ x: 265, y: 195, w: 24 }, { x: 840, y: 195, w: 24 }];
     bnRings = [
-      { x: 175, y: 125, passed: false },
-      { x: 325, y: 85, passed: false },
-      { x: 490, y: 50, passed: false },
-      { x: 655, y: 95, passed: false },
-      { x: 965, y: 75, passed: false },
-      { x: 1122, y: 115, passed: false }
+      { x: 175, y: 125, passed: false }, { x: 325, y: 85, passed: false },
+      { x: 490, y: 50, passed: false }, { x: 655, y: 95, passed: false },
+      { x: 965, y: 75, passed: false }, { x: 1122, y: 115, passed: false }
     ];
     bnDoor = { x: 1255, y: 155, w: 30, h: 50 };
-  } else {
+  } else if (lvl === 7) {
     bnPlatforms = [
-      { x: 0, y: 205, w: 340, h: 35 },
-      { x: 420, y: 205, w: 400, h: 35 },
-      { x: 900, y: 205, w: 540, h: 35 },
-      { x: 130, y: 150, w: 95, h: 14 },
-      { x: 280, y: 105, w: 115, h: 14 },
-      { x: 450, y: 75, w: 130, h: 14 },
-      { x: 460, y: 145, w: 120, h: 14 },
-      { x: 650, y: 115, w: 115, h: 14 },
-      { x: 830, y: 150, w: 110, h: 14 },
-      { x: 1000, y: 95, w: 115, h: 14 },
-      { x: 1170, y: 140, w: 105, h: 14 }
+      { x: 0, y: 205, w: 340, h: 35 }, { x: 420, y: 205, w: 400, h: 35 }, { x: 900, y: 205, w: 540, h: 35 },
+      { x: 130, y: 150, w: 95, h: 14 }, { x: 280, y: 105, w: 115, h: 14 },
+      { x: 450, y: 75, w: 130, h: 14 }, { x: 460, y: 145, w: 120, h: 14 },
+      { x: 650, y: 115, w: 115, h: 14 }, { x: 830, y: 150, w: 110, h: 14 },
+      { x: 1000, y: 95, w: 115, h: 14 }, { x: 1170, y: 140, w: 105, h: 14 }
     ];
     bnSpikes = [{ x: 230, y: 191, w: 32 }, { x: 520, y: 191, w: 40 }, { x: 950, y: 191, w: 40 }, { x: 1130, y: 191, w: 32 }];
     bnMovers = [
@@ -2568,18 +2520,104 @@ function buildBounceLevel(lvl) {
     ];
     bnSprings = [{ x: 305, y: 195, w: 24 }, { x: 785, y: 195, w: 24 }, { x: 1100, y: 195, w: 24 }];
     bnRings = [
-      { x: 177, y: 120, passed: false },
-      { x: 337, y: 75, passed: false },
-      { x: 515, y: 45, passed: false },
-      { x: 520, y: 118, passed: false },
-      { x: 707, y: 85, passed: false },
-      { x: 1057, y: 65, passed: false },
-      { x: 1222, y: 110, passed: false }
+      { x: 177, y: 120, passed: false }, { x: 337, y: 75, passed: false },
+      { x: 515, y: 45, passed: false }, { x: 520, y: 118, passed: false },
+      { x: 707, y: 85, passed: false }, { x: 1057, y: 65, passed: false }, { x: 1222, y: 110, passed: false }
     ];
     bnDoor = { x: 1350, y: 155, w: 30, h: 50 };
+  } else {
+    // 8 - 100+ BÖLÜMLER: 6 FARKLI MİMARİ ŞABLONU KARIŞTIRARAK BENZERSİZ BÖLÜMLER ÜRETİR
+    const segCount = Math.min(11, 5 + Math.floor(lvl / 8));
+    bnPlatforms = [{ x: 0, y: 205, w: 260, h: 35 }];
+    bnSpikes = [];
+    bnMovers = [];
+    bnSprings = [];
+    bnRings = [];
+
+    let curX = 260;
+    const baseSpeed = Math.min(2.3, 1.25 + lvl * 0.012);
+
+    for (let i = 0; i < segCount; i++) {
+      // Her segmentte farklı mimari tip seç (0: Uçurum Köprüsü, 1: Çift Katlı Tünel, 2: Yüksek Kule, 3: Ateş Topu Devriyesi, 4: İkiz Ada, 5: Dikenli Vadi)
+      const pattern = (lvl * 3 + i * 5 + Math.floor(lvl / 3)) % 6;
+
+      if (pattern === 0) {
+        // 0: UÇURUM & ASMA KÖPRÜ
+        const gap = 68;
+        const w = 230;
+        curX += gap;
+        bnPlatforms.push({ x: curX, y: 205, w, h: 35 });
+        bnPlatforms.push({ x: curX - 35, y: 130, w: 125, h: 14 });
+        bnSprings.push({ x: curX - gap - 35, y: 195, w: 24 });
+        bnRings.push({ x: curX + 27, y: 100, passed: false });
+        curX += w;
+
+      } else if (pattern === 1) {
+        // 1: ÇİFT KATLI ALTERNATİF GEÇİŞ (Üst güvenli veya alt hızlı/dikenli)
+        const w = 290;
+        bnPlatforms.push({ x: curX, y: 205, w, h: 35 });
+        bnPlatforms.push({ x: curX + 45, y: 85, w: 185, h: 14 });
+        bnPlatforms.push({ x: curX + 65, y: 150, w: 145, h: 14 });
+        bnSpikes.push({ x: curX + 120, y: 191, w: 32 });
+        bnRings.push({ x: curX + 137, y: 55, passed: false });
+        if (i % 2 === 0) bnRings.push({ x: curX + 137, y: 122, passed: false });
+        curX += w;
+
+      } else if (pattern === 2) {
+        // 2: YAYLI GÖKYÜZÜ KULESİ
+        const w = 260;
+        bnPlatforms.push({ x: curX, y: 205, w, h: 35 });
+        bnSprings.push({ x: curX + 25, y: 195, w: 24 });
+        bnPlatforms.push({ x: curX + 85, y: 72, w: 120, h: 14 });
+        bnSpikes.push({ x: curX + 115, y: 191, w: 40 });
+        bnRings.push({ x: curX + 145, y: 42, passed: false });
+        curX += w;
+
+      } else if (pattern === 3) {
+        // 3: HAREKETLİ ATEŞ TOPU DEVRİYESİ + BALKON
+        const w = 285;
+        bnPlatforms.push({ x: curX, y: 205, w, h: 35 });
+        bnPlatforms.push({ x: curX + 75, y: 125, w: 130, h: 14 });
+        bnMovers.push({
+          x: curX + 140,
+          y: 188,
+          minX: curX + 30,
+          maxX: curX + w - 30,
+          vx: (i % 2 === 0 ? 1 : -1) * baseSpeed,
+          r: 10
+        });
+        bnRings.push({ x: curX + 140, y: 95, passed: false });
+        curX += w;
+
+      } else if (pattern === 4) {
+        // 4: HAVADA SÜZÜLEN ADACIKLAR (Zeminsiz Geçiş)
+        bnPlatforms.push({ x: curX + 35, y: 165, w: 95, h: 14 });
+        bnPlatforms.push({ x: curX + 175, y: 115, w: 105, h: 14 });
+        bnRings.push({ x: curX + 227, y: 85, passed: false });
+        curX += 320;
+        bnPlatforms.push({ x: curX, y: 205, w: 170, h: 35 });
+        curX += 170;
+
+      } else {
+        // 5: MERDİVEN BASAMAKLARI & ÇİFT DİKEN TUZAĞI
+        const w = 300;
+        bnPlatforms.push({ x: curX, y: 205, w, h: 35 });
+        bnPlatforms.push({ x: curX + 35, y: 155, w: 80, h: 14 });
+        bnPlatforms.push({ x: curX + 155, y: 105, w: 95, h: 14 });
+        bnSpikes.push({ x: curX + 105, y: 191, w: 32 });
+        bnSpikes.push({ x: curX + 215, y: 191, w: 32 });
+        bnRings.push({ x: curX + 202, y: 75, passed: false });
+        curX += w;
+      }
+    }
+
+    // Bitiş kapısı için güvenli son platform
+    bnPlatforms.push({ x: curX, y: 205, w: 180, h: 35 });
+    bnDoor = { x: curX + 85, y: 155, w: 30, h: 50 };
   }
   updateBounceHud();
 }
+
 
 function startNewBounceGame() {
   cancelAnimationFrame(bnAnimId);
@@ -2609,7 +2647,7 @@ function loopBounceGame(timestamp) {
   const dt = Math.min(2.0, (now - bnPrevTime) / 16.667);
   bnPrevTime = now;
 
-  const theme = BN_THEMES[bnLevel] || BN_THEMES[1];
+ const theme = BN_THEMES[((bnLevel - 1) % 16) + 1] || BN_THEMES[1];
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, 360, 240);
 
