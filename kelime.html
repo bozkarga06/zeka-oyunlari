@@ -1261,6 +1261,83 @@ function handleWordleKey(key) {
   }
 }
 
+// Kelime anlamını önce OZEL_ANLAMLAR'dan, yoksa TDK Sözlük'ten getirip modala ekler
+async function showWordleMeaning(word) {
+  const cleanWord = String(word || '').trim().toLocaleUpperCase('tr-TR');
+  if (!cleanWord) return;
+
+  // Modal metnini bul ve içine anlam kutusunu yerleştir
+  const modalBox = document.querySelector('#win-modal, .win-modal, [id*="modal"] div[style*="border-radius"]');
+  let meaningEl = document.getElementById('wordle-meaning-box');
+
+  if (!meaningEl) {
+    meaningEl = document.createElement('div');
+    meaningEl.id = 'wordle-meaning-box';
+    meaningEl.style.cssText = `
+      margin: 12px auto 4px;
+      padding: 10px 12px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      color: #e2e8f0;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      text-align: left;
+    `;
+    // Modal içindeki butonun hemen üstüne yerleştir
+    if (modalBox) {
+      const btn = modalBox.querySelector('button');
+      if (btn) modalBox.insertBefore(meaningEl, btn);
+      else modalBox.appendChild(meaningEl);
+    } else {
+      // Yedek: Modal bulunamazsa doğrudan durum çubuğunun altına ekle
+      const statusEl = document.getElementById('wordle-status');
+      if (statusEl && statusEl.parentNode) statusEl.parentNode.appendChild(meaningEl);
+    }
+  }
+
+  // 1. ÖNCE YEREL ÖZEL SÖZLÜĞE BAK (anlamlar.js)
+  if (window.OZEL_ANLAMLAR && typeof window.OZEL_ANLAMLAR[cleanWord] === 'string') {
+    meaningEl.innerHTML = `<strong style="color:#38bdf8;">📖 ${cleanWord}:</strong> ${window.OZEL_ANLAMLAR[cleanWord]}`;
+    return;
+  }
+
+  // 2. CİHAZ ÖNBELLEĞİNE BAK (localStorage)
+  let cache = {};
+  try {
+    cache = JSON.parse(localStorage.getItem('hub_tdk_cache') || '{}');
+  } catch (e) {}
+
+  if (cache[cleanWord]) {
+    meaningEl.innerHTML = `<strong style="color:#38bdf8;">📖 ${cleanWord}:</strong> ${cache[cleanWord]}`;
+    return;
+  }
+
+  // 3. TDK SÖZLÜK API'DEN CANLI ÇEK (50.000+ kelime için)
+  meaningEl.innerHTML = `<span style="color:#94a3b8;">⏳ "${cleanWord}" anlamı sözlükten getiriliyor...</span>`;
+
+  try {
+    const query = cleanWord.toLocaleLowerCase('tr-TR');
+    const res = await fetch(`https://sozluk.gov.tr{encodeURIComponent(query)}`);
+    const data = await res.json();
+
+    if (Array.isArray(data) && data[0] && Array.isArray(data[0].anlamlarListe) && data[0].anlamlarListe[0]) {
+      const anlam = data[0].anlamlarListe[0].anlam;
+      meaningEl.innerHTML = `<strong style="color:#38bdf8;">📖 ${cleanWord}:</strong> ${anlam}`;
+
+      // Gelecek seferler için cihaz hafızasına kaydet
+      cache[cleanWord] = anlam;
+      try {
+        localStorage.setItem('hub_tdk_cache', JSON.stringify(cache));
+      } catch (e) {}
+    } else {
+      meaningEl.innerHTML = `<strong style="color:#38bdf8;">📖 ${cleanWord}:</strong> <span style="color:#94a3b8;">TDK sözlük kaydı bulunamadı.</span>`;
+    }
+  } catch (err) {
+    meaningEl.innerHTML = `<strong style="color:#38bdf8;">📖 ${cleanWord}:</strong> <span style="color:#94a3b8;">Çevrimdışı modda ek sözlük anlamı yüklenemedi.</span>`;
+  }
+}
+
 function submitWordleRow() {
   const guess = wBoard[wRow].join('');
   if (DICT.size > 500 && !DICT.has(guess)) {
@@ -1303,6 +1380,7 @@ function submitWordleRow() {
     wOver = true;
     document.getElementById('wordle-status').textContent = '🎉 Bulundu!';
     showWinModal('🎉 Kelime Avı Tamamlandı!', `Günün kelimesi "${targetWordle}" kelimesini ${wRow + 1}. tahminde buldunuz!`);
+    showWordleMeaning(targetWordle);
     return;
   }
   wRow++;
@@ -1311,10 +1389,12 @@ function submitWordleRow() {
     wOver = true;
     document.getElementById('wordle-status').textContent = `Kelime: ${targetWordle}`;
     showWinModal('⏰ Tahmin Hakkı Doldu', `Günün gizli kelimesi: ${targetWordle}`);
+    showWordleMeaning(targetWordle);
   } else {
     document.getElementById('wordle-status').textContent = `Kalan Hak: ${6 - wRow}`;
   }
 }
+
 
 // ==================== 2. ANAGRAM (SÖZLÜKTEN OTOMATİK ÜRETİM + YENİ OYUN) ====================
 const FALLBACK_ANAGRAM_PUZZLES = [
