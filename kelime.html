@@ -1332,11 +1332,20 @@ async function showWordleMeaning(word) {
   // 3. TDK SÖZLÜK API'DEN CANLI ÇEK (50.000+ kelime için)
   meaningEl.innerHTML = `<span style="color:#94a3b8;">⏳ "${cleanWord}" anlamı sözlükten getiriliyor...</span>`;
 
-  try {
+   try {
     const query = cleanWord.toLocaleLowerCase('tr-TR');
-    const apiUrl = 'https://sozluk.gov.tr' + encodeURIComponent(query);
-    const res = await fetch(apiUrl);
-    const data = await res.json();
+    const tdkEndpoint = 'https://' + 'sozluk.gov.tr' + '/gts' + '?ara=' + encodeURIComponent(query);
+
+    let data = null;
+    try {
+      const res = await fetch(tdkEndpoint);
+      if (res.ok) data = await res.json();
+    } catch (directErr) {
+      // Tarayıcı CORS engeline takılırsa yedek köprü üzerinden çek
+      const proxyUrl = 'https://' + 'api.allorigins.win/raw?url=' + encodeURIComponent(tdkEndpoint);
+      const proxyRes = await fetch(proxyUrl);
+      if (proxyRes.ok) data = await proxyRes.json();
+    }
 
     if (Array.isArray(data) && data[0] && Array.isArray(data[0].anlamlarListe) && data[0].anlamlarListe[0]) {
       const anlam = data[0].anlamlarListe[0].anlam;
@@ -1352,7 +1361,7 @@ async function showWordleMeaning(word) {
   } catch (err) {
     meaningEl.innerHTML = `<strong style="color:#38bdf8;">📖 ${cleanWord}:</strong> <span style="color:#94a3b8;">Çevrimdışı modda ek sözlük anlamı yüklenemedi.</span>`;
   }
-}
+
 
 function submitWordleRow() {
   const guess = wBoard[wRow].join('');
