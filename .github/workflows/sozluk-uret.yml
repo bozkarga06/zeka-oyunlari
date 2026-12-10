@@ -12,61 +12,56 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: TDK Sozluk Verisini Cek ve sozluk_veri.js Olustur
+      - name: sozluk.js Kelimelerinin Anlamlarini TDK Sunucusundan Cek
         run: |
           node -e '
           const fs = require("fs");
-          const https = require("https");
+          const vm = require("vm");
 
-          function fetchJson(url) {
-            return new Promise((resolve, reject) => {
-              https.get(url, { headers: { "User-Agent": "Mozilla/5.0" } }, res => {
-                if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-                  return resolve(fetchJson(res.headers.location));
-                }
-                let data = "";
-                res.on("data", chunk => data += chunk);
-                res.on("end", () => {
-                  try { resolve(JSON.parse(data)); } catch (e) { reject(e); }
-                });
-              }).on("error", reject);
-            });
+          // 1. Mevcut sozluk.js dosyasini yukle ve kelimeleri al
+          const code = fs.readFileSync("sozluk.js", "utf8");
+          const ctx = { window: {} };
+          vm.createContext(ctx);
+          vm.runInContext(code, ctx);
+
+          const kelimeler = Array.from(ctx.window.HARICI_TDK_SOZLUK || []);
+          console.log("Toplam okunan kelime sayisi:", kelimeler.length);
+
+          const havuz = {};
+          const CONCURRENCY = 25; // Ayni anda 25 istek ile hizli cekim
+          let index = 0;
+
+          async function anlamCek(kelime) {
+            const q = kelime.toLocaleLowerCase("tr-TR");
+            const url = "https://sozluk.gov.tr" + encodeURIComponent(q);
+            try {
+              const res = await fetch(url, {
+                headers: { "User-Agent": "Mozilla/5.0" }
+              });
+              if (!res.ok) return;
+              const data = await res.json();
+              if (Array.isArray(data) && data[0] && Array.isArray(data[0].anlamlarListe) && data[0].anlamlarListe[0]) {
+                havuz[kelime] = data[0].anlamlarListe[0].anlam.replace(/\s+/g, " ").trim();
+              }
+            } catch (e) {}
+          }
+
+          async function worker() {
+            while (index < kelimeler.length) {
+              const current = index++;
+              const k = kelimeler[current];
+              await anlamCek(k);
+              if (current > 0 && current % 5000 === 0) {
+                console.log("Ilerleme:", current, "/", kelimeler.length, "Bulunan anlam:", Object.keys(havuz).length);
+              }
+            }
           }
 
           (async () => {
-            const sources = [
-              "https://githubusercontent.com",
-              "https://sozluk.gov.tr"
-            ];
-            let raw = null;
-            for (const src of sources) {
-              try {
-                raw = await fetchJson(src);
-                if (Array.isArray(raw) && raw.length > 10000) {
-                  console.log("Kaynak basarili:", src, raw.length);
-                  break;
-                }
-              } catch (e) {}
-            }
-            if (!Array.isArray(raw)) throw new Error("Sozluk verisi alinamadi");
-
-            const havuz = {};
-            for (const item of raw) {
-              const k = (typeof item === "string" ? item : (item.madde || item.word || ""))
-                .trim()
-                .toLocaleUpperCase("tr-TR");
-              if (/^[ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ]{2,}$/.test(k)) {
-                let anlam = "";
-                if (item && Array.isArray(item.anlamlarListe) && item.anlamlarListe[0]) {
-                  anlam = item.anlamlarListe[0].anlam;
-                } else if (item && typeof item.meaning === "string") {
-                  anlam = item.meaning;
-                }
-                if (!havuz[k]) havuz[k] = anlam ? anlam.replace(/\s+/g, " ").trim() : "";
-              }
-            }
+            const workers = Array.from({ length: CONCURRENCY }, () => worker());
+            await Promise.all(workers);
             fs.writeFileSync("sozluk_veri.js", "window.ACIK_KAYNAK_SOZLUK = " + JSON.stringify(havuz) + ";\n");
-            console.log("Toplam kelime:", Object.keys(havuz).length);
+            console.log("TAMAMLANDI! Toplam kaydedilen anlamli kelime:", Object.keys(havuz).length);
           })();
           '
 
@@ -75,5 +70,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@https://github.com"
           git add sozluk_veri.js
-          git commit -m "Otomatik cevrimdisi sozluk_veri.js olusturuldu" || exit 0
+          git commit -m "TDK anlam havuzu (sozluk_veri.js) olusturuldu" || exit 0
           git push
