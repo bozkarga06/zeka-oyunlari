@@ -1,0 +1,79 @@
+name: Cevrimdisi Sozluk Uret
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-dict:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: TDK Sozluk Verisini Cek ve sozluk_veri.js Olustur
+        run: |
+          node -e '
+          const fs = require("fs");
+          const https = require("https");
+
+          function fetchJson(url) {
+            return new Promise((resolve, reject) => {
+              https.get(url, { headers: { "User-Agent": "Mozilla/5.0" } }, res => {
+                if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+                  return resolve(fetchJson(res.headers.location));
+                }
+                let data = "";
+                res.on("data", chunk => data += chunk);
+                res.on("end", () => {
+                  try { resolve(JSON.parse(data)); } catch (e) { reject(e); }
+                });
+              }).on("error", reject);
+            });
+          }
+
+          (async () => {
+            const sources = [
+              "https://githubusercontent.com",
+              "https://sozluk.gov.tr"
+            ];
+            let raw = null;
+            for (const src of sources) {
+              try {
+                raw = await fetchJson(src);
+                if (Array.isArray(raw) && raw.length > 10000) {
+                  console.log("Kaynak basarili:", src, raw.length);
+                  break;
+                }
+              } catch (e) {}
+            }
+            if (!Array.isArray(raw)) throw new Error("Sozluk verisi alinamadi");
+
+            const havuz = {};
+            for (const item of raw) {
+              const k = (typeof item === "string" ? item : (item.madde || item.word || ""))
+                .trim()
+                .toLocaleUpperCase("tr-TR");
+              if (/^[ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ]{2,}$/.test(k)) {
+                let anlam = "";
+                if (item && Array.isArray(item.anlamlarListe) && item.anlamlarListe[0]) {
+                  anlam = item.anlamlarListe[0].anlam;
+                } else if (item && typeof item.meaning === "string") {
+                  anlam = item.meaning;
+                }
+                if (!havuz[k]) havuz[k] = anlam ? anlam.replace(/\s+/g, " ").trim() : "";
+              }
+            }
+            fs.writeFileSync("sozluk_veri.js", "window.ACIK_KAYNAK_SOZLUK = " + JSON.stringify(havuz) + ";\n");
+            console.log("Toplam kelime:", Object.keys(havuz).length);
+          })();
+          '
+
+      - name: Dosyayi Depoya Kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add sozluk_veri.js
+          git commit -m "Otomatik cevrimdisi sozluk_veri.js olusturuldu" || exit 0
+          git push
