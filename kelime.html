@@ -1119,14 +1119,40 @@ function updateDictBadge() {
     badge.textContent = `📚 Sözlük (${DICT.size} Kelime)`;
   }
 }
-(function loadAnlamlarDict() {
-  const s = document.createElement('script');
-  s.src = 'anlamlar.js?v=' + Date.now();
-  s.onload = () => {
+(function loadUnifiedOfflineDictionaries() {
+  function syncDictAndStart() {
+    // 1. Yeni merkezi sözlükteki tüm kelimeleri mevcut DICT kümesine ekle (eski kelimeler korunur)
+    if (window.SozlukMotoru && typeof window.SozlukMotoru.tumKelimeler === 'function') {
+      window.SozlukMotoru.tumKelimeler().forEach(k => DICT.add(k));
+    } else if (window.OZEL_ANLAMLAR) {
+      Object.keys(window.OZEL_ANLAMLAR).forEach(k => {
+        if (window.OZEL_ANLAMLAR[k] !== null) DICT.add(k.trim().toLocaleUpperCase('tr-TR'));
+      });
+    }
+    if (typeof updateDictBadge === 'function') updateDictBadge();
     if (typeof onDictionaryReady === 'function') onDictionaryReady();
+  }
+
+  // Önce sozluk_veri.js dosyasını yükle, ardından anlamlar.js ile birleştir
+  const sVeri = document.createElement('script');
+  sVeri.src = 'sozluk_veri.js?v=3';
+  sVeri.onload = () => {
+    const sAnlam = document.createElement('script');
+    sAnlam.src = 'anlamlar.js?v=3';
+    sAnlam.onload = syncDictAndStart;
+    sAnlam.onerror = syncDictAndStart;
+    document.head.appendChild(sAnlam);
   };
-  document.head.appendChild(s);
+  sVeri.onerror = () => {
+    const sAnlam = document.createElement('script');
+    sAnlam.src = 'anlamlar.js?v=3';
+    sAnlam.onload = syncDictAndStart;
+    sAnlam.onerror = syncDictAndStart;
+    document.head.appendChild(sAnlam);
+  };
+  document.head.appendChild(sVeri);
 })();
+;
 
 (function loadExternalDict() {
   const s = document.createElement('script');
@@ -4322,10 +4348,6 @@ document.querySelectorAll('.modal, .win-modal, #win-modal').forEach(el => {
     else setup();
   })();
 </script>
-<script src="sozluk_veri.js"></script>
-<script src="anlamlar.js"></script>
-<script src="kelime.js"></script>
-
 
 </body>
 </html>
