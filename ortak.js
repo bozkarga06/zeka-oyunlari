@@ -2323,5 +2323,43 @@ window.addEventListener('DOMContentLoaded', () => {
     }, 350);
   });
 
+    // ==================== TÜM SAYFALAR İÇİN OTOMATİK DÜZENLEYİCİ ====================
+  (function autoArrangeHubBars() {
+    function arrange() {
+      const p = window.location.pathname.toLowerCase();
+      const isHome = p.endsWith('index.html') || p === '/' || p.endsWith('/zeka-oyunlari/') || p.endsWith('/zeka-oyunlari');
+
+      document.querySelectorAll('div, section').forEach(el => {
+        const txt = el.textContent || '';
+        const isReaction = txt.includes('Tebrikler') && txt.includes('Hızlısın') && txt.includes('Şanslıydın') && el.offsetHeight < 95;
+        const isFooterBar = (txt.includes('Nasıl Oynanır') || (txt.includes('Ses:') && txt.includes('Gizlilik Politikası'))) && el.offsetHeight < 115;
+
+        if (isReaction) {
+          if (isHome) {
+            el.remove(); // Ana sayfada hızlı emojileri tamamen kaldır
+          } else {
+            el.style.order = '10'; // Oyun sayfalarında oyun tahtasının altına al
+            el.style.width = '100%';
+            el.style.maxWidth = '560px';
+            el.style.margin = '8px auto';
+          }
+        }
+
+        if (isFooterBar) {
+          el.style.order = '11'; // Kurallar ve Ses/Gizlilik çubuğunu her sayfada en alta al
+          el.style.width = '100%';
+          el.style.maxWidth = '560px';
+          el.style.margin = '6px auto';
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      arrange();
+      setTimeout(arrange, 300);
+      setTimeout(arrange, 850);
+    });
+  })();
+
   
 })();
