@@ -9,96 +9,70 @@ permissions:
 jobs:
   build-dict:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
-      - name: Acik Kaynak Turkce Sozluk Paketini Yukle ve sozluk_veri.js Uret
+      - name: Resmi Turkce Vikisozluk Arsivinden Anlamlari Cikar
         run: |
-          node -e '
-          const fs = require("fs");
-          const vm = require("vm");
-          const { execSync } = require("child_process");
+          python3 - << 'EOF'
+          import re, json, bz2, urllib.request, xml.etree.ElementTree as ET
 
-          // 1. Mevcut sozluk.js dosyasindaki kelimeleri oku
-          const code = fs.readFileSync("sozluk.js", "utf8");
-          const ctx = { window: {} };
-          vm.createContext(ctx);
-          vm.runInContext(code, ctx);
-          const hedefKelimeler = ctx.window.HARICI_TDK_SOZLUK || new Set();
-          console.log("sozluk.js kelime sayisi:", hedefKelimeler.size);
+          # 1. Mevcut sozluk.js dosyasindaki hedef kelimeleri oku
+          with open("sozluk.js", "r", encoding="utf-8") as f:
+              js_text = f.read()
 
-          // 2. GitHub uzerinden acik kaynak Turkce sozluk JSON dosyalarini git clone ile cek (URL kirpilmasini onler)
-          const repos = [
-            ["mertemin", "turkce-sozluk"],
-            ["maidis", "turkce-sozluk-json"],
-            ["canbax", "turkce-kelime-listesi"],
-            ["fturkmen", "turkce-sozluk"]
-          ];
+          kelimeler = set(re.findall(r'"([A-ZÇĞİÖŞÜ]{2,})"', js_text))
+          print(f"sozluk.js icinden okunan kelime sayisi: {len(kelimeler)}")
 
-          const havuz = {};
-          for (const [owner, repo] of repos) {
-            const repoUrl = ["https://", "https://github.com", owner, "/", repo, ".git"].join("");
-            const dir = "/tmp/" + repo;
-            try {
-              console.log("Depo kontrol ediliyor:", owner + "/" + repo);
-              execSync(`git clone --depth 1 ${repoUrl} ${dir}`, { stdio: "ignore" });
-              const files = fs.readdirSync(dir).filter(f => f.endsWith(".json"));
-              for (const f of files) {
-                const fullPath = dir + "/" + f;
-                const stat = fs.statSync(fullPath);
-                if (stat.size < 300000) continue;
-                const text = fs.readFileSync(fullPath, "utf8");
-                let parsed = null;
-                try {
-                  parsed = JSON.parse(text);
-                } catch (e) {
-                  parsed = text.split("\n").filter(Boolean).map(l => {
-                    try { return JSON.parse(l); } catch (err) { return null; }
-                  }).filter(Boolean);
-                }
-                if (parsed && !Array.isArray(parsed) && typeof parsed === "object") {
-                  parsed = Object.entries(parsed).map(([k, v]) => ({ madde: k, anlam: typeof v === "string" ? v : (v && v.anlam) || "" }));
-                }
-                if (Array.isArray(parsed) && parsed.length > 5000) {
-                  console.log("Veri bulundu:", f, parsed.length);
-                  for (const item of parsed) {
-                    const k = (typeof item === "string" ? item : (item.madde || item.word || item.kelime || ""))
-                      .trim()
-                      .toLocaleUpperCase("tr-TR");
-                    if (!k) continue;
-                    let anlam = "";
-                    if (item && Array.isArray(item.anlamlarListe) && item.anlamlarListe[0]) {
-                      anlam = item.anlamlarListe[0].anlam;
-                    } else if (item && typeof item.meaning === "string") {
-                      anlam = item.meaning;
-                    } else if (item && typeof item.anlam === "string") {
-                      anlam = item.anlam;
-                    }
-                    if (anlam && (hedefKelimeler.size === 0 || hedefKelimeler.has(k))) {
-                      if (!havuz[k]) havuz[k] = anlam.replace(/\s+/g, " ").trim();
-                    }
-                  }
-                }
-              }
-            } catch (e) {
-              console.log("Depo atlandi:", owner + "/" + repo);
-            }
-          }
+          # 2. Wikimedia resmi Turkce Vikisozluk (trwiktionary) son tam yedegini indir
+          dump_url = "https://wikimedia.org"
+          print("Resmi Vikisozluk arsivi indiriliyor...")
+          urllib.request.urlretrieve(dump_url, "/tmp/trwikt.xml.bz2")
+          print("Indirme tamamlandi, kelimeler ayiklanıyor...")
 
-          const toplam = Object.keys(havuz).length;
-          console.log("Toplam eslesen anlamli kelime:", toplam);
-          if (toplam < 1000) {
-            throw new Error("Yeterli anlam verisi cekilemedi: " + toplam);
-          }
+          havuz = {}
+          tr_upper = str.maketrans("abcçdefgğhıijklmnoöprsştuüvyz", "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ")
 
-          fs.writeFileSync("sozluk_veri.js", "window.ACIK_KAYNAK_SOZLUK = " + JSON.stringify(havuz) + ";\n");
-          '
+          def temizle_wiki(metin):
+              # Vikisozluk sablonlarini ve linklerini temizle
+              metin = re.sub(r'\{\{[^}]*\}\}', '', metin)
+              metin = re.sub(r'\[\[(?:[^|\]]*\|)?([^\]]+)\]\]', r'\1', metin)
+              metin = re.sub(r"'''?", '', metin)
+              metin = re.sub(r'<[^>]+>', '', metin)
+              return re.sub(r'\s+', ' ', metin).strip()
+
+          with bz2.open("/tmp/trwikt.xml.bz2", "rb") as f:
+              context = ET.iterparse(f, events=("end",))
+              for event, elem in context:
+                  if elem.tag.endswith("page"):
+                      title_el = elem.find("./{*}title")
+                      text_el = elem.find("./{*}revision/{*}text")
+                      if title_el is not None and text_el is not None and title_el.text and text_el.text:
+                          madde = title_el.text.strip().translate(tr_upper)
+                          if madde in kelimeler and madde not in havuz:
+                              # Turkce basligi altindaki ilk tanim satirini (# ...) yakala
+                              icerik = text_el.text
+                              tr_bolum = re.search(r'==\s*Türkçe\s*==([\s\S]*?)(?:\n==[^=]|$)', icerik)
+                              hedef_metin = tr_bolum.group(1) if tr_bolum else icerik
+                              for satir in hedef_metin.splitlines():
+                                  s = satir.strip()
+                                  if s.startswith("# ") and not s.startswith("#:") and not s.startswith("#*"):
+                                      anlam = temizle_wiki(s[2:])
+                                      if len(anlam) > 3:
+                                          havuz[madde] = anlam
+                                          break
+                      elem.clear()
+
+          print(f"TAMAMLANDI! Eslesen anlamli kelime sayisi: {len(havuz)}")
+          with open("sozluk_veri.js", "w", encoding="utf-8") as out:
+              out.write("window.ACIK_KAYNAK_SOZLUK = " + json.dumps(havuz, ensure_ascii=False) + ";\n")
+          EOF
 
       - name: Dosyayi Depoya Kaydet
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@https://github.com"
           git add sozluk_veri.js
-          git commit -m "Cevrimdisi sozluk_veri.js olusturuldu" || exit 0
+          git commit -m "Vikisozluk resmi arsivinden sozluk_veri.js olusturuldu" || exit 0
           git push
