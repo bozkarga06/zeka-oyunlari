@@ -2295,3 +2295,5 @@ window.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => window.OyunKayit.butonlariGuncelle(), 400);
   });
 })();
+
+})();
