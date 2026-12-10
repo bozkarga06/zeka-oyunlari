@@ -2360,6 +2360,84 @@ window.addEventListener('DOMContentLoaded', () => {
       setTimeout(arrange, 850);
     });
   })();
+  // ==================== ÜST MENÜ HAFIZA DÜZELTİCİ & OTOMATİK OYUN SEÇİCİ ====================
+  (function initNavAndAutoGameSelect() {
+    function fixTopNav() {
+      // 1. Tüm sayfalarda Hafıza linkini index.html yerine hafiza.html yap
+      document.querySelectorAll('a[href="index.html"], a[href="./index.html"]').forEach(a => {
+        if (a.textContent.includes('Hafıza')) {
+          a.setAttribute('href', 'hafiza.html');
+          if (window.location.pathname.toLowerCase().includes('hafiza.html')) {
+            a.classList.add('active');
+          } else {
+            a.classList.remove('active');
+          }
+        }
+      });
+
+      // 2. Üst menüye Vitrin (Ana Sayfa) dönüş linki ekle (henüz yoksa)
+      const navContainer = document.querySelector('.hub-nav, .nav-tabs, nav');
+      if (navContainer && !navContainer.querySelector('a[data-vitrin="1"]')) {
+        const firstLink = navContainer.querySelector('a');
+        if (firstLink) {
+          const homeLink = firstLink.cloneNode(true);
+          homeLink.setAttribute('href', 'index.html');
+          homeLink.setAttribute('data-vitrin', '1');
+          homeLink.classList.remove('active');
+          const p = window.location.pathname.toLowerCase();
+          if (p.endsWith('index.html') || p === '/' || p.endsWith('/zeka-oyunlari/') || p.endsWith('/zeka-oyunlari')) {
+            homeLink.classList.add('active');
+          }
+          homeLink.innerHTML = '🏠 Vitrin';
+          navContainer.insertBefore(homeLink, firstLink);
+        }
+      }
+    }
+
+    function autoSelectRequestedGame() {
+      const params = new URLSearchParams(window.location.search);
+      const targetGame = (params.get('oyun') || '').toLowerCase();
+      if (!targetGame) return;
+
+      const keywordMap = {
+        wordle: ['kelime avı', 'wordle'],
+        anagram: ['anagram'],
+        queens: ['queens'],
+        zip: ['sayı yolu', 'zip'],
+        satranc: ['satranç'],
+        dama: ['dama'],
+        tavla: ['tavla'],
+        amiral: ['amiral'],
+        galaksi: ['galaksi', 'uzay'],
+        bounce: ['bounce'],
+        dino: ['dino'],
+        xox: ['xox']
+      };
+
+      const keys = keywordMap[targetGame] || [targetGame];
+      const selects = Array.from(document.querySelectorAll('select'));
+
+      for (const sel of selects) {
+        const opt = Array.from(sel.options).find(o => {
+          const txt = o.text.toLocaleLowerCase('tr-TR');
+          const val = o.value.toLocaleLowerCase('tr-TR');
+          return keys.some(k => txt.includes(k) || val.includes(k));
+        });
+        if (opt) {
+          sel.value = opt.value;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+          break;
+        }
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      fixTopNav();
+      setTimeout(fixTopNav, 300);
+      setTimeout(autoSelectRequestedGame, 250);
+      setTimeout(autoSelectRequestedGame, 650);
+    });
+  })();
 
   
 })();
