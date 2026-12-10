@@ -240,26 +240,26 @@
     // =========================================================================
     // 🚀 YARIN YENİ OYUN EKLEMEK İÇİN SADECE BU LİSTELERE 1 SATIR EKLEMENİZ YETERLİ!
     // =========================================================================
-       const HUB_OYUN_LISTESI = [
+          const HUB_OYUN_LISTESI = [
       { title: "Hafıza & Bayrak", desc: "65 ülke bayrağı ve 20 dev emoji temasıyla tek, bot veya 1v1 eşleşme!", icons: ["🧠", "🏳️", "🦁"], badge: "🌍 65 Bayrak • 800+ Kart", link: "hafiza.html", cat: "zeka", renk: "#38bdf8", btn: "linear-gradient(135deg,#0284c7,#2563eb)" },
-      { title: "Kelime Avı & Anagram", desc: "50.000+ kelimelik sözlükle gizli kelimeyi bul, anlamını öğren, harf türet!", icons: ["🔤", "📖", "🔀"], badge: "📖 Kelime & Anagram", link: "kelime.html", cat: "zeka", renk: "#22c55e", btn: "linear-gradient(135deg,#16a34a,#15803d)" },
-      { title: "Satranç & Masa Oyunları", desc: "Satranç, Dama, Tavla ve Amiral Battı'da yapay zekaya veya arkadaşına meydan oku!", icons: ["♚", "🔴", "🚢"], badge: "♟️ Dama • Tavla • Amiral", link: "satranc.html", cat: "strateji", renk: "#a855f7", btn: "linear-gradient(135deg,#9333ea,#6b21a8)" },
-      { title: "Galaksi Savaşçısı", desc: "Özel gemini seç, 100 bölüm boyunca UFO filolarını ve dev bossları yok et!", icons: ["🚀", "🛸", "💥"], badge: "🚀 100 Bölüm + Boss", link: "klasik.html", cat: "aksiyon", renk: "#f43f5e", btn: "linear-gradient(135deg,#e11d48,#be123c)" },
-      { title: "Bounce & Dino Koşusu", desc: "16 farklı dünyada altın halkaları topla ya da Dino ile engellerden zıpla!", icons: ["🏀", "🦖", "❌"], badge: "🦖 Bounce • Dino • XOX", link: "klasik.html", cat: "aksiyon", renk: "#f59e0b", btn: "linear-gradient(135deg,#d97706,#b45309)" },
-      { title: "Queens & Sayı Yolu", desc: "Renkli bölgelere kraliçeleri yerleştir ve sayıları tek çizgide birleştir!", icons: ["👑", "🧩", "🔢"], badge: "👑 Günlük Zeka Bulmacası", link: "kelime.html", cat: "zeka", renk: "#14b8a6", btn: "linear-gradient(135deg,#0d9488,#0f766e)" }
+      { title: "Kelime Avı & Anagram", desc: "50.000+ kelimelik sözlükle gizli kelimeyi bul, anlamını öğren, harf türet!", icons: ["🔤", "📖", "🔀"], badge: "📖 Kelime & Anagram", link: "kelime.html?oyun=wordle", cat: "zeka", renk: "#22c55e", btn: "linear-gradient(135deg,#16a34a,#15803d)" },
+      { title: "Satranç & Masa Oyunları", desc: "Satranç, Dama, Tavla ve Amiral Battı'da yapay zekaya veya arkadaşına meydan oku!", icons: ["♚", "🔴", "🚢"], badge: "♟️ Dama • Tavla • Amiral", link: "satranc.html?oyun=satranc", cat: "strateji", renk: "#a855f7", btn: "linear-gradient(135deg,#9333ea,#6b21a8)" },
+      { title: "Galaksi Savaşçısı", desc: "Özel gemini seç, 100 bölüm boyunca UFO filolarını ve dev bossları yok et!", icons: ["🚀", "🛸", "💥"], badge: "🚀 100 Bölüm + Boss", link: "klasik.html?oyun=galaksi", cat: "aksiyon", renk: "#f43f5e", btn: "linear-gradient(135deg,#e11d48,#be123c)" },
+      { title: "Bounce & Dino Koşusu", desc: "16 farklı dünyada altın halkaları topla ya da Dino ile engellerden zıpla!", icons: ["🏀", "🦖", "❌"], badge: "🦖 Bounce • Dino • XOX", link: "klasik.html?oyun=bounce", cat: "aksiyon", renk: "#f59e0b", btn: "linear-gradient(135deg,#d97706,#b45309)" },
+      { title: "Queens & Sayı Yolu", desc: "Renkli bölgelere kraliçeleri yerleştir ve sayıları tek çizgide birleştir!", icons: ["👑", "🧩", "🔢"], badge: "👑 Günün Bulmacaları", link: "kelime.html?oyun=queens", cat: "zeka", renk: "#14b8a6", btn: "linear-gradient(135deg,#0d9488,#0f766e)" }
     ];
 
-    // Ana vitrini şişirmeden içerideki diğer oyunlara atıf yapan hızlı erişim etiketleri
     const DIGER_OYUN_ETIKETLERI = [
-      { ad: "🔴 Dama", link: "satranc.html" },
-      { ad: "🎲 Tavla", link: "satranc.html" },
-      { ad: "🚢 Amiral Battı", link: "satranc.html" },
-      { ad: "🦖 Dino Koşusu", link: "klasik.html" },
-      { ad: "❌⭕ XOX", link: "klasik.html" },
-      { ad: "🔀 Anagram", link: "kelime.html" },
-      { ad: "👑 Queens", link: "kelime.html" },
-      { ad: "🔢 Sayı Yolu", link: "kelime.html" }
+      { ad: "🔴 Dama", link: "satranc.html?oyun=dama" },
+      { ad: "🎲 Tavla", link: "satranc.html?oyun=tavla" },
+      { ad: "🚢 Amiral Battı", link: "satranc.html?oyun=amiral" },
+      { ad: "🦖 Dino Koşusu", link: "klasik.html?oyun=dino" },
+      { ad: "❌⭕ XOX", link: "klasik.html?oyun=xox" },
+      { ad: "🔀 Anagram", link: "kelime.html?oyun=anagram" },
+      { ad: "👑 Queens", link: "kelime.html?oyun=queens" },
+      { ad: "🔢 Sayı Yolu", link: "kelime.html?oyun=zip" }
     ];
+
 
     function renderHubGames(filterCat = "all") {
       const grid = document.getElementById("hubDynamicGrid");
