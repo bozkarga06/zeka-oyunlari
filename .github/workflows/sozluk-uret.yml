@@ -9,59 +9,80 @@ permissions:
 jobs:
   build-dict:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
 
-      - name: sozluk.js Kelimelerinin Anlamlarini TDK Sunucusundan Cek
+      - name: Acik Kaynak Sozluk Arsivini Tek Seferde Indir ve Eslestir
         run: |
           node -e '
           const fs = require("fs");
           const vm = require("vm");
 
-          // 1. Mevcut sozluk.js dosyasini yukle ve kelimeleri al
+          // 1. Mevcut sozluk.js dosyasindaki kelimeleri oku
           const code = fs.readFileSync("sozluk.js", "utf8");
           const ctx = { window: {} };
           vm.createContext(ctx);
           vm.runInContext(code, ctx);
+          const hedefKelimeler = ctx.window.HARICI_TDK_SOZLUK || new Set();
+          console.log("sozluk.js kelime sayisi:", hedefKelimeler.size);
 
-          const kelimeler = Array.from(ctx.window.HARICI_TDK_SOZLUK || []);
-          console.log("Toplam okunan kelime sayisi:", kelimeler.length);
-
-          const havuz = {};
-          const CONCURRENCY = 25; // Ayni anda 25 istek ile hizli cekim
-          let index = 0;
-
-          async function anlamCek(kelime) {
-            const q = kelime.toLocaleLowerCase("tr-TR");
-            const url = "https://sozluk.gov.tr" + encodeURIComponent(q);
-            try {
-              const res = await fetch(url, {
-                headers: { "User-Agent": "Mozilla/5.0" }
-              });
-              if (!res.ok) return;
-              const data = await res.json();
-              if (Array.isArray(data) && data[0] && Array.isArray(data[0].anlamlarListe) && data[0].anlamlarListe[0]) {
-                havuz[kelime] = data[0].anlamlarListe[0].anlam.replace(/\s+/g, " ").trim();
-              }
-            } catch (e) {}
-          }
-
-          async function worker() {
-            while (index < kelimeler.length) {
-              const current = index++;
-              const k = kelimeler[current];
-              await anlamCek(k);
-              if (current > 0 && current % 5000 === 0) {
-                console.log("Ilerleme:", current, "/", kelimeler.length, "Bulunan anlam:", Object.keys(havuz).length);
-              }
-            }
-          }
+          // 2. Tek dosyada tum TDK anlamlarini barindiran acik kaynak JSON arsivleri
+          const arsivUrlleri = [
+            "https://githubusercontent.com",
+            "https://githubusercontent.com",
+            "https://githubusercontent.com"
+          ];
 
           (async () => {
-            const workers = Array.from({ length: CONCURRENCY }, () => worker());
-            await Promise.all(workers);
+            let liste = null;
+            for (const url of arsivUrlleri) {
+              try {
+                console.log("Deneniyor:", url);
+                const res = await fetch(url);
+                if (res.ok) {
+                  const data = await res.json();
+                  if (Array.isArray(data) && data.length > 5000) {
+                    liste = data;
+                    console.log("Basarili kaynak:", url, "Kayit:", data.length);
+                    break;
+                  }
+                }
+              } catch (e) {
+                console.log("Kaynak atlandi:", url);
+              }
+            }
+
+            if (!Array.isArray(liste)) {
+              throw new Error("Hicbir acik kaynak arsivine ulasilamadi.");
+            }
+
+            const havuz = {};
+            for (const item of liste) {
+              const k = (typeof item === "string" ? item : (item.madde || item.word || item.kelime || ""))
+                .trim()
+                .toLocaleUpperCase("tr-TR");
+              if (!k) continue;
+
+              let anlam = "";
+              if (item && Array.isArray(item.anlamlarListe) && item.anlamlarListe[0]) {
+                anlam = item.anlamlarListe[0].anlam;
+              } else if (item && typeof item.meaning === "string") {
+                anlam = item.meaning;
+              } else if (item && typeof item.anlam === "string") {
+                anlam = item.anlam;
+              }
+
+              // Hem sozluk.js icindeki kelimeleri hem de anlami olan tum kelimeleri al
+              if (anlam && (hedefKelimeler.size === 0 || hedefKelimeler.has(k))) {
+                if (!havuz[k]) {
+                  havuz[k] = anlam.replace(/\s+/g, " ").trim();
+                }
+              }
+            }
+
             fs.writeFileSync("sozluk_veri.js", "window.ACIK_KAYNAK_SOZLUK = " + JSON.stringify(havuz) + ";\n");
-            console.log("TAMAMLANDI! Toplam kaydedilen anlamli kelime:", Object.keys(havuz).length);
+            console.log("TAMAMLANDI! Toplam anlamli kelime:", Object.keys(havuz).length);
           })();
           '
 
@@ -70,5 +91,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@https://github.com"
           git add sozluk_veri.js
-          git commit -m "TDK anlam havuzu (sozluk_veri.js) olusturuldu" || exit 0
+          git commit -m "Hizli cevrimdisi sozluk_veri.js olusturuldu" || exit 0
           git push
