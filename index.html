@@ -4,15 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Zeka Oyunları Merkezi</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #0f172a;
       --panel: #1e293b;
       --panel-light: #334155;
       --accent: #38bdf8;
-      --accent-hover: #0284c7;
-      --success: #22c55e;
-      --warning: #f59e0b;
       --text: #f8fafc;
       --text-muted: #94a3b8;
     }
@@ -23,1394 +21,259 @@
       background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
       padding: 12px;
       user-select: none;
     }
 
-    .top-bar {
-      width: 100%;
-      max-width: 900px;
-      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-      border: 1px solid #334155;
-      border-radius: 16px;
-      padding: 12px 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
-    }
-
-    .nav-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .nav-tabs {
+    /* 1. SIRA: Üst 4'lü Kategori Menüsü */
+    .hub-nav {
+      order: 1 !important;
       display: flex;
       gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .nav-tab {
-      text-decoration: none;
-      color: var(--text);
-      background: var(--panel-light);
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      transition: all 0.2s;
-      border: 1px solid transparent;
-    }
-
-    .nav-tab.active {
-      background: var(--accent);
-      color: #0f172a;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
-    }
-
-    .nav-tab:hover:not(.active) {
-      border-color: var(--accent);
-    }
-
-    .user-stats {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.85rem;
-      background: rgba(15, 23, 42, 0.6);
-      padding: 6px 12px;
-      border-radius: 10px;
-      border: 1px solid #334155;
-    }
-
-    .streak-badge { color: var(--warning); font-weight: 700; }
-    .score-badge { color: var(--success); font-weight: 700; }
-
-    .leaderboard-trigger {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #0f172a;
-      border: none;
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-weight: 800;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-
-    .controls-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      padding-top: 8px;
-      border-top: 1px solid #334155;
-    }
-
-    select, button.ctrl-btn, input.player-input, button.btn {
-      background: var(--panel);
-      color: var(--text);
-      border: 1px solid #475569;
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      outline: none;
-      cursor: pointer;
-    }
-
-    select:focus, input.player-input:focus { border-color: var(--accent); }
-
-    button.ctrl-btn.primary {
-      background: var(--accent);
-      color: #0f172a;
-      font-weight: 700;
-      border: none;
-    }
-
-    button.ctrl-btn.primary:hover { background: var(--accent-hover); color: #fff; }
-
-    .status-panel {
+      background: rgba(15, 23, 42, 0.92);
+      padding: 8px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      margin: 6px auto 12px auto !important;
       width: 100%;
-      max-width: 900px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--panel);
-      padding: 10px 16px;
-      border-radius: 12px;
-      margin-bottom: 14px;
-      font-size: 0.9rem;
-      border: 1px solid #334155;
+      max-width: 560px;
     }
-
-    .turn-indicator { font-weight: 700; color: var(--accent); }
-
-    .game-board {
-      width: 100%;
-      max-width: 900px;
-      display: grid;
-      gap: 10px;
-      perspective: 1000px;
-      margin-bottom: 16px;
-    }
-
-    .grid-12 { grid-template-columns: repeat(4, 1fr); }
-    .grid-16 { grid-template-columns: repeat(4, 1fr); }
-    .grid-24 { grid-template-columns: repeat(6, 1fr); }
-
-    @media (max-width: 600px) {
-      .grid-24 { grid-template-columns: repeat(4, 1fr); }
-    }
-
-    .card {
-      aspect-ratio: 1 / 1;
-      position: relative;
-      transform-style: preserve-3d;
-      transition: transform 0.45s cubic-bezier(0.4, 0.2, 0.2, 1);
-      cursor: pointer;
-    }
-
-    .card.flipped, .card.matched { transform: rotateY(180deg); }
-
-    @keyframes matchPulse {
-      0% { transform: rotateY(180deg) scale(1); }
-      50% { transform: rotateY(180deg) scale(1.12); box-shadow: 0 0 22px #4ade80; }
-      100% { transform: rotateY(180deg) scale(1); }
-    }
-
-    .card.matched .card-front {
-      border: 2px solid #4ade80 !important;
-      box-shadow: 0 0 16px rgba(74, 222, 128, 0.65) !important;
-      background: #14532d;
-    }
-
-    .card.matched { animation: matchPulse 0.45s ease; }
-
-    .card-face {
-      position: absolute;
-      width: 100%;
-      height: 100%;
-      backface-visibility: hidden;
-      border-radius: 12px;
+    .hub-link {
+      flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      border: 2px solid #334155;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-      padding: 6px;
-    }
-
-    .card-back {
-      background: linear-gradient(145deg, #1e293b, #0f172a);
-      color: var(--accent);
-      font-size: 1.8rem;
-      font-weight: bold;
-    }
-
-    .card-front {
-      background: #1e293b;
-      transform: rotateY(180deg);
+      gap: 4px;
+      padding: 10px 4px;
+      border-radius: 13px;
+      text-decoration: none;
+      color: #94a3b8;
+      font-weight: 700;
+      font-size: 0.78rem;
+      transition: all 0.25s ease;
+      background: rgba(255, 255, 255, 0.03);
       text-align: center;
     }
+    .hub-link .nav-icon { font-size: 1.3rem; }
+    .hub-link:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
 
-    .flag-img {
-      width: 68% !important;
-      max-width: 105px !important;
-      height: auto !important;
-      aspect-ratio: 4 / 3;
-      object-fit: cover;
-      border-radius: 6px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-      pointer-events: none;
+    /* 2. SIRA: Kullanıcı Profil Kartı */
+    #zeka-profil-bar, .zeka-profil-bar, .profil-bar {
+      order: 2 !important;
+      width: 100% !important;
+      max-width: 560px !important;
+      margin: 0 auto 12px auto !important;
+    }
+    #zeka-profil-bar input, .zeka-profil-bar input {
+      max-width: 115px !important;
+      padding: 4px 8px !important;
+      font-size: 0.85rem !important;
     }
 
-    .flag-label {
-      margin-top: 6px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: #e2e8f0;
-      line-height: 1.1;
-    }
-
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.85);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      padding: 16px;
-    }
-
-    .modal-overlay.show { display: flex; }
-
-    .modal-box {
-      background: var(--panel);
-      border: 2px solid var(--accent);
-      border-radius: 20px;
-      padding: 24px;
-      max-width: 440px;
+    /* 3. SIRA: Bilgi Yarışması Arenası Davetiyesi */
+    .arena-hero-banner {
+      order: 3 !important;
       width: 100%;
-      text-align: center;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+      max-width: 560px;
+      margin: 0 auto 14px auto;
+      background: linear-gradient(135deg, #1e1b4b 0%, #4c0519 55%, #0f172a 100%);
+      border: 2px solid #f43f5e;
+      border-radius: 18px;
+      padding: 15px 16px;
       position: relative;
-      z-index: 1002;
-    }
-
-    .modal-box h2 { color: var(--success); margin-bottom: 10px; font-size: 1.5rem; }
-
-    .modal-stats {
-      background: var(--bg);
-      padding: 12px;
-      border-radius: 12px;
-      margin: 14px 0;
-      font-size: 0.95rem;
-      line-height: 1.6;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-top: 16px;
-    }
-
-    .modal-btn {
-      padding: 10px 16px;
-      border-radius: 10px;
-      border: none;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 0.9rem;
-    }
-
-    .btn-back { background: #475569; color: #fff; }
-    .btn-again { background: var(--success); color: #0f172a; }
-
-    .lb-tabs {
-      display: flex;
-      gap: 8px;
-      margin: 12px 0;
-      background: var(--bg);
-      padding: 4px;
-      border-radius: 12px;
-    }
-
-    .lb-tab-btn {
-      flex: 1;
-      padding: 8px;
-      border: none;
-      border-radius: 8px;
-      background: transparent;
-      color: var(--text-muted);
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .lb-tab-btn.active { background: var(--accent); color: #0f172a; }
-
-    .lb-list {
-      max-height: 290px;
-      overflow-y: auto;
-      background: var(--bg);
-      border-radius: 12px;
-      padding: 8px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(244, 63, 94, 0.35), inset 0 0 18px rgba(250, 204, 21, 0.15);
       text-align: left;
     }
-
-    .lb-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 12px;
-      border-bottom: 1px solid #1e293b;
-      font-size: 0.9rem;
+    .arena-hero-banner::after {
+      content: "🏆"; position: absolute; right: -8px; bottom: -16px;
+      font-size: 6rem; opacity: 0.14; transform: rotate(-12deg); pointer-events: none;
+    }
+    .arena-hero-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .arena-live-pill {
+      background: rgba(244, 63, 94, 0.25); border: 1px solid #fb7185; color: #fecdd3;
+      font-size: 0.74rem; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .arena-pulse-dot { width: 8px; height: 8px; background: #f43f5e; border-radius: 50%; animation: pulseArena 1.3s infinite; }
+    .arena-xp-pill { background: linear-gradient(135deg, #facc15, #f59e0b); color: #0f172a; font-size: 0.75rem; font-weight: 900; padding: 3px 10px; border-radius: 999px; }
+    .arena-hero-title { font-size: 1.18rem; font-weight: 900; color: #ffffff; margin-bottom: 4px; }
+    .arena-hero-sub { font-size: 0.82rem; color: #e2e8f0; line-height: 1.38; margin-bottom: 12px; }
+    .arena-hero-actions { display: flex; gap: 8px; flex-wrap: wrap; position: relative; z-index: 2; }
+    .arena-btn-duel {
+      flex: 2; min-width: 165px; background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+      color: #ffffff; text-decoration: none; padding: 10px 14px; border-radius: 12px;
+      font-weight: 900; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; gap: 6px;
+      box-shadow: 0 5px 15px rgba(244, 63, 94, 0.45);
+    }
+    .arena-btn-friend {
+      flex: 1; min-width: 130px; background: rgba(15, 23, 42, 0.88); border: 1.5px solid #facc15; color: #fde047;
+      text-decoration: none; padding: 10px 12px; border-radius: 12px;
+      font-weight: 800; font-size: 0.83rem; display: flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    @keyframes pulseArena {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.75); }
+      70% { transform: scale(1); box-shadow: 0 0 0 7px rgba(244, 63, 94, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
     }
 
-    .lb-row:last-child { border-bottom: none; }
-    .lb-row.me { background: rgba(56, 189, 248, 0.15); border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.4); }
-    .lb-rank { font-weight: 800; width: 32px; color: var(--warning); }
-    .lb-name { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 8px; }
-    .lb-pts { font-weight: 800; color: var(--success); }
+    /* 4. SIRA: Dinamik ve Genişletilebilir Vitrin Alanı */
+    .hub-showcase-wrap { order: 4 !important; width: 100%; max-width: 560px; margin: 0 auto 80px auto; }
+    .hub-section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 0 4px; }
+    .hub-section-title { font-size: 0.94rem; font-weight: 900; color: #f1f5f9; }
+    .hub-count-badge { font-size: 0.74rem; font-weight: 800; color: #38bdf8; background: rgba(56, 189, 248, 0.15); padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(56, 189, 248, 0.35); }
 
-    #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 1001; }
+    /* Kategori Filtre Hapları (Yarın 20 oyun olsa bile düzenli kalır) */
+    .hub-filter-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; scrollbar-width: none; }
+    .hub-filter-bar::-webkit-scrollbar { display: none; }
+    .hub-filter-btn {
+      background: rgba(30, 41, 59, 0.85); color: #94a3b8; border: 1px solid #334155;
+      padding: 6px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; cursor: pointer; white-space: nowrap; transition: 0.2s;
+    }
+    .hub-filter-btn.active { background: #38bdf8; color: #0f172a; border-color: #7dd3fc; }
+
+    /* 2 Sütunlu Sabit Oranlı Kart Izgarası */
+    .hub-showcase-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; }
+    .hub-game-card {
+      position: relative; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none;
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+      border: 1.5px solid var(--c-border, rgba(56, 189, 248, 0.45));
+      border-radius: 18px; padding: 14px 12px; min-height: 185px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); transition: transform 0.18s ease; overflow: hidden;
+    }
+    .hub-game-card:active { transform: scale(0.97); }
+    .hub-game-card::after {
+      content: attr(data-bg-icon); position: absolute; right: -6px; bottom: 26px;
+      font-size: 4.2rem; opacity: 0.08; pointer-events: none; transform: rotate(-10deg);
+    }
+    .hub-card-badge {
+      align-self: flex-start; font-size: 0.67rem; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+      background: var(--c-bg, rgba(56, 189, 248, 0.2)); color: var(--c-text, #7dd3fc); margin-bottom: 8px;
+    }
+    .hub-card-icon { font-size: 2.2rem; margin-bottom: 6px; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5)); }
+    .hub-card-title { color: #f8fafc; font-size: 0.95rem; font-weight: 900; margin-bottom: 4px; }
+    .hub-card-desc { color: #94a3b8; font-size: 0.74rem; line-height: 1.35; margin-bottom: 12px; flex: 1; }
+    .hub-card-btn {
+      display: block; text-align: center; padding: 8px; border-radius: 10px; font-size: 0.8rem; font-weight: 900; color: #fff;
+      background: var(--c-btn, linear-gradient(135deg, #0284c7, #2563eb)); position: relative; z-index: 2;
+    }
   </style>
 </head>
 <body>
 
-  <canvas id="confetti-canvas"></canvas>
-
-  <!-- Üst Menü -->
+  <!-- 1. SIRA: Üst Kategori Menüsü -->
   <nav class="hub-nav">
-  <a href="index.html" class="hub-link active">
-    <span class="nav-icon">🧠</span>
-    <span>Hafıza</span>
-  </a>
-  <a href="kelime.html" class="hub-link">
-    <span class="nav-icon">🔤</span>
-    <span>Kelime</span>
-  </a>
-  <a href="klasik.html" class="hub-link">
-    <span class="nav-icon">🎮</span>
-    <span>Klasik</span>
-  </a>
-  <a href="satranc.html" class="hub-link">
-    <span class="nav-icon">♟️</span>
-    <span>Satranç</span>
-  </a>
-</nav>
+    <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Hafıza</span></a>
+    <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
+  </nav>
 
-      <div class="user-stats">
-        <span class="streak-badge" id="streakDisplay">🔥 1x Seri</span>
-        <span class="score-badge" id="totalScoreDisplay">🏆 Puan: 0</span>
-    
-      </div>
+  <!-- 3. SIRA: Bilgi Yarışması Arenası Davetiyesi -->
+  <section class="arena-hero-banner">
+    <div class="arena-hero-top">
+      <span class="arena-live-pill"><span class="arena-pulse-dot"></span> 5 KİŞİLİK CANLI DÜELLO</span>
+      <span class="arena-xp-pill">⚡ +150 Zeka Puanı</span>
+    </div>
+    <div class="arena-hero-title">⚔️ Bilgi Yarışması Arenası</div>
+    <div class="arena-hero-sub">
+      Rakiplerinle aynı anda yarış, zamana karşı en hızlı doğru cevabı ver ve arenanın şampiyonu ol!
+    </div>
+    <div class="arena-hero-actions">
+      <a href="arena.html?auto=random" class="arena-btn-duel">🔥 Hemen Meydan Oku</a>
+      <a href="arena.html?auto=room" class="arena-btn-friend">🤝 Arkadaşını Davet Et</a>
+    </div>
+  </section>
+
+  <!-- 4. SIRA: Genişletilebilir Oyun Vitrini -->
+  <div class="hub-showcase-wrap">
+    <div class="hub-section-header">
+      <span class="hub-section-title">🎯 Öne Çıkan Oyunlar</span>
+      <span class="hub-count-badge" id="hubTotalGamesBadge">12+ Oyun Tek Merkezde</span>
     </div>
 
-	<!-- 🏆 BİLGİ YARIŞMASI ARENASI MEYDAN OKUMA KARTI -->
-<style>
-  .arena-hero-banner {
-    width: 100%;
-    max-width: 560px;
-    margin: 10px auto 14px;
-    background: linear-gradient(135deg, #1e1b4b 0%, #4c0519 55%, #0f172a 100%);
-    border: 2px solid #f43f5e;
-    border-radius: 18px;
-    padding: 14px 16px;
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0 10px 28px rgba(244, 63, 94, 0.35), inset 0 0 18px rgba(250, 204, 21, 0.15);
-    text-align: left;
-  }
-  .arena-hero-banner::after {
-    content: "🏆";
-    position: absolute;
-    right: -8px;
-    bottom: -16px;
-    font-size: 6rem;
-    opacity: 0.14;
-    transform: rotate(-12deg);
-    pointer-events: none;
-  }
-  .arena-hero-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
-    flex-wrap: wrap;
-  }
-  .arena-live-pill {
-    background: rgba(244, 63, 94, 0.25);
-    border: 1px solid #fb7185;
-    color: #fecdd3;
-    font-size: 0.74rem;
-    font-weight: 800;
-    padding: 3px 10px;
-    border-radius: 999px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .arena-pulse-dot {
-    width: 8px;
-    height: 8px;
-    background: #f43f5e;
-    border-radius: 50%;
-    animation: pulseArena 1.3s infinite;
-  }
-  .arena-xp-pill {
-    background: linear-gradient(135deg, #facc15, #f59e0b);
-    color: #0f172a;
-    font-size: 0.75rem;
-    font-weight: 900;
-    padding: 3px 10px;
-    border-radius: 999px;
-  }
-  .arena-hero-title {
-    font-size: 1.18rem;
-    font-weight: 900;
-    color: #ffffff;
-    margin-bottom: 4px;
-    letter-spacing: 0.2px;
-  }
-  .arena-hero-sub {
-    font-size: 0.82rem;
-    color: #e2e8f0;
-    line-height: 1.38;
-    margin-bottom: 12px;
-  }
-  .arena-hero-actions {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    position: relative;
-    z-index: 2;
-  }
-  .arena-btn-duel {
-    flex: 2;
-    min-width: 170px;
-    background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
-    color: #ffffff;
-    text-decoration: none;
-    padding: 10px 14px;
-    border-radius: 12px;
-    font-weight: 900;
-    font-size: 0.9rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    box-shadow: 0 5px 15px rgba(244, 63, 94, 0.45);
-    transition: transform 0.15s ease;
-  }
-  .arena-btn-duel:active {
-    transform: scale(0.97);
-  }
-  .arena-btn-friend {
-    flex: 1;
-    min-width: 130px;
-    background: rgba(15, 23, 42, 0.88);
-    border: 1.5px solid #facc15;
-    color: #fde047;
-    text-decoration: none;
-    padding: 10px 12px;
-    border-radius: 12px;
-    font-weight: 800;
-    font-size: 0.83rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-  }
-  @keyframes pulseArena {
-    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.75); }
-    70% { transform: scale(1); box-shadow: 0 0 0 7px rgba(244, 63, 94, 0); }
-    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
-  }
-</style>
-
-<section class="arena-hero-banner">
-  <div class="arena-hero-top">
-    <span class="arena-live-pill"><span class="arena-pulse-dot"></span> 5 KİŞİLİK CANLI DÜELLO</span>
-    <span class="arena-xp-pill">⚡ +150 Zeka Puanı</span>
-  </div>
-  <div class="arena-hero-title">⚔️ Bilgi Yarışması Arenası</div>
-  <div class="arena-hero-sub">
-    Rakiplerinle aynı anda yarış, zamana karşı en hızlı doğru cevabı ver ve arenanın şampiyonu ol!
-  </div>
-  <div class="arena-hero-actions">
-    <a href="arena.html?auto=random" class="arena-btn-duel">🔥 Hemen Meydan Oku</a>
-    <a href="arena.html?auto=room" class="arena-btn-friend">🤝 Arkadaşını Davet Et</a>
-  </div>
-</section>
-
-    <!-- Kompakt Ayarlar -->
-    <div class="controls-bar">
-      <select id="themeSelect">
-        <option value="flags">🏳️ Ülke Bayrakları</option>
-        <option value="fruits">🍎 Meyveler</option>
-        <option value="animals">🦁 Hayvanlar</option>
-        <option value="vehicles">🚗 Taşıtlar</option>
-        <option value="landmarks">🌍 Dünya Simgeleri</option>
-        <option value="space">🪐 Uzay & Gezegenler</option>
-        <option value="professions">👨‍⚕️ Meslekler</option>
-        <option value="sports">⚽ Sporlar</option>
-        <option value="music">🎸 Müzik Aletleri</option>
-        <option value="food">🍔 Yiyecekler</option>
-        <option value="drinks">☕ İçecekler</option>
-        <option value="nature">🌲 Doğa & Bitkiler</option>
-        <option value="weather">⛅ Hava Durumu</option>
-        <option value="emotions">😄 Duygular</option>
-        <option value="clothes">👕 Kıyafetler</option>
-        <option value="tech">💻 Teknoloji</option>
-        <option value="objects">🔑 Günlük Eşyalar</option>
-        <option value="sea">🐬 Deniz Canlıları</option>
-        <option value="insects">🦋 Böcekler</option>
-        <option value="desserts">🍰 Tatlılar</option>
-      </select>
-
-      <select id="cardCountSelect" title="Kart Sayısı">
-        <option value="12">Kolay (12 Kart)</option>
-        <option value="16" selected>Orta (16 Kart)</option>
-        <option value="24">Zor (24 Kart)</option>
-      </select>
-
-      <select id="modeSelect" title="Oyun Modu">
-        <option value="solo">👤 Tek Kişilik</option>
-        <option value="timed">⏱️ Zamana Karşı</option>
-        <option value="pvp">👥 2 Kişilik (1v1)</option>
-        <option value="bot-easy">🤖 Bot: Acemi</option>
-        <option value="bot-normal">🤖 Bot: Normal</option>
-        <option value="bot-hard">🤖 Bot: Usta</option>
-      </select>
-
-      <input type="text" id="p1Name" class="player-input" value="Oyuncu 1" maxlength="14" style="width: 95px;" title="Oyuncu Adınız (Sıralamada Görünür)" />
-      <input type="text" id="p2Name" class="player-input" value="Oyuncu 2" maxlength="14" style="width: 90px; display:none;" title="2. Oyuncu Adı" />
-
-      <button class="ctrl-btn primary" id="restartBtn">🔄 Başlat</button>
-      <span id="bestRecordDisplay" class="badge" style="padding:6px 10px;border-radius:10px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);font-size:0.82rem;font-weight:700;">🏅 Rekor: -</span>
+    <div class="hub-filter-bar" id="hubFilterBar">
+      <button type="button" class="hub-filter-btn active" data-cat="all">🌟 Tümü</button>
+      <button type="button" class="hub-filter-btn" data-cat="zeka">🧠 Zeka & Kelime</button>
+      <button type="button" class="hub-filter-btn" data-cat="strateji">♟️ Strateji & Masa</button>
+      <button type="button" class="hub-filter-btn" data-cat="aksiyon">🚀 Aksiyon & Klasik</button>
     </div>
-  </header>
 
-  <!-- Durum Çubuğu -->
-  <div class="status-panel">
-    <div id="turnInfo" class="turn-indicator">Sıra: Oyuncu 1</div>
-    <div id="matchScoreInfo">Hamle: 0 | En İyi: -</div>
-    <div id="timerInfo">Süre: 00:00</div>
-  </div>
-	
-  <!-- Oyun Tahtası -->
-  <main id="gameBoard" class="game-board grid-16"></main>
+    <div class="hub-showcase-grid" id="hubDynamicGrid"></div>
 
-  <!-- Tebrik Kutusu -->
-  <div id="winModal" class="modal-overlay">
-    <div class="modal-box">
-      <h2>🎉 Tebrikler!</h2>
-      <p id="winSubtitle">Tüm eşleşmeleri başarıyla tamamladınız.</p>
-      <div class="modal-stats" id="winStats"></div>
-      <div class="modal-actions">
-        <button class="modal-btn btn-back" id="modalBackBtn">⬅️ Geri Dön</button>
-        <button class="modal-btn btn-again" id="modalAgainBtn">🔄 Tekrar Oyna</button>
-        <button id="modalRandomBtn" type="button" class="modal-btn" style="background:#16a34a; color:#fff;">🎲 Sonraki Oyun</button>
-      </div>
+    <!-- Diğer Oyunlara Atıf Yapan Hızlı Keşif Şeridi -->
+    <div style="margin-top:14px;background:rgba(30,41,59,0.75);border:1px solid rgba(56,189,248,0.28);border-radius:14px;padding:11px 12px;">
+      <div style="font-size:0.75rem;font-weight:800;color:#94a3b8;margin-bottom:8px;">✨ Merkezdeki Diğer Oyunlar (Tek Dokunuşla Git):</div>
+      <div id="hubExtraPills" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
     </div>
   </div>
-
-  <!-- Canlı Haftalık & Aylık Liderlik Tablosu -->
-  <div id="lbModal" class="modal-overlay">
-    <div class="modal-box">
-      <h2 style="color: var(--warning);">🏆 Canlı Liderlik Tablosu</h2>
-      <p style="font-size: 0.82rem; color: var(--text-muted);">Tüm oyuncuların gerçek zamanlı puan sıralaması</p>
-      <div class="lb-tabs">
-        <button type="button" class="lb-tab-btn active" id="tabWeekly">📅 Bu Hafta</button>
-        <button type="button" class="lb-tab-btn" id="tabMonthly">🗓️ Bu Ay</button>
-      </div>
-      <div class="lb-list" id="lbListContainer">
-        <div style="text-align:center; padding:20px; color:var(--text-muted);">Yükleniyor...</div>
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="modal-btn btn-back" id="closeLbBtn">Kapat</button>
-      </div>
-    </div>
-  </div>
-	  <script src="ortak.js?v=2"></script>
-	  <script src="online.js"></script>
-
-     
 
   <script>
-    const FLAG_ITEMS = [
-      { id: 'tr', name: 'Türkiye', code: 'tr' },
-      { id: 'az', name: 'Azerbaycan', code: 'az' },
-      { id: 'de', name: 'Almanya', code: 'de' },
-      { id: 'jp', name: 'Japonya', code: 'jp' },
-      { id: 'gb', name: 'İngiltere', code: 'gb' },
-      { id: 'fr', name: 'Fransa', code: 'fr' },
-      { id: 'it', name: 'İtalya', code: 'it' },
-      { id: 'es', name: 'İspanya', code: 'es' },
-      { id: 'br', name: 'Brezilya', code: 'br' },
-      { id: 'ca', name: 'Kanada', code: 'ca' },
-      { id: 'kr', name: 'G. Kore', code: 'kr' },
-      { id: 'kz', name: 'Kazakistan', code: 'kz' },
-      { id: 'uz', name: 'Özbekistan', code: 'uz' },
-      { id: 'tm', name: 'Türkmenistan', code: 'tm' },
-      { id: 'kg', name: 'Kırgızistan', code: 'kg' },
-      { id: 'us', name: 'ABD', code: 'us' }
+    // =========================================================================
+    // 🚀 YARIN YENİ OYUN EKLEMEK İÇİN SADECE BU LİSTELERE 1 SATIR EKLEMENİZ YETERLİ!
+    // =========================================================================
+    const HUB_OYUN_LISTESI = [
+      { title: "Hafıza & Bayrak", desc: "65 ülke bayrağı ve 20 dev emoji temasıyla tek, bot veya 1v1 eşleşme!", icon: "🧠", badge: "🌍 65 Bayrak • 800+ Kart", link: "hafiza.html", cat: "zeka", renk: "#38bdf8", btn: "linear-gradient(135deg,#0284c7,#2563eb)" },
+      { title: "Kelime Avı & Anagram", desc: "50.000+ kelimelik sözlükle gizli kelimeyi bul, anlamını öğren, harf türet!", icon: "🔤", badge: "📖 Kelime & Anagram", link: "kelime.html", cat: "zeka", renk: "#22c55e", btn: "linear-gradient(135deg,#16a34a,#15803d)" },
+      { title: "Satranç & Masa Oyunları", desc: "Satranç, Dama, Tavla ve Amiral Battı'da yapay zekaya veya arkadaşına meydan oku!", icon: "♚", badge: "♟️ Dama • Tavla • Amiral", link: "satranc.html", cat: "strateji", renk: "#a855f7", btn: "linear-gradient(135deg,#9333ea,#6b21a8)" },
+      { title: "Galaksi Savaşçısı", desc: "Özel gemini seç, 100 bölüm boyunca UFO filolarını ve dev bossları yok et!", icon: "🛸", badge: "🚀 100 Bölüm + Boss", link: "klasik.html", cat: "aksiyon", renk: "#f43f5e", btn: "linear-gradient(135deg,#e11d48,#be123c)" },
+      { title: "Bounce & Dino Koşusu", desc: "16 farklı dünyada altın halkaları topla ya da Dino ile engellerden zıpla!", icon: "🏀", badge: "🦖 Bounce • Dino • XOX", link: "klasik.html", cat: "aksiyon", renk: "#f59e0b", btn: "linear-gradient(135deg,#d97706,#b45309)" },
+      { title: "Queens & Sayı Yolu", desc: "Renkli bölgelere kraliçeleri yerleştir ve sayıları tek çizgide birleştir!", icon: "🧩", badge: "👑 Günlük Zeka Bulmacası", link: "kelime.html", cat: "zeka", renk: "#14b8a6", btn: "linear-gradient(135deg,#0d9488,#0f766e)" }
     ];
 
-    const EMOJI_THEMES = {
-      fruits: Array.from('🍎🍐🍊🍋🍌🍉🍇🍓🍒🍑🍍🥝🥭🥥'),
-      animals: Array.from('🦁🐯🐻🐼🐨🦊🐶🐱🐸🐵🦓🦒🐘🦛'),
-      vehicles: Array.from('🚗🚕🚌🚓🚑🚒🚜🚲🛵🏍🚂✈️🚀🚢'),
-      landmarks: Array.from('🗼🗽🗿🏯🏰🕌⛩🎡🏔🌋🏝🏜🏟🏛'),
-     space: ['🪐', '🌍', '🌕', '☀️', '⭐', '🌟', '🛸', '🚀', '🛰', '🔭', '🌌', '👽', '🌠', '🌑'],
-      professions: ['👨‍⚕️','👩‍🏫','👨‍🚒','👮‍♂️','👨‍🍳','👨‍🌾','👨‍🔧','👩‍🔬','👨‍🎨','👨‍✈️','👩‍🚀','👷‍♂️','🕵️‍♂️','🧙‍♂️'],
-      sports: Array.from('⚽🏀🏈⚾🎾🏐🏉🎱🏓🏸🥊🥋⛳🏹'),
-      music: Array.from('🎸🎹🥁🎷🎺🎻🪕🪘🎤🎧🎼🪗🔔📻'),
-      food: Array.from('🍔🍕🌭🥪🌮🌯🥙🍳🥞🧇🥓🍗🍟🥨'),
-      drinks: Array.from('☕🍵🧃🥤🧋🥛🍼🧉🍹🍸🥂🧊🫖🍶'),
-      nature: Array.from('🌲🌳🌴🌵🌷🌹🌺🌻🌼🍀🍁🍄🌾🌿'),
-      weather: ['☀️','🌤','⛅','🌥','☁️','🌦','🌧','⛈','🌩','❄️','☃️','💨','🌪','🌈'],
-      emotions: Array.from('😀😂🥰😎🤩🥳😴🤔😱🤯😇🤠🤡👻'),
-      clothes: Array.from('👕👖👗👘🧥👔👟👠👢🧢🎩👑🎒🕶'),
-      tech: ['💻','🖥','📱','⌨️','🖱','🖨','📷','📹','📺','🎮','🕹','🔋','💡','🔌'],
-      objects: ['🔑','🔒','🔨','🔧','✂️','📌','📎','📚','✏️','🔍','⏰','🧭','🎁','🎈'],
-      sea: Array.from('🐬🐳🐋🦈🐙🦑🦐🦞🦀🐡🐠🐟🐢🐚'),
-      insects: Array.from('🦋🐛🐜🐝🪲🐞🦗🕷🦂🦟🪰🪱🐌🪳'),
-      desserts: Array.from('🍰🎂🧁🥧🍫🍬🍭🍮🍯🍩🍪🍨🍧🍦')
-    };
+    // Ana vitrini şişirmeden içerideki diğer oyunlara atıf yapan hızlı erişim etiketleri
+    const DIGER_OYUN_ETIKETLERI = [
+      { ad: "🔴 Dama", link: "satranc.html" },
+      { ad: "🎲 Tavla", link: "satranc.html" },
+      { ad: "🚢 Amiral Battı", link: "satranc.html" },
+      { ad: "🦖 Dino Koşusu", link: "klasik.html" },
+      { ad: "❌⭕ XOX", link: "klasik.html" },
+      { ad: "🔀 Anagram", link: "kelime.html" },
+      { ad: "👑 Queens", link: "kelime.html" },
+      { ad: "🔢 Sayı Yolu", link: "kelime.html" }
+    ];
 
-    function getEmojiSvgHtml(emoji) {
-      const code = Array.from(emoji)
-        .map(c => c.codePointAt(0).toString(16))
-        .filter(cp => cp !== 'fe0f')
-        .join('-');
-      const url = 'https://jsdelivr.net' + code + '.svg';
-      return `
-        <div style="width:74%;height:74%;max-width:115px;max-height:115px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle, rgba(56,189,248,0.22) 0%, rgba(15,23,42,0) 72%);border-radius:50%;">
-          <img src="${url}" alt="${emoji}"
-               onerror="this.outerHTML='<span style=\\'font-size:3.2rem;line-height:1;\\'>${emoji}</span>'"
-               style="width:82% !important;height:82% !important;max-width:95px !important;max-height:95px !important;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.55));">
-        </div>
-      `;
+    function renderHubGames(filterCat = "all") {
+      const grid = document.getElementById("hubDynamicGrid");
+      const list = filterCat === "all" ? HUB_OYUN_LISTESI : HUB_OYUN_LISTESI.filter(g => g.cat === filterCat);
+
+      grid.innerHTML = list.map(g => `
+        <a href="${g.link}" class="hub-game-card" data-bg-icon="${g.icon}"
+           style="--c-border:${g.renk}88;--c-bg:${g.renk}33;--c-text:${g.renk};--c-btn:${g.btn};">
+          <span class="hub-card-badge">${g.badge}</span>
+          <div class="hub-card-icon">${g.icon}</div>
+          <div class="hub-card-title">${g.title}</div>
+          <div class="hub-card-desc">${g.desc}</div>
+          <span class="hub-card-btn">▶️ Oyna</span>
+        </a>
+      `).join("");
+
+      const pillsEl = document.getElementById("hubExtraPills");
+      if (pillsEl) {
+        pillsEl.innerHTML = DIGER_OYUN_ETIKETLERI.map(o => `
+          <a href="${o.link}" style="text-decoration:none;background:rgba(15,23,42,0.88);border:1px solid #475569;color:#e2e8f0;font-size:0.74rem;font-weight:700;padding:5px 9px;border-radius:999px;">${o.ad}</a>
+        `).join("");
+      }
     }
-    let cards = [];
-    let flippedCards = [];
-    let matchedPairs = 0;
-    let totalPairs = 8;
-    let lockBoard = false;
-    let moves = 0;
-    let seconds = 0;
-    let timerInterval = null;
-    let currentPlayer = 1;
-    let scores = { 1: 0, 2: 0 };
-    let botMemory = {};
-    let comboStreak = 0;
-    let maxCombo = 0;
-    let peekCredits = 2;
 
-    const gameBoard = document.getElementById('gameBoard');
-    const themeSelect = document.getElementById('themeSelect');
-    const cardCountSelect = document.getElementById('cardCountSelect');
-    const modeSelect = document.getElementById('modeSelect');
-    const p1NameInput = document.getElementById('p1Name');
-    const p2NameInput = document.getElementById('p2Name');
-    const turnInfo = document.getElementById('turnInfo');
-    const matchScoreInfo = document.getElementById('matchScoreInfo');
-    const timerInfo = document.getElementById('timerInfo');
-    const winModal = document.getElementById('winModal');
-    const lbModal = document.getElementById('lbModal');
-
-    // Kayıtlı oyuncu adını yükle ve değişiklikleri kaydet
-    const savedPlayerName = localStorage.getItem('bb_player_name');
-    if (savedPlayerName && p1NameInput) {
-      p1NameInput.value = savedPlayerName;
-    }
-    if (p1NameInput) {
-      p1NameInput.addEventListener('input', () => {
-        localStorage.setItem('bb_player_name', p1NameInput.value.trim() || 'Oyuncu 1');
-        updateStatusBar();
+    document.querySelectorAll(".hub-filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".hub-filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderHubGames(btn.dataset.cat);
       });
-    }
-
-
-    function loadGlobalStats() {
-      const totalPts = parseInt(localStorage.getItem('zeka_toplam_puan') || '0', 10);
-      const streak = parseInt(localStorage.getItem('zeka_gunluk_seri') || '1', 10);
-      document.getElementById('totalScoreDisplay').textContent = `🏆 Puan: ${totalPts}`;
-      document.getElementById('streakDisplay').textContent = `🔥 ${streak}x Seri`;
-    }
-
-    function addGlobalPoints(pts) {
-      if (typeof window.puanEkle === 'function') {
-        window.puanEkle(pts);
-      } else {
-        const current = parseInt(localStorage.getItem('zeka_toplam_puan') || '0', 10);
-        localStorage.setItem('zeka_toplam_puan', String(current + pts));
-      }
-      if (typeof window.syncFirebaseScore === 'function') {
-        window.syncFirebaseScore(pts);
-      }
-      loadGlobalStats();
-    }
-
-        function getFlagSvgUrl(code) {
-      return "https://flagcdn.com" + "/" + code.toLowerCase() + ".svg";
-    }
-
-
-    function handleFlagError(imgEl, code) {
-      imgEl.onerror = null;
-      const svgFallback = `<svg xmlns="http://w3.org" width="80" height="60" viewBox="0 0 80 60">
-        <rect width="80" height="60" rx="6" fill="#1e40af"/>
-        <text x="40" y="36" font-family="Arial,sans-serif" font-size="20" font-weight="bold" fill="#ffffff" text-anchor="middle">${code.toUpperCase()}</text>
-      </svg>`;
-      imgEl.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svgFallback);
-    }
-
-    modeSelect.addEventListener('change', () => {
-      const mode = modeSelect.value;
-      p2NameInput.style.display = (mode === 'pvp' || mode === 'online' || window._isOnlineMatchActive) ? 'inline-block' : 'none';
-      initGame();
     });
 
-    themeSelect.addEventListener('change', initGame);
-    cardCountSelect.addEventListener('change', initGame);
-    document.getElementById('restartBtn').addEventListener('click', initGame);
-    document.getElementById('modalBackBtn').addEventListener('click', () => {
-      winModal.classList.remove('show');
-    });
-    document.getElementById('modalAgainBtn').addEventListener('click', () => {
-      winModal.classList.remove('show');
-      initGame();
-    });
-
-    const modalRandomBtn = document.getElementById('modalRandomBtn');
-    if (modalRandomBtn) {
-      modalRandomBtn.addEventListener('click', () => {
-        winModal.classList.remove('show');
-        const opts = Array.from(themeSelect.options);
-        const others = opts.filter(o => o.value !== themeSelect.value);
-        if (others.length > 0) {
-          const pick = others.at(Math.floor(Math.random() * others.length));
-          themeSelect.value = pick.value;
-        }
-        initGame();
-      });
-    }
-
-       function initGame() {
-      clearInterval(timerInterval);
-      window._memTimerStarted = false;
-      winModal.classList.remove('show');
-      stopConfetti();
-
-      const count = parseInt(cardCountSelect.value, 10);
-      totalPairs = count / 2;
-      matchedPairs = 0;
-      flippedCards = [];
-      lockBoard = false;
-      moves = 0;
-      currentPlayer = 1;
-      scores = { 1: 0, 2: 0 };
-      botMemory = {};
-
-      const mode = modeSelect.value;
-      seconds = (mode === 'timed') ? (count === 12 ? 45 : count === 16 ? 65 : 95) : 0;
-
-      const timerEl = document.getElementById('timerInfo') || document.getElementById('timer');
-      if (timerEl) {
-        const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
-        const secs = String(seconds % 60).padStart(2, '0');
-        timerEl.textContent = `Süre: ${mins}:${secs}`;
-      }
-
-      gameBoard.className = `game-board grid-${count}`;
-      gameBoard.innerHTML = '';
-
-      const theme = themeSelect.value;
-      let selectedItems = [];
-
-      if (theme === 'flags') {
-        const shuffledFlags = [...FLAG_ITEMS].sort(() => Math.random() - 0.5).slice(0, totalPairs);
-        selectedItems = shuffledFlags.map(item => ({
-          pairId: item.id,
-          type: 'flag',
-          code: item.code,
-          name: item.name
-        }));
-      } else {
-        const pool = [...EMOJI_THEMES[theme]].sort(() => Math.random() - 0.5).slice(0, totalPairs);
-        selectedItems = pool.map((emoji, idx) => ({
-          pairId: 'em_' + idx,
-          type: 'emoji',
-          emoji: emoji
-        }));
-      }
-
-      cards = [...selectedItems, ...selectedItems].sort(() => Math.random() - 0.5);
-      window._currentCardsSnapshot = cards;
-
-      cards.forEach((item, index) => {
-        const cardEl = document.createElement('div');
-        cardEl.className = 'card';
-        cardEl.dataset.index = index;
-        cardEl.dataset.pairId = item.pairId;
-
-        let frontHtml = '';
-        if (item.type === 'flag') {
-          frontHtml = `
-            <img class="flag-img" src="${getFlagSvgUrl(item.code)}" alt="${item.name}" onerror="handleFlagError(this, '${item.code}')">
-            <span class="flag-label">${item.name}</span>
-          `;
-        } else {
-          frontHtml = getEmojiSvgHtml(item.emoji);
-        }
-
-        cardEl.innerHTML = `
-          <div class="card-face card-back">?</div>
-          <div class="card-face card-front">${frontHtml}</div>
-        `;
-
-        cardEl.addEventListener('click', () => handleCardClick(cardEl, index));
-        gameBoard.appendChild(cardEl);
-      });
-
-      comboStreak = 0;
-      maxCombo = 0;
-      peekCredits = 2;
-      const hintBtn = document.getElementById('peekHintBtn');
-      if (hintBtn) {
-        hintBtn.textContent = '💡 İpucu (2)';
-        hintBtn.disabled = false;
-      }
-      updateMemoryBestDisplay(count);
-
-      if (count === 24) {
-        lockBoard = true;
-        const allCards = document.querySelectorAll('#gameBoard .card');
-        allCards.forEach(c => c.classList.add('flipped'));
-        setTimeout(() => {
-          allCards.forEach(c => {
-            if (!c.classList.contains('matched')) c.classList.remove('flipped');
-          });
-          lockBoard = false;
-        }, 2000);
-      }
-
-      updateStatusBar();
-    }
-
-               function startTimer() {
-      clearInterval(timerInterval);
-      const val = modeSelect ? String(modeSelect.value).toLowerCase() : '';
-      const label = (modeSelect && modeSelect.selectedIndex >= 0)
-        ? modeSelect.options[modeSelect.selectedIndex].text.toLowerCase()
-        : '';
-      const isTimed = val.includes('time') || val.includes('sure') || label.includes('zaman') || label.includes('süre');
-
-      timerInterval = setInterval(() => {
-        if (isTimed) {
-          seconds--;
-          if (seconds <= 0) {
-            seconds = 0;
-            clearInterval(timerInterval);
-            lockBoard = true;
-
-            const modalTitle = winModal.querySelector('h2');
-            if (modalTitle) modalTitle.textContent = '⏰ Süre Doldu!';
-            const subEl = document.getElementById('winSubtitle');
-            if (subEl) subEl.textContent = 'Verilen sürede tüm kartları eşleştiremediniz. Tekrar deneyin!';
-            const statsEl = document.getElementById('winStats');
-            if (statsEl) {
-              statsEl.innerHTML = `
-                <div><strong>Eşleşen Çift:</strong> ${matchedPairs} / ${totalPairs}</div>
-                <div><strong>Toplam Hamle:</strong> ${moves}</div>
-              `;
-            }
-            winModal.classList.add('show');
-          }
-        } else {
-          seconds++;
-        }
-
-        const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
-        const secs = String(seconds % 60).padStart(2, '0');
-        const timerEl = document.getElementById('timerInfo') || document.getElementById('timer');
-        if (timerEl) timerEl.textContent = `Süre: ${mins}:${secs}`;
-      }, 1000);
-    }
-
-
-    function updateTimerText() {
-      const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
-      const secs = String(seconds % 60).padStart(2, '0');
-      timerInfo.textContent = `Süre: ${mins}:${secs}`;
-    }
-
-    function updateStatusBar() {
-      const mode = modeSelect.value;
-      const p1 = p1NameInput.value || 'Oyuncu 1';
-      const p2 = mode.startsWith('bot') ? 'Bot' : (p2NameInput.value || 'Oyuncu 2');
-      const bestKey = `best_memory_${cardCountSelect.value}`;
-      const bestMoves = localStorage.getItem(bestKey) || '-';
-
-      if ((mode === 'pvp' || mode === 'online' || window._isOnlineMatchActive) || mode.startsWith('bot')) {
-        turnInfo.textContent = `Sıra: ${currentPlayer === 1 ? p1 : p2}`;
-        matchScoreInfo.textContent = `${p1}: ${scores[1]} | ${p2}: ${scores[2]}`;
-      } else {
-        turnInfo.textContent = `Oyuncu: ${p1}`;
-        matchScoreInfo.textContent = `Hamle: ${moves} | En İyi: ${bestMoves}`;
-      }
-    }
-
-        function handleCardClick(cardEl, index, isBot = false) {
-      if (window._isOnlineMatchActive && !isBot && currentPlayer !== window._myOnlinePlayerNum) return;
-      if (window._isOnlineMatchActive && !isBot && typeof window.sendOnlineCardFlip === 'function') {
-        window.sendOnlineCardFlip(index);
-      }
-
-      const mode = modeSelect.value;
-      if (lockBoard) return;
-      if (!isBot && mode.startsWith('bot') && currentPlayer === 2) return;
-
-      if (!window._memTimerStarted) {
-        window._memTimerStarted = true;
-        startTimer();
-      }
-
-      if (cardEl.classList.contains('flipped') || cardEl.classList.contains('matched')) return;
-
-      cardEl.classList.add('flipped');
-      flippedCards.push({ el: cardEl, index, pairId: cardEl.dataset.pairId });
-      botMemory[index] = cardEl.dataset.pairId;
-
-      if (flippedCards.length === 2) {
-        lockBoard = true;
-        moves++;
-        checkForMatch();
-      }
-    }
-
-
-    function checkForMatch() {
-      const [first, second] = flippedCards;
-      const isMatch = first.pairId === second.pairId;
-      const mode = modeSelect.value;
-
-      if (isMatch) {
-        first.el.classList.add('matched');
-        second.el.classList.add('matched');
-        delete botMemory[first.index];
-        delete botMemory[second.index];
-
-        matchedPairs++;
-        registerMemoryMatch();
-        scores[currentPlayer]++;
-        flippedCards = [];
-        lockBoard = false;
-        updateStatusBar();
-
-        if (matchedPairs === totalPairs) {
-          endGame();
-        } else if (mode.startsWith('bot') && currentPlayer === 2) {
-          setTimeout(botPlayTurn, 650);
-        }
-      } else {
-        resetMemoryCombo();
-                setTimeout(() => {
-          first.el.classList.remove('flipped');
-          second.el.classList.remove('flipped');
-          flippedCards = [];
-
-          if ((mode === 'pvp' || mode === 'online' || window._isOnlineMatchActive) || mode.startsWith('bot')) {
-            currentPlayer = currentPlayer === 1 ? 2 : 1;
-          }
-
-
-          lockBoard = false;
-          updateStatusBar();
-
-          if (mode.startsWith('bot') && currentPlayer === 2) {
-            setTimeout(botPlayTurn, 500);
-          }
-        }, 750);
-      }
-    }
-
-    function botPlayTurn() {
-      if (matchedPairs === totalPairs || currentPlayer !== 2) return;
-      const mode = modeSelect.value;
-      const allCards = Array.from(document.querySelectorAll('.card'));
-      const available = allCards.filter(c => !c.classList.contains('flipped') && !c.classList.contains('matched'));
-      if (available.length < 2) return;
-
-      const smartChance = mode === 'bot-hard' ? 0.9 : mode === 'bot-normal' ? 0.5 : 0.15;
-      let pairToPick = null;
-
-      if (Math.random() < smartChance) {
-        const seen = {};
-        for (const c of available) {
-          const idx = c.dataset.index;
-          const pid = botMemory[idx];
-          if (pid) {
-            if (seen[pid]) {
-              pairToPick = [seen[pid], c];
-              break;
-            }
-            seen[pid] = c;
-          }
-        }
-      }
-
-      if (pairToPick) {
-        handleCardClick(pairToPick[0], parseInt(pairToPick[0].dataset.index, 10), true);
-        setTimeout(() => {
-          handleCardClick(pairToPick[1], parseInt(pairToPick[1].dataset.index, 10), true);
-        }, 450);
-      } else {
-        const shuffled = available.sort(() => Math.random() - 0.5);
-        const c1 = shuffled[0];
-        handleCardClick(c1, parseInt(c1.dataset.index, 10), true);
-        setTimeout(() => {
-          const c2 = shuffled[1];
-          handleCardClick(c2, parseInt(c2.dataset.index, 10), true);
-        }, 450);
-      }
-    }
-        function endGame() {
-      clearInterval(timerInterval);
-      const mode = modeSelect.value;
-      const cardCount = parseInt(cardCountSelect.value, 10);
-      const p1 = p1NameInput.value || 'Oyuncu 1';
-      const p2 = mode.startsWith('bot') ? 'Bot' : (p2NameInput.value || 'Oyuncu 2');
-      const earnedPoints = totalPairs * 15;
-      addGlobalPoints(earnedPoints);
-
-      const rec = saveMemoryRecordAndBonus(cardCount, moves, seconds);
-      const bonusText = rec.comboBonus > 0 ? ` (+${rec.comboBonus} Kombo Bonusu)` : '';
-
-      const modalTitle = winModal.querySelector('h2');
-      let showCelebration = true;
-      let summaryHtml = '';
-
-           if (window._isOnlineMatchActive || mode === 'online') {
-        const myNum = window._myOnlinePlayerNum || 1;
-        const myScore = myNum === 1 ? scores[1] : scores[2];
-        const oppScore = myNum === 1 ? scores[2] : scores[1];
-        const myName = myNum === 1 ? p1 : p2;
-        const oppName = myNum === 1 ? p2 : p1;
-
-        if (myScore > oppScore) {
-          if (modalTitle) modalTitle.textContent = '🎉 Tebrikler, Kazandınız!';
-          document.getElementById('winSubtitle').textContent = `${oppName} karşısında galip geldiniz! 🏆`;
-          showCelebration = true;
-        } else if (myScore < oppScore) {
-          if (modalTitle) modalTitle.textContent = '😔 Maalesef Kaybettiniz';
-          document.getElementById('winSubtitle').textContent = `${oppName} bu karşılaşmayı kazandı. Tekrar deneyin!`;
-          showCelebration = false;
-        } else {
-          if (modalTitle) modalTitle.textContent = '🤝 Oyun Berabere!';
-          document.getElementById('winSubtitle').textContent = `${oppName} ile eşit skorla bitirdiniz.`;
-          showCelebration = false;
-        }
-
-        summaryHtml = `
-          <div><strong>${myName} (Siz):</strong> ${myScore} Eşleşme</div>
-          <div><strong>${oppName}:</strong> ${oppScore} Eşleşme</div>
-          <div><strong>Kazanılan Puan:</strong> +${earnedPoints} Puan${bonusText}</div>
-        `;
-
-      } else if ((mode === 'pvp' || mode === 'online' || window._isOnlineMatchActive) || mode.startsWith('bot')) {
-        if (modalTitle) modalTitle.textContent = '🎉 Tebrikler!';
-        const winner = scores[1] > scores[2] ? `${p1} Kazandı! 🏆` : scores[2] > scores[1] ? `${p2} Kazandı! 🤖` : 'Berabere! 🤝';
-        document.getElementById('winSubtitle').textContent = winner;
-        summaryHtml = `
-          <div><strong>${p1}:</strong> ${scores[1]} Eşleşme</div>
-          <div><strong>${p2}:</strong> ${scores[2]} Eşleşme</div>
-          <div><strong>Kazanılan Puan:</strong> +${earnedPoints} Puan${bonusText}</div>
-        `;
-      } else {
-        if (modalTitle) modalTitle.textContent = '🎉 Tebrikler!';
-        const bestKey = `best_memory_${cardCountSelect.value}`;
-        const prevBest = parseInt(localStorage.getItem(bestKey) || '999', 10);
-        if (moves < prevBest) {
-          localStorage.setItem(bestKey, String(moves));
-        }
-        document.getElementById('winSubtitle').textContent = 'Harika hafıza! Oyunu tamamladınız.' + (rec.isNewRecord ? ' 🏆 YENİ REKOR!' : '');
-        summaryHtml = `
-          <div><strong>Toplam Hamle:</strong> ${moves}</div>
-          <div><strong>En İyi Skor:</strong> ${Math.min(moves, prevBest)} Hamle</div>
-          <div><strong>Kazanılan Puan:</strong> +${earnedPoints} Puan${bonusText}</div>
-        `;
-      }
-
-      document.getElementById('winStats').innerHTML = summaryHtml;
-      winModal.classList.add('show');
-      if (showCelebration) {
-        startConfetti();
-      }
-    }
-let confettiAnim = null;
-    function startConfetti() {
-      const canvas = document.getElementById('confetti-canvas');
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      const pieces = Array.from({ length: 90 }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height - canvas.height,
-        size: Math.random() * 7 + 4,
-        color: ['#38bdf8', '#22c55e', '#f59e0b', '#ec4899', '#a855f7'][Math.floor(Math.random() * 5)],
-        speed: Math.random() * 3 + 2
-      }));
-
-      function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        pieces.forEach(p => {
-          ctx.fillStyle = p.color;
-          ctx.fillRect(p.x, p.y, p.size, p.size);
-          p.y += p.speed;
-          if (p.y > canvas.height) p.y = -10;
-        });
-        confettiAnim = requestAnimationFrame(draw);
-      }
-      draw();
-    }
-
-    function stopConfetti() {
-      if (confettiAnim) cancelAnimationFrame(confettiAnim);
-      const canvas = document.getElementById('confetti-canvas');
-      if (canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-    }
-
-    loadGlobalStats();
-    initGame();
-
-    const peekHintBtn = document.getElementById('peekHintBtn');
-    if (peekHintBtn) {
-      peekHintBtn.addEventListener('click', () => {
-        if (lockBoard || peekCredits <= 0) return;
-        peekCredits--;
-        peekHintBtn.textContent = `💡 İpucu (${peekCredits})`;
-        if (peekCredits === 0) peekHintBtn.disabled = true;
-
-        lockBoard = true;
-        const closedCards = Array.from(document.querySelectorAll('#gameBoard .card:not(.matched):not(.flipped)'));
-        closedCards.forEach(c => c.classList.add('flipped'));
-
-        setTimeout(() => {
-          closedCards.forEach(c => {
-            if (!c.classList.contains('matched')) c.classList.remove('flipped');
-          });
-          lockBoard = false;
-        }, 1500);
-      });
-    }
-
-    function registerMemoryMatch() {
-      try {
-        comboStreak = (typeof comboStreak === 'number' ? comboStreak : 0) + 1;
-        if (typeof maxCombo !== 'number' || comboStreak > maxCombo) maxCombo = comboStreak;
-
-        const infoEl = document.getElementById('turnInfo');
-        if (comboStreak >= 2 && infoEl) {
-          infoEl.textContent = `🔥 ${comboStreak}x Süper Kombo! (+${comboStreak * 15} Bonus)`;
-        }
-
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) {
-          if (!window._memAudio) window._memAudio = new Ctx();
-          if (window._memAudio.state === 'suspended') window._memAudio.resume();
-          const osc = window._memAudio.createOscillator();
-          const gain = window._memAudio.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(520 + comboStreak * 80, window._memAudio.currentTime);
-          gain.gain.setValueAtTime(0.15, window._memAudio.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, window._memAudio.currentTime + 0.25);
-          osc.connect(gain);
-          gain.connect(window._memAudio.destination);
-          osc.start();
-          osc.stop(window._memAudio.currentTime + 0.26);
-        }
-      } catch (e) {}
-    }
-
-    function resetMemoryCombo() {
-      try {
-        comboStreak = 0;
-      } catch (e) {}
-    }
-
-    function updateMemoryBestDisplay(cardCount) {
-      const el = document.getElementById('bestRecordDisplay');
-      if (!el) return;
-      const bestMoves = localStorage.getItem('zeka_mem_best_moves_' + cardCount);
-      const bestTime = localStorage.getItem('zeka_mem_best_time_' + cardCount);
-      if (bestMoves && bestTime) {
-        el.textContent = `🏅 Rekor (${cardCount}): ${bestMoves} Hamle • ${bestTime}sn`;
-      } else {
-        el.textContent = `🏅 Rekor (${cardCount}): Henüz yok`;
-      }
-    }
-
-    function saveMemoryRecordAndBonus(cardCount, finalMoves, elapsedSec) {
-      const mKey = 'zeka_mem_best_moves_' + cardCount;
-      const tKey = 'zeka_mem_best_time_' + cardCount;
-      const prevMoves = parseInt(localStorage.getItem(mKey) || '9999', 10);
-      const prevTime = parseInt(localStorage.getItem(tKey) || '9999', 10);
-
-      let isNewRecord = false;
-      if (finalMoves < prevMoves) {
-        localStorage.setItem(mKey, String(finalMoves));
-        isNewRecord = true;
-      }
-      if (elapsedSec > 0 && elapsedSec < prevTime) {
-        localStorage.setItem(tKey, String(elapsedSec));
-        isNewRecord = true;
-      }
-
-      const comboBonus = maxCombo >= 2 ? maxCombo * 25 : 0;
-      if (comboBonus > 0) addGlobalPoints(comboBonus);
-      updateMemoryBestDisplay(cardCount);
-      return { isNewRecord, comboBonus };
-    }
-	  window.startOnlineBoardFromDeck = function(deckData, cardCount) {
-  clearInterval(timerInterval);
-  winModal.classList.remove('show');
-  totalPairs = deckData.length / 2;
-  matchedPairs = 0;
-  flippedCards = [];
-  lockBoard = false;
-  moves = 0;
-  currentPlayer = 1;
-  scores = { 1: 0, 2: 0 };
-  gameBoard.className = `game-board grid-${cardCount}`;
-  gameBoard.innerHTML = '';
-  cards = deckData;
-  cards.forEach((item, index) => {
-    const cardEl = document.createElement('div');
-    cardEl.className = 'card';
-    cardEl.dataset.index = index;
-    cardEl.dataset.pairId = item.pairId;
-    const frontHtml = item.type === 'flag'
-      ? `<img class="flag-img" src="${getFlagSvgUrl(item.code)}" alt="${item.name}" onerror="handleFlagError(this, '${item.code}')"><span class="flag-label">${item.name}</span>`
-      : getEmojiSvgHtml(item.emoji);
-    cardEl.innerHTML = `<div class="card-face card-back">?</div><div class="card-face card-front">${frontHtml}</div>`;
-    cardEl.addEventListener('click', () => handleCardClick(cardEl, index));
-    gameBoard.appendChild(cardEl);
-  });
-  updateStatusBar();
-  startTimer();
-};
-
+    renderHubGames("all");
   </script>
-	<script src="efektler.js"></script>
-<script>
-  (function initDailyStreak() {
-    const STREAK_KEY = 'brainbox_daily_streak_v1';
-    const DATE_KEY = 'brainbox_last_visit_date_v1';
 
-    const today = new Date();
-    const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-
-    const yesterday = new Date(today);
-    yesterday.setDate(yesterday.getDate() - 1);
-    const yesterdayStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
-
-    let streak = parseInt(localStorage.getItem(STREAK_KEY) || '0', 10);
-    const lastVisit = localStorage.getItem(DATE_KEY);
-    let bonusGiven = 0;
-
-    if (lastVisit !== todayStr) {
-      if (lastVisit === yesterdayStr) {
-        streak = (streak || 1) + 1;
-      } else {
-        streak = 1;
-      }
-      localStorage.setItem(STREAK_KEY, String(streak));
-      localStorage.setItem(DATE_KEY, todayStr);
-
-      // Günlük giriş ödülü (Örn: 2. gün +50, 3. gün +75...)
-      if (streak > 1) {
-        bonusGiven = Math.min(250, streak * 25);
-        if (typeof addGlobalPoints === 'function') {
-          addGlobalPoints(bonusGiven);
-        } else if (window.ZekaSistemi && typeof window.ZekaSistemi.puanEkle === 'function') {
-          window.ZekaSistemi.puanEkle(bonusGiven);
-        }
-      }
-    }
-
-    window._dailyStreakCount = streak;
-
-    function updateStreakBadge() {
-      const el = document.getElementById('streakDisplay');
-      if (el) {
-        el.textContent = `🔥 ${streak} Gün Seri`;
-        el.title = `Her gün giriş yaparak serini büyüt! (Güncel seri: ${streak} gün)`;
-      }
-    }
-
-    updateStreakBadge();
-    setTimeout(updateStreakBadge, 600);
-
-    if (bonusGiven > 0) {
-      setTimeout(() => {
-        if (window.OyunEfekt && typeof window.OyunEfekt.bolumGecildi === 'function') {
-          window.OyunEfekt.bolumGecildi(`🔥 ${streak}. Gün Serisi! +${bonusGiven} Günlük Giriş Puanı`);
-        }
-      }, 900);
-    }
-  })();
-</script>
-<script>
- <script>
-  <style>
-  body {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-  }
-
-  /* 1. SIRA: Modern 4'lü Kategori Menüsü (En Üstte) */
-  .hub-nav {
-    order: 1 !important;
-    display: flex;
-    gap: 8px;
-    background: rgba(15, 23, 42, 0.92);
-    padding: 8px;
-    border-radius: 18px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
-    margin: 10px auto 12px auto !important;
-    width: 100%;
-    max-width: 560px;
-  }
-  .hub-link {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    padding: 10px 4px;
-    border-radius: 13px;
-    text-decoration: none;
-    color: #94a3b8;
-    font-weight: 700;
-    font-size: 0.78rem;
-    transition: all 0.25s ease;
-    border: 1px solid transparent;
-    background: rgba(255, 255, 255, 0.03);
-    text-align: center;
-  }
-  .hub-link .nav-icon { font-size: 1.3rem; }
-  .hub-link:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
-  .hub-link.active {
-    background: linear-gradient(135deg, #0284c7, #2563eb);
-    color: #ffffff;
-    border-color: rgba(125, 211, 252, 0.6);
-    box-shadow: 0 4px 16px rgba(56, 189, 248, 0.45);
-  }
-
-  /* 2. SIRA: Kullanıcı Profil Kartı (Arada) */
-  #zeka-profil-bar, .zeka-profil-bar, .profil-bar {
-    order: 2 !important;
-    width: 100% !important;
-    max-width: 560px !important;
-    margin: 0 auto 12px auto !important;
-  }
-  #zeka-profil-bar input, .zeka-profil-bar input {
-    max-width: 115px !important;
-    padding: 4px 8px !important;
-    font-size: 0.85rem !important;
-  }
-
-  /* 3. SIRA: Oyun Ayarları, Durum Çubuğu ve Kart Tahtası (Altta) */
-  .controls, .game-controls, .status-bar, #gameBoard, .game-board, .online-panel {
-    order: 3 !important;
-    width: 100% !important;
-    max-width: 560px !important;
-  }
-
-  /* İpucu Butonunu Kalıcı Gizle */
-  #peekHintBtn {
-    display: none !important;
-  }
-</style>
-
-
-
+  <script src="ortak.js?v=4"></script>
+  <script src="online.js"></script>
+  <script src="efektler.js"></script>
 </body>
 </html>
-
