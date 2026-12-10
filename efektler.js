@@ -2,6 +2,7 @@
 (function () {
   let audioCtx = null;
   let isMuted = localStorage.getItem('brainbox_muted') === 'true';
+  let isVibMuted = localStorage.getItem('brainbox_vib_muted') === 'true';
 
   function getCtx() {
     if (!audioCtx) {
@@ -14,64 +15,83 @@
     return audioCtx;
   }
 
-  function playTone(freq, type, duration, delay = 0, vol = 0.12) {
+  function vibrateSafe(pattern) {
+    if (isVibMuted) return;
+    try {
+      if (navigator && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(pattern);
+      }
+      if (window.Android && typeof window.Android.vibrate === 'function') {
+        window.Android.vibrate(Array.isArray(pattern) ? pattern[0] : pattern);
+      }
+    } catch (e) {}
+  }
+
+  function playTone(freq, type, duration, delay = 0, vol = 0.14, endFreq = null) {
     if (isMuted) return;
     const ctx = getCtx();
     if (!ctx) return;
 
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+    try {
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq) {
+        osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+      }
 
-    gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(ctx.currentTime + delay);
-    osc.stop(ctx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    } catch (e) {}
   }
 
-  // Dışarıdan çağrılabilir hazır efektler
+  // Tüm oyunlardan çağrılabilir zengin ses ve titreşim efektleri
   window.OyunEfekt = {
     tikla: () => {
-      playTone(520, 'sine', 0.06, 0, 0.08);
+      playTone(540, 'sine', 0.055, 0, 0.09, 380);
+      vibrateSafe(15);
+    },
+    hamle: () => {
+      playTone(440, 'triangle', 0.075, 0, 0.12, 620);
+      vibrateSafe(22);
+    },
+    atis: () => {
+      playTone(780, 'sawtooth', 0.09, 0, 0.1, 220);
+      vibrateSafe(18);
+    },
+    patlama: () => {
+      playTone(150, 'sawtooth', 0.26, 0, 0.18, 42);
+      vibrateSafe([65, 30, 75]);
     },
     basari: () => {
-      playTone(523.25, 'triangle', 0.12, 0, 0.14);
-      playTone(659.25, 'triangle', 0.12, 0.08, 0.14);
-      playTone(783.99, 'triangle', 0.22, 0.16, 0.16);
-      if (navigator.vibrate) navigator.vibrate(40);
+      playTone(523.25, 'triangle', 0.12, 0, 0.15);
+      playTone(659.25, 'triangle', 0.12, 0.08, 0.15);
+      playTone(783.99, 'triangle', 0.22, 0.16, 0.18);
+      vibrateSafe([35, 25, 45]);
     },
     bolumGecildi: (bolumAdi) => {
       playTone(440, 'sine', 0.1, 0, 0.15);
       playTone(554.37, 'sine', 0.1, 0.09, 0.15);
       playTone(659.25, 'sine', 0.1, 0.18, 0.15);
-      playTone(880, 'triangle', 0.3, 0.27, 0.18);
-      if (navigator.vibrate) navigator.vibrate([50, 40, 80]);
+      playTone(880, 'triangle', 0.32, 0.27, 0.18);
+      vibrateSafe([50, 40, 80]);
       showLevelToast(bolumAdi || '🎉 Tebrikler! Sonraki Bölüme Geçtiniz');
     },
     hata: () => {
-      playTone(180, 'sawtooth', 0.18, 0, 0.12);
-      playTone(140, 'sawtooth', 0.22, 0.1, 0.12);
-      if (navigator.vibrate) navigator.vibrate(120);
+      playTone(190, 'sawtooth', 0.18, 0, 0.13, 130);
+      playTone(145, 'sawtooth', 0.22, 0.1, 0.13, 100);
+      vibrateSafe([70, 40, 70]);
     },
     zipla: () => {
-      if (isMuted) return;
-      const ctx = getCtx();
-      if (!ctx) return;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(240, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(580, ctx.currentTime + 0.14);
-      gain.gain.setValueAtTime(0.12, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.14);
+      playTone(240, 'sine', 0.14, 0, 0.13, 580);
+      vibrateSafe(20);
     }
   };
 
@@ -93,19 +113,45 @@
     setTimeout(() => toast.remove(), 2200);
   }
 
-    // Mevcut profil barındaki ses butonunu dinle ve ekstra yüzen buton oluşturma
   function initSoundUI() {
     document.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button, .card, .kb-key, .pool-letter, .mine-cell')) {
-        window.OyunEfekt.tikla();
+      getCtx(); // İlk dokunuşta tarayıcı ses motorunu uyandır
+
+      // Tüm oyunlardaki tahta kareleri, taşlar, tuşlar ve butonlar için otomatik ses + titreşim
+      const interactiveEl = e.target.closest(
+        'button, .card, .kb-key, .pool-letter, .mine-cell, .cell, .board-cell, .w-cell, .t-box, .q-cell, .zip-cell, td, [data-cell], [data-key], [data-row], [data-r], [data-idx]'
+      );
+      if (interactiveEl) {
+        if (interactiveEl.matches('td, .cell, .board-cell, .q-cell, .zip-cell, [data-row], [data-r]')) {
+          window.OyunEfekt.hamle();
+        } else {
+          window.OyunEfekt.tikla();
+        }
+      } else if (e.target.tagName === 'CANVAS') {
+        // Galaksi, Bounce, Dino gibi canvas oyunlarında dokunuş sesi/titreşimi
+        playTone(360, 'sine', 0.06, 0, 0.08, 520);
+        vibrateSafe(15);
       }
-      // Profil barındaki mevcut ses butonuna basıldığında efektler.js sesini de senkronize et
-      const soundBtn = e.target.closest('button');
-      if (soundBtn && (soundBtn.textContent.includes('🔊') || soundBtn.textContent.includes('🔇') || soundBtn.id?.toLowerCase().includes('sound') || soundBtn.id?.toLowerCase().includes('mute'))) {
-        setTimeout(() => {
-          isMuted = soundBtn.textContent.includes('🔇');
-          localStorage.setItem('brainbox_muted', String(isMuted));
-        }, 50);
+
+      // Ses ve Titreşim butonlarına basıldığında durumu kaydet
+      const clickedBtn = e.target.closest('button, span, a');
+      if (clickedBtn) {
+        const txt = clickedBtn.textContent || '';
+        if (txt.includes('🔊') || txt.includes('🔇') || txt.includes('Ses:')) {
+          setTimeout(() => {
+            const nowTxt = clickedBtn.textContent || '';
+            isMuted = nowTxt.includes('🔇') || nowTxt.includes('Kapalı');
+            localStorage.setItem('brainbox_muted', String(isMuted));
+          }, 60);
+        }
+        if (txt.includes('Titreşim:')) {
+          setTimeout(() => {
+            const nowTxt = clickedBtn.textContent || '';
+            isVibMuted = nowTxt.includes('Kapalı');
+            localStorage.setItem('brainbox_vib_muted', String(isVibMuted));
+            if (!isVibMuted) vibrateSafe(40);
+          }, 60);
+        }
       }
     }, { passive: true });
   }
