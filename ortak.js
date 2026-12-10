@@ -2355,6 +2355,7 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      document.body.style.paddingBottom = '90px';
       arrange();
       setTimeout(arrange, 300);
       setTimeout(arrange, 850);
