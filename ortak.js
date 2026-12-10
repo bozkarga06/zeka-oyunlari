@@ -1892,10 +1892,10 @@ window.addEventListener('DOMContentLoaded', () => {
 (function initRankAndDailyReward() {
   const WEEKLY_LEAGUES = [
     { min: 0, title: 'Bronz Lig', icon: '🥉', color: '#cbd5e1' },
-    { min: 400, title: 'Gümüş Lig', icon: '🥈', color: '#38bdf8' },
-    { min: 1000, title: 'Altın Lig', icon: '🥇', color: '#facc15' },
-    { min: 2200, title: 'Elmas Lig', icon: '💠', color: '#4ade80' },
-    { min: 4000, title: 'Haftanın Efsanesi', icon: '👑', color: '#f43f5e' }
+    { min: 1000, title: 'Gümüş Lig', icon: '🥈', color: '#38bdf8' },
+    { min: 2500, title: 'Altın Lig', icon: '🥇', color: '#facc15' },
+    { min: 4200, title: 'Elmas Lig', icon: '💠', color: '#4ade80' },
+    { min: 6000, title: 'Haftanın Efsanesi', icon: '👑', color: '#f43f5e' }
   ];
 
   // Pazar 00:00'da yeni haftaya geçen benzersiz hafta anahtarı üretir
