@@ -2365,16 +2365,18 @@ window.addEventListener('DOMContentLoaded', () => {
   (function initNavAndAutoGameSelect() {
     function fixTopNav() {
       // 1. Tüm sayfalarda Hafıza linkini index.html yerine hafiza.html yap
-      document.querySelectorAll('a[href="index.html"], a[href="./index.html"]').forEach(a => {
-        if (a.textContent.includes('Hafıza')) {
-          a.setAttribute('href', 'hafiza.html');
-          if (window.location.pathname.toLowerCase().includes('hafiza.html')) {
-            a.classList.add('active');
-          } else {
-            a.classList.remove('active');
-          }
-        }
-      });
+      document.querySelectorAll('a[href="index.html"], a[href="./index.html"], a[href="hafiza.html"]').forEach(a => {
+  if (a.textContent.includes('Hafıza') || a.textContent.includes('Eşleştirme')) {
+    a.setAttribute('href', 'hafiza.html');
+    a.innerHTML = a.innerHTML.replace('Hafıza Oyunu', 'Eşleştirme').replace('Hafıza', 'Eşleştirme');
+    if (window.location.pathname.toLowerCase().includes('hafiza.html')) {
+      a.classList.add('active');
+    } else {
+      a.classList.remove('active');
+    }
+  }
+});
+
 
       // 2. Üst menüye Vitrin (Ana Sayfa) dönüş linki ekle (henüz yoksa)
       const navContainer = document.querySelector('.hub-nav, .nav-tabs, nav');
