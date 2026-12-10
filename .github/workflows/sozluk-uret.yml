@@ -26,11 +26,12 @@ jobs:
           const hedefKelimeler = ctx.window.HARICI_TDK_SOZLUK || new Set();
           console.log("sozluk.js kelime sayisi:", hedefKelimeler.size);
 
-          // Gercek acik kaynak TDK / Turkce sozluk JSON deposu adresleri
+          const base = "https://raw." + "https://githubusercontent.com";
           const arsivUrlleri = [
-            "https://githubusercontent.com",
-            "https://githubusercontent.com",
-            "https://githubusercontent.com"
+            base + "mertemin/turkce-sozluk/master/words.json",
+            base + "maidis/turkce-sozluk-json/master/gts.json",
+            base + "canbax/turkce-kelime-listesi/master/words.json",
+            base + "fturkmen/turkce-sozluk/master/tdk.json"
           ];
 
           (async () => {
@@ -41,7 +42,6 @@ jobs:
                 const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } });
                 if (res.ok) {
                   const text = await res.text();
-                  // JSONL (satir satir JSON) veya standart JSON dizi formatini destekle
                   let parsed = null;
                   try {
                     parsed = JSON.parse(text);
