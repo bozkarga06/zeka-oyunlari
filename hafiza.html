@@ -410,8 +410,8 @@
       if (typeof window.syncFirebaseScore === 'function') window.syncFirebaseScore(pts);
     }
 
-    function getFlagSvgUrl(code) {
-      return 'https://flagcdn.com' + code.toLowerCase() + '.svg';
+        function getFlagSvgUrl(code) {
+      return 'https://flagcdn.com' + code.toLowerCase() + '.png';
     }
 
     function handleFlagError(imgEl, code) {
@@ -419,6 +419,7 @@
       const svgFallback = `<svg xmlns="http://w3.org" width="80" height="60" viewBox="0 0 80 60"><rect width="80" height="60" rx="6" fill="#1e40af"/><text x="40" y="36" font-family="Arial,sans-serif" font-size="20" font-weight="bold" fill="#ffffff" text-anchor="middle">${code.toUpperCase()}</text></svg>`;
       imgEl.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svgFallback);
     }
+
 
     modeSelect.addEventListener('change', () => {
       syncPlayerInputsWithProfile();
