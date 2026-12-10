@@ -298,5 +298,33 @@
   <script src="ortak.js?v=4"></script>
   <script src="online.js"></script>
   <script src="efektler.js"></script>
+
+<script>
+  (function fixIndexLayout() {
+    function apply() {
+      document.querySelectorAll('div, section').forEach(el => {
+        const txt = el.textContent || '';
+        // 1. Ana sayfada hızlı tepki emojilerini (Tebrikler, Hızlısın vb.) kaldır
+        if (txt.includes('Tebrikler') && txt.includes('Hızlısın') && txt.includes('Şanslıydın') && el.offsetHeight < 95) {
+          el.remove();
+        }
+        // 2. Nasıl Oynanır ve Ses/Titreşim/Gizlilik kutularını vitrinin en altına (order: 6) indir
+        if ((txt.includes('Nasıl Oynanır') || (txt.includes('Ses:') && txt.includes('Gizlilik Politikası'))) && el.offsetHeight < 115) {
+          el.style.order = '6';
+          el.style.width = '100%';
+          el.style.maxWidth = '560px';
+          el.style.margin = '6px auto';
+        }
+      });
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      apply();
+      setTimeout(apply, 300);
+      setTimeout(apply, 800);
+    });
+  })();
+</script>
+
+  
 </body>
 </html>
