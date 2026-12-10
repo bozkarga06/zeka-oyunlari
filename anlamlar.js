@@ -1075,3 +1075,42 @@ Object.assign(window.OZEL_ANLAMLAR, {
   "AKORT": "Müzik aletlerinin tellerini doğru sese ayarlama işi",
   "KORA": "Kor haline gelmiş ateş"
 });
+// ==================== ORTAK SÖZLÜK BİRLEŞTİRME & FİLTRE MOTORU ====================
+(function initUnifiedDictionary() {
+  const anaHavuz = Object.assign({}, window.ACIK_KAYNAK_SOZLUK || {});
+
+  // Mevcut anlamlar.js içindeki özel anlamları ve yasaklı (null) kelimelerini uygula
+  if (window.OZEL_ANLAMLAR) {
+    Object.keys(window.OZEL_ANLAMLAR).forEach(kelime => {
+      const k = kelime.trim().toLocaleUpperCase('tr-TR');
+      if (window.OZEL_ANLAMLAR[kelime] === null) {
+        delete anaHavuz[k]; // Yasaklı kelimeyi havuzdan tamamen çıkar
+      } else {
+        anaHavuz[k] = window.OZEL_ANLAMLAR[kelime]; // Özel anlamı öncelikli yap
+      }
+    });
+  }
+
+  // Tüm oyunların erişebileceği tek merkezli sözlük nesnesi
+  window.OZEL_ANLAMLAR = anaHavuz;
+
+  window.SozlukMotoru = {
+    // Anagram oyunu için tüm geçerli kelimeler
+    tumKelimeler() {
+      return Object.keys(anaHavuz);
+    },
+    // Kelime Avı (Wordle) için sadece 5 harfli kelimeler Set'i
+    besHarfliSet() {
+      const set5 = new Set();
+      Object.keys(anaHavuz).forEach(k => {
+        if (k.length === 5) set5.add(k);
+      });
+      return set5;
+    },
+    // Herhangi bir kelimenin anlamını anında getirir
+    anlamGetir(kelime) {
+      const k = String(kelime || '').trim().toLocaleUpperCase('tr-TR');
+      return anaHavuz[k] || null;
+    }
+  };
+})();
