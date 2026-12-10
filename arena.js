@@ -84,7 +84,28 @@
 
 
 
-  const BOT_NAMES = ["Kaan_TR", "Zeynep99", "BilgeKuş", "AtlasPro", "Ege_35", "DehaMert", "SelinY"];
+    const BOT_NAMES = [
+    // Mevcut Botlar
+    "Kaan_TR", "Zeynep99", "BilgeKuş", "AtlasPro", "Ege_35", "DehaMert", "SelinY",
+    // Yeni Gerçekçi & Eğlenceli Bot Havuzu
+    "Emirhan34", "Ece_Yılmaz", "BurakDemir", "İrem_Aydın", "Kerem_Pro",
+    "Aslıhan_K", "Yiğit_Efe", "Melis_Su", "Arda_06", "Doğa_Çelik",
+    "Oğuzhan_B", "Defne_Nur", "Batuhan_K", "Buse_Yıldız", "Alperen_55",
+    "Ceren_Naz", "Furkan_Ak", "Elif_Sude", "Caner_1903", "Beyza_Nur",
+    "Umut_Can", "Damla_Su", "Enes_35", "Nisa_Nur", "Tolga_Han",
+    "Gizem_K", "Samet_01", "Yağmur_D", "Berkay_TR", "Sıla_Nur",
+    "Onur_Can", "Eylül_Ece", "Sinan_Bey", "Merve_Kaya", "Taha_Yasin",
+    "Esra_Nur", "Barış_34", "Zehra_Su", "Volkan_TR", "Aleyna_K",
+    "Serkan_16", "Cansu_D", "Kadir_Can", "Hilal_Nur", "Ozan_Efe",
+    "Betül_K", "Doruk_TR", "Nehir_Su", "Poyraz_07", "İpek_Yolu",
+    "Çağlar_35", "Simge_Nur", "Kıvanç_TR", "Beren_Su", "Tuna_Han",
+    "GeceYolcusu", "ZekaKüpü35", "BilgiAvcısı", "Gölge_TR", "Fırtına07",
+    "AnkaKuşu", "KuzeyYıldızı", "MaviAy_34", "Bozkurt_06", "Efsane_TR",
+    "Kral_Oyuncu", "SüperZeka", "Bilgin_01", "Usta_35", "ŞampiyonTR",
+    "YıldızAvcısı", "AkılOyunları", "HızlıCevap", "Kartal_1903", "Aslan_1905",
+    "Kanarya_1907", "Karadeniz_61", "Anadolu_06", "İzmirli_35", "Boğaziçi_34"
+  ];
+
 
   let db = null, firestoreFns = null;
   let roomId = null, roomUnsub = null, isHost = false;
