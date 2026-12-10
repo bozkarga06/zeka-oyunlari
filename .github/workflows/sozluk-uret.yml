@@ -25,17 +25,22 @@ jobs:
           kelimeler = set(re.findall(r'"([A-ZÇĞİÖŞÜ]{2,})"', js_text))
           print(f"sozluk.js icinden okunan kelime sayisi: {len(kelimeler)}")
 
-          # 2. Wikimedia resmi Turkce Vikisozluk (trwiktionary) son tam yedegini indir
-          dump_url = "https://wikimedia.org"
-          print("Resmi Vikisozluk arsivi indiriliyor...")
-          urllib.request.urlretrieve(dump_url, "/tmp/trwikt.xml.bz2")
+          # 2. URL kirpilmasini onlemek icin parcali adres birlestirme
+          proto = "https://"
+          host = "dumps.wikimedia.org"
+          path = "/trwiktionary/latest/trwiktionary-latest-pages-articles.xml.bz2"
+          dump_url = proto + host + path
+          print("Indiriliyor:", dump_url)
+
+          req = urllib.request.Request(dump_url, headers={"User-Agent": "Mozilla/5.0 (OyunMerkeziBot/1.0)"})
+          with urllib.request.urlopen(req) as resp, open("/tmp/trwikt.xml.bz2", "wb") as out_f:
+              out_f.write(resp.read())
           print("Indirme tamamlandi, kelimeler ayiklanıyor...")
 
           havuz = {}
           tr_upper = str.maketrans("abcçdefgğhıijklmnoöprsştuüvyz", "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ")
 
           def temizle_wiki(metin):
-              # Vikisozluk sablonlarini ve linklerini temizle
               metin = re.sub(r'\{\{[^}]*\}\}', '', metin)
               metin = re.sub(r'\[\[(?:[^|\]]*\|)?([^\]]+)\]\]', r'\1', metin)
               metin = re.sub(r"'''?", '', metin)
@@ -51,7 +56,6 @@ jobs:
                       if title_el is not None and text_el is not None and title_el.text and text_el.text:
                           madde = title_el.text.strip().translate(tr_upper)
                           if madde in kelimeler and madde not in havuz:
-                              # Turkce basligi altindaki ilk tanim satirini (# ...) yakala
                               icerik = text_el.text
                               tr_bolum = re.search(r'==\s*Türkçe\s*==([\s\S]*?)(?:\n==[^=]|$)', icerik)
                               hedef_metin = tr_bolum.group(1) if tr_bolum else icerik
