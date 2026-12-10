@@ -13,12 +13,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Acik Kaynak Turkce Sozluk Arsivini Cek ve Eslestir
+      - name: Acik Kaynak Turkce Sozluk Arsivini Otomatik Bul ve Eslestir
         run: |
           node -e '
           const fs = require("fs");
           const vm = require("vm");
 
+          // 1. Mevcut sozluk.js dosyasindaki kelimeleri oku
           const code = fs.readFileSync("sozluk.js", "utf8");
           const ctx = { window: {} };
           vm.createContext(ctx);
@@ -26,43 +27,62 @@ jobs:
           const hedefKelimeler = ctx.window.HARICI_TDK_SOZLUK || new Set();
           console.log("sozluk.js kelime sayisi:", hedefKelimeler.size);
 
-          const base = "https://raw." + "https://githubusercontent.com";
-          const arsivUrlleri = [
-            base + "mertemin/turkce-sozluk/master/words.json",
-            base + "maidis/turkce-sozluk-json/master/gts.json",
-            base + "canbax/turkce-kelime-listesi/master/words.json",
-            base + "fturkmen/turkce-sozluk/master/tdk.json"
-          ];
-
           (async () => {
-            let liste = null;
-            for (const url of arsivUrlleri) {
-              try {
-                console.log("Deneniyor:", url);
-                const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } });
-                if (res.ok) {
-                  const text = await res.text();
-                  let parsed = null;
-                  try {
-                    parsed = JSON.parse(text);
-                  } catch (e) {
-                    parsed = text.split("\n").filter(Boolean).map(line => {
-                      try { return JSON.parse(line); } catch (err) { return null; }
-                    }).filter(Boolean);
-                  }
-                  if (Array.isArray(parsed) && parsed.length > 5000) {
-                    liste = parsed;
-                    console.log("Basarili kaynak:", url, "Kayit:", parsed.length);
-                    break;
-                  }
+            const headers = { "User-Agent": "Mozilla/5.0" };
+            const adayUrller = [];
+
+            // GitHub API ile guncel Turkce sozluk JSON dosyalarini ara
+            try {
+              const searchRes = await fetch(
+                "https://github.com",
+                { headers }
+              );
+              if (searchRes.ok) {
+                const searchData = await searchRes.json();
+                for (const repo of (searchData.items || [])) {
+                  const branch = repo.default_branch || "main";
+                  const full = repo.full_name;
+                  ["gts.json", "words.json", "tdk.json", "sozluk.json", "turkce_sozluk.json", "data/gts.json", "data/words.json"].forEach(dosya => {
+                    adayUrller.push("https://githubusercontent.com" + full + "/" + branch + "/" + dosya);
+                  });
                 }
-              } catch (e) {
-                console.log("Kaynak atlandi:", url);
               }
+            } catch (e) {
+              console.log("Arama API uyarisi:", e.message);
+            }
+
+            let liste = null;
+            for (const url of adayUrller) {
+              try {
+                const res = await fetch(url, { headers });
+                if (!res.ok) continue;
+                const text = await res.text();
+                if (text.length < 500000) continue; // Kucuk listeleri atla, tam sozluk arsivini al
+
+                let parsed = null;
+                try {
+                  parsed = JSON.parse(text);
+                } catch (e) {
+                  parsed = text.split("\n").filter(Boolean).map(line => {
+                    try { return JSON.parse(line); } catch (err) { return null; }
+                  }).filter(Boolean);
+                }
+
+                // Nesne formatindaysa ({"KELIME": "anlam"}) diziye cevir
+                if (parsed && !Array.isArray(parsed) && typeof parsed === "object") {
+                  parsed = Object.entries(parsed).map(([k, v]) => ({ madde: k, anlam: typeof v === "string" ? v : (v && v.anlam) || "" }));
+                }
+
+                if (Array.isArray(parsed) && parsed.length > 10000) {
+                  console.log("BASARILI KAYNAK:", url, "Toplam kayit:", parsed.length);
+                  liste = parsed;
+                  break;
+                }
+              } catch (e) {}
             }
 
             if (!Array.isArray(liste)) {
-              throw new Error("Acik kaynak sozluk arsivi indirilemedi.");
+              throw new Error("Uygun boyutlu acik kaynak sozluk JSON dosyasi bulunamadi.");
             }
 
             const havuz = {};
@@ -90,8 +110,13 @@ jobs:
               }
             }
 
+            const toplam = Object.keys(havuz).length;
+            if (toplam < 5000) {
+              throw new Error("Cekilen anlam sayisi cok dusuk: " + toplam);
+            }
+
             fs.writeFileSync("sozluk_veri.js", "window.ACIK_KAYNAK_SOZLUK = " + JSON.stringify(havuz) + ";\n");
-            console.log("TAMAMLANDI! Toplam anlamli kelime:", Object.keys(havuz).length);
+            console.log("TAMAMLANDI! Toplam kaydedilen anlamli kelime:", toplam);
           })();
           '
 
