@@ -13,13 +13,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Acik Kaynak Sozluk Arsivini Tek Seferde Indir ve Eslestir
+      - name: Acik Kaynak Turkce Sozluk Arsivini Cek ve Eslestir
         run: |
           node -e '
           const fs = require("fs");
           const vm = require("vm");
 
-          // 1. Mevcut sozluk.js dosyasindaki kelimeleri oku
           const code = fs.readFileSync("sozluk.js", "utf8");
           const ctx = { window: {} };
           vm.createContext(ctx);
@@ -27,7 +26,7 @@ jobs:
           const hedefKelimeler = ctx.window.HARICI_TDK_SOZLUK || new Set();
           console.log("sozluk.js kelime sayisi:", hedefKelimeler.size);
 
-          // 2. Tek dosyada tum TDK anlamlarini barindiran acik kaynak JSON arsivleri
+          // Gercek acik kaynak TDK / Turkce sozluk JSON deposu adresleri
           const arsivUrlleri = [
             "https://githubusercontent.com",
             "https://githubusercontent.com",
@@ -39,12 +38,21 @@ jobs:
             for (const url of arsivUrlleri) {
               try {
                 console.log("Deneniyor:", url);
-                const res = await fetch(url);
+                const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } });
                 if (res.ok) {
-                  const data = await res.json();
-                  if (Array.isArray(data) && data.length > 5000) {
-                    liste = data;
-                    console.log("Basarili kaynak:", url, "Kayit:", data.length);
+                  const text = await res.text();
+                  // JSONL (satir satir JSON) veya standart JSON dizi formatini destekle
+                  let parsed = null;
+                  try {
+                    parsed = JSON.parse(text);
+                  } catch (e) {
+                    parsed = text.split("\n").filter(Boolean).map(line => {
+                      try { return JSON.parse(line); } catch (err) { return null; }
+                    }).filter(Boolean);
+                  }
+                  if (Array.isArray(parsed) && parsed.length > 5000) {
+                    liste = parsed;
+                    console.log("Basarili kaynak:", url, "Kayit:", parsed.length);
                     break;
                   }
                 }
@@ -54,7 +62,7 @@ jobs:
             }
 
             if (!Array.isArray(liste)) {
-              throw new Error("Hicbir acik kaynak arsivine ulasilamadi.");
+              throw new Error("Acik kaynak sozluk arsivi indirilemedi.");
             }
 
             const havuz = {};
@@ -71,9 +79,10 @@ jobs:
                 anlam = item.meaning;
               } else if (item && typeof item.anlam === "string") {
                 anlam = item.anlam;
+              } else if (item && Array.isArray(item.meanings) && item.meanings[0]) {
+                anlam = String(item.meanings[0]);
               }
 
-              // Hem sozluk.js icindeki kelimeleri hem de anlami olan tum kelimeleri al
               if (anlam && (hedefKelimeler.size === 0 || hedefKelimeler.has(k))) {
                 if (!havuz[k]) {
                   havuz[k] = anlam.replace(/\s+/g, " ").trim();
@@ -91,5 +100,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@https://github.com"
           git add sozluk_veri.js
-          git commit -m "Hizli cevrimdisi sozluk_veri.js olusturuldu" || exit 0
+          git commit -m "Cevrimdisi sozluk_veri.js olusturuldu" || exit 0
           git push
