@@ -1284,7 +1284,6 @@ async function showWordleMeaning(word) {
     max-width: 100%;
   `;
 
-  // showWinModal'ın açtığı görünür modal kutusunu otomatik bul
   setTimeout(() => {
     let targetContainer = null;
     const allDivs = Array.from(document.querySelectorAll('div'));
@@ -1312,13 +1311,11 @@ async function showWordleMeaning(word) {
     }
   }, 60);
 
-  // 1. ÖNCE YEREL ÖZEL SÖZLÜĞE BAK (anlamlar.js)
   if (window.OZEL_ANLAMLAR && typeof window.OZEL_ANLAMLAR[cleanWord] === 'string') {
     meaningEl.innerHTML = `<strong style="color:#38bdf8;">📖 ${cleanWord}:</strong> ${window.OZEL_ANLAMLAR[cleanWord]}`;
     return;
   }
 
-  // 2. CİHAZ ÖNBELLEĞİNE BAK (localStorage)
   let cache = {};
   try {
     cache = JSON.parse(localStorage.getItem('hub_tdk_cache') || '{}');
@@ -1329,10 +1326,9 @@ async function showWordleMeaning(word) {
     return;
   }
 
-  // 3. TDK SÖZLÜK API'DEN CANLI ÇEK (50.000+ kelime için)
   meaningEl.innerHTML = `<span style="color:#94a3b8;">⏳ "${cleanWord}" anlamı sözlükten getiriliyor...</span>`;
 
-   try {
+  try {
     const query = cleanWord.toLocaleLowerCase('tr-TR');
     const tdkEndpoint = 'https://' + 'sozluk.gov.tr' + '/gts' + '?ara=' + encodeURIComponent(query);
 
@@ -1341,7 +1337,6 @@ async function showWordleMeaning(word) {
       const res = await fetch(tdkEndpoint);
       if (res.ok) data = await res.json();
     } catch (directErr) {
-      // Tarayıcı CORS engeline takılırsa yedek köprü üzerinden çek
       const proxyUrl = 'https://' + 'api.allorigins.win/raw?url=' + encodeURIComponent(tdkEndpoint);
       const proxyRes = await fetch(proxyUrl);
       if (proxyRes.ok) data = await proxyRes.json();
@@ -1361,6 +1356,8 @@ async function showWordleMeaning(word) {
   } catch (err) {
     meaningEl.innerHTML = `<strong style="color:#38bdf8;">📖 ${cleanWord}:</strong> <span style="color:#94a3b8;">Çevrimdışı modda ek sözlük anlamı yüklenemedi.</span>`;
   }
+}
+
 
 
 function submitWordleRow() {
