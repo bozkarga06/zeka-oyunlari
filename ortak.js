@@ -2101,24 +2101,30 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  function hookGameWins() {
+   function hookGameWins() {
     const path = window.location.pathname.toLowerCase();
 
     if (window.ZekaSistemi && typeof window.ZekaSistemi.puanEkle === 'function' && !window.ZekaSistemi._questPatched) {
       window.ZekaSistemi._questPatched = true;
       const origPuanEkle = window.ZekaSistemi.puanEkle.bind(window.ZekaSistemi);
       window.ZekaSistemi.puanEkle = function (pts) {
-        if (path.includes('arena') && pts >= 150) window.completeTargetQuest('q_arena_win');
-        else if (path.includes('satranc') && pts >= 100) {
-          if (document.getElementById('amiral-status')) window.completeTargetQuest('q_amiral_win');
-          else window.completeTargetQuest('q_strat_win');
-        } else if (path.includes('hafiza') || path.includes('index') || path === '/' || path.endsWith('/')) {
-          if (pts >= 20) window.completeTargetQuest('q_hafiza_win');
+        // Günlük giriş ödülü veya görev ödülü alınırken görevleri tetikleme
+        if (!window._skipQuestHook) {
+          if (path.includes('arena') && pts >= 150) {
+            window.completeTargetQuest('q_arena_win');
+          } else if (path.includes('satranc') && pts >= 100) {
+            if (document.getElementById('amiral-status')) window.completeTargetQuest('q_amiral_win');
+            else window.completeTargetQuest('q_strat_win');
+          } else if (path.includes('hafiza')) {
+            // Sadece gerçek hafiza.html sayfasında oyun kazanılınca tetikle
+            if (pts >= 20) window.completeTargetQuest('q_hafiza_win');
+          }
         }
         return origPuanEkle(pts);
       };
     }
   }
+
 
   function updateQuestBadge() {
     const btn = document.getElementById('hub-target-quest-btn');
