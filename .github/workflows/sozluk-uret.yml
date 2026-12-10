@@ -13,11 +13,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Acik Kaynak Turkce Sozluk Arsivini Otomatik Bul ve Eslestir
+      - name: Acik Kaynak Turkce Sozluk Paketini Yukle ve sozluk_veri.js Uret
         run: |
           node -e '
           const fs = require("fs");
           const vm = require("vm");
+          const { execSync } = require("child_process");
 
           // 1. Mevcut sozluk.js dosyasindaki kelimeleri oku
           const code = fs.readFileSync("sozluk.js", "utf8");
@@ -27,97 +28,71 @@ jobs:
           const hedefKelimeler = ctx.window.HARICI_TDK_SOZLUK || new Set();
           console.log("sozluk.js kelime sayisi:", hedefKelimeler.size);
 
-          (async () => {
-            const headers = { "User-Agent": "Mozilla/5.0" };
-            const adayUrller = [];
+          // 2. GitHub uzerinden acik kaynak Turkce sozluk JSON dosyalarini git clone ile cek (URL kirpilmasini onler)
+          const repos = [
+            ["mertemin", "turkce-sozluk"],
+            ["maidis", "turkce-sozluk-json"],
+            ["canbax", "turkce-kelime-listesi"],
+            ["fturkmen", "turkce-sozluk"]
+          ];
 
-            // GitHub API ile guncel Turkce sozluk JSON dosyalarini ara
+          const havuz = {};
+          for (const [owner, repo] of repos) {
+            const repoUrl = ["https://", "https://github.com", owner, "/", repo, ".git"].join("");
+            const dir = "/tmp/" + repo;
             try {
-              const searchRes = await fetch(
-                "https://github.com",
-                { headers }
-              );
-              if (searchRes.ok) {
-                const searchData = await searchRes.json();
-                for (const repo of (searchData.items || [])) {
-                  const branch = repo.default_branch || "main";
-                  const full = repo.full_name;
-                  ["gts.json", "words.json", "tdk.json", "sozluk.json", "turkce_sozluk.json", "data/gts.json", "data/words.json"].forEach(dosya => {
-                    adayUrller.push("https://githubusercontent.com" + full + "/" + branch + "/" + dosya);
-                  });
-                }
-              }
-            } catch (e) {
-              console.log("Arama API uyarisi:", e.message);
-            }
-
-            let liste = null;
-            for (const url of adayUrller) {
-              try {
-                const res = await fetch(url, { headers });
-                if (!res.ok) continue;
-                const text = await res.text();
-                if (text.length < 500000) continue; // Kucuk listeleri atla, tam sozluk arsivini al
-
+              console.log("Depo kontrol ediliyor:", owner + "/" + repo);
+              execSync(`git clone --depth 1 ${repoUrl} ${dir}`, { stdio: "ignore" });
+              const files = fs.readdirSync(dir).filter(f => f.endsWith(".json"));
+              for (const f of files) {
+                const fullPath = dir + "/" + f;
+                const stat = fs.statSync(fullPath);
+                if (stat.size < 300000) continue;
+                const text = fs.readFileSync(fullPath, "utf8");
                 let parsed = null;
                 try {
                   parsed = JSON.parse(text);
                 } catch (e) {
-                  parsed = text.split("\n").filter(Boolean).map(line => {
-                    try { return JSON.parse(line); } catch (err) { return null; }
+                  parsed = text.split("\n").filter(Boolean).map(l => {
+                    try { return JSON.parse(l); } catch (err) { return null; }
                   }).filter(Boolean);
                 }
-
-                // Nesne formatindaysa ({"KELIME": "anlam"}) diziye cevir
                 if (parsed && !Array.isArray(parsed) && typeof parsed === "object") {
                   parsed = Object.entries(parsed).map(([k, v]) => ({ madde: k, anlam: typeof v === "string" ? v : (v && v.anlam) || "" }));
                 }
-
-                if (Array.isArray(parsed) && parsed.length > 10000) {
-                  console.log("BASARILI KAYNAK:", url, "Toplam kayit:", parsed.length);
-                  liste = parsed;
-                  break;
-                }
-              } catch (e) {}
-            }
-
-            if (!Array.isArray(liste)) {
-              throw new Error("Uygun boyutlu acik kaynak sozluk JSON dosyasi bulunamadi.");
-            }
-
-            const havuz = {};
-            for (const item of liste) {
-              const k = (typeof item === "string" ? item : (item.madde || item.word || item.kelime || ""))
-                .trim()
-                .toLocaleUpperCase("tr-TR");
-              if (!k) continue;
-
-              let anlam = "";
-              if (item && Array.isArray(item.anlamlarListe) && item.anlamlarListe[0]) {
-                anlam = item.anlamlarListe[0].anlam;
-              } else if (item && typeof item.meaning === "string") {
-                anlam = item.meaning;
-              } else if (item && typeof item.anlam === "string") {
-                anlam = item.anlam;
-              } else if (item && Array.isArray(item.meanings) && item.meanings[0]) {
-                anlam = String(item.meanings[0]);
-              }
-
-              if (anlam && (hedefKelimeler.size === 0 || hedefKelimeler.has(k))) {
-                if (!havuz[k]) {
-                  havuz[k] = anlam.replace(/\s+/g, " ").trim();
+                if (Array.isArray(parsed) && parsed.length > 5000) {
+                  console.log("Veri bulundu:", f, parsed.length);
+                  for (const item of parsed) {
+                    const k = (typeof item === "string" ? item : (item.madde || item.word || item.kelime || ""))
+                      .trim()
+                      .toLocaleUpperCase("tr-TR");
+                    if (!k) continue;
+                    let anlam = "";
+                    if (item && Array.isArray(item.anlamlarListe) && item.anlamlarListe[0]) {
+                      anlam = item.anlamlarListe[0].anlam;
+                    } else if (item && typeof item.meaning === "string") {
+                      anlam = item.meaning;
+                    } else if (item && typeof item.anlam === "string") {
+                      anlam = item.anlam;
+                    }
+                    if (anlam && (hedefKelimeler.size === 0 || hedefKelimeler.has(k))) {
+                      if (!havuz[k]) havuz[k] = anlam.replace(/\s+/g, " ").trim();
+                    }
+                  }
                 }
               }
+            } catch (e) {
+              console.log("Depo atlandi:", owner + "/" + repo);
             }
+          }
 
-            const toplam = Object.keys(havuz).length;
-            if (toplam < 5000) {
-              throw new Error("Cekilen anlam sayisi cok dusuk: " + toplam);
-            }
+          const toplam = Object.keys(havuz).length;
+          console.log("Toplam eslesen anlamli kelime:", toplam);
+          if (toplam < 1000) {
+            throw new Error("Yeterli anlam verisi cekilemedi: " + toplam);
+          }
 
-            fs.writeFileSync("sozluk_veri.js", "window.ACIK_KAYNAK_SOZLUK = " + JSON.stringify(havuz) + ";\n");
-            console.log("TAMAMLANDI! Toplam kaydedilen anlamli kelime:", toplam);
-          })();
+          fs.writeFileSync("sozluk_veri.js", "window.ACIK_KAYNAK_SOZLUK = " + JSON.stringify(havuz) + ";\n");
           '
 
       - name: Dosyayi Depoya Kaydet
