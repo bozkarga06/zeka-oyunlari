@@ -1266,35 +1266,51 @@ async function showWordleMeaning(word) {
   const cleanWord = String(word || '').trim().toLocaleUpperCase('tr-TR');
   if (!cleanWord) return;
 
-  // Modal metnini bul ve içine anlam kutusunu yerleştir
-  const modalBox = document.querySelector('#win-modal, .win-modal, [id*="modal"] div[style*="border-radius"]');
-  let meaningEl = document.getElementById('wordle-meaning-box');
+  const oldBox = document.getElementById('wordle-meaning-box');
+  if (oldBox) oldBox.remove();
 
-  if (!meaningEl) {
-    meaningEl = document.createElement('div');
-    meaningEl.id = 'wordle-meaning-box';
-    meaningEl.style.cssText = `
-      margin: 12px auto 4px;
-      padding: 10px 12px;
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 12px;
-      color: #e2e8f0;
-      font-size: 0.85rem;
-      line-height: 1.45;
-      text-align: left;
-    `;
-    // Modal içindeki butonun hemen üstüne yerleştir
-    if (modalBox) {
-      const btn = modalBox.querySelector('button');
-      if (btn) modalBox.insertBefore(meaningEl, btn);
-      else modalBox.appendChild(meaningEl);
+  const meaningEl = document.createElement('div');
+  meaningEl.id = 'wordle-meaning-box';
+  meaningEl.style.cssText = `
+    margin: 12px auto 14px;
+    padding: 10px 12px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1.5px solid rgba(56, 189, 248, 0.45);
+    border-radius: 12px;
+    color: #e2e8f0;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    text-align: left;
+    max-width: 100%;
+  `;
+
+  // showWinModal'ın açtığı görünür modal kutusunu otomatik bul
+  setTimeout(() => {
+    let targetContainer = null;
+    const allDivs = Array.from(document.querySelectorAll('div'));
+    for (let i = allDivs.length - 1; i >= 0; i--) {
+      const el = allDivs[i];
+      const st = window.getComputedStyle(el);
+      if (
+        st.position === 'fixed' &&
+        st.display !== 'none' &&
+        st.visibility !== 'hidden' &&
+        (el.textContent.includes(cleanWord) || el.textContent.includes('Kelime Avı') || el.textContent.includes('Tahmin Hakkı'))
+      ) {
+        targetContainer = el.querySelector('div') || el;
+        break;
+      }
+    }
+
+    if (targetContainer) {
+      const btn = targetContainer.querySelector('button');
+      if (btn) targetContainer.insertBefore(meaningEl, btn);
+      else targetContainer.appendChild(meaningEl);
     } else {
-      // Yedek: Modal bulunamazsa doğrudan durum çubuğunun altına ekle
       const statusEl = document.getElementById('wordle-status');
       if (statusEl && statusEl.parentNode) statusEl.parentNode.appendChild(meaningEl);
     }
-  }
+  }, 60);
 
   // 1. ÖNCE YEREL ÖZEL SÖZLÜĞE BAK (anlamlar.js)
   if (window.OZEL_ANLAMLAR && typeof window.OZEL_ANLAMLAR[cleanWord] === 'string') {
@@ -1318,20 +1334,20 @@ async function showWordleMeaning(word) {
 
   try {
     const query = cleanWord.toLocaleLowerCase('tr-TR');
-    const res = await fetch(`https://sozluk.gov.tr{encodeURIComponent(query)}`);
+    const apiUrl = 'https://sozluk.gov.tr' + encodeURIComponent(query);
+    const res = await fetch(apiUrl);
     const data = await res.json();
 
     if (Array.isArray(data) && data[0] && Array.isArray(data[0].anlamlarListe) && data[0].anlamlarListe[0]) {
       const anlam = data[0].anlamlarListe[0].anlam;
       meaningEl.innerHTML = `<strong style="color:#38bdf8;">📖 ${cleanWord}:</strong> ${anlam}`;
 
-      // Gelecek seferler için cihaz hafızasına kaydet
       cache[cleanWord] = anlam;
       try {
         localStorage.setItem('hub_tdk_cache', JSON.stringify(cache));
       } catch (e) {}
     } else {
-      meaningEl.innerHTML = `<strong style="color:#38bdf8;">📖 ${cleanWord}:</strong> <span style="color:#94a3b8;">TDK sözlük kaydı bulunamadı.</span>`;
+      meaningEl.innerHTML = `<strong style="color:#38bdf8;">📖 ${cleanWord}:</strong> <span style="color:#94a3b8;">Sözlük açıklaması bulunamadı.</span>`;
     }
   } catch (err) {
     meaningEl.innerHTML = `<strong style="color:#38bdf8;">📖 ${cleanWord}:</strong> <span style="color:#94a3b8;">Çevrimdışı modda ek sözlük anlamı yüklenemedi.</span>`;
