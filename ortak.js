@@ -2302,4 +2302,26 @@ window.addEventListener('DOMContentLoaded', () => {
   });
 })();
 
+  window.addEventListener('DOMContentLoaded', () => {
+    const p = window.location.pathname.toLowerCase();
+    const isHome = p.endsWith('index.html') || p === '/' || p.endsWith('/zeka-oyunlari/') || p.endsWith('/zeka-oyunlari');
+    if (!isHome) return;
+
+    setTimeout(() => {
+      document.querySelectorAll('div, section').forEach(el => {
+        const txt = el.textContent || '';
+        if (txt.includes('Tebrikler') && txt.includes('Hızlısın') && txt.includes('Şanslıydın') && el.offsetHeight < 95) {
+          el.remove();
+        }
+        if ((txt.includes('Nasıl Oynanır') || (txt.includes('Ses:') && txt.includes('Gizlilik Politikası'))) && el.offsetHeight < 115) {
+          el.style.order = '6';
+          el.style.width = '100%';
+          el.style.maxWidth = '560px';
+          el.style.margin = '6px auto';
+        }
+      });
+    }, 350);
+  });
+
+  
 })();
