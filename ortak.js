@@ -1660,63 +1660,43 @@
   function getPlayerNickname() {
     const p1 = document.getElementById('p1Name');
     if (p1 && p1.value.trim()) return p1.value.trim();
-    return localStorage.getItem('bb_player_name') || localStorage.getItem('hub_player_name') || 'Oyuncu';
+    return localStorage.getItem('zeka_kullanici_adi') || localStorage.getItem('bb_player_name') || 'Oyuncu';
   }
 
-   // Ekrandaki aktif online oda kodunu her iki cihazda %100 aynı olacak şekilde yakala
   function detectActiveRoomInfo() {
-    const path = window.location.pathname.toLowerCase();
-    if (path.includes('arena')) return null;
+    // 1. Online.js tarafından atanan global oda değişkenlerini kontrol et (Hızlı Eşleş dahil)
+    const globalRoom = window._activeOnlineRoomId || window.currentRoomId || window.activeRoomCode || sessionStorage.getItem('active_online_room');
+    if (globalRoom) return String(globalRoom).trim().toUpperCase();
 
-    // 1. Önce sayfadaki oda kodu giriş kutularına bak (Katılan oyuncu burada yazar)
+    // 2. Oda kodu giriş kutularına bak
     const inputs = document.querySelectorAll('input[id*="room"], input[id*="code"], input[placeholder*="Kod"], input[placeholder*="Oda"]');
     for (const el of inputs) {
       const val = (el.value || '').trim().toUpperCase();
-      if (/^[A-Z0-9]{4,6}$/.test(val)) return val;
+      if (/^[A-Z0-9]{4,8}$/.test(val)) return val;
     }
 
-    // 2. Durum (status) yazılarındaki oda kodunu yakala (Örn: "Oda Kodu: 4821" veya "R512")
-    const statusEls = document.querySelectorAll('[id*="online-status"], [id*="room-info"], #onlineStatus, #roomStatus');
+    // 3. Ekrandaki durum metinlerinden oda kodunu yakala
+    const statusEls = document.querySelectorAll('[id*="online-status"], [id*="room-info"], #onlineStatus, #roomStatus, .online-panel');
     for (const st of statusEls) {
       const txt = (st.textContent || '').toUpperCase();
-      // "KODU: 1234" veya "ODA: R123" gibi kalıpları veya 4-5 haneli kodları yakala
-      const codeMatch = txt.match(/(?:KODU?|ODA|ROOM)[\s:]*([A-Z0-9]{4,6})/) || txt.match(/\b(R\d{3,4}|\d{4})\b/);
+      const codeMatch = txt.match(/(?:KODU?|ODA|ROOM)[\s:]*([A-Z0-9]{4,8})/) || txt.match(/\b(R\d{3,5}|\d{4,6})\b/);
       if (codeMatch) return codeMatch[1];
     }
 
     return null;
   }
 
-
   async function initEmojiBar() {
-    if (window.location.pathname.toLowerCase().includes('arena')) return;
+    const path = window.location.pathname.toLowerCase();
+    const isHome = path.endsWith('index.html') || path === '/' || path.endsWith('/zeka-oyunlari/') || path.endsWith('/zeka-oyunlari');
+    if (path.includes('arena') || isHome) return;
 
-    for (let i = 0; i < 20; i++) {
-      if (window.db) break;
-      await new Promise(r => setTimeout(r, 250));
-    }
-    const fbDb = window.db;
-    if (!fbDb) return;
-
-    let fbFns = null;
-    try {
-      const hostName = ['www', 'gstatic', 'com'].join('.');
-      const modUrl = 'https://' + hostName + '/firebasejs/10.12.2/firebase-firestore.js';
-      fbFns = await import(modUrl);
-    } catch (e) {
-      return;
-    }
-
-    const { doc, setDoc, onSnapshot } = fbFns;
-    const mySession = sessionStorage.getItem('hub_live_uid') || ('u_' + Math.random().toString(36).slice(2, 8));
-
-    // Oyun alanının altına hızlı emoji çubuğu yerleştir
     const guideFooter = document.getElementById('game-guide-footer');
     if (!guideFooter || document.getElementById('hub-universal-emoji-bar')) return;
 
     const bar = document.createElement('div');
     bar.id = 'hub-universal-emoji-bar';
-    bar.style.cssText = 'display:flex;justify-content:center;gap:5px;flex-wrap:wrap;background:rgba(15,23,42,0.88);border:1px solid rgba(250,204,21,0.3);border-radius:12px;padding:7px;margin-bottom:8px;';
+    bar.style.cssText = 'display:flex;justify-content:center;gap:5px;flex-wrap:wrap;background:rgba(15,23,42,0.88);border:1px solid rgba(250,204,21,0.3);border-radius:12px;padding:7px;margin:8px auto;width:100%;max-width:560px;order:10;';
 
     bar.innerHTML = REACTIONS.map(r => `
       <button type="button" class="hub-uni-react" data-text="${r.text}" style="background:#1e293b;border:1px solid rgba(148,163,184,0.35);color:#f8fafc;padding:5px 9px;border-radius:999px;font-size:0.74rem;font-weight:800;cursor:pointer;">
@@ -1726,33 +1706,15 @@
 
     guideFooter.parentNode.insertBefore(bar, guideFooter);
 
-    let unsubRoomReact = null;
-    let watchedRoom = null;
+    const mySession = sessionStorage.getItem('hub_live_uid') || ('u_' + Math.random().toString(36).slice(2, 8));
+    sessionStorage.setItem('hub_live_uid', mySession);
 
-    // Aktif oda varsa o odanın tepkilerini canlı dinle
-    setInterval(() => {
-      const activeRoom = detectActiveRoomInfo();
-      if (activeRoom && activeRoom !== watchedRoom) {
-        watchedRoom = activeRoom;
-        if (unsubRoomReact) unsubRoomReact();
-        unsubRoomReact = onSnapshot(doc(fbDb, 'online_presence', 'react_' + activeRoom), (snap) => {
-          if (!snap.exists()) return;
-          const d = snap.data();
-          if (d.id && d.id !== lastReactionId) {
-            lastReactionId = d.id;
-            if (d.senderUid !== mySession && (Date.now() - (d.ts || 0) < 10000)) {
-              showReactionToast(d.senderName, d.text);
-            }
-          }
-        }, () => {});
-      }
-    }, 2000);
-
+    // Buton tıklamalarını hemen bağla (Firestore bağlantısı gecikse bile çalışır)
     bar.querySelectorAll('.hub-uni-react').forEach(btn => {
       btn.onclick = async () => {
         if (cooldown) return;
         cooldown = true;
-        setTimeout(() => { cooldown = false; }, 2500);
+        setTimeout(() => { cooldown = false; }, 2000);
 
         const text = btn.dataset.text;
         const senderName = getPlayerNickname();
@@ -1760,10 +1722,10 @@
         if (window.OyunEfekt) window.OyunEfekt.tikla();
 
         const activeRoom = detectActiveRoomInfo();
-        if (activeRoom) {
+        if (activeRoom && window.db && window.fbSetDoc && window.fbDoc) {
           const reactId = mySession + '_' + Date.now();
           lastReactionId = reactId;
-          await setDoc(doc(fbDb, 'online_presence', 'react_' + activeRoom), {
+          await window.fbSetDoc(window.fbDoc(window.db, 'online_presence', 'react_' + activeRoom), {
             id: reactId,
             senderUid: mySession,
             senderName: senderName,
@@ -1773,13 +1735,50 @@
         }
       };
     });
+
+    // Firebase modülünü güvenli şekilde yükle ve karşı tarafın tepkilerini canlı dinle
+    for (let i = 0; i < 20; i++) {
+      if (window.db) break;
+      await new Promise(r => setTimeout(r, 250));
+    }
+    if (!window.db) return;
+
+    try {
+      const modUrl = ['https://', 'https://gstatic.com', '/firebasejs/10.12.2/firebase-firestore.js'].join('');
+      const fbFns = await import(modUrl);
+      window.fbDoc = fbFns.doc;
+      window.fbSetDoc = fbFns.setDoc;
+      const onSnapshot = fbFns.onSnapshot;
+
+      let unsubRoomReact = null;
+      let watchedRoom = null;
+
+      setInterval(() => {
+        const activeRoom = detectActiveRoomInfo();
+        if (activeRoom && activeRoom !== watchedRoom) {
+          watchedRoom = activeRoom;
+          if (unsubRoomReact) unsubRoomReact();
+          unsubRoomReact = onSnapshot(window.fbDoc(window.db, 'online_presence', 'react_' + activeRoom), (snap) => {
+            if (!snap.exists()) return;
+            const d = snap.data();
+            if (d.id && d.id !== lastReactionId) {
+              lastReactionId = d.id;
+              if (d.senderUid !== mySession && (Date.now() - (d.ts || 0) < 12000)) {
+                showReactionToast(d.senderName, d.text);
+              }
+            }
+          }, () => {});
+        }
+      }, 1500);
+    } catch (e) {}
   }
 
   window.addEventListener('DOMContentLoaded', () => {
-    setTimeout(initEmojiBar, 500);
+    setTimeout(initEmojiBar, 400);
   });
 })();
 
+  
 
 
   // 2. GİZLİLİK POLİTİKASI PENCERESİ
