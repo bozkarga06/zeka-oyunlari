@@ -2441,6 +2441,43 @@ window.addEventListener('DOMContentLoaded', () => {
       setTimeout(autoSelectRequestedGame, 650);
     });
   })();
+  // ==================== SOHBET AÇIKKEN YÜZEN BALONLARI GİZLE & ÇİFT VİTRİNİ ÖNLE ====================
+  (function initChatOverlayAndNavFix() {
+    function syncFloatingPillsWithChat() {
+      // 1. Çift Vitrin linki varsa ikincisini temizle
+      const vitrinLinks = Array.from(document.querySelectorAll('a[href="index.html"], a[href="./index.html"]'))
+        .filter(a => a.textContent.includes('Vitrin'));
+      if (vitrinLinks.length > 1) {
+        vitrinLinks.slice(1).forEach(el => el.remove());
+      }
+
+      // 2. Oyuncu Sohbeti penceresi ekranda açık mı kontrol et
+      const chatOpen = Array.from(document.querySelectorAll('div, section')).some(el => {
+        if (!el.textContent || !el.textContent.includes('Oyuncu Sohbeti')) return false;
+        const st = window.getComputedStyle(el);
+        return st.display !== 'none' && st.visibility !== 'hidden' && el.offsetHeight > 120;
+      });
+
+      // Sohbet açıkken alt köşe balonlarını gizle, kapanınca geri getir
+      const pillIds = ['hub-rank-pill', 'hub-target-quest-btn'];
+      pillIds.forEach(id => {
+        const pill = document.getElementById(id);
+        if (pill) pill.style.display = chatOpen ? 'none' : 'inline-block';
+      });
+
+      document.querySelectorAll('button, div').forEach(el => {
+        const txt = (el.textContent || '').trim();
+        if ((txt.includes('Çevrimiçi') || txt.includes('Haftalık Hedef') || txt.includes('Lig (')) && el.offsetHeight < 50) {
+          const st = window.getComputedStyle(el);
+          if (st.position === 'fixed') {
+            el.style.display = chatOpen ? 'none' : '';
+          }
+        }
+      });
+    }
+
+    setInterval(syncFloatingPillsWithChat, 350);
+  })();
 
   
 })();
