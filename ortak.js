@@ -2478,6 +2478,42 @@ window.addEventListener('DOMContentLoaded', () => {
 
     setInterval(syncFloatingPillsWithChat, 350);
   })();
+  // ==================== TÜM SAYFALARDA "🏠 ANA SAYFA" BUTONU EKLEME ====================
+  (function ensureHomeNavButton() {
+    function injectHomeBtn() {
+      const navs = document.querySelectorAll('.hub-nav, .nav-tabs, nav');
+      navs.forEach(nav => {
+        // Eski gizli veya çift vitrin linklerini temizle
+        nav.querySelectorAll('a[data-vitrin="1"]').forEach(el => el.remove());
+
+        // Zaten Ana Sayfa linki varsa tekrar ekleme
+        if (nav.querySelector('a[data-home-btn="1"]')) return;
+
+        const sampleLink = nav.querySelector('a');
+        if (!sampleLink) return;
+
+        const homeA = document.createElement('a');
+        homeA.href = 'index.html';
+        homeA.setAttribute('data-home-btn', '1');
+        homeA.className = sampleLink.className.replace(/\bactive\b/g, '').trim();
+
+        const p = window.location.pathname.toLowerCase();
+        if (p.endsWith('index.html') || p === '/' || p.endsWith('/zeka-oyunlari/') || p.endsWith('/zeka-oyunlari')) {
+          homeA.classList.add('active');
+        }
+
+        homeA.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;';
+        homeA.innerHTML = '🏠 Ana Sayfa';
+        nav.insertBefore(homeA, nav.firstChild);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      injectHomeBtn();
+      setTimeout(injectHomeBtn, 300);
+      setTimeout(injectHomeBtn, 800);
+    });
+  })();
 
   
 })();
