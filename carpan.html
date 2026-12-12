@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Çarpan & Hedef Toplam (120 Bölüm) - Zeka Oyunları Merkezi</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root { --bg: #0f172a; --panel: #1e293b; --accent: #38bdf8; --text: #f8fafc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background-color: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex !important; flex-direction: column !important; align-items: center !important;
+      padding: 12px; user-select: none; touch-action: manipulation;
+    }
+    .hub-nav {
+      order: 1 !important; display: flex; gap: 8px; background: rgba(15, 23, 42, 0.92);
+      padding: 8px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 6px auto 12px auto !important; width: 100%; max-width: 560px;
+    }
+    .hub-link {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; padding: 9px 4px; border-radius: 13px; text-decoration: none;
+      color: #94a3b8; font-weight: 700; font-size: 0.76rem; background: rgba(255, 255, 255, 0.03);
+    }
+    .hub-link .nav-icon { font-size: 1.25rem; }
+    #zeka-profil-bar, .zeka-profil-bar, .profil-bar {
+      order: 2 !important; width: 100% !important; max-width: 560px !important; margin: 0 auto 12px auto !important;
+    }
+    .sb-wrap {
+      order: 3 !important; width: 100%; max-width: 460px;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 2px solid #a855f7; border-radius: 20px; padding: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); text-align: center;
+    }
+    .sb-hud {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      background: rgba(15, 23, 42, 0.88); padding: 8px 12px; border-radius: 12px;
+      border: 1px solid #334155; margin-bottom: 10px; font-size: 0.83rem; font-weight: 800;
+    }
+    .sb-grid {
+      display: grid; gap: 6px; background: #090d16; padding: 10px;
+      border-radius: 14px; border: 1.5px solid #334155; width: 100%;
+    }
+    .sb-cell {
+      aspect-ratio: 1 / 1; border-radius: 10px; background: #1e293b; border: 2px solid #475569;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 1.2rem; font-weight: 900; color: #f8fafc; cursor: pointer; transition: 0.15s;
+      position: relative;
+    }
+    .sb-cell.active-num {
+      background: linear-gradient(145deg, #2563eb, #1d4ed8);
+      border-color: #60a5fa;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.4);
+    }
+    .sb-cell.off-num {
+      background: rgba(15, 23, 42, 0.45);
+      border-color: #1e293b;
+      color: #475569;
+      transform: scale(0.93);
+    }
+    .sb-mult-tag {
+      position: absolute; top: 2px; right: 4px; font-size: 0.6rem;
+      background: #f59e0b; color: #0f172a; padding: 0 4px; border-radius: 4px; font-weight: 900;
+    }
+    .sb-target {
+      aspect-ratio: 1 / 1; border-radius: 10px; background: rgba(15, 23, 42, 0.9);
+      border: 1.5px dashed #64748b; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 0.95rem; font-weight: 900; color: #cbd5e1;
+    }
+    .sb-target.ok {
+      background: rgba(34, 197, 94, 0.22); border: 1.5px solid #22c55e; color: #4ade80;
+    }
+    .sb-target.over {
+      background: rgba(244, 63, 94, 0.2); border: 1.5px solid #f43f5e; color: #fb7185;
+    }
+    .sb-target small { font-size: 0.62rem; opacity: 0.8; }
+    .sb-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .sb-btn {
+      flex: 1; padding: 9px 6px; border-radius: 10px; border: 1px solid #475569;
+      background: #1e293b; color: #f8fafc; font-weight: 800; font-size: 0.8rem; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div class="sb-wrap">
+    <div class="sb-hud">
+      <span style="color:#c084fc;">✖️ ÇARPAN TOPLAM</span>
+      <span id="sb-level-txt" style="color:#facc15;">Bölüm: 1 / 120</span>
+      <span id="sb-size-txt" style="color:#38bdf8;">4x4</span>
+    </div>
+
+    <div style="font-size:0.74rem;color:#94a3b8;margin-bottom:8px;">
+      Fazla sayılara dokunup kapat; açık kalan sayıların (<strong>2x çarpanlı</strong> kareler dahil) toplamı sağ ve alt hedeflere eşit olsun!
+    </div>
+
+    <div id="sb-grid" class="sb-grid"></div>
+
+    <div class="sb-actions">
+      <button type="button" class="sb-btn" id="sb-hint-btn">💡 İpucu</button>
+      <button type="button" class="sb-btn" id="sb-restart-btn" style="background:#a855f7;color:#fff;border:none;">🔄 Yenile</button>
+    </div>
+  </div>
+
+  <script src="ortak.js?v=4"></script>
+  <script src="online.js"></script>
+  <script src="efektler.js"></script>
+
+  <script>
+    (function initSumbreakGame() {
+      const MAX_LEVEL = 120;
+      let level = parseInt(localStorage.getItem('bozkarga_sb_level') || '1', 10);
+      if (level < 1 || level > MAX_LEVEL) level = 1;
+
+      let size = 4;
+      let matrix = []; // { val, mult, active, solution }
+      let rowTargets = [];
+      let colTargets = [];
+      const gridEl = document.getElementById('sb-grid');
+
+      function initLevel(lvl) {
+        level = lvl;
+        localStorage.setItem('bozkarga_sb_level', String(level));
+        size = level <= 25 ? 4 : level <= 70 ? 5 : 6;
+
+        document.getElementById('sb-level-txt').textContent = `Bölüm: ${level} / ${MAX_LEVEL}`;
+        document.getElementById('sb-size-txt').textContent = `${size}x${size}`;
+
+        matrix = [];
+        rowTargets = Array(size).fill(0);
+        colTargets = Array(size).fill(0);
+
+        for (let r = 0; r < size; r++) {
+          const row = [];
+          for (let c = 0; c < size; c++) {
+            const val = 1 + Math.floor(Math.random() * (level < 15 ? 7 : 9));
+            // 5. bölümden itibaren bazı karelerde 2x çarpan katsayısı çıkar
+            const mult = (level >= 5 && Math.random() < 0.22) ? 2 : 1;
+            const inSolution = Math.random() < 0.55;
+            row.push({ val, mult, active: true, solution: inSolution });
+          }
+          // Satırda en az 1 doğru sayı olsun
+          if (!row.some(x => x.solution)) row[Math.floor(Math.random() * size)].solution = true;
+          matrix.push(row);
+        }
+
+        // Her sütunda da en az 1 doğru sayı olmasını garantile
+        for (let c = 0; c < size; c++) {
+          let hasOne = false;
+          for (let r = 0; r < size; r++) if (matrix[r][c].solution) hasOne = true;
+          if (!hasOne) matrix[Math.floor(Math.random() * size)][c].solution = true;
+        }
+
+        // Hedef toplamları hesapla
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (matrix[r][c].solution) {
+              const eff = matrix[r][c].val * matrix[r][c].mult;
+              rowTargets[r] += eff;
+              colTargets[c] += eff;
+            }
+          }
+        }
+
+        renderGrid();
+      }
+
+      function renderGrid() {
+        gridEl.innerHTML = '';
+        gridEl.style.gridTemplateColumns = `repeat(${size + 1}, 1fr)`;
+
+        const curRowSums = Array(size).fill(0);
+        const curColSums = Array(size).fill(0);
+
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            const item = matrix[r][c];
+            if (item.active) {
+              const eff = item.val * item.mult;
+              curRowSums[r] += eff;
+              curColSums[c] += eff;
+            }
+          }
+        }
+
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            const item = matrix[r][c];
+            const cell = document.createElement('div');
+            cell.className = 'sb-cell ' + (item.active ? 'active-num' : 'off-num');
+            cell.innerHTML = `<span>${item.val}</span>${item.mult > 1 ? `<span class="sb-mult-tag">x${item.mult}</span>` : ''}`;
+            cell.onclick = () => {
+              item.active = !item.active;
+              if (window.OyunEfekt) window.OyunEfekt.tikla();
+              renderGrid();
+              checkWin();
+            };
+            gridEl.appendChild(cell);
+          }
+
+          // Satır hedef kutusu
+          const rt = document.createElement('div');
+          const diff = curRowSums[r] - rowTargets[r];
+          rt.className = 'sb-target' + (diff === 0 ? ' ok' : diff > 0 ? ' over' : '');
+          rt.innerHTML = `<span>${rowTargets[r]}</span><small>${curRowSums[r]}</small>`;
+          gridEl.appendChild(rt);
+        }
+
+        // Alt sütun hedef kutuları
+        for (let c = 0; c < size; c++) {
+          const ct = document.createElement('div');
+          const diff = curColSums[c] - colTargets[c];
+          ct.className = 'sb-target' + (diff === 0 ? ' ok' : diff > 0 ? ' over' : '');
+          ct.innerHTML = `<span>${colTargets[c]}</span><small>${curColSums[c]}</small>`;
+          gridEl.appendChild(ct);
+        }
+
+        const corner = document.createElement('div');
+        corner.style.cssText = 'display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#64748b;';
+        corner.textContent = '🎯';
+        gridEl.appendChild(corner);
+      }
+
+      function checkWin() {
+        for (let r = 0; r < size; r++) {
+          let sum = 0;
+          for (let c = 0; c < size; c++) if (matrix[r][c].active) sum += matrix[r][c].val * matrix[r][c].mult;
+          if (sum !== rowTargets[r]) return;
+        }
+        for (let c = 0; c < size; c++) {
+          let sum = 0;
+          for (let r = 0; r < size; r++) if (matrix[r][c].active) sum += matrix[r][c].val * matrix[r][c].mult;
+          if (sum !== colTargets[c]) return;
+        }
+
+        if (window.OyunEfekt) window.OyunEfekt.basari();
+        if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(70);
+        setTimeout(() => {
+          alert(`🎉 Harika! Bölüm ${level} çözüldü! (+70 Puan)`);
+          initLevel(level < MAX_LEVEL ? level + 1 : 1);
+        }, 250);
+      }
+
+      document.getElementById('sb-hint-btn').onclick = () => {
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (matrix[r][c].active !== matrix[r][c].solution) {
+              matrix[r][c].active = matrix[r][c].solution;
+              if (window.OyunEfekt) window.OyunEfekt.hamle();
+              renderGrid();
+              checkWin();
+              return;
+            }
+          }
+        }
+      };
+
+      document.getElementById('sb-restart-btn').onclick = () => initLevel(level);
+      initLevel(level);
+    })();
+  </script>
+</body>
+</html>
