@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kelime Arama (120 Bölüm) - Zeka Oyunları Merkezi</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root { --bg: #0f172a; --panel: #1e293b; --accent: #38bdf8; --text: #f8fafc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background-color: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex !important; flex-direction: column !important; align-items: center !important;
+      padding: 12px; user-select: none; touch-action: manipulation;
+    }
+    .hub-nav {
+      order: 1 !important; display: flex; gap: 8px; background: rgba(15, 23, 42, 0.92);
+      padding: 8px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 6px auto 12px auto !important; width: 100%; max-width: 560px;
+    }
+    .hub-link {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; padding: 9px 4px; border-radius: 13px; text-decoration: none;
+      color: #94a3b8; font-weight: 700; font-size: 0.76rem; background: rgba(255, 255, 255, 0.03);
+    }
+    .hub-link .nav-icon { font-size: 1.25rem; }
+    #zeka-profil-bar, .zeka-profil-bar, .profil-bar {
+      order: 2 !important; width: 100% !important; max-width: 560px !important; margin: 0 auto 12px auto !important;
+    }
+    .ws-wrap {
+      order: 3 !important; width: 100%; max-width: 480px;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 2px solid #22c55e; border-radius: 20px; padding: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); text-align: center;
+    }
+    .ws-hud {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      background: rgba(15, 23, 42, 0.88); padding: 8px 12px; border-radius: 12px;
+      border: 1px solid #334155; margin-bottom: 10px; font-size: 0.83rem; font-weight: 800;
+    }
+    .ws-targets {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+      margin-bottom: 10px; padding: 8px; background: rgba(15, 23, 42, 0.75);
+      border-radius: 12px; border: 1px solid #334155;
+    }
+    .ws-word-pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 800;
+      background: #1e293b; border: 1px solid #475569; color: #e2e8f0; transition: 0.2s;
+    }
+    .ws-word-pill.found {
+      background: rgba(34, 197, 94, 0.22); border-color: #22c55e; color: #4ade80;
+      text-decoration: line-through;
+    }
+    .ws-grid {
+      display: grid; gap: 4px; background: #090d16; padding: 8px;
+      border-radius: 14px; border: 1.5px solid #334155; width: 100%; touch-action: none;
+    }
+    .ws-cell {
+      aspect-ratio: 1 / 1; border-radius: 8px; background: #1e293b; border: 1px solid #334155;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.05rem; font-weight: 900; color: #f8fafc; cursor: pointer; transition: 0.12s;
+    }
+    .ws-cell.found-cell {
+      background: rgba(34, 197, 94, 0.28); border-color: #22c55e; color: #86efac;
+    }
+    .ws-cell.selecting {
+      background: #0284c7 !important; border-color: #7dd3fc !important; color: #fff !important;
+      transform: scale(1.08);
+    }
+    .ws-cell.hinted {
+      border: 2px solid #facc15; background: rgba(250, 204, 21, 0.25);
+    }
+    .ws-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .ws-btn {
+      flex: 1; padding: 9px 6px; border-radius: 10px; border: 1px solid #475569;
+      background: #1e293b; color: #f8fafc; font-weight: 800; font-size: 0.8rem; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div class="ws-wrap">
+    <div class="ws-hud">
+      <span style="color:#4ade80;">🔍 KELİME ARAMA</span>
+      <span id="ws-level-txt" style="color:#facc15;">Bölüm: 1 / 120</span>
+      <span id="ws-found-txt" style="color:#38bdf8;">0 / 0</span>
+    </div>
+
+    <div id="ws-targets" class="ws-targets"></div>
+    <div id="ws-grid" class="ws-grid"></div>
+
+    <div class="ws-actions">
+      <button type="button" class="ws-btn" id="ws-hint-btn">💡 İpucu</button>
+      <button type="button" class="ws-btn" id="ws-restart-btn" style="background:#22c55e;color:#0f172a;border:none;">🔄 Yeni Tahta</button>
+    </div>
+  </div>
+
+  <script src="sozluk_veri.js"></script>
+  <script src="ortak.js?v=4"></script>
+  <script src="online.js"></script>
+  <script src="efektler.js"></script>
+
+  <script>
+    (function initWordSearchGame() {
+      const TR_ALPHABET = 'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ';
+      const FALLBACK_WORDS = [
+        'KARGA','BÖRÜ','KARTAL','GÜNEŞ','YILDIZ','DENİZ','ORMAN','BULUT','YAĞMUR','RÜZGAR',
+        'KİTAP','KALEM','BİLGİ','ZEKA','OYUN','MÜZİK','RESİM','TARİH','BİLİM','DOĞA',
+        'ÇİÇEK','BAHAR','YAPRAK','TOPRAK','ATEŞ','SU','HAVA','ZAMAN','SEVİNÇ','UMUT',
+        'BARIŞ','DOST','KÖPRÜ','KALE','SARAY','GEMİ','LİMAN','YOLCU','HARİTA','PUSULA',
+        'ELMAS','ALTIN','GÜMÜŞ','ZÜMRÜT','İNCİ','ASLAN','KAPLAN','ŞAHİN','BAYKUŞ','CEYLAN',
+        'ELMA','ARMUT','KİRAZ','ÇİLEK','ÜZÜM','PORTAKAL','KAYISI','ŞEFTALİ','CEVİZ','FINDIK'
+      ];
+
+      const MAX_LEVEL = 120;
+      let level = parseInt(localStorage.getItem('bozkarga_ws_level') || '1', 10);
+      if (level < 1 || level > MAX_LEVEL) level = 1;
+
+      let gridSize = 8;
+      let board = [];
+      let placedWords = []; // { word, cells: [{r,c}], found: bool }
+      let dragStart = null;
+      let currentPath = [];
+
+      const gridEl = document.getElementById('ws-grid');
+      const targetsEl = document.getElementById('ws-targets');
+
+      function toTrUpper(s) {
+        return String(s).replace(/i/g, 'İ').replace(/ı/g, 'I').toLocaleUpperCase('tr-TR');
+      }
+
+      function getWordPool(maxLen) {
+        let pool = [];
+        if (window.SozlukMotoru && typeof window.SozlukMotoru.tumKelimeler === 'function') {
+          pool = window.SozlukMotoru.tumKelimeler()
+            .map(w => toTrUpper(w.trim()))
+            .filter(w => /^[A-ZÇĞİÖŞÜ]{4,7}$/.test(w) && w.length <= maxLen);
+        }
+        if (pool.length < 30) {
+          pool = FALLBACK_WORDS.filter(w => w.length <= maxLen);
+        }
+        return pool;
+      }
+
+      function initLevel(lvl) {
+        level = lvl;
+        localStorage.setItem('bozkarga_ws_level', String(level));
+        gridSize = level <= 30 ? 8 : level <= 75 ? 9 : 10;
+        const targetCount = level <= 20 ? 4 : level <= 60 ? 5 : 6;
+
+        board = Array.from({ length: gridSize }, () => Array(gridSize).fill(''));
+        placedWords = [];
+        dragStart = null;
+        currentPath = [];
+
+        const pool = getWordPool(gridSize - 1).sort(() => Math.random() - 0.5);
+        const dirs = [
+          { dr: 0, dc: 1 }, { dr: 1, dc: 0 }, { dr: 1, dc: 1 },
+          { dr: 0, dc: -1 }, { dr: -1, dc: 0 }, { dr: -1, dc: 1 }
+        ];
+
+        for (const candidate of pool) {
+          if (placedWords.length >= targetCount) break;
+          if (placedWords.some(p => p.word === candidate)) continue;
+
+          let placed = false;
+          for (let attempt = 0; attempt < 60 && !placed; attempt++) {
+            const dir = dirs[Math.floor(Math.random() * dirs.length)];
+            const sr = Math.floor(Math.random() * gridSize);
+            const sc = Math.floor(Math.random() * gridSize);
+            const er = sr + dir.dr * (candidate.length - 1);
+            const ec = sc + dir.dc * (candidate.length - 1);
+            if (er < 0 || er >= gridSize || ec < 0 || ec >= gridSize) continue;
+
+            let fits = true;
+            const coords = [];
+            for (let k = 0; k < candidate.length; k++) {
+              const rr = sr + dir.dr * k, cc = sc + dir.dc * k;
+              if (board[rr][cc] !== '' && board[rr][cc] !== candidate[k]) { fits = false; break; }
+              coords.push({ r: rr, c: cc });
+            }
+            if (fits) {
+              coords.forEach((pt, idx) => { board[pt.r][pt.c] = candidate[idx]; });
+              placedWords.push({ word: candidate, cells: coords, found: false });
+              placed = true;
+            }
+          }
+        }
+
+        // Boş kalan kareleri rastgele Türkçe harflerle doldur
+        for (let r = 0; r < gridSize; r++) {
+          for (let c = 0; c < gridSize; c++) {
+            if (!board[r][c]) {
+              board[r][c] = TR_ALPHABET[Math.floor(Math.random() * TR_ALPHABET.length)];
+            }
+          }
+        }
+
+        renderAll();
+      }
+
+      function computeLinePath(r1, c1, r2, c2) {
+        const dr = r2 - r1, dc = c2 - c1;
+        if (dr === 0 && dc === 0) return [{ r: r1, c: c1 }];
+        if (dr !== 0 && dc !== 0 && Math.abs(dr) !== Math.abs(dc)) return [{ r: r1, c: c1 }];
+        const steps = Math.max(Math.abs(dr), Math.abs(dc));
+        const stepR = dr === 0 ? 0 : dr / Math.abs(dr);
+        const stepC = dc === 0 ? 0 : dc / Math.abs(dc);
+        const path = [];
+        for (let i = 0; i <= steps; i++) {
+          path.push({ r: r1 + stepR * i, c: c1 + stepC * i });
+        }
+        return path;
+      }
+
+      function highlightSelection() {
+        gridEl.querySelectorAll('.ws-cell').forEach(el => el.classList.remove('selecting'));
+        currentPath.forEach(pt => {
+          const el = gridEl.querySelector(`[data-r="${pt.r}"][data-c="${pt.c}"]`);
+          if (el) el.classList.add('selecting');
+        });
+      }
+
+      function checkSelectedWord() {
+        if (currentPath.length < 2) return;
+        const str = currentPath.map(pt => board[pt.r][pt.c]).join('');
+        const rev = str.split('').reverse().join('');
+        const match = placedWords.find(p => !p.found && (p.word === str || p.word === rev));
+        if (match) {
+          match.found = true;
+          if (window.OyunEfekt) window.OyunEfekt.basari();
+          renderAll();
+          if (placedWords.every(p => p.found)) {
+            if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(70);
+            setTimeout(() => {
+              alert(`🎉 Tebrikler! Kelime Arama Bölüm ${level} tamamlandı! (+70 Puan)`);
+              initLevel(level < MAX_LEVEL ? level + 1 : 1);
+            }, 250);
+          }
+        }
+      }
+
+      function renderAll() {
+        const foundCount = placedWords.filter(p => p.found).length;
+        document.getElementById('ws-level-txt').textContent = `Bölüm: ${level} / ${MAX_LEVEL}`;
+        document.getElementById('ws-found-txt').textContent = `${foundCount} / ${placedWords.length}`;
+
+        targetsEl.innerHTML = placedWords.map(p =>
+          `<span class="ws-word-pill ${p.found ? 'found' : ''}">${p.word}</span>`
+        ).join('');
+
+        const foundSet = new Set();
+        placedWords.filter(p => p.found).forEach(p => p.cells.forEach(pt => foundSet.add(`${pt.r},${pt.c}`)));
+
+        gridEl.innerHTML = '';
+        gridEl.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+
+        for (let r = 0; r < gridSize; r++) {
+          for (let c = 0; c < gridSize; c++) {
+            const cell = document.createElement('div');
+            cell.className = 'ws-cell' + (foundSet.has(`${r},${c}`) ? ' found-cell' : '');
+            cell.dataset.r = r;
+            cell.dataset.c = c;
+            cell.textContent = board[r][c];
+
+            cell.addEventListener('pointerdown', (e) => {
+              e.preventDefault();
+              dragStart = { r, c };
+              currentPath = [{ r, c }];
+              highlightSelection();
+            });
+
+            gridEl.appendChild(cell);
+          }
+        }
+      }
+
+      gridEl.addEventListener('pointermove', (e) => {
+        if (!dragStart) return;
+        const target = document.elementFromPoint(e.clientX, e.clientY);
+        if (target && target.classList.contains('ws-cell')) {
+          const r2 = parseInt(target.dataset.r, 10);
+          const c2 = parseInt(target.dataset.c, 10);
+          currentPath = computeLinePath(dragStart.r, dragStart.c, r2, c2);
+          highlightSelection();
+        }
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (!dragStart) return;
+        checkSelectedWord();
+        dragStart = null;
+        currentPath = [];
+        highlightSelection();
+      });
+
+      document.getElementById('ws-hint-btn').onclick = () => {
+        const unfound = placedWords.find(p => !p.found);
+        if (!unfound) return;
+        const first = unfound.cells[0];
+        const el = gridEl.querySelector(`[data-r="${first.r}"][data-c="${first.c}"]`);
+        if (el) el.classList.add('hinted');
+        if (window.OyunEfekt) window.OyunEfekt.tikla();
+      };
+
+      document.getElementById('ws-restart-btn').onclick = () => initLevel(level);
+      initLevel(level);
+    })();
+  </script>
+</body>
+</html>
