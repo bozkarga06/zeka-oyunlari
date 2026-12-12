@@ -3460,11 +3460,17 @@ function loopGalaxyGame(timestamp) {
       if (b.y < -15) gxBullets.splice(i, 1);
     }
 
-    // Düşman hareketi ve ateşi
+        // Düşman hareketi ve ateşi
     let edgeHit = false;
     gxEnemies.forEach(en => {
       en.x += en.vx * dt;
       if (en.x - en.w / 2 < 10 || en.x + en.w / 2 > 350) edgeHit = true;
+
+      // Ekranın en altından aşağı sarkan uzaylılar kaybolmasın, üstten yeniden saldırıya girsin
+      if (en.type !== 'boss' && en.y > 455) {
+        en.y = 42;
+      }
+
       en.shootTimer -= dt;
       if (en.shootTimer <= 0) {
         en.shootTimer = en.type === 'boss' ? 48 : Math.max(70, 170 - gxLevel * 8);
@@ -3475,28 +3481,40 @@ function loopGalaxyGame(timestamp) {
     if (edgeHit) {
       gxEnemies.forEach(en => {
         en.vx *= -1;
-        if (en.type !== 'boss') en.y += 10;
+        if (en.type !== 'boss') en.y += 8;
       });
     }
 
     // Mermi - Düşman çarpışması
     for (let bi = gxBullets.length - 1; bi >= 0; bi--) {
-      const b = gxBullets.at(bi);
+      const b = gxBullets[bi];
+      if (!b) continue;
       for (let ei = gxEnemies.length - 1; ei >= 0; ei--) {
-        const en = gxEnemies.at(ei);
+        const en = gxEnemies[ei];
         if (Math.abs(b.x - en.x) < en.w / 2 + 4 && Math.abs(b.y - en.y) < en.h / 2 + 6) {
           en.hp--;
           if (!b.pierce) gxBullets.splice(bi, 1);
           if (en.hp <= 0) {
-            gxScore += en.type === 'boss' ? 250 : 20;
+            const wasBoss = (en.type === 'boss');
+            gxScore += wasBoss ? 250 : 20;
             if (Math.random() < 0.18) gxDrops.push({ x: en.x, y: en.y, vy: 2.0 });
-            gxEnemies.splice(ei, 1);
+            if (window.OyunEfekt && typeof window.OyunEfekt.patlama === 'function') {
+              window.OyunEfekt.patlama();
+            }
+
+            if (wasBoss) {
+              // Boss yenildiğinde sahnede kalmış tüm küçük uzaylıları da temizle
+              gxEnemies = [];
+            } else {
+              gxEnemies.splice(ei, 1);
+            }
             updateGalaxyHud();
           }
           break;
         }
       }
     }
+
 
     // Güçlendirme kapsülleri (3'lü ateş)
     for (let di = gxDrops.length - 1; di >= 0; di--) {
