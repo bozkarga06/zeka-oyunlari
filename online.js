@@ -210,8 +210,9 @@
       }
       const data = snap.data();
 
-      if (data.status === 'playing' && !window._isOnlineMatchActive) {
+            if (data.status === 'playing' && !window._isOnlineMatchActive) {
         window._isOnlineMatchActive = true;
+        window._activeOnlineRoomId = roomId;
         window._myOnlinePlayerNum = (myRole === 'host') ? 1 : 2;
 
         const p1Input = document.getElementById('p1Name');
@@ -219,12 +220,36 @@
         if (p1Input) p1Input.value = data.hostName || '1. Oyuncu';
         if (p2Input) p2Input.value = data.guestName || '2. Oyuncu';
 
-        setStatus(`🟢 Maç Başladı! <strong>${data.hostName}</strong> vs <strong>${data.guestName}</strong> (Sen: ${window._myOnlinePlayerNum}. Oyuncu)`);
+        setStatus(`🟢 Eşleşme Tamam! <strong>${data.hostName}</strong> vs <strong>${data.guestName}</strong> (Sen: ${window._myOnlinePlayerNum}. Oyuncu)`);
 
-        if (typeof window.startOnlineBoardFromDeck === 'function') {
-          window.startOnlineBoardFromDeck(data.deck, data.cardCount);
-        }
+        if (window.OyunEfekt) window.OyunEfekt.basari();
+
+        // Eşleşme bulununca kullanıcı fark etsin diye "Oyuna Başla" onay penceresi göster
+        const oldReady = document.getElementById('online-match-ready-modal');
+        if (oldReady) oldReady.remove();
+
+        const readyModal = document.createElement('div');
+        readyModal.id = 'online-match-ready-modal';
+        readyModal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.88);z-index:100020;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(5px);';
+        readyModal.innerHTML = `
+          <div style="background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid #22c55e;border-radius:22px;padding:24px 18px;max-width:360px;width:100%;text-align:center;box-shadow:0 0 35px rgba(34,197,94,0.45);">
+            <div style="font-size:3rem;margin-bottom:6px;">⚔️</div>
+            <h3 style="color:#4ade80;font-size:1.25rem;font-weight:900;margin-bottom:6px;">Rakip Bulundu!</h3>
+            <p style="color:#f8fafc;font-size:0.95rem;font-weight:800;margin-bottom:4px;">${data.hostName} <span style="color:#facc15;">VS</span> ${data.guestName}</p>
+            <p style="color:#94a3b8;font-size:0.8rem;margin-bottom:16px;">Oda Kodu: <strong>${roomId}</strong> • Siz: <strong>${window._myOnlinePlayerNum}. Oyuncu</strong></p>
+            <button type="button" id="btnStartMatchedOnline" style="width:100%;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-weight:900;font-size:1rem;cursor:pointer;box-shadow:0 6px 18px rgba(34,197,94,0.4);">▶️ Oyuna Başla</button>
+          </div>
+        `;
+        document.body.appendChild(readyModal);
+
+        document.getElementById('btnStartMatchedOnline').onclick = () => {
+          readyModal.remove();
+          if (typeof window.startOnlineBoardFromDeck === 'function') {
+            window.startOnlineBoardFromDeck(data.deck, data.cardCount);
+          }
+        };
       }
+
 
       // Rakibin yaptığı yeni kart açma hamlelerini uygula
       const flips = Array.isArray(data.flips) ? data.flips : [];
