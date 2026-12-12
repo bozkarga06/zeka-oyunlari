@@ -782,6 +782,76 @@
     return arr;
   }
 
+    function hamleKaldiMi2048() {
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        const val = board2048[r][c];
+        if (val === 0) return true; // Boş kare var
+        if (c < 3 && val === board2048[r][c + 1]) return true; // Sağ komşu ile birleşebilir
+        if (r < 3 && val === board2048[r + 1][c]) return true; // Alt komşu ile birleşebilir
+      }
+    }
+    return false;
+  }
+
+  function show2048GameOverModal() {
+    const old = document.getElementById('modal-2048-gameover');
+    if (old) old.remove();
+
+    let maxTile = 0;
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        if (board2048[r][c] > maxTile) maxTile = board2048[r][c];
+      }
+    }
+
+    const undoBtnMain = document.getElementById('btn-2048-undo');
+    const canUndo = undoBtnMain && !undoBtnMain.disabled;
+
+    if (window.OyunEfekt && typeof window.OyunEfekt.hata === 'function') {
+      window.OyunEfekt.hata();
+    }
+
+    const modal = document.createElement('div');
+    modal.id = 'modal-2048-gameover';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.88);z-index:100025;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(5px);';
+    modal.innerHTML = `
+      <div style="background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid #f43f5e;border-radius:22px;padding:24px 18px;max-width:360px;width:100%;text-align:center;box-shadow:0 0 35px rgba(244,63,94,0.4);">
+        <div style="font-size:3rem;margin-bottom:6px;">🛑</div>
+        <h3 style="color:#fb7185;font-size:1.3rem;font-weight:900;margin-bottom:4px;">Hamle Kalmadı!</h3>
+        <p style="color:#cbd5e1;font-size:0.86rem;margin-bottom:14px;">Tüm kareler doldu ve birleşebilecek taş kalmadı.</p>
+        <div style="background:rgba(15,23,42,0.85);border:1px solid #334155;border-radius:12px;padding:12px;margin-bottom:16px;font-size:0.9rem;line-height:1.6;">
+          <div>🏆 <strong>Skorunuz:</strong> <span style="color:#facc15;font-weight:900;">${score2048.toLocaleString('tr-TR')}</span></div>
+          <div>🔢 <strong>En Yüksek Taş:</strong> <span style="color:#38bdf8;font-weight:900;">${maxTile}</span></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${canUndo ? `<button type="button" id="m2048-undo" style="width:100%;padding:11px;border-radius:11px;border:none;background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;font-weight:900;font-size:0.92rem;cursor:pointer;">↩ Son Hamleyi Geri Al & Devam Et</button>` : ''}
+          <button type="button" id="m2048-new" style="width:100%;padding:11px;border-radius:11px;border:none;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-weight:900;font-size:0.95rem;cursor:pointer;">🔄 Yeni Oyun</button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="m2048-close" style="flex:1;padding:10px;border-radius:11px;border:1px solid #475569;background:#1e293b;color:#e2e8f0;font-weight:800;font-size:0.85rem;cursor:pointer;">👁️ Tahtaya Bak</button>
+            <a href="index.html" style="flex:1;text-decoration:none;display:flex;align-items:center;justify-content:center;padding:10px;border-radius:11px;border:1px solid #475569;background:#1e293b;color:#94a3b8;font-weight:800;font-size:0.85rem;">🏠 Ana Sayfa</a>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    if (canUndo) {
+      document.getElementById('m2048-undo').onclick = () => {
+        modal.remove();
+        if (typeof geriAl2048 === 'function') geriAl2048();
+      };
+    }
+    document.getElementById('m2048-new').onclick = () => {
+      modal.remove();
+      init2048();
+    };
+    document.getElementById('m2048-close').onclick = () => {
+      modal.remove();
+    };
+  }
+
   function move2048(dir) {
     const old = JSON.stringify(board2048);
     if (dir === 'left') {
@@ -798,14 +868,20 @@
       for (let c = 0; c < 4; c++) {
         let col = [board2048[3][c], board2048[2][c], board2048[1][c], board2048[0][c]];
         col = slideRow(col);
-        for (let r = 0; r < 4; r++) board2048[3-r][c] = col[r];
+        for (let r = 0; r < 4; r++) board2048[3 - r][c] = col[r];
       }
     }
     if (old !== JSON.stringify(board2048)) {
       addTile2048();
       render2048();
+      if (!hamleKaldiMi2048()) {
+        setTimeout(show2048GameOverModal, 350);
+      }
+    } else if (!hamleKaldiMi2048()) {
+      show2048GameOverModal();
     }
   }
+
 
   // Dokunmatik Kaydırma
   let sx = 0, sy = 0;
