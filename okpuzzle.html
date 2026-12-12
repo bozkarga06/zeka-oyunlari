@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ok Bulmacası (120 Bölüm) - Zeka Oyunları Merkezi</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root { --bg: #0f172a; --panel: #1e293b; --accent: #38bdf8; --text: #f8fafc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background-color: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex !important; flex-direction: column !important; align-items: center !important;
+      padding: 12px; user-select: none; touch-action: manipulation;
+    }
+    .hub-nav {
+      order: 1 !important; display: flex; gap: 8px; background: rgba(15, 23, 42, 0.92);
+      padding: 8px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 6px auto 12px auto !important; width: 100%; max-width: 560px;
+    }
+    .hub-link {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; padding: 9px 4px; border-radius: 13px; text-decoration: none;
+      color: #94a3b8; font-weight: 700; font-size: 0.76rem; background: rgba(255, 255, 255, 0.03);
+    }
+    .hub-link .nav-icon { font-size: 1.25rem; }
+    #zeka-profil-bar, .zeka-profil-bar, .profil-bar {
+      order: 2 !important; width: 100% !important; max-width: 560px !important; margin: 0 auto 12px auto !important;
+    }
+    .ar-wrap {
+      order: 3 !important; width: 100%; max-width: 460px;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 2px solid #ec4899; border-radius: 20px; padding: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); text-align: center;
+      overflow: hidden;
+    }
+    .ar-hud {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      background: rgba(15, 23, 42, 0.88); padding: 8px 12px; border-radius: 12px;
+      border: 1px solid #334155; margin-bottom: 10px; font-size: 0.83rem; font-weight: 800;
+    }
+    .ar-board {
+      display: grid; gap: 6px; background: radial-gradient(circle at center, #1e1b4b 0%, #090d16 100%);
+      padding: 12px; border-radius: 16px; border: 1.5px solid #475569;
+      aspect-ratio: 1 / 1; width: 100%; position: relative; overflow: hidden;
+    }
+    .ar-slot {
+      position: relative; border-radius: 10px; background: rgba(15, 23, 42, 0.35);
+    }
+    .ar-tile {
+      width: 100%; height: 100%; border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.45rem; font-weight: 900; color: #ffffff;
+      cursor: pointer; transition: transform 0.28s cubic-bezier(0.3, 1.2, 0.4, 1), opacity 0.25s ease;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.45), inset 0 1px 1px rgba(255,255,255,0.4);
+      border: 1.5px solid rgba(255,255,255,0.35);
+    }
+    .ar-tile:active { transform: scale(0.92); }
+    .ar-tile.hinted {
+      animation: arPulse 0.6s infinite alternate;
+      outline: 3px solid #facc15;
+    }
+    @keyframes arPulse {
+      from { transform: scale(0.96); }
+      to { transform: scale(1.07); }
+    }
+    @keyframes arBlocked {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-5px, 0); }
+      50% { transform: translate(5px, 0); }
+      75% { transform: translate(-3px, 0); }
+    }
+    .ar-tile.blocked {
+      animation: arBlocked 0.28s ease;
+      filter: brightness(1.3);
+    }
+    .ar-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .ar-btn {
+      flex: 1; padding: 9px 6px; border-radius: 10px; border: 1px solid #475569;
+      background: #1e293b; color: #f8fafc; font-weight: 800; font-size: 0.8rem; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div class="ar-wrap">
+    <div class="ar-hud">
+      <span style="color:#f472b6;">➡️ OK BULMACASI</span>
+      <span id="ar-level-txt" style="color:#facc15;">Bölüm: 1 / 120</span>
+      <span id="ar-shape-txt" style="color:#38bdf8;">Elmas</span>
+    </div>
+
+    <div style="font-size:0.74rem;color:#94a3b8;margin-bottom:8px;">
+      Önü açık olan renkli oklara dokunarak hepsini dışarı gönder!
+    </div>
+
+    <div id="ar-board" class="ar-board"></div>
+
+    <div class="ar-actions">
+      <button type="button" class="ar-btn" id="ar-hint-btn">💡 İpucu</button>
+      <button type="button" class="ar-btn" id="ar-restart-btn" style="background:#ec4899;color:#fff;border:none;">🔄 Yenile</button>
+    </div>
+  </div>
+
+  <script src="ortak.js?v=4"></script>
+  <script src="online.js"></script>
+  <script src="efektler.js"></script>
+
+  <script>
+    (function initArrowPuzzleGame() {
+      const DIRS = [
+        { key: 'U', icon: '⬆️', dr: -1, dc: 0, bg: 'linear-gradient(145deg,#38bdf8,#0284c7)' },
+        { key: 'D', icon: '⬇️', dr: 1,  dc: 0, bg: 'linear-gradient(145deg,#f43f5e,#be123c)' },
+        { key: 'L', icon: '⬅️', dr: 0,  dc: -1, bg: 'linear-gradient(145deg,#facc15,#ca8a04)' },
+        { key: 'R', icon: '➡️', dr: 0,  dc: 1, bg: 'linear-gradient(145deg,#22c55e,#15803d)' }
+      ];
+
+      const SHAPE_NAMES = ['Elmas', 'Kalp', 'Kum Saati', 'Kale', 'Yıldız', 'Kanat'];
+      const MAX_LEVEL = 120;
+      let level = parseInt(localStorage.getItem('bozkarga_ar_level') || '1', 10);
+      if (level < 1 || level > MAX_LEVEL) level = 1;
+
+      let size = 5;
+      let grid = []; // null veya { dir: DIRS[i] }
+      const boardEl = document.getElementById('ar-board');
+
+      function getShapeCells(N, shapeIdx) {
+        const coords = [];
+        const mid = Math.floor(N / 2);
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            const dist = Math.abs(r - mid) + Math.abs(c - mid);
+            if (shapeIdx === 0) {
+              // Elmas
+              if (dist <= mid) coords.push({ r, c });
+            } else if (shapeIdx === 1) {
+              // Kalp / Çanak
+              if (!(r === 0 && (c === 0 || c === mid || c === N - 1)) && !(r === N - 1 && Math.abs(c - mid) > 0)) coords.push({ r, c });
+            } else if (shapeIdx === 2) {
+              // Kum Saati
+              if (Math.abs(c - mid) <= Math.abs(r - mid)) coords.push({ r, c });
+            } else if (shapeIdx === 3) {
+              // Kale / Çerçeve
+              if (r === 0 || r === N - 1 || c === 0 || c === N - 1 || (r === mid && c === mid)) coords.push({ r, c });
+            } else if (shapeIdx === 4) {
+              // Yıldız / Artı
+              if (r === mid || c === mid || (Math.abs(r - mid) <= 1 && Math.abs(c - mid) <= 1)) coords.push({ r, c });
+            } else {
+              // Tam Dolu Kare
+              coords.push({ r, c });
+            }
+          }
+        }
+        return coords;
+      }
+
+      function canExit(tempGrid, N, r, c, dir) {
+        let cr = r + dir.dr;
+        let cc = c + dir.dc;
+        while (cr >= 0 && cr < N && cc >= 0 && cc < N) {
+          if (tempGrid[cr][cc] !== null) return false;
+          cr += dir.dr;
+          cc += dir.dc;
+        }
+        return true;
+      }
+
+      // %100 ÇÖZÜLEBİLİR TERSİNE YERLEŞTİRME ALGORİTMASI
+      function initLevel(lvl) {
+        level = lvl;
+        localStorage.setItem('bozkarga_ar_level', String(level));
+        size = level <= 20 ? 5 : level <= 65 ? 6 : 7;
+        const shapeIdx = (level - 1) % SHAPE_NAMES.length;
+
+        document.getElementById('ar-level-txt').textContent = `Bölüm: ${level} / ${MAX_LEVEL}`;
+        document.getElementById('ar-shape-txt').textContent = SHAPE_NAMES[shapeIdx];
+
+        const activeCoords = getShapeCells(size, shapeIdx);
+        const simGrid = Array.from({ length: size }, () => Array(size).fill(null));
+        activeCoords.forEach(pt => { simGrid[pt.r][pt.c] = 'EMPTY'; });
+
+        grid = Array.from({ length: size }, () => Array(size).fill(null));
+
+        // Sondan başa doğru tahtayı boşaltarak her ok için çıkışı garanti olan yön seç
+        let remaining = [...activeCoords];
+        while (remaining.length > 0) {
+          remaining.sort(() => Math.random() - 0.5);
+          let placedOne = false;
+
+          for (let i = 0; i < remaining.length; i++) {
+            const pt = remaining[i];
+            const shuffledDirs = [...DIRS].sort(() => Math.random() - 0.5);
+            const validDir = shuffledDirs.find(d => canExit(simGrid, size, pt.r, pt.c, d));
+            if (validDir) {
+              grid[pt.r][pt.c] = { dir: validDir };
+              simGrid[pt.r][pt.c] = null;
+              remaining.splice(i, 1);
+              placedOne = true;
+              break;
+            }
+          }
+
+          if (!placedOne) {
+            // Çok nadir kilitlenmede ilk elemana en kısa kenar yönünü ver
+            const pt = remaining.pop();
+            const bestDir = pt.r <= size / 2 ? DIRS[0] : DIRS[1];
+            grid[pt.r][pt.c] = { dir: bestDir };
+            simGrid[pt.r][pt.c] = null;
+          }
+        }
+
+        renderBoard();
+      }
+
+      function renderBoard() {
+        boardEl.innerHTML = '';
+        boardEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            const slot = document.createElement('div');
+            slot.className = 'ar-slot';
+
+            const item = grid[r][c];
+            if (item) {
+              const tile = document.createElement('div');
+              tile.className = 'ar-tile';
+              tile.dataset.r = r;
+              tile.dataset.c = c;
+              tile.style.background = item.dir.bg;
+              tile.textContent = item.dir.icon;
+
+              tile.onclick = () => {
+                if (canExit(grid, size, r, c, item.dir)) {
+                  // Uçuş animasyonu ile dışarı gönder
+                  tile.style.transform = `translate(${item.dir.dc * 260}px, ${item.dir.dr * 260}px) scale(0.7)`;
+                  tile.style.opacity = '0';
+                  grid[r][c] = null;
+                  if (window.OyunEfekt) window.OyunEfekt.zipla();
+
+                  setTimeout(() => {
+                    renderBoard();
+                    checkWin();
+                  }, 210);
+                } else {
+                  // Önü kapalı ise çarpma titremesi yap
+                  tile.classList.remove('blocked');
+                  void tile.offsetWidth;
+                  tile.classList.add('blocked');
+                  if (window.OyunEfekt) window.OyunEfekt.hata();
+                }
+              };
+
+              slot.appendChild(tile);
+            }
+            boardEl.appendChild(slot);
+          }
+        }
+      }
+
+      function checkWin() {
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (grid[r][c] !== null) return;
+          }
+        }
+        if (window.OyunEfekt) window.OyunEfekt.basari();
+        if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(65);
+        setTimeout(() => {
+          alert(`🎉 Muhteşem! Ok Bulmacası Bölüm ${level} tamamlandı! (+65 Puan)`);
+          initLevel(level < MAX_LEVEL ? level + 1 : 1);
+        }, 200);
+      }
+
+      document.getElementById('ar-hint-btn').onclick = () => {
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            const item = grid[r][c];
+            if (item && canExit(grid, size, r, c, item.dir)) {
+              const el = boardEl.querySelector(`.ar-tile[data-r="${r}"][data-c="${c}"]`);
+              if (el) el.classList.add('hinted');
+              if (window.OyunEfekt) window.OyunEfekt.tikla();
+              return;
+            }
+          }
+        }
+      };
+
+      document.getElementById('ar-restart-btn').onclick = () => initLevel(level);
+      initLevel(level);
+    })();
+  </script>
+</body>
+</html>
