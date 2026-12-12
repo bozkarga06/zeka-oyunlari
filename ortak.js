@@ -2519,6 +2519,11 @@ window.addEventListener('DOMContentLoaded', () => {
       setTimeout(injectHomeBtn, 800);
     });
   })();
+if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
+  window.ZekaSistemi.sesCal = function () {
+    if (window.OyunEfekt && typeof window.OyunEfekt.tikla === 'function') window.OyunEfekt.tikla();
+  };
+}
 
   
 })();
