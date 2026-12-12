@@ -109,6 +109,7 @@
   <script src="efektler.js"></script>
 
   <script>
+    <script>
     (function initBozkargaGame() {
       const canvas = document.getElementById('bk-canvas');
       const ctx = canvas.getContext('2d');
@@ -120,7 +121,7 @@
       bestEl.textContent = `Rekor: ${bestScore}`;
 
       let running = false, gameOver = false, holding = false;
-      let score = 0, speed = 4.2, frame = 0, spawnTimer = 0, nextSpawn = 75;
+      let score = 0, speed = 3.5, frame = 0, spawnTimer = 0, nextSpawn = 88;
       let crow = { x: 85, y: 150, vy: 0, r: 16, wingAngle: 0 };
       let obstacles = [], clouds = [], feathers = [];
 
@@ -133,10 +134,10 @@
         obstacles = [];
         feathers = [];
         score = 0;
-        speed = 4.2;
+        speed = 3.5;
         frame = 0;
         spawnTimer = 0;
-        nextSpawn = 70;
+        nextSpawn = 85;
         running = true;
         gameOver = false;
         scoreEl.textContent = 'Skor: 0';
@@ -148,8 +149,14 @@
           if (state) startGame();
           return;
         }
-        if (state && !holding && window.OyunEfekt && typeof window.OyunEfekt.zipla === 'function') {
-          window.OyunEfekt.zipla();
+        if (state && !holding) {
+          if (crow.vy > 0) crow.vy *= 0.2;
+          crow.vy = Math.max(-6.2, crow.vy - 2.4);
+          if (window.OyunEfekt && typeof window.OyunEfekt.zipla === 'function') {
+            window.OyunEfekt.zipla();
+          }
+        } else if (!state && holding) {
+          if (crow.vy < -1.5) crow.vy = -1.5;
         }
         holding = state;
       }
@@ -185,31 +192,25 @@
         const tilt = Math.max(-0.45, Math.min(0.55, crow.vy * 0.08));
         ctx.rotate(tilt);
 
-        // Kuyruk tüyleri
         ctx.fillStyle = '#1e293b';
         ctx.beginPath(); ctx.moveTo(-12, 2); ctx.lineTo(-24, -4); ctx.lineTo(-22, 6); ctx.closePath(); ctx.fill();
 
-        // Gövde (Boz-gri sırt, koyu göğüs)
         ctx.fillStyle = '#334155';
         ctx.beginPath(); ctx.ellipse(0, 2, 16, 12, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#94a3b8';
         ctx.beginPath(); ctx.ellipse(-2, 0, 11, 7, -0.2, 0, Math.PI * 2); ctx.fill();
 
-        // Kafa
         ctx.fillStyle = '#0f172a';
         ctx.beginPath(); ctx.arc(11, -6, 9, 0, Math.PI * 2); ctx.fill();
 
-        // Sevimli Büyük Göz
         ctx.fillStyle = '#ffffff';
         ctx.beginPath(); ctx.arc(14, -8, 3.6, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#020617';
         ctx.beginPath(); ctx.arc(15, -8, 1.8, 0, Math.PI * 2); ctx.fill();
 
-        // Altın Sarısı Gaga
         ctx.fillStyle = '#facc15';
         ctx.beginPath(); ctx.moveTo(19, -8); ctx.lineTo(28, -5); ctx.lineTo(19, -2); ctx.closePath(); ctx.fill();
 
-        // Çırpan Kanat
         const flap = Math.sin(crow.wingAngle) * 10;
         ctx.fillStyle = '#1e293b';
         ctx.beginPath(); ctx.moveTo(-4, 0); ctx.quadraticCurveTo(-8, -14 + flap, 6, -4 + flap * 0.5); ctx.closePath(); ctx.fill();
@@ -243,7 +244,6 @@
         ctx.fillStyle = skyGrad;
         ctx.fillRect(0, 0, W, H);
 
-        // Arka plan bulutları
         ctx.fillStyle = isNight ? 'rgba(148,163,184,0.12)' : 'rgba(255,255,255,0.28)';
         clouds.forEach(c => {
           if (running) c.x -= c.v;
@@ -251,7 +251,6 @@
           ctx.beginPath(); ctx.arc(c.x, c.y, 18 * c.s, 0, Math.PI * 2); ctx.arc(c.x + 16 * c.s, c.y - 4, 14 * c.s, 0, Math.PI * 2); ctx.fill();
         });
 
-        // Zemin
         ctx.fillStyle = '#15803d';
         ctx.fillRect(0, GROUND_Y, W, 8);
         ctx.fillStyle = '#451a03';
@@ -259,11 +258,11 @@
 
         if (running) {
           if (holding) {
-            crow.vy = Math.max(-5.4, crow.vy - 0.55);
-            crow.wingAngle += 0.55;
+            crow.vy = Math.max(-6.2, crow.vy - 0.72);
+            crow.wingAngle += 0.65;
             if (frame % 4 === 0) feathers.push({ x: crow.x - 10, y: crow.y + 4, vx: -2, vy: 1 + Math.random(), life: 18 });
           } else {
-            crow.vy = Math.min(5.8, crow.vy + 0.34);
+            crow.vy = Math.min(5.2, crow.vy + 0.38);
             crow.wingAngle += 0.14;
           }
           crow.y += crow.vy;
@@ -291,7 +290,6 @@
           }
         }
 
-        // Tüy parçacıkları
         for (let i = feathers.length - 1; i >= 0; i--) {
           const f = feathers[i];
           f.x += f.vx; f.y += f.vy; f.life--;
@@ -300,7 +298,6 @@
           if (f.life <= 0) feathers.splice(i, 1);
         }
 
-        // Engelleri çiz ve çarpışma kontrol et
         for (let i = obstacles.length - 1; i >= 0; i--) {
           const ob = obstacles[i];
           if (running) {
@@ -361,5 +358,8 @@
       loop();
     })();
   </script>
+</body>
+</html>
+
 </body>
 </html>
