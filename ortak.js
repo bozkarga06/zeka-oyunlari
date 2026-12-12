@@ -1750,7 +1750,7 @@
     if (!window.db) return;
 
     try {
-      const modUrl = ['https://', 'https://gstatic.com', '/firebasejs/10.12.2/firebase-firestore.js'].join('');
+      const modUrl = ['https://', 'www.gstatic.com', '/firebasejs/10.12.2/firebase-firestore.js'].join('');
       const fbFns = await import(modUrl);
       window.fbDoc = fbFns.doc;
       window.fbSetDoc = fbFns.setDoc;
