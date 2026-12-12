@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sayı Eşleştirme (120 Bölüm) - Zeka Oyunları Merkezi</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root { --bg: #0f172a; --panel: #1e293b; --accent: #38bdf8; --text: #f8fafc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background-color: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex !important; flex-direction: column !important; align-items: center !important;
+      padding: 12px; user-select: none; touch-action: manipulation;
+    }
+    .hub-nav {
+      order: 1 !important; display: flex; gap: 8px; background: rgba(15, 23, 42, 0.92);
+      padding: 8px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 6px auto 12px auto !important; width: 100%; max-width: 560px;
+    }
+    .hub-link {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; padding: 9px 4px; border-radius: 13px; text-decoration: none;
+      color: #94a3b8; font-weight: 700; font-size: 0.76rem; background: rgba(255, 255, 255, 0.03);
+    }
+    .hub-link .nav-icon { font-size: 1.25rem; }
+    #zeka-profil-bar, .zeka-profil-bar, .profil-bar {
+      order: 2 !important; width: 100% !important; max-width: 560px !important; margin: 0 auto 12px auto !important;
+    }
+    .nm-wrap {
+      order: 3 !important; width: 100%; max-width: 480px;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 2px solid #38bdf8; border-radius: 20px; padding: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); text-align: center;
+    }
+    .nm-hud {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      background: rgba(15, 23, 42, 0.88); padding: 8px 12px; border-radius: 12px;
+      border: 1px solid #334155; margin-bottom: 10px; font-size: 0.83rem; font-weight: 800;
+    }
+    .nm-grid {
+      display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px;
+      background: #090d16; padding: 8px; border-radius: 14px; border: 1.5px solid #334155;
+      max-height: 360px; overflow-y: auto;
+    }
+    .nm-cell {
+      aspect-ratio: 1 / 1; border-radius: 8px; background: #1e293b; border: 1px solid #475569;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.15rem; font-weight: 900; color: #f8fafc; cursor: pointer; transition: 0.14s;
+    }
+    .nm-cell.cleared {
+      background: rgba(15, 23, 42, 0.4); border-color: rgba(51, 65, 85, 0.4);
+      color: #475569; cursor: default; transform: scale(0.92);
+    }
+    .nm-cell.selected {
+      background: #0284c7; border-color: #7dd3fc; color: #fff;
+      transform: scale(1.08); box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+    }
+    .nm-cell.hinted {
+      border: 2px solid #22c55e; background: rgba(34, 197, 94, 0.25);
+    }
+    .nm-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .nm-btn {
+      flex: 1; padding: 9px 6px; border-radius: 10px; border: 1px solid #475569;
+      background: #1e293b; color: #f8fafc; font-weight: 800; font-size: 0.8rem; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div class="nm-wrap">
+    <div class="nm-hud">
+      <span style="color:#38bdf8;">🔢 SAYI EŞLEŞTİR</span>
+      <span id="nm-level-txt" style="color:#facc15;">Bölüm: 1 / 120</span>
+      <span id="nm-left-txt" style="color:#4ade80;">Kalan: 0</span>
+    </div>
+
+    <div style="font-size:0.74rem;color:#94a3b8;margin-bottom:8px;">
+      Aynı sayıları (<strong>7-7</strong>) veya toplamı <strong>10</strong> edenleri (<strong>3-7, 6-4</strong>) eşleştir!
+    </div>
+
+    <div id="nm-grid" class="nm-grid"></div>
+
+    <div class="nm-actions">
+      <button type="button" class="nm-btn" id="nm-add-btn" style="background:#0284c7;border:none;">➕ Satır Ekle (<span id="nm-add-left">3</span>)</button>
+      <button type="button" class="nm-btn" id="nm-hint-btn">💡 İpucu</button>
+      <button type="button" class="nm-btn" id="nm-restart-btn" style="background:#f59e0b;color:#0f172a;border:none;">🔄 Yenile</button>
+    </div>
+  </div>
+
+  <script src="ortak.js?v=4"></script>
+  <script src="online.js"></script>
+  <script src="efektler.js"></script>
+
+  <script>
+    (function initNumberMatchGame() {
+      const COLS = 9;
+      const MAX_LEVEL = 120;
+      let level = parseInt(localStorage.getItem('bozkarga_nm_level') || '1', 10);
+      if (level < 1 || level > MAX_LEVEL) level = 1;
+
+      let cells = []; // { val: 1..9, cleared: bool }
+      let selectedIdx = null;
+      let addRowsLeft = 3;
+      const gridEl = document.getElementById('nm-grid');
+
+      function initLevel(lvl) {
+        level = lvl;
+        localStorage.setItem('bozkarga_nm_level', String(level));
+        selectedIdx = null;
+        addRowsLeft = 3;
+        document.getElementById('nm-add-left').textContent = addRowsLeft;
+
+        // Bölüme göre 27 ile 54 arası çift sayıda rakam üret
+        const rowCount = Math.min(6, 3 + Math.floor(level / 25));
+        const total = rowCount * COLS;
+        const pairCount = Math.floor(total / 2);
+        const nums = [];
+
+        for (let i = 0; i < pairCount; i++) {
+          const a = 1 + ((i * 3 + level) % 9);
+          const b = (i % 2 === 0) ? a : (10 - a);
+          nums.push(a, b);
+        }
+        if (nums.length < total) nums.push(5);
+        nums.sort(() => Math.random() - 0.5);
+
+        cells = nums.map(v => ({ val: v, cleared: false }));
+        renderGrid();
+      }
+
+      function canMatch(i1, i2) {
+        if (i1 === i2) return false;
+        const c1 = cells[i1], c2 = cells[i2];
+        if (!c1 || !c2 || c1.cleared || c2.cleared) return false;
+        if (c1.val !== c2.val && (c1.val + c2.val !== 10)) return false;
+
+        const r1 = Math.floor(i1 / COLS), col1 = i1 % COLS;
+        const r2 = Math.floor(i2 / COLS), col2 = i2 % COLS;
+
+        // 1. Doğrusal sıra (satır sonundan alt satır başına geçiş dahil)
+        const minI = Math.min(i1, i2), maxI = Math.max(i1, i2);
+        let linearClear = true;
+        for (let k = minI + 1; k < maxI; k++) {
+          if (!cells[k].cleared) { linearClear = false; break; }
+        }
+        if (linearClear) return true;
+
+        // 2. Aynı sütunda dikey yol
+        if (col1 === col2) {
+          let vertClear = true;
+          for (let r = Math.min(r1, r2) + 1; r < Math.max(r1, r2); r++) {
+            if (!cells[r * COLS + col1].cleared) { vertClear = false; break; }
+          }
+          if (vertClear) return true;
+        }
+
+        // 3. Çapraz yol
+        if (Math.abs(r1 - r2) === Math.abs(col1 - col2)) {
+          const dr = r2 > r1 ? 1 : -1;
+          const dc = col2 > col1 ? 1 : -1;
+          let diagClear = true;
+          let cr = r1 + dr, cc = col1 + dc;
+          while (cr !== r2) {
+            if (!cells[cr * COLS + cc].cleared) { diagClear = false; break; }
+            cr += dr; cc += dc;
+          }
+          if (diagClear) return true;
+        }
+
+        return false;
+      }
+
+      function renderGrid() {
+        gridEl.innerHTML = '';
+        const rem = cells.filter(c => !c.cleared).length;
+        document.getElementById('nm-level-txt').textContent = `Bölüm: ${level} / ${MAX_LEVEL}`;
+        document.getElementById('nm-left-txt').textContent = `Kalan: ${rem}`;
+
+        const numColors = ['', '#38bdf8', '#4ade80', '#facc15', '#fb923c', '#f472b6', '#a78bfa', '#2dd4bf', '#f87171', '#60a5fa'];
+
+        cells.forEach((cell, idx) => {
+          const el = document.createElement('div');
+          el.className = 'nm-cell' + (cell.cleared ? ' cleared' : '') + (selectedIdx === idx ? ' selected' : '');
+          el.dataset.idx = idx;
+          el.textContent = cell.val;
+          if (!cell.cleared) el.style.color = numColors[cell.val] || '#f8fafc';
+
+          el.onclick = () => {
+            if (cell.cleared) return;
+            if (selectedIdx === idx) {
+              selectedIdx = null;
+              renderGrid();
+              return;
+            }
+            if (selectedIdx !== null) {
+              if (canMatch(selectedIdx, idx)) {
+                cells[selectedIdx].cleared = true;
+                cells[idx].cleared = true;
+                selectedIdx = null;
+                if (window.OyunEfekt) window.OyunEfekt.basari();
+                renderGrid();
+
+                if (cells.every(x => x.cleared)) {
+                  if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(65);
+                  setTimeout(() => {
+                    alert(`🎉 Tebrikler! Bölüm ${level} tamamlandı! (+65 Puan)`);
+                    initLevel(level < MAX_LEVEL ? level + 1 : 1);
+                  }, 250);
+                }
+              } else {
+                selectedIdx = idx;
+                if (window.OyunEfekt) window.OyunEfekt.tikla();
+                renderGrid();
+              }
+            } else {
+              selectedIdx = idx;
+              if (window.OyunEfekt) window.OyunEfekt.tikla();
+              renderGrid();
+            }
+          };
+          gridEl.appendChild(el);
+        });
+      }
+
+      document.getElementById('nm-add-btn').onclick = () => {
+        if (addRowsLeft <= 0) {
+          if (window.OyunEfekt) window.OyunEfekt.hata();
+          return;
+        }
+        const activeNums = cells.filter(c => !c.cleared).map(c => ({ val: c.val, cleared: false }));
+        if (activeNums.length === 0) return;
+        addRowsLeft--;
+        document.getElementById('nm-add-left').textContent = addRowsLeft;
+        cells = cells.concat(activeNums);
+        if (window.OyunEfekt) window.OyunEfekt.hamle();
+        renderGrid();
+      };
+
+      document.getElementById('nm-hint-btn').onclick = () => {
+        for (let i = 0; i < cells.length; i++) {
+          if (cells[i].cleared) continue;
+          for (let j = i + 1; j < cells.length; j++) {
+            if (!cells[j].cleared && canMatch(i, j)) {
+              gridEl.querySelectorAll('.nm-cell').forEach(el => {
+                if (el.dataset.idx == i || el.dataset.idx == j) el.classList.add('hinted');
+              });
+              if (window.OyunEfekt) window.OyunEfekt.tikla();
+              return;
+            }
+          }
+        }
+        alert('Tahtada açık eşleşme kalmadı! "➕ Satır Ekle" butonunu kullanabilirsiniz.');
+      };
+
+      document.getElementById('nm-restart-btn').onclick = () => initLevel(level);
+      initLevel(level);
+    })();
+  </script>
+</body>
+</html>
