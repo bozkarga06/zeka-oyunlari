@@ -240,40 +240,78 @@
     // =========================================================================
     // 🚀 YARIN YENİ OYUN EKLEMEK İÇİN SADECE BU LİSTELERE 1 SATIR EKLEMENİZ YETERLİ!
     // =========================================================================
-             const HUB_OYUN_LISTESI = [
-      { title: "Eşleştirme Oyunu", desc: "65 ülke bayrağı ve 20 dev emoji temasıyla tek, bot veya 1v1 eşleşme!", icons: ["🧠", "🏳️", "🦁"], badge: "🌍 65 Bayrak • 800+ Kart", link: "hafiza.html", cat: "zeka", renk: "#38bdf8", btn: "linear-gradient(135deg,#0284c7,#2563eb)" },
-      { title: "Kelime Avı & Anagram", desc: "50.000+ kelimelik sözlükle gizli kelimeyi bul, anlamını öğren, harf türet!", icons: ["🔤", "📖", "🔀"], badge: "📖 Kelime & Anagram", link: "kelime.html?oyun=wordle", cat: "zeka", renk: "#22c55e", btn: "linear-gradient(135deg,#16a34a,#15803d)" },
-      { title: "Satranç & Masa Oyunları", desc: "Satranç, Dama, Tavla ve Amiral Battı'da yapay zekaya veya arkadaşına meydan oku!", icons: ["♚", "🔴", "🚢"], badge: "♟️ Dama • Tavla • Amiral", link: "satranc.html?oyun=satranc", cat: "strateji", renk: "#a855f7", btn: "linear-gradient(135deg,#9333ea,#6b21a8)" },
-      { title: "Queens & Sayı Yolu", desc: "Renkli bölgelere kraliçeleri yerleştir ve sayıları tek çizgide birleştir!", icons: ["👑", "🧩", "🔢"], badge: "👑 Günün Bulmacaları", link: "kelime.html?oyun=queens", cat: "zeka", renk: "#14b8a6", btn: "linear-gradient(135deg,#0d9488,#0f766e)" }
+               // Play Store yayınına kadar gizli tutmak istediğiniz oyunlara "yayinda: false" yazmanız yeterlidir.
+    // Test etmek için tarayıcı adresinin sonuna ?beta=1 yazarsanız gizli oyunları sadece siz görürsünüz.
+    const HUB_OYUN_LISTESI = [
+      { id: "eslestirme", title: "Eşleştirme Oyunu", desc: "65 ülke bayrağı ve 20 dev emoji temasıyla tek, bot veya 1v1 eşleşme!", icons: ["🧠", "🏳️", "🦁"], badge: "🌍 65 Bayrak • 800+ Kart", link: "hafiza.html", cat: "zeka", renk: "#38bdf8", btn: "linear-gradient(135deg,#0284c7,#2563eb)", yayinda: true },
+      { id: "kelime", title: "Kelime Avı & Anagram", desc: "50.000+ kelimelik sözlükle gizli kelimeyi bul, anlamını öğren, harf türet!", icons: ["🔤", "📖", "🔀"], badge: "📖 Kelime & Anagram", link: "kelime.html?oyun=wordle", cat: "zeka", renk: "#22c55e", btn: "linear-gradient(135deg,#16a34a,#15803d)", yayinda: true },
+      { id: "strateji", title: "Satranç & Masa Oyunları", desc: "Satranç, Dama, Tavla ve Amiral Battı'da yapay zekaya veya arkadaşına meydan oku!", icons: ["♚", "🔴", "🚢"], badge: "♟️ Dama • Tavla • Amiral", link: "satranc.html?oyun=satranc", cat: "strateji", renk: "#a855f7", btn: "linear-gradient(135deg,#9333ea,#6b21a8)", yayinda: true },
+      { id: "queens", title: "Queens & Sayı Yolu", desc: "Renkli bölgelere kraliçeleri yerleştir ve sayıları tek çizgide birleştir!", icons: ["👑", "🧩", "🔢"], badge: "👑 Günün Bulmacaları", link: "kelime.html?oyun=queens", cat: "zeka", renk: "#14b8a6", btn: "linear-gradient(135deg,#0d9488,#0f766e)", yayinda: true }
+      // ÖRNEK GİZLİ OYUN (Play Store yayınına kadar kullanıcılar görmez, ?beta=1 ile test edilir):
+      // { id: "yeni_oyun", title: "Yeni Gizli Oyun", desc: "Çok yakında!", icons: ["🎯", "✨", "🏆"], badge: "🆕 Çok Yakında", link: "yeni.html", cat: "zeka", renk: "#f43f5e", btn: "linear-gradient(135deg,#e11d48,#be123c)", yayinda: false }
     ];
 
     const DIGER_OYUN_ETIKETLERI = [
-      { ad: "🛸 Galaksi Savaşçısı", link: "klasik.html?oyun=galaksi" },
-      { ad: "🏀 Bounce Macera", link: "klasik.html?oyun=bounce" },
-      { ad: "🦖 Dino Koşusu", link: "klasik.html?oyun=dino" },
-      { ad: "❌⭕ XOX", link: "klasik.html?oyun=xox" },
-      { ad: "🔴 Dama", link: "satranc.html?oyun=dama" },
-      { ad: "🎲 Tavla", link: "satranc.html?oyun=tavla" },
-      { ad: "🚢 Amiral Battı", link: "satranc.html?oyun=amiral" },
-      { ad: "🔀 Anagram", link: "kelime.html?oyun=anagram" },
-      { ad: "🔢 Sayı Yolu", link: "kelime.html?oyun=zip" }
+      { ad: "🛸 Galaksi Savaşçısı", link: "klasik.html?oyun=galaksi", yayinda: true },
+      { ad: "🏀 Bounce Macera", link: "klasik.html?oyun=bounce", yayinda: true },
+      { ad: "🦖 Dino Koşusu", link: "klasik.html?oyun=dino", yayinda: true },
+      { ad: "❌⭕ XOX", link: "klasik.html?oyun=xox", yayinda: true },
+      { ad: "🔴 Dama", link: "satranc.html?oyun=dama", yayinda: true },
+      { ad: "🎲 Tavla", link: "satranc.html?oyun=tavla", yayinda: true },
+      { ad: "🚢 Amiral Battı", link: "satranc.html?oyun=amiral", yayinda: true },
+      { ad: "🔀 Anagram", link: "kelime.html?oyun=anagram", yayinda: true },
+      { ad: "🔢 Sayı Yolu", link: "kelime.html?oyun=zip", yayinda: true }
     ];
-
-
 
     function renderHubGames(filterCat = "all") {
       const grid = document.getElementById("hubDynamicGrid");
-      const list = filterCat === "all" ? HUB_OYUN_LISTESI : HUB_OYUN_LISTESI.filter(g => g.cat === filterCat);
+      const isBeta = new URLSearchParams(window.location.search).get("beta") === "1";
+
+      // Sadece yayinda: true olan oyunları göster (veya ?beta=1 modunda hepsini göster)
+      const aktifOyunlar = HUB_OYUN_LISTESI.filter(g => g.yayinda !== false || isBeta);
+      const list = filterCat === "all" ? aktifOyunlar : aktifOyunlar.filter(g => g.cat === filterCat);
+
+      // Takvime göre her gün farklı bir oyunu "Günün Oyunu" olarak işaretle
+      const dayIndex = new Date().getDate() % aktifOyunlar.length;
+      const gununOyunuId = aktifOyunlar[dayIndex]?.id;
+
+      // Üst kısma tek seferlik "Rastgele Oyun Seç" ve "Son Oynanan" barı ekle
+      const wrap = document.querySelector(".hub-showcase-wrap");
+      if (wrap && !document.getElementById("hub-fun-bar")) {
+        const lastPlayed = JSON.parse(localStorage.getItem("hub_last_played") || "null");
+        const funBar = document.createElement("div");
+        funBar.id = "hub-fun-bar";
+        funBar.style.cssText = "display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;";
+        funBar.innerHTML = `
+          <button type="button" id="btnRandomGame" style="flex:1;min-width:150px;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;border:none;padding:9px 12px;border-radius:12px;font-weight:900;font-size:0.82rem;cursor:pointer;box-shadow:0 4px 14px rgba(245,158,11,0.35);">
+            🎲 Kararsızım, Rastgele Oyun Seç!
+          </button>
+          ${lastPlayed ? `<a href="${lastPlayed.link}" style="flex:1;min-width:150px;text-decoration:none;background:rgba(56,189,248,0.16);border:1px solid #38bdf8;color:#7dd3fc;padding:9px 12px;border-radius:12px;font-weight:800;font-size:0.8rem;display:flex;align-items:center;justify-content:center;gap:5px;">⏯️ Devam: ${lastPlayed.title}</a>` : ""}
+        `;
+        grid.parentNode.insertBefore(funBar, grid);
+
+        document.getElementById("btnRandomGame").onclick = () => {
+          const allLinks = [...aktifOyunlar.map(x => ({ title: x.title, link: x.link })), ...DIGER_OYUN_ETIKETLERI.filter(x => x.yayinda !== false).map(x => ({ title: x.ad, link: x.link }))];
+          const pick = allLinks[Math.floor(Math.random() * allLinks.length)];
+          localStorage.setItem("hub_last_played", JSON.stringify(pick));
+          if (window.OyunEfekt) window.OyunEfekt.basari();
+          window.location.href = pick.link;
+        };
+      }
 
       grid.innerHTML = list.map(g => {
+        const isDailyPick = g.id === gununOyunuId;
         const iconGroup = (g.icons || [g.icon]).map((ic, idx) =>
           `<span style="font-size:${idx === 1 ? '2.15rem' : '1.55rem'};transform:translateY(${idx === 1 ? '-3px' : '2px'});filter:drop-shadow(0 4px 8px rgba(0,0,0,0.55));">${ic}</span>`
         ).join("");
 
         return `
-          <a href="${g.link}" class="hub-game-card" data-bg-icon="${(g.icons || [g.icon])[0]}"
-             style="--c-border:${g.renk}88;--c-bg:${g.renk}33;--c-text:${g.renk};--c-btn:${g.btn};text-align:center;">
-            <span class="hub-card-badge" style="align-self:center;">${g.badge}</span>
+          <a href="${g.link}" onclick='localStorage.setItem("hub_last_played", JSON.stringify({title:${JSON.stringify(g.title)},link:${JSON.stringify(g.link)}}))'
+             class="hub-game-card" data-bg-icon="${(g.icons || [g.icon])[0]}"
+             style="--c-border:${isDailyPick ? '#facc15' : g.renk + '88'};--c-bg:${g.renk}33;--c-text:${g.renk};--c-btn:${g.btn};text-align:center;">
+            <span class="hub-card-badge" style="align-self:center;${isDailyPick ? 'background:rgba(250,204,21,0.22);color:#fde047;border:1px solid #facc15;' : ''}">
+              ${isDailyPick ? '🔥 GÜNÜN OYUNU' : g.badge}
+            </span>
             <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 8px;padding:6px;border-radius:12px;background:rgba(15,23,42,0.55);">
               ${iconGroup}
             </div>
@@ -286,8 +324,9 @@
 
       const pillsEl = document.getElementById("hubExtraPills");
       if (pillsEl) {
-        pillsEl.innerHTML = DIGER_OYUN_ETIKETLERI.map(o => `
-          <a href="${o.link}" style="text-decoration:none;background:rgba(15,23,42,0.88);border:1px solid #475569;color:#e2e8f0;font-size:0.74rem;font-weight:700;padding:5px 9px;border-radius:999px;">${o.ad}</a>
+        pillsEl.innerHTML = DIGER_OYUN_ETIKETLERI.filter(o => o.yayinda !== false || isBeta).map(o => `
+          <a href="${o.link}" onclick='localStorage.setItem("hub_last_played", JSON.stringify({title:${JSON.stringify(o.ad)},link:${JSON.stringify(o.link)}}))'
+             style="text-decoration:none;background:rgba(15,23,42,0.88);border:1px solid #475569;color:#e2e8f0;font-size:0.74rem;font-weight:700;padding:5px 9px;border-radius:999px;">${o.ad}</a>
         `).join("");
       }
     }
