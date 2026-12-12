@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bozkarga Mahjong (100 Bölüm) - Zeka Oyunları Merkezi</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root { --bg: #0f172a; --panel: #1e293b; --accent: #38bdf8; --text: #f8fafc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background-color: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex !important; flex-direction: column !important; align-items: center !important;
+      padding: 12px; user-select: none; touch-action: manipulation;
+    }
+    .hub-nav {
+      order: 1 !important; display: flex; gap: 8px; background: rgba(15, 23, 42, 0.92);
+      padding: 8px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 6px auto 12px auto !important; width: 100%; max-width: 560px;
+    }
+    .hub-link {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; padding: 9px 4px; border-radius: 13px; text-decoration: none;
+      color: #94a3b8; font-weight: 700; font-size: 0.76rem; background: rgba(255, 255, 255, 0.03);
+    }
+    .hub-link .nav-icon { font-size: 1.25rem; }
+    #zeka-profil-bar, .zeka-profil-bar, .profil-bar {
+      order: 2 !important; width: 100% !important; max-width: 560px !important; margin: 0 auto 12px auto !important;
+    }
+    .mj-wrap {
+      order: 3 !important; width: 100%; max-width: 520px;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 2px solid #f59e0b; border-radius: 20px; padding: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); text-align: center;
+    }
+    .mj-hud {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      background: rgba(15, 23, 42, 0.88); padding: 8px 12px; border-radius: 12px;
+      border: 1px solid #334155; margin-bottom: 10px; font-size: 0.83rem; font-weight: 800;
+    }
+    .mj-stage {
+      position: relative; width: 100%; height: 370px;
+      background: radial-gradient(circle at center, #134e4a 0%, #064e3b 55%, #022c22 100%);
+      border-radius: 16px; border: 2px solid #0d9488; overflow: hidden;
+    }
+    .mj-tile {
+      position: absolute; width: 44px; height: 56px; border-radius: 9px;
+      background: linear-gradient(180deg, #fefce8 0%, #fef08a 88%, #ca8a04 100%);
+      border: 1.5px solid #a16207;
+      box-shadow: 0 4px 0 #78350f, 0 6px 10px rgba(0,0,0,0.5);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; transition: transform 0.14s ease, filter 0.15s ease;
+    }
+    .mj-tile .mj-sym { font-size: 1.45rem; line-height: 1; }
+    .mj-tile .mj-tag { font-size: 0.55rem; font-weight: 900; color: #78350f; margin-top: 2px; }
+    .mj-tile.locked {
+      filter: brightness(0.58) saturate(0.7);
+      cursor: not-allowed;
+    }
+    .mj-tile.selected {
+      transform: translateY(-5px) scale(1.07);
+      border: 2.5px solid #38bdf8;
+      box-shadow: 0 0 16px #38bdf8, 0 5px 0 #0284c7;
+      z-index: 999 !important;
+    }
+    .mj-tile.hinted {
+      animation: mjPulse 0.65s infinite alternate;
+      border: 2.5px solid #22c55e;
+    }
+    @keyframes mjPulse {
+      from { transform: scale(1); box-shadow: 0 0 8px #22c55e; }
+      to { transform: scale(1.08); box-shadow: 0 0 18px #4ade80; }
+    }
+    .mj-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .mj-btn {
+      flex: 1; padding: 9px 6px; border-radius: 10px; border: 1px solid #475569;
+      background: #1e293b; color: #f8fafc; font-weight: 800; font-size: 0.8rem; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div class="mj-wrap">
+    <div class="mj-hud">
+      <span style="color:#facc15;">🀄 BOZKARGA MAHJONG</span>
+      <span id="mj-level-txt" style="color:#38bdf8;">Bölüm: 1 / 120</span>
+      <span id="mj-left-txt" style="color:#4ade80;">Kalan: 0</span>
+    </div>
+
+    <div id="mj-stage" class="mj-stage"></div>
+
+    <div class="mj-actions">
+      <button type="button" class="mj-btn" id="mj-hint-btn">💡 İpucu</button>
+      <button type="button" class="mj-btn" id="mj-shuffle-btn">🔀 Karıştır</button>
+      <button type="button" class="mj-btn" id="mj-restart-btn" style="background:#f59e0b;color:#0f172a;border:none;">🔄 Yenile</button>
+    </div>
+  </div>
+
+  <script src="ortak.js?v=4"></script>
+  <script src="online.js"></script>
+  <script src="efektler.js"></script>
+
+  <script>
+    (function initBozkargaMahjong() {
+      // KENDİMİZE ÖZGÜ 24 SEMBOL HAVUZU
+      const SYMBOLS = [
+        { s: '🐦‍⬛', n: 'KARGA' }, { s: '🐺', n: 'BÖRÜ' }, { s: '🦅', n: 'KARTAL' }, { s: '🐎', n: 'KÜHEYLAN' },
+        { s: '🌙', n: 'HİLAL' }, { s: '☀️', n: 'GÜNEŞ' }, { s: '🔥', n: 'ALEV' }, { s: '⚡', n: 'YILDIRIM' },
+        { s: '🏔️', n: 'DORUK' }, { s: '🌲', n: 'ÇAM' }, { s: '🌷', n: 'LALE' }, { s: '🧿', n: 'NAZAR' },
+        { s: '👑', n: 'KAĞAN' }, { s: '⚔️', n: 'KILIÇ' }, { s: '🛡️', n: 'KALKAN' }, { s: '🏹', n: 'OK' },
+        { s: '🧭', n: 'PUSULA' }, { s: '💎', n: 'ELMAS' }, { s: '🏺', n: 'ÇİNİ' }, { s: '🥁', n: 'DAVUL' },
+        { s: '🦁', n: 'ARSLAN' }, { s: '🦉', n: 'BAYKUŞ' }, { s: '🐉', n: 'EVREN' }, { s: '🌊', n: 'DENİZ' }
+      ];
+
+      const MAX_LEVEL = 120;
+      let level = parseInt(localStorage.getItem('bozkarga_mj_level') || '1', 10);
+      if (level < 1 || level > MAX_LEVEL) level = 1;
+
+      let tiles = [];
+      let selectedTile = null;
+      const stageEl = document.getElementById('mj-stage');
+
+      // Bölüm numarasına göre 120 farklı katmanlı tahta üretir (Her zaman çift sayıda taş)
+      function buildLayoutForLevel(lvl) {
+        const coords = [];
+        const pattern = lvl % 5;
+        const layers = Math.min(4, 2 + Math.floor(lvl / 20));
+        const cols = Math.min(7, 5 + (lvl % 3));
+        const rows = 5;
+
+        for (let z = 0; z < layers; z++) {
+          const inset = z;
+          for (let r = inset; r < rows - inset; r++) {
+            for (let c = inset; c < cols - inset; c++) {
+              if (pattern === 1 && z === 0 && (r === 0 || r === rows - 1) && (c === 0 || c === cols - 1)) continue;
+              if (pattern === 2 && z === 1 && c === Math.floor(cols / 2)) continue;
+              if (pattern === 3 && (r + c + z) % 7 === 0) continue;
+              coords.push({ x: c, y: r, z: z });
+            }
+          }
+        }
+        // Çift sayı garantisi
+        if (coords.length % 2 !== 0) coords.pop();
+        return coords;
+      }
+
+      function isTileFree(t) {
+        if (t.removed) return false;
+        // Üst katmanda (z + 1) üzerine binen taş var mı?
+        const blockedTop = tiles.some(o => !o.removed && o.z === t.z + 1 && Math.abs(o.x - t.x) < 0.85 && Math.abs(o.y - t.y) < 0.85);
+        if (blockedTop) return false;
+
+        // Aynı katmanda sol ve sağ yanı aynı anda kapalı mı?
+        const leftBlocked = tiles.some(o => !o.removed && o.z === t.z && Math.abs(o.y - t.y) < 0.6 && o.x >= t.x - 1.15 && o.x < t.x - 0.5);
+        const rightBlocked = tiles.some(o => !o.removed && o.z === t.z && Math.abs(o.y - t.y) < 0.6 && o.x <= t.x + 1.15 && o.x > t.x + 0.5);
+        return !(leftBlocked && rightBlocked);
+      }
+
+      function initLevel(lvl) {
+        level = lvl;
+        localStorage.setItem('bozkarga_mj_level', String(level));
+        selectedTile = null;
+
+        const layout = buildLayoutForLevel(level);
+        const pairCount = layout.length / 2;
+        const pool = [];
+        for (let i = 0; i < pairCount; i++) {
+          const sym = SYMBOLS[(i + level) % SYMBOLS.length];
+          pool.push(sym, sym);
+        }
+        pool.sort(() => Math.random() - 0.5);
+
+        tiles = layout.map((pos, idx) => ({
+          id: idx,
+          x: pos.x,
+          y: pos.y,
+          z: pos.z,
+          sym: pool[idx].s,
+          tag: pool[idx].n,
+          removed: false
+        }));
+
+        renderBoard();
+      }
+
+      function renderBoard() {
+        stageEl.innerHTML = '';
+        const rem = tiles.filter(t => !t.removed);
+        document.getElementById('mj-level-txt').textContent = `Bölüm: ${level} / ${MAX_LEVEL}`;
+        document.getElementById('mj-left-txt').textContent = `Kalan: ${rem.length}`;
+
+        const stageW = stageEl.clientWidth || 340;
+        const tileW = 44, tileH = 56;
+        const maxX = Math.max(...tiles.map(t => t.x), 5);
+        const offsetX = Math.max(12, (stageW - (maxX + 1) * 46) / 2);
+
+        rem.sort((a, b) => (a.z - b.z) || (a.y - b.y) || (a.x - b.x)).forEach(t => {
+          const free = isTileFree(t);
+          const el = document.createElement('div');
+          el.className = 'mj-tile' + (!free ? ' locked' : '') + (selectedTile && selectedTile.id === t.id ? ' selected' : '');
+          el.dataset.id = t.id;
+          el.style.left = `${offsetX + t.x * 46 - t.z * 4}px`;
+          el.style.top = `${16 + t.y * 58 - t.z * 5}px`;
+          el.style.zIndex = 10 + t.z * 20 + t.y;
+          el.innerHTML = `<span class="mj-sym">${t.sym}</span><span class="mj-tag">${t.tag}</span>`;
+
+          el.onclick = () => {
+            if (!free) {
+              if (window.OyunEfekt) window.OyunEfekt.hata();
+              return;
+            }
+            if (selectedTile && selectedTile.id === t.id) {
+              selectedTile = null;
+              renderBoard();
+              return;
+            }
+            if (selectedTile && selectedTile.sym === t.sym) {
+              selectedTile.removed = true;
+              t.removed = true;
+              selectedTile = null;
+              if (window.OyunEfekt) window.OyunEfekt.basari();
+              renderBoard();
+
+              if (tiles.every(x => x.removed)) {
+                if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(60);
+                setTimeout(() => {
+                  alert(`🎉 Tebrikler! Bölüm ${level} tamamlandı! (+60 Puan)`);
+                  initLevel(level < MAX_LEVEL ? level + 1 : 1);
+                }, 250);
+              }
+            } else {
+              selectedTile = t;
+              if (window.OyunEfekt) window.OyunEfekt.tikla();
+              renderBoard();
+            }
+          };
+          stageEl.appendChild(el);
+        });
+      }
+
+      document.getElementById('mj-hint-btn').onclick = () => {
+        const freeTiles = tiles.filter(t => !t.removed && isTileFree(t));
+        for (let i = 0; i < freeTiles.length; i++) {
+          for (let j = i + 1; j < freeTiles.length; j++) {
+            if (freeTiles[i].sym === freeTiles[j].sym) {
+              stageEl.querySelectorAll('.mj-tile').forEach(el => {
+                if (el.dataset.id == freeTiles[i].id || el.dataset.id == freeTiles[j].id) el.classList.add('hinted');
+              });
+              if (window.OyunEfekt) window.OyunEfekt.tikla();
+              return;
+            }
+          }
+        }
+      };
+
+      document.getElementById('mj-shuffle-btn').onclick = () => {
+        const rem = tiles.filter(t => !t.removed);
+        const syms = rem.map(t => ({ sym: t.sym, tag: t.tag })).sort(() => Math.random() - 0.5);
+        rem.forEach((t, i) => { t.sym = syms[i].sym; t.tag = syms[i].tag; });
+        selectedTile = null;
+        if (window.OyunEfekt) window.OyunEfekt.hamle();
+        renderBoard();
+      };
+
+      document.getElementById('mj-restart-btn').onclick = () => initLevel(level);
+      initLevel(level);
+    })();
+  </script>
+</body>
+</html>
