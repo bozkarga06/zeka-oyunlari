@@ -1657,11 +1657,17 @@
     setTimeout(() => toast.remove(), 2600);
   }
 
-  function getPlayerNickname() {
-    const p1 = document.getElementById('p1Name');
-    if (p1 && p1.value.trim()) return p1.value.trim();
-    return localStorage.getItem('zeka_kullanici_adi') || localStorage.getItem('bb_player_name') || 'Oyuncu';
+    function getPlayerNickname() {
+    const keys = ['zeka_kullanici_adi', 'zeka_oyuncu_adi', 'hub_username', 'bb_player_name'];
+    for (const k of keys) {
+      const val = (localStorage.getItem(k) || '').trim();
+      if (val && val !== 'Oyuncu 1' && val !== 'Misafir') return val;
+    }
+    const profEl = document.querySelector('#hub-profile-name, .profile-name');
+    if (profEl && profEl.textContent.trim()) return profEl.textContent.trim();
+    return 'Oyuncu';
   }
+
 
   function detectActiveRoomInfo() {
     // 1. Online.js tarafından atanan global oda değişkenlerini kontrol et (Hızlı Eşleş dahil)
