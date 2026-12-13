@@ -1228,17 +1228,39 @@
           `;
         }).join('');
 
-        box.querySelectorAll('button[data-hide-msg]').forEach(btn => {
-          btn.onclick = () => {
+                box.querySelectorAll('button[data-hide-msg]').forEach(btn => {
+          btn.onclick = async () => {
             const msgId = btn.getAttribute('data-hide-msg');
             if (!confirm('Bu mesajı gizlemek ve uygunsuz içerik olarak bildirmek istiyor musunuz?')) return;
+
+            const msgRow = btn.closest('.zchat-msg');
+            const msgText = msgRow ? msgRow.innerText.replace('🚫', '').trim() : '';
+
+            // 1. Kullanıcının ekranından anında gizle
             const cur = JSON.parse(localStorage.getItem('zeka_hidden_chat_ids') || '[]');
             if (!cur.includes(msgId)) cur.push(msgId);
             localStorage.setItem('zeka_hidden_chat_ids', JSON.stringify(cur.slice(-100)));
-            btn.closest('.zchat-msg')?.remove();
+            if (msgRow) msgRow.remove();
             if (window.OyunEfekt) window.OyunEfekt.tikla();
+
+            // 2. Firebase Firestore'daki "sikayetler" koleksiyonuna kaydet
+            try {
+              const refObj = await getFirestoreChatRefs();
+              if (refObj) {
+                const { db, fs } = refObj;
+                const reporter = (localStorage.getItem('zeka_oyuncu_adi') || localStorage.getItem('zeka_kullanici_adi') || 'Oyuncu').slice(0, 20);
+                await fs.addDoc(fs.collection(db, 'sikayetler'), {
+                  mesajId: msgId,
+                  mesajIcerik: msgText.slice(0, 200),
+                  bildiren: reporter,
+                  tarih: new Date().toLocaleString('tr-TR'),
+                  createdAt: Date.now()
+                });
+              }
+            } catch (e) {}
           };
         });
+
 
         const lastMsg = list[list.length - 1];
         latestMsgId = lastMsg.id;
