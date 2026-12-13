@@ -348,6 +348,61 @@
     });
 
     renderHubGames("all");
+        // ==================== FIREBASE UZAKTAN OYUN AÇMA / KAPAMA SİSTEMİ ====================
+    (async function syncRemoteGameFlags() {
+      // 1. Önce cihaz hafızasındaki son uzaktan ayarları uygula (çevrimdışı iken de çalışır)
+      function applyFlags(flags) {
+        if (!flags || typeof flags !== 'object') return;
+        let changed = false;
+        HUB_OYUN_LISTESI.forEach(g => {
+          if (g.id && typeof flags[g.id] === 'boolean' && g.yayinda !== flags[g.id]) {
+            g.yayinda = flags[g.id];
+            changed = true;
+          }
+        });
+        DIGER_OYUN_ETIKETLERI.forEach(o => {
+          const key = o.link.replace('.html', '').replace(/[^a-z0-9]/gi, '');
+          if (typeof flags[key] === 'boolean' && o.yayinda !== flags[key]) {
+            o.yayinda = flags[key];
+            changed = true;
+          }
+        });
+        if (changed) {
+          const activeCat = document.querySelector('.hub-cat-btn.active')?.dataset?.cat || 'all';
+          renderHubGames(activeCat);
+        }
+      }
+
+      try {
+        const cached = JSON.parse(localStorage.getItem('zeka_remote_game_flags') || 'null');
+        if (cached) applyFlags(cached);
+      } catch (e) {}
+
+      // 2. İnternet varsa Firebase Firestore'dan güncel ayarları çek
+      try {
+        const proto = 'https' + '://';
+        const host = 'www.' + 'gstatic.com';
+        const base = proto + host + '/firebasejs/10.12.2/';
+        const { getApps } = await import(base + 'firebase-app.js');
+        const fs = await import(base + 'firebase-firestore.js');
+
+        for (let i = 0; i < 15; i++) {
+          if (getApps().length > 0) break;
+          await new Promise(r => setTimeout(r, 300));
+        }
+        const apps = getApps();
+        if (!apps.length) return;
+
+        const db = fs.getFirestore(apps[0]);
+        const snap = await fs.getDoc(fs.doc(db, 'ayarlar', 'yayindaki_oyunlar'));
+        if (snap.exists()) {
+          const remoteFlags = snap.data();
+          localStorage.setItem('zeka_remote_game_flags', JSON.stringify(remoteFlags));
+          applyFlags(remoteFlags);
+        }
+      } catch (e) {}
+    })();
+
   </script>
 
   <script src="ortak.js?v=4"></script>
