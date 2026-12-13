@@ -1099,13 +1099,16 @@
           localStorage.setItem('zeka_chat_fab_pos', JSON.stringify({ side, top: Math.round(rect.top) }));
         } catch (err) {}
             } else {
-        const opening = !drawer.classList.contains('open');
+         const opening = !drawer.classList.contains('open');
         drawer.classList.toggle('open');
         if (opening) {
+          lastSeenMsgTs = Date.now();
+          localStorage.setItem('zeka_chat_last_seen_ts', String(lastSeenMsgTs));
           fab.classList.remove('has-unread');
           fab.innerHTML = '💬 <span>Sohbet</span>';
           startListeningChat();
         }
+
       }
 
     };
