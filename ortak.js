@@ -1212,15 +1212,34 @@
           return;
         }
 
-        box.innerHTML = list.map(m => {
+                const hiddenMsgs = JSON.parse(localStorage.getItem('zeka_hidden_chat_ids') || '[]');
+        const visibleList = list.filter(m => !hiddenMsgs.includes(m.id));
+
+        box.innerHTML = visibleList.map(m => {
           const safeSender = String(m.sender || 'Oyuncu').replace(/</g, '&lt;');
           const safeText = String(m.text || '').replace(/</g, '&lt;');
+          const isOwn = myName && m.sender === myName;
           return `
-            <div class="zchat-msg ${m.isInvite ? 'invite' : ''}">
-              <strong style="color:#38bdf8;">${safeSender}:</strong> <span>${safeText}</span>
+            <div class="zchat-msg ${m.isInvite ? 'invite' : ''}" style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+              <div><strong style="color:#38bdf8;">${safeSender}:</strong> <span>${safeText}</span></div>
+              ${!isOwn ? `<button type="button" data-hide-msg="${m.id}" title="Mesajı Gizle / Şikayet Et" style="background:none;border:none;color:#94a3b8;font-size:0.75rem;cursor:pointer;padding:0 2px;flex-shrink:0;">🚫</button>` : ''}
             </div>
           `;
         }).join('');
+
+        // Gizle / Şikayet Et butonlarına tıklama dinleyicisi
+        box.querySelectorAll('button[data-hide-msg]').forEach(btn => {
+          btn.onclick = () => {
+            const msgId = btn.getAttribute('data-hide-msg');
+            if (!confirm('Bu mesajı gizlemek ve uygunsuz içerik olarak bildirmek istiyor musunuz?')) return;
+            const cur = JSON.parse(localStorage.getItem('zeka_hidden_chat_ids') || '[]');
+            if (!cur.includes(msgId)) cur.push(msgId);
+            localStorage.setItem('zeka_hidden_chat_ids', JSON.stringify(cur.slice(-100)));
+            btn.closest('.zchat-msg')?.remove();
+            if (window.OyunEfekt) window.OyunEfekt.tikla();
+          };
+        });
+
 
         const lastMsg = list[list.length - 1];
         latestMsgId = lastMsg.id;
