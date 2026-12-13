@@ -106,7 +106,7 @@
   <script src="online.js"></script>
   <script src="efektler.js"></script>
 
-  <script>
+    <script>
     (function initWordSearchGame() {
       const TR_ALPHABET = 'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ';
       const FALLBACK_WORDS = [
@@ -122,9 +122,9 @@
       let level = parseInt(localStorage.getItem('bozkarga_ws_level') || '1', 10);
       if (level < 1 || level > MAX_LEVEL) level = 1;
 
-      let gridSize = 8;
+      let gridSize = 10;
       let board = [];
-      let placedWords = []; // { word, cells: [{r,c}], found: bool }
+      let placedWords = [];
       let dragStart = null;
       let currentPath = [];
 
@@ -151,15 +151,15 @@
       function initLevel(lvl) {
         level = lvl;
         localStorage.setItem('bozkarga_ws_level', String(level));
-        gridSize = level <= 30 ? 8 : level <= 75 ? 9 : 10;
-        const targetCount = level <= 20 ? 4 : level <= 60 ? 5 : 6;
+        gridSize = 10;
+        const targetCount = 8;
 
         board = Array.from({ length: gridSize }, () => Array(gridSize).fill(''));
         placedWords = [];
         dragStart = null;
         currentPath = [];
 
-        const pool = getWordPool(gridSize - 1).sort(() => Math.random() - 0.5);
+        const pool = getWordPool(7).sort(() => Math.random() - 0.5);
         const dirs = [
           { dr: 0, dc: 1 }, { dr: 1, dc: 0 }, { dr: 1, dc: 1 },
           { dr: 0, dc: -1 }, { dr: -1, dc: 0 }, { dr: -1, dc: 1 }
@@ -170,7 +170,7 @@
           if (placedWords.some(p => p.word === candidate)) continue;
 
           let placed = false;
-          for (let attempt = 0; attempt < 60 && !placed; attempt++) {
+          for (let attempt = 0; attempt < 90 && !placed; attempt++) {
             const dir = dirs[Math.floor(Math.random() * dirs.length)];
             const sr = Math.floor(Math.random() * gridSize);
             const sc = Math.floor(Math.random() * gridSize);
@@ -193,7 +193,6 @@
           }
         }
 
-        // Boş kalan kareleri rastgele Türkçe harflerle doldur
         for (let r = 0; r < gridSize; r++) {
           for (let c = 0; c < gridSize; c++) {
             if (!board[r][c]) {
@@ -237,19 +236,34 @@
           if (window.OyunEfekt) window.OyunEfekt.basari();
           renderAll();
           if (placedWords.every(p => p.found)) {
-            if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(70);
-            setTimeout(() => {
-              alert(`🎉 Tebrikler! Kelime Arama Bölüm ${level} tamamlandı! (+70 Puan)`);
-              initLevel(level < MAX_LEVEL ? level + 1 : 1);
-            }, 250);
+            if (window.BozkargaBolumSistemi) {
+              window.BozkargaBolumSistemi.bolumBitti({
+                title: 'Kelime Arama (8 Kelime)',
+                storageKey: 'bozkarga_ws_level',
+                currentLevel: level,
+                maxLevel: MAX_LEVEL,
+                points: 80,
+                onNextLevel: (next) => initLevel(next)
+              });
+            }
           }
         }
       }
 
       function renderAll() {
         const foundCount = placedWords.filter(p => p.found).length;
-        document.getElementById('ws-level-txt').textContent = `Bölüm: ${level} / ${MAX_LEVEL}`;
         document.getElementById('ws-found-txt').textContent = `${foundCount} / ${placedWords.length}`;
+
+        if (window.BozkargaBolumSistemi) {
+          window.BozkargaBolumSistemi.guncelle({
+            storageKey: 'bozkarga_ws_level',
+            currentLevel: level,
+            maxLevel: MAX_LEVEL,
+            levelElId: 'ws-level-txt',
+            wrapSelector: '.ws-wrap',
+            onSelectLevel: (secilen) => initLevel(secilen)
+          });
+        }
 
         targetsEl.innerHTML = placedWords.map(p =>
           `<span class="ws-word-pill ${p.found ? 'found' : ''}">${p.word}</span>`
