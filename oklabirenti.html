@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ok Labirenti (250 Bölüm) - Zeka Oyunları Merkezi</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root { --bg: #0f172a; --panel: #1e293b; --accent: #38bdf8; --text: #f8fafc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background-color: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex !important; flex-direction: column !important; align-items: center !important;
+      padding: 12px; user-select: none; touch-action: manipulation;
+    }
+    .hub-nav {
+      order: 1 !important; display: flex; gap: 8px; background: rgba(15, 23, 42, 0.92);
+      padding: 8px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 6px auto 12px auto !important; width: 100%; max-width: 560px;
+    }
+    .hub-link {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; padding: 9px 4px; border-radius: 13px; text-decoration: none;
+      color: #94a3b8; font-weight: 700; font-size: 0.76rem; background: rgba(255, 255, 255, 0.03);
+    }
+    .hub-link .nav-icon { font-size: 1.25rem; }
+    #zeka-profil-bar, .zeka-profil-bar, .profil-bar {
+      order: 2 !important; width: 100% !important; max-width: 560px !important; margin: 0 auto 12px auto !important;
+    }
+    .ol-wrap {
+      order: 3 !important; width: 100%; max-width: 460px;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 2px solid #38bdf8; border-radius: 20px; padding: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); text-align: center;
+    }
+    .ol-hud {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      background: rgba(15, 23, 42, 0.88); padding: 8px 12px; border-radius: 12px;
+      border: 1px solid #334155; margin-bottom: 8px; font-size: 0.82rem; font-weight: 800;
+    }
+    .ol-subbar {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.75rem; color: #94a3b8; margin-bottom: 8px; padding: 0 4px;
+    }
+    #ol-canvas {
+      width: 100%; aspect-ratio: 1 / 1; display: block;
+      background: radial-gradient(circle at center, #111827 0%, #060913 100%);
+      border-radius: 16px; border: 1.5px solid #334155;
+      cursor: pointer; touch-action: none;
+    }
+    .ol-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .ol-btn {
+      flex: 1; padding: 9px 6px; border-radius: 10px; border: 1px solid #475569;
+      background: #1e293b; color: #f8fafc; font-weight: 800; font-size: 0.8rem; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div class="ol-wrap">
+    <div class="ol-hud">
+      <span style="color:#38bdf8;">🐍 OK LABİRENTİ</span>
+      <span id="ol-level-txt" style="color:#facc15;">Bölüm: 1 / 250</span>
+      <span id="ol-lives-txt" style="color:#fb7185;">❤️❤️❤️❤️❤️</span>
+    </div>
+
+    <div class="ol-subbar">
+      <span>Şekil: <strong id="ol-shape-name" style="color:#e2e8f0;">Elmas</strong></span>
+      <span>Kalan Ok: <strong id="ol-rem-txt" style="color:#4ade80;">0</strong></span>
+    </div>
+
+    <canvas id="ol-canvas" width="420" height="420"></canvas>
+
+    <div class="ol-actions">
+      <button type="button" class="ol-btn" id="ol-hint-btn">💡 İpucu</button>
+      <button type="button" class="ol-btn" id="ol-restart-btn" style="background:#0284c7;color:#fff;border:none;">🔄 Yenile</button>
+    </div>
+  </div>
+  <script src="ortak.js?v=4"></script>
+  <script src="online.js"></script>
+  <script src="efektler.js"></script>
+
+  <script>
+    (function initOkLabirenti() {
+      const canvas = document.getElementById('ol-canvas');
+      const ctx = canvas.getContext('2d');
+      const MAX_LEVEL = 250;
+
+      const PALETTE = [
+        '#38bdf8', '#22c55e', '#facc15', '#f43f5e', '#a855f7',
+        '#fb923c', '#2dd4bf', '#ec4899', '#60a5fa', '#a3e635'
+      ];
+
+      const DIRS = [
+        { dr: -1, dc: 0 }, // Yukarı
+        { dr: 1,  dc: 0 }, // Aşağı
+        { dr: 0,  dc: -1 }, // Sol
+        { dr: 0,  dc: 1 }  // Sağ
+      ];
+
+      const SHAPES = [
+        { name: 'Elmas', fn: (r, c, N, m) => Math.abs(r - m) + Math.abs(c - m) <= m },
+        { name: 'Çapa', fn: (r, c, N, m) => c === m || r === 1 || (r >= N - 2 && Math.abs(c - m) <= 2) || (r === N - 3 && (c === 1 || c === N - 2)) },
+        { name: 'Bozkarga', fn: (r, c, N, m) => Math.abs(r - c) <= 1 || Math.abs(r + c - (N - 1)) <= 1 || (r === m && Math.abs(c - m) <= 2) },
+        { name: 'Kalp', fn: (r, c, N, m) => !(r === 0 && (c === 0 || c === m || c === N - 1)) && !(r >= N - 2 && Math.abs(c - m) > (N - 1 - r)) },
+        { name: 'Taç', fn: (r, c, N, m) => r >= N - 3 || (r >= 1 && (c === 0 || c === m || c === N - 1)) },
+        { name: 'Kum Saati', fn: (r, c, N, m) => Math.abs(c - m) <= Math.abs(r - m) },
+        { name: 'Kale', fn: (r, c, N, m) => r === 0 || r === N - 1 || c === 0 || c === N - 1 || (Math.abs(r - m) <= 1 && Math.abs(c - m) <= 1) },
+        { name: 'Yıldız', fn: (r, c, N, m) => r === m || c === m || (Math.abs(r - m) <= 1 && Math.abs(c - m) <= 1) },
+        { name: 'Çam Ağacı', fn: (r, c, N, m) => (r === N - 1 && Math.abs(c - m) <= 1) || (r < N - 1 && Math.abs(c - m) <= Math.floor(r * 0.75) + 1) },
+        { name: 'Labirent Kare', fn: (r, c, N) => !(r === 0 && c === 0) && !(r === N - 1 && c === N - 1) }
+      ];
+
+      let level = parseInt(localStorage.getItem('bozkarga_ol_level') || '1', 10);
+      if (level < 1 || level > MAX_LEVEL) level = 1;
+
+      let gridSize = 7;
+      let arrows = []; // { id, cells: [{r,c}...], dir: {dr,dc}, color, animOffset, hitTimer, hinted }
+      let lives = 5;
+      let busy = false;
+
+      function updateHud() {
+        document.getElementById('ol-lives-txt').textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 5 - lives));
+        document.getElementById('ol-rem-txt').textContent = arrows.length;
+        if (window.BozkargaBolumSistemi) {
+          window.BozkargaBolumSistemi.guncelle({
+            storageKey: 'bozkarga_ol_level',
+            currentLevel: level,
+            maxLevel: MAX_LEVEL,
+            levelElId: 'ol-level-txt',
+            wrapSelector: '.ol-wrap',
+            onSelectLevel: (secilen) => initLevel(secilen)
+          });
+        }
+      }
+
+      function hasClearRay(r, c, dir, availSet, N) {
+        let cr = r + dir.dr;
+        let cc = c + dir.dc;
+        while (cr >= 0 && cr < N && cc >= 0 && cc < N) {
+          if (availSet.has(`${cr},${cc}`)) return false;
+          cr += dir.dr;
+          cc += dir.dc;
+        }
+        return true;
+      }
+
+      function initLevel(lvl) {
+        level = lvl;
+        localStorage.setItem('bozkarga_ol_level', String(level));
+        lives = 5;
+        busy = false;
+
+        gridSize = level <= 30 ? 7 : level <= 90 ? 8 : level <= 170 ? 9 : 10;
+        const shapeObj = SHAPES[(level - 1) % SHAPES.length];
+        document.getElementById('ol-shape-name').textContent = `${shapeObj.name} #${level}`;
+
+        const mid = Math.floor(gridSize / 2);
+        const avail = new Set();
+        for (let r = 0; r < gridSize; r++) {
+          for (let c = 0; c < gridSize; c++) {
+            if (shapeObj.fn(r, c, gridSize, mid)) avail.add(`${r},${c}`);
+          }
+        }
+
+        // %100 Çözüm Garantili Tersine Kıvrımlı Yılan-Ok İnşası
+        const generated = [];
+        let idCounter = 1;
+        const maxSnakeLen = level < 15 ? 4 : level < 60 ? 5 : 6;
+
+        while (avail.size > 0) {
+          const candidates = Array.from(avail).map(s => {
+            const [r, c] = s.split(',').map(Number);
+            return { r, c };
+          }).sort(() => Math.random() - 0.5);
+
+          let built = false;
+          for (const head of candidates) {
+            const validDirs = DIRS.filter(d => hasClearRay(head.r, head.c, d, avail, gridSize));
+            if (validDirs.length === 0) continue;
+
+            const dir = validDirs[Math.floor(Math.random() * validDirs.length)];
+            // Kuyruğu başın tersi yönünden başlayarak komşu boş karelere kıvırarak uzat
+            const path = [{ r: head.r, c: head.c }];
+            const usedInThis = new Set([`${head.r},${head.c}`]);
+            const targetLen = 2 + Math.floor(Math.random() * (maxSnakeLen - 1));
+
+            let curr = head;
+            for (let step = 1; step < targetLen; step++) {
+              // İlk adım başın arkasından gelsin ki ok başı düzgün dursun
+              let neighbors = [];
+              if (step === 1) {
+                const backR = head.r - dir.dr;
+                const backC = head.c - dir.dc;
+                if (avail.has(`${backR},${backC}`)) neighbors.push({ r: backR, c: backC });
+              } else {
+                neighbors = DIRS.map(d => ({ r: curr.r + d.dr, c: curr.c + d.dc }))
+                  .filter(n => avail.has(`${n.r},${n.c}`) && !usedInThis.has(`${n.r},${n.c}`));
+              }
+              if (neighbors.length === 0) break;
+              const nextCell = neighbors[Math.floor(Math.random() * neighbors.length)];
+              path.push(nextCell);
+              usedInThis.add(`${nextCell.r},${nextCell.c}`);
+              curr = nextCell;
+            }
+
+            // Dizide kuyruktan başa doğru sırala: cells[0] = kuyruk, cells[last] = ok başı
+            path.reverse();
+            path.forEach(pt => avail.delete(`${pt.r},${pt.c}`));
+
+            generated.push({
+              id: idCounter,
+              cells: path,
+              dir: dir,
+              color: PALETTE[(idCounter + level) % PALETTE.length],
+              offsetX: 0,
+              offsetY: 0,
+              opacity: 1,
+              isRed: false,
+              hinted: false
+            });
+            idCounter++;
+            built = true;
+            break;
+          }
+
+          if (!built) {
+            // İzole tek kare kalırsa en yakın kenara bakan tekli ok yap
+            const leftover = candidates[0];
+            avail.delete(`${leftover.r},${leftover.c}`);
+            const bestDir = leftover.r <= mid ? DIRS[0] : DIRS[1];
+            generated.push({
+              id: idCounter++,
+              cells: [leftover],
+              dir: bestDir,
+              color: PALETTE[idCounter % PALETTE.length],
+              offsetX: 0,
+              offsetY: 0,
+              opacity: 1,
+              isRed: false,
+              hinted: false
+            });
+          }
+        }
+
+        arrows = generated;
+        updateHud();
+        drawScene();
+      }
+      function getOccupiedSet(excludeId) {
+        const set = new Set();
+        arrows.forEach(a => {
+          if (a.id !== excludeId) {
+            a.cells.forEach(pt => set.add(`${pt.r},${pt.c}`));
+          }
+        });
+        return set;
+      }
+
+      function checkArrowPath(arrow) {
+        const occ = getOccupiedSet(arrow.id);
+        const head = arrow.cells[arrow.cells.length - 1];
+        let steps = 0;
+        let cr = head.r + arrow.dir.dr;
+        let cc = head.c + arrow.dir.dc;
+
+        while (cr >= 0 && cr < gridSize && cc >= 0 && cc < gridSize) {
+          if (occ.has(`${cr},${cc}`)) return { canExit: false, freeSteps: steps };
+          steps++;
+          cr += arrow.dir.dr;
+          cc += arrow.dir.dc;
+        }
+        return { canExit: true, freeSteps: steps + 2 };
+      }
+
+      function drawScene() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+
+        const pad = 22;
+        const cellSize = (W - pad * 2) / gridSize;
+
+        // Arka plan nokta ızgarası
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.14)';
+        for (let r = 0; r < gridSize; r++) {
+          for (let c = 0; c < gridSize; c++) {
+            ctx.beginPath();
+            ctx.arc(pad + (c + 0.5) * cellSize, pad + (r + 0.5) * cellSize, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Kıvrımlı renkli yılan-okları çiz
+        arrows.forEach(ar => {
+          ctx.save();
+          ctx.globalAlpha = ar.opacity;
+          ctx.translate(ar.offsetX, ar.offsetY);
+
+          const drawColor = ar.isRed ? '#ef4444' : ar.color;
+          const lineW = Math.max(12, cellSize * 0.44);
+
+          if (ar.hinted || ar.isRed) {
+            ctx.shadowColor = ar.isRed ? '#ef4444' : '#facc15';
+            ctx.shadowBlur = 16;
+          }
+
+          ctx.strokeStyle = drawColor;
+          ctx.lineWidth = lineW;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+
+          ctx.beginPath();
+          ar.cells.forEach((pt, idx) => {
+            const cx = pad + (pt.c + 0.5) * cellSize;
+            const cy = pad + (pt.r + 0.5) * cellSize;
+            if (idx === 0) ctx.moveTo(cx, cy);
+            else ctx.lineTo(cx, cy);
+          });
+
+          // Ok başı ucuna doğru kısa uzantı
+          const head = ar.cells[ar.cells.length - 1];
+          const hx = pad + (head.c + 0.5) * cellSize + ar.dir.dc * (cellSize * 0.18);
+          const hy = pad + (head.r + 0.5) * cellSize + ar.dir.dr * (cellSize * 0.18);
+          ctx.lineTo(hx, hy);
+          ctx.stroke();
+
+          // İç parlama çizgisi (3D boru efekti)
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+          ctx.lineWidth = lineW * 0.28;
+          ctx.stroke();
+
+          // Üçgen Ok Başı
+          const tipX = hx + ar.dir.dc * (lineW * 0.65);
+          const tipY = hy + ar.dir.dr * (lineW * 0.65);
+          const perpX = -ar.dir.dr * (lineW * 0.78);
+          const perpY = ar.dir.dc * (lineW * 0.78);
+
+          ctx.fillStyle = drawColor;
+          ctx.beginPath();
+          ctx.moveTo(tipX, tipY);
+          ctx.lineTo(hx + perpX, hy + perpY);
+          ctx.lineTo(hx - perpX, hy - perpY);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.restore();
+        });
+      }
+
+      function animateExit(arrow) {
+        busy = true;
+        if (window.OyunEfekt) window.OyunEfekt.zipla();
+        const cellSize = (canvas.width - 44) / gridSize;
+        const targetDist = (gridSize + 2) * cellSize;
+        let progress = 0;
+
+        function step() {
+          progress += 0.11;
+          arrow.offsetX = arrow.dir.dc * targetDist * progress;
+          arrow.offsetY = arrow.dir.dr * targetDist * progress;
+          arrow.opacity = Math.max(0, 1 - progress * 0.9);
+          drawScene();
+
+          if (progress < 1) {
+            requestAnimationFrame(step);
+          } else {
+            arrows = arrows.filter(a => a.id !== arrow.id);
+            busy = false;
+            updateHud();
+            drawScene();
+
+            if (arrows.length === 0 && window.BozkargaBolumSistemi) {
+              window.BozkargaBolumSistemi.bolumBitti({
+                title: 'Ok Labirenti',
+                storageKey: 'bozkarga_ol_level',
+                currentLevel: level,
+                maxLevel: MAX_LEVEL,
+                points: 80,
+                onNextLevel: (next) => initLevel(next)
+              });
+            }
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      function animateBump(arrow, freeSteps) {
+        busy = true;
+        arrow.isRed = true;
+        if (window.OyunEfekt) window.OyunEfekt.hata();
+        lives--;
+        updateHud();
+
+        const cellSize = (canvas.width - 44) / gridSize;
+        const bumpDist = (freeSteps + 0.25) * cellSize;
+        let frame = 0;
+
+        function step() {
+          frame++;
+          const wave = Math.sin((frame / 16) * Math.PI);
+          arrow.offsetX = arrow.dir.dc * bumpDist * wave;
+          arrow.offsetY = arrow.dir.dr * bumpDist * wave;
+          drawScene();
+
+          if (frame < 16) {
+            requestAnimationFrame(step);
+          } else {
+            arrow.offsetX = 0;
+            arrow.offsetY = 0;
+            arrow.isRed = false;
+            busy = false;
+            drawScene();
+
+            if (lives <= 0) {
+              setTimeout(() => {
+                alert('💥 5 Hakkınız da Bitti! Bölüm yeniden başlatılıyor.');
+                initLevel(level);
+              }, 150);
+            }
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (busy) return;
+        const rect = canvas.getBoundingClientRect();
+        const scale = canvas.width / rect.width;
+        const px = (e.clientX - rect.left) * scale;
+        const py = (e.clientY - rect.top) * scale;
+
+        const pad = 22;
+        const cellSize = (canvas.width - pad * 2) / gridSize;
+        const col = Math.floor((px - pad) / cellSize);
+        const row = Math.floor((py - pad) / cellSize);
+
+        const clicked = arrows.find(a => a.cells.some(pt => pt.r === row && pt.c === col));
+        if (!clicked) return;
+
+        const res = checkArrowPath(clicked);
+        if (res.canExit) animateExit(clicked);
+        else animateBump(clicked, res.freeSteps);
+      });
+
+      document.getElementById('ol-hint-btn').onclick = () => {
+        if (busy) return;
+        arrows.forEach(a => a.hinted = false);
+        const solvable = arrows.find(a => checkArrowPath(a).canExit);
+        if (solvable) {
+          solvable.hinted = true;
+          if (window.OyunEfekt) window.OyunEfekt.tikla();
+          drawScene();
+        }
+      };
+
+      document.getElementById('ol-restart-btn').onclick = () => initLevel(level);
+      initLevel(level);
+    })();
+  </script>
+</body>
+</html>
