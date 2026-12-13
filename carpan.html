@@ -120,7 +120,7 @@
       if (level < 1 || level > MAX_LEVEL) level = 1;
 
       let size = 4;
-      let matrix = []; // { val, mult, active, solution }
+      let matrix = [];
       let rowTargets = [];
       let colTargets = [];
       const gridEl = document.getElementById('sb-grid');
@@ -141,24 +141,20 @@
           const row = [];
           for (let c = 0; c < size; c++) {
             const val = 1 + Math.floor(Math.random() * (level < 15 ? 7 : 9));
-            // 5. bölümden itibaren bazı karelerde 2x çarpan katsayısı çıkar
             const mult = (level >= 5 && Math.random() < 0.22) ? 2 : 1;
             const inSolution = Math.random() < 0.55;
             row.push({ val, mult, active: true, solution: inSolution });
           }
-          // Satırda en az 1 doğru sayı olsun
           if (!row.some(x => x.solution)) row[Math.floor(Math.random() * size)].solution = true;
           matrix.push(row);
         }
 
-        // Her sütunda da en az 1 doğru sayı olmasını garantile
         for (let c = 0; c < size; c++) {
           let hasOne = false;
           for (let r = 0; r < size; r++) if (matrix[r][c].solution) hasOne = true;
           if (!hasOne) matrix[Math.floor(Math.random() * size)][c].solution = true;
         }
 
-        // Hedef toplamları hesapla
         for (let r = 0; r < size; r++) {
           for (let c = 0; c < size; c++) {
             if (matrix[r][c].solution) {
@@ -175,6 +171,17 @@
       function renderGrid() {
         gridEl.innerHTML = '';
         gridEl.style.gridTemplateColumns = `repeat(${size + 1}, 1fr)`;
+
+        if (window.BozkargaBolumSistemi) {
+          window.BozkargaBolumSistemi.guncelle({
+            storageKey: 'bozkarga_sb_level',
+            currentLevel: level,
+            maxLevel: MAX_LEVEL,
+            levelElId: 'sb-level-txt',
+            wrapSelector: '.sb-wrap',
+            onSelectLevel: (secilen) => initLevel(secilen)
+          });
+        }
 
         const curRowSums = Array(size).fill(0);
         const curColSums = Array(size).fill(0);
@@ -205,7 +212,6 @@
             gridEl.appendChild(cell);
           }
 
-          // Satır hedef kutusu
           const rt = document.createElement('div');
           const diff = curRowSums[r] - rowTargets[r];
           rt.className = 'sb-target' + (diff === 0 ? ' ok' : diff > 0 ? ' over' : '');
@@ -213,7 +219,6 @@
           gridEl.appendChild(rt);
         }
 
-        // Alt sütun hedef kutuları
         for (let c = 0; c < size; c++) {
           const ct = document.createElement('div');
           const diff = curColSums[c] - colTargets[c];
@@ -240,11 +245,17 @@
           if (sum !== colTargets[c]) return;
         }
 
-        if (window.OyunEfekt) window.OyunEfekt.basari();
-        if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(70);
         setTimeout(() => {
-          alert(`🎉 Harika! Bölüm ${level} çözüldü! (+70 Puan)`);
-          initLevel(level < MAX_LEVEL ? level + 1 : 1);
+          if (window.BozkargaBolumSistemi) {
+            window.BozkargaBolumSistemi.bolumBitti({
+              title: 'Çarpan & Hedef Toplam',
+              storageKey: 'bozkarga_sb_level',
+              currentLevel: level,
+              maxLevel: MAX_LEVEL,
+              points: 70,
+              onNextLevel: (next) => initLevel(next)
+            });
+          }
         }, 250);
       }
 
