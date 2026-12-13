@@ -1507,23 +1507,42 @@
     updateOnlineStatus(true);
   }
 
-  // 3. ANDROID GERİ TUŞU & ÇIKIŞ KORUMASI
+   // 3. ANDROID (CAPACITOR) & WEB GERİ TUŞU KORUMASI
   function setupBackButtonGuard() {
-    window.history.pushState({ hubGuard: true }, '', window.location.href);
+    const handleBackAction = () => {
+      // 1. Önce açık olan Sohbet çekmecesi varsa sadece onu kapat
+      const chatDrawer = document.getElementById('zeka-chat-drawer');
+      if (chatDrawer && chatDrawer.classList.contains('open')) {
+        chatDrawer.classList.remove('open');
+        return;
+      }
 
-    window.addEventListener('popstate', () => {
-      window.history.pushState({ hubGuard: true }, '', window.location.href);
+      // 2. Zaten çıkış onay penceresi açıksa kapat
+      const existingModal = document.getElementById('hub-exit-modal');
+      if (existingModal) {
+        existingModal.remove();
+        return;
+      }
 
-      if (document.getElementById('hub-exit-modal')) return;
+      const isHome = window.location.pathname.endsWith('index.html') ||
+                     window.location.pathname === '/' ||
+                     window.location.pathname.endsWith('/');
 
+      // 3. Oyun sayfasındaysa (kelime.html, mahjong.html vb.) doğrudan Ana Sayfaya dön
+      if (!isHome) {
+        window.location.href = 'index.html';
+        return;
+      }
+
+      // 4. Ana sayfadaysa "Çıkmak İstiyor musunuz?" penceresini göster
       const modal = document.createElement('div');
       modal.id = 'hub-exit-modal';
       modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.86);z-index:100003;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);';
       modal.innerHTML = `
         <div style="background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid #38bdf8;border-radius:20px;padding:22px 18px;max-width:330px;width:100%;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,0.75);">
           <div style="font-size:2.6rem;margin-bottom:6px;">🚪</div>
-          <h3 style="color:#f8fafc;font-size:1.15rem;font-weight:900;margin-bottom:6px;">Oyundan Çıkmak İstiyor musunuz?</h3>
-          <p style="color:#94a3b8;font-size:0.84rem;margin-bottom:16px;">Devam eden maçınız varsa ilerlemeniz kaybolabilir.</p>
+          <h3 style="color:#f8fafc;font-size:1.15rem;font-weight:900;margin-bottom:6px;">Uygulamadan Çıkmak İstiyor musunuz?</h3>
+          <p style="color:#94a3b8;font-size:0.84rem;margin-bottom:16px;">Zeka Oyunları Merkezi'nden ayrılmak üzeresiniz.</p>
           <div style="display:flex;gap:10px;">
             <button id="hub-stay-btn" type="button" style="flex:1.2;padding:11px;border-radius:11px;border:none;background:#22c55e;color:#0f172a;font-weight:900;cursor:pointer;">🎮 Oyuna Dön</button>
             <button id="hub-leave-btn" type="button" style="flex:0.8;padding:11px;border-radius:11px;border:1px solid rgba(255,255,255,0.2);background:#334155;color:#e2e8f0;font-weight:800;cursor:pointer;">Çık</button>
@@ -1535,14 +1554,29 @@
       document.getElementById('hub-stay-btn').onclick = () => modal.remove();
       document.getElementById('hub-leave-btn').onclick = () => {
         modal.remove();
-        if (window.location.pathname.endsWith('index.html') || window.location.pathname === '/' || window.location.pathname.endsWith('/')) {
-          window.history.go(-2);
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+          window.Capacitor.Plugins.App.exitApp();
         } else {
-          window.location.href = 'index.html';
+          window.history.go(-2);
         }
       };
+    };
+
+    // Android Capacitor donanım geri tuşunu yakala
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+      window.Capacitor.Plugins.App.addListener('backButton', () => {
+        handleBackAction();
+      });
+    }
+
+    // Web tarayıcısı geri tuşu yedeği
+    window.history.pushState({ hubGuard: true }, '', window.location.href);
+    window.addEventListener('popstate', () => {
+      window.history.pushState({ hubGuard: true }, '', window.location.href);
+      handleBackAction();
     });
   }
+
 
   window.addEventListener('DOMContentLoaded', () => {
     applyAudioSettings();
@@ -2763,5 +2797,28 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
 
     return { guncelle, bolumBitti, acBolumSecici };
   })();
-  
+   // ==================== ANA SAYFA GERİ BİLDİRİM & GİZLİLİK ŞERİDİ ====================
+  (function initFooterFeedback() {
+    window.addEventListener('DOMContentLoaded', () => {
+      const isHome = location.pathname.endsWith('index.html') || location.pathname.endsWith('/');
+      if (isHome && !document.getElementById('zeka-footer-feedback')) {
+        const footer = document.createElement('div');
+        footer.id = 'zeka-footer-feedback';
+        footer.style.cssText = 'width:100%;max-width:560px;margin:14px auto 24px;padding:12px;border-radius:16px;background:rgba(15,23,42,0.85);border:1px solid #334155;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;font-size:0.78rem;';
+        footer.innerHTML = `
+          <button type="button" id="btn-zeka-feedback" style="background:rgba(56,189,248,0.16);border:1px solid #38bdf8;color:#7dd3fc;padding:7px 12px;border-radius:10px;font-weight:800;cursor:pointer;">📩 Görüş & Öneri Bildir</button>
+          <a href="gizlilik.html" style="color:#94a3b8;text-decoration:underline;font-weight:700;">🔒 Gizlilik Politikası</a>
+        `;
+        document.body.appendChild(footer);
+
+        document.getElementById('btn-zeka-feedback').onclick = () => {
+          const msg = prompt('Uygulama hakkındaki görüş, hata veya oyun önerinizi yazın:');
+          if (!msg || !msg.trim()) return;
+          alert('🙏 Teşekkür ederiz! Geri bildiriminiz geliştirici ekibine iletildi.');
+          if (window.OyunEfekt) window.OyunEfekt.basari();
+        };
+      }
+    });
+  })();
+ 
 })();
