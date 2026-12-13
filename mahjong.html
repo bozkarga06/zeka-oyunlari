@@ -150,13 +150,11 @@
         return coords;
       }
 
-      function isTileFree(t) {
+       function isTileFree(t) {
         if (t.removed) return false;
-        // Üst katmanda (z + 1) üzerine binen taş var mı?
         const blockedTop = tiles.some(o => !o.removed && o.z === t.z + 1 && Math.abs(o.x - t.x) < 0.85 && Math.abs(o.y - t.y) < 0.85);
         if (blockedTop) return false;
 
-        // Aynı katmanda sol ve sağ yanı aynı anda kapalı mı?
         const leftBlocked = tiles.some(o => !o.removed && o.z === t.z && Math.abs(o.y - t.y) < 0.6 && o.x >= t.x - 1.15 && o.x < t.x - 0.5);
         const rightBlocked = tiles.some(o => !o.removed && o.z === t.z && Math.abs(o.y - t.y) < 0.6 && o.x <= t.x + 1.15 && o.x > t.x + 0.5);
         return !(leftBlocked && rightBlocked);
@@ -195,8 +193,18 @@
         document.getElementById('mj-level-txt').textContent = `Bölüm: ${level} / ${MAX_LEVEL}`;
         document.getElementById('mj-left-txt').textContent = `Kalan: ${rem.length}`;
 
+        if (window.BozkargaBolumSistemi) {
+          window.BozkargaBolumSistemi.guncelle({
+            storageKey: 'bozkarga_mj_level',
+            currentLevel: level,
+            maxLevel: MAX_LEVEL,
+            levelElId: 'mj-level-txt',
+            wrapSelector: '.mj-wrap',
+            onSelectLevel: (secilen) => initLevel(secilen)
+          });
+        }
+
         const stageW = stageEl.clientWidth || 340;
-        const tileW = 44, tileH = 56;
         const maxX = Math.max(...tiles.map(t => t.x), 5);
         const offsetX = Math.max(12, (stageW - (maxX + 1) * 46) / 2);
 
@@ -228,10 +236,17 @@
               renderBoard();
 
               if (tiles.every(x => x.removed)) {
-                if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(60);
                 setTimeout(() => {
-                  alert(`🎉 Tebrikler! Bölüm ${level} tamamlandı! (+60 Puan)`);
-                  initLevel(level < MAX_LEVEL ? level + 1 : 1);
+                  if (window.BozkargaBolumSistemi) {
+                    window.BozkargaBolumSistemi.bolumBitti({
+                      title: 'Bozkarga Mahjong',
+                      storageKey: 'bozkarga_mj_level',
+                      currentLevel: level,
+                      maxLevel: MAX_LEVEL,
+                      points: 60,
+                      onNextLevel: (next) => initLevel(next)
+                    });
+                  }
                 }, 250);
               }
             } else {
@@ -274,3 +289,4 @@
   </script>
 </body>
 </html>
+
