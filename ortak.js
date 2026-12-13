@@ -2559,8 +2559,15 @@ window.addEventListener('DOMContentLoaded', () => {
         // Eski gizli veya çift vitrin linklerini temizle
         nav.querySelectorAll('a[data-vitrin="1"]').forEach(el => el.remove());
 
-        // Zaten Ana Sayfa linki varsa tekrar ekleme
-        if (nav.querySelector('a[data-home-btn="1"]')) return;
+        
+        // Zaten Ana Sayfa veya Anasayfa linki varsa tekrar ekleme
+        const hasExistingHome = Array.from(nav.querySelectorAll('a')).some(a =>
+          a.getAttribute('href')?.includes('index.html') ||
+          a.textContent.toLowerCase().includes('ana sayfa') ||
+          a.textContent.toLowerCase().includes('anasayfa')
+        );
+        if (hasExistingHome) return;
+
 
         const sampleLink = nav.querySelector('a');
         if (!sampleLink) return;
