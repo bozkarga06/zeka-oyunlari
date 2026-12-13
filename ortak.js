@@ -1098,20 +1098,22 @@
         try {
           localStorage.setItem('zeka_chat_fab_pos', JSON.stringify({ side, top: Math.round(rect.top) }));
         } catch (err) {}
-            } else {
-         const opening = !drawer.classList.contains('open');
+              } else {
+        const opening = !drawer.classList.contains('open');
         drawer.classList.toggle('open');
         if (opening) {
-          lastSeenMsgTs = Date.now();
-          localStorage.setItem('zeka_chat_last_seen_ts', String(lastSeenMsgTs));
           fab.classList.remove('has-unread');
           fab.innerHTML = '💬 <span>Sohbet</span>';
           startListeningChat();
+          const box = document.getElementById('zeka-chat-msgs');
+          if (box) {
+            setTimeout(() => { box.scrollTop = box.scrollHeight; }, 30);
+            setTimeout(() => { box.scrollTop = box.scrollHeight; }, 250);
+          }
         }
-
       }
-
     };
+
 
     fab.addEventListener('pointerup', endDrag);
     fab.addEventListener('pointercancel', endDrag);
@@ -1173,7 +1175,7 @@
     }
   }
 
-      let lastSeenMsgTs = parseInt(localStorage.getItem('zeka_chat_last_seen_ts') || '0', 10);
+        let lastSeenMsgId = localStorage.getItem('zeka_chat_last_seen_id') || '';
 
   async function startListeningChat() {
     if (chatUnsub) return;
@@ -1186,46 +1188,12 @@
         const box = document.getElementById('zeka-chat-msgs');
         if (!box) return;
         const list = [];
-        snap.forEach(d => list.push(d.data()));
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
         list.reverse();
 
         if (list.length === 0) {
           box.innerHTML = '<div style="color:#94a3b8;text-align:center;padding:16px;">Henüz mesaj yok. İlk mesajı sen yaz! 👋</div>';
           return;
-        }
-
-        const lastMsg = list[list.length - 1];
-        const newestTs = lastMsg.createdAt || 0;
-        const myName = (localStorage.getItem('zeka_oyuncu_adi') || localStorage.getItem('zeka_kullanici_adi') || '').trim();
-        const isFromMe = myName && lastMsg.sender === myName;
-
-        const drawerEl = document.getElementById('zeka-chat-drawer');
-        const fabEl = document.getElementById('zeka-chat-fab');
-        const isDrawerOpen = drawerEl && drawerEl.classList.contains('open');
-
-        if (isDrawerOpen || isFromMe) {
-          // Sohbet açıksa veya mesajı biz gönderdiysek okundu olarak kaydet
-          if (newestTs > lastSeenMsgTs) {
-            lastSeenMsgTs = newestTs;
-            localStorage.setItem('zeka_chat_last_seen_ts', String(lastSeenMsgTs));
-          }
-          if (fabEl && fabEl.classList.contains('has-unread')) {
-            fabEl.classList.remove('has-unread');
-            fabEl.innerHTML = '💬 <span>Sohbet</span>';
-          }
-        } else if (lastSeenMsgTs === 0) {
-          // İlk kurulumda geçmiş mesajları okundu say
-          lastSeenMsgTs = newestTs;
-          localStorage.setItem('zeka_chat_last_seen_ts', String(lastSeenMsgTs));
-        } else if (newestTs > lastSeenMsgTs) {
-          // Gerçekten yeni ve okunmamış bir mesaj geldiyse uyar
-          if (fabEl && !fabEl.classList.contains('has-unread')) {
-            fabEl.classList.add('has-unread');
-            fabEl.innerHTML = '🔴 <span>Yeni Mesaj!</span>';
-            if (window.OyunEfekt && typeof window.OyunEfekt.tikla === 'function') {
-              window.OyunEfekt.tikla();
-            }
-          }
         }
 
         box.innerHTML = list.map(m => {
@@ -1237,10 +1205,42 @@
             </div>
           `;
         }).join('');
-        box.scrollTop = box.scrollHeight;
+
+        const lastMsg = list[list.length - 1];
+        const myName = (localStorage.getItem('zeka_oyuncu_adi') || localStorage.getItem('zeka_kullanici_adi') || '').trim();
+        const isFromMe = myName && lastMsg.sender === myName;
+
+        const drawerEl = document.getElementById('zeka-chat-drawer');
+        const fabEl = document.getElementById('zeka-chat-fab');
+        const isDrawerOpen = drawerEl && drawerEl.classList.contains('open');
+
+        if (isDrawerOpen) {
+          // Sohbet açıksa en alta kaydır ve okundu olarak işaretle
+          requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
+          lastSeenMsgId = lastMsg.id;
+          localStorage.setItem('zeka_chat_last_seen_id', lastSeenMsgId);
+          if (fabEl && fabEl.classList.contains('has-unread')) {
+            fabEl.classList.remove('has-unread');
+            fabEl.innerHTML = '💬 <span>Sohbet</span>';
+          }
+        } else if (isFromMe || !lastSeenMsgId) {
+          // Kendi mesajımızsa veya ilk kurulumsa okundu kaydet, uyarı yakma
+          lastSeenMsgId = lastMsg.id;
+          localStorage.setItem('zeka_chat_last_seen_id', lastSeenMsgId);
+        } else if (lastMsg.id !== lastSeenMsgId) {
+          // Başka birinden gerçekten yeni bir mesaj geldiyse parlat
+          if (fabEl && !fabEl.classList.contains('has-unread')) {
+            fabEl.classList.add('has-unread');
+            fabEl.innerHTML = '🔴 <span>Yeni Mesaj!</span>';
+            if (window.OyunEfekt && typeof window.OyunEfekt.tikla === 'function') {
+              window.OyunEfekt.tikla();
+            }
+          }
+        }
       });
     } catch (e) {}
   }
+
 
 
   function bootGlobalChat() {
