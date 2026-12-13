@@ -2660,9 +2660,10 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
     return { guncelle, bolumBitti, acBolumSecici };
   })();
   // ==================== SOHBET YENİ MESAJ PARLAMA & UYARI BİLDİRİMİ ====================
+    // ==================== SOHBET YENİ MESAJ PARLAMA & UYARI BİLDİRİMİ (GÜNCEL) ====================
   (function initChatUnreadNotifier() {
     let hasUnread = false;
-    let lastKnownMsgCount = -1;
+    let lastSignature = '';
 
     function injectNotifierStyles() {
       if (document.getElementById('hub-chat-notify-style')) return;
@@ -2670,43 +2671,47 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
       st.id = 'hub-chat-notify-style';
       st.textContent = `
         @keyframes chatUnreadPulse {
-          0%   { transform: scale(1);    box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.85); }
-          50%  { transform: scale(1.09); box-shadow: 0 0 18px 6px rgba(250, 204, 21, 0.75); }
+          0%   { transform: scale(1);    box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.9); }
+          50%  { transform: scale(1.1);  box-shadow: 0 0 20px 6px rgba(250, 204, 21, 0.85); }
           100% { transform: scale(1);    box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
         }
         .hub-chat-btn-unread {
           background: linear-gradient(135deg, #f43f5e 0%, #f59e0b 100%) !important;
           border: 2px solid #fef08a !important;
           color: #ffffff !important;
-          animation: chatUnreadPulse 1.1s infinite !important;
+          animation: chatUnreadPulse 1s infinite !important;
         }
       `;
       document.head.appendChild(st);
     }
 
     function findChatButton() {
-      return Array.from(document.querySelectorAll('button, div')).find(el => {
-        const txt = (el.textContent || '').trim();
-        return (txt.includes('💬') && (txt.includes('Sohbet') || txt.includes('Yeni'))) && el.offsetHeight > 20 && el.offsetHeight < 65;
-      });
+      return document.getElementById('hub-chat-toggle-btn') ||
+        Array.from(document.querySelectorAll('button, div')).find(el => {
+          const st = window.getComputedStyle(el);
+          const txt = (el.textContent || '').trim();
+          return st.position === 'fixed' && (txt.includes('💬') || txt.includes('Yeni Mesaj')) && el.offsetHeight > 20 && el.offsetHeight < 65;
+        });
     }
 
-    function isChatModalOpen() {
-      return Array.from(document.querySelectorAll('div, section')).some(el => {
-        if (!el.textContent || !el.textContent.includes('Oyuncu Sohbeti')) return false;
-        const st = window.getComputedStyle(el);
-        return st.display !== 'none' && st.visibility !== 'hidden' && el.offsetHeight > 120;
-      });
+    function findChatPanel() {
+      return document.getElementById('hub-chat-panel') ||
+        Array.from(document.querySelectorAll('div, section')).find(el =>
+          el.textContent && el.textContent.includes('Oyuncu Sohbeti') && window.getComputedStyle(el).position === 'fixed'
+        );
     }
 
-    function getChatMessageCount() {
-      const panel = Array.from(document.querySelectorAll('div, section')).find(el =>
-        el.textContent && el.textContent.includes('Oyuncu Sohbeti') && el.offsetHeight > 120
-      );
-      if (!panel) return -1;
-      // Mesaj listesindeki satır/balon sayısını ölç
-      const listArea = panel.querySelector('[id*="msg"], [id*="chat-list"], [class*="messages"], div[style*="overflow"]');
-      return listArea ? listArea.children.length : panel.querySelectorAll('div').length;
+    function isChatModalOpen(panel) {
+      if (!panel) return false;
+      const st = window.getComputedStyle(panel);
+      return st.display !== 'none' && st.visibility !== 'hidden' && panel.offsetHeight > 100;
+    }
+
+    function getChatSignature(panel) {
+      if (!panel) return '';
+      const listArea = panel.querySelector('[id*="msg"], [id*="list"], [class*="msg"], div[style*="overflow"]');
+      const target = listArea || panel;
+      return target.children.length + '|' + (target.textContent || '').trim().slice(-60);
     }
 
     function setUnreadVisual(state) {
@@ -2720,9 +2725,7 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
         btn.innerHTML = '🔴 Yeni Mesaj!';
       } else {
         btn.classList.remove('hub-chat-btn-unread');
-        if (btn.dataset.origHtml) {
-          btn.innerHTML = btn.dataset.origHtml;
-        }
+        if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
       }
     }
 
@@ -2730,32 +2733,30 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
       injectNotifierStyles();
 
       setInterval(() => {
-        const open = isChatModalOpen();
-        const count = getChatMessageCount();
+        const panel = findChatPanel();
+        if (!panel) return;
+
+        const open = isChatModalOpen(panel);
+        const sig = getChatSignature(panel);
 
         if (open) {
-          // Sohbet açıksa okunmamış uyarısını sıfırla ve güncel mesaj sayısını kaydet
           if (hasUnread) setUnreadVisual(false);
-          if (count >= 0) lastKnownMsgCount = count;
+          if (sig) lastSignature = sig;
         } else {
-          // Sohbet kapalıyken arka plandaki mesaj sayısı arttıysa uyarı yak
-          if (count >= 0) {
-            if (lastKnownMsgCount === -1) {
-              lastKnownMsgCount = count;
-            } else if (count > lastKnownMsgCount) {
-              lastKnownMsgCount = count;
-              if (!hasUnread) {
-                setUnreadVisual(true);
-                if (window.OyunEfekt && typeof window.OyunEfekt.tikla === 'function') {
-                  window.OyunEfekt.tikla();
-                }
+          if (!lastSignature && sig) {
+            lastSignature = sig;
+          } else if (sig && sig !== lastSignature) {
+            lastSignature = sig;
+            if (!hasUnread) {
+              setUnreadVisual(true);
+              if (window.OyunEfekt && typeof window.OyunEfekt.tikla === 'function') {
+                window.OyunEfekt.tikla();
               }
             }
           }
         }
-      }, 800);
+      }, 600);
     });
   })();
-
   
 })();
