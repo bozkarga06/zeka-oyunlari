@@ -1,13 +1,23 @@
-const CACHE_NAME = 'oyun-merkezi-offline-v2';
+const CACHE_NAME = 'oyun-merkezi-offline-v3';
 
 const OFFLINE_ASSETS = [
   './',
   './index.html',
+  './hafiza.html',
   './arena.html',
   './gizlilik.html',
   './kelime.html',
   './klasik.html',
   './satranc.html',
+  './bozkarga.html',
+  './blok.html',
+  './mahjong.html',
+  './sayiesles.html',
+  './carpan.html',
+  './matkare.html',
+  './kelimeara.html',
+  './okpuzzle.html',
+  './oklabirenti.html',
   './amiral.js',
   './anlamlar.js',
   './arena.js',
@@ -20,6 +30,7 @@ const OFFLINE_ASSETS = [
   './satranc.js',
   './sorular.js',
   './sozluk.js',
+  './sozluk_veri.js',
   './tavla.js',
   './xox.js',
   './zip.js'
@@ -31,7 +42,11 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       return Promise.allSettled(
-        OFFLINE_ASSETS.map((url) => cache.add(url))
+        OFFLINE_ASSETS.map((url) =>
+          fetch(url, { cache: 'reload' }).then((res) => {
+            if (res.ok) return cache.put(url, res);
+          })
+        )
       );
     })
   );
@@ -52,11 +67,9 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const reqUrl = event.request.url;
-
-  // Sadece http/https isteklerini yakala (chrome-extension vb. istekleri yoksay)
   if (!reqUrl.startsWith('http')) return;
 
-  // Sadece kendi sitemizin dosyalarını önbelleğe al, harici API/Firebase isteklerini atla
+  // Harici Firebase / CDN isteklerini önbellek dışı bırak
   if (
     !reqUrl.startsWith(self.location.origin) ||
     reqUrl.includes('firebase') ||
