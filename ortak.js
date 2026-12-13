@@ -2524,6 +2524,141 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
     if (window.OyunEfekt && typeof window.OyunEfekt.tikla === 'function') window.OyunEfekt.tikla();
   };
 }
+  // ==================== 6 BULMACA OYUNU İÇİN MERKEZİ BÖLÜM & ZAFER SİSTEMİ ====================
+  window.BozkargaBolumSistemi = (function () {
+    function acBolumSecici(opts) {
+      const old = document.getElementById('bk-level-modal');
+      if (old) old.remove();
+
+      const maxUnlocked = parseInt(localStorage.getItem(opts.storageKey + '_max') || String(opts.currentLevel), 10);
+      const modal = document.createElement('div');
+      modal.id = 'bk-level-modal';
+      modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.88);z-index:100030;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(5px);';
+
+      let gridHtml = '';
+      for (let i = 1; i <= opts.maxLevel; i++) {
+        const isCurrent = i === opts.currentLevel;
+        const isDone = i < maxUnlocked;
+        const isUnlocked = i <= maxUnlocked;
+        const bg = isCurrent ? '#0284c7' : isDone ? 'rgba(34,197,94,0.22)' : isUnlocked ? '#1e293b' : 'rgba(15,23,42,0.5)';
+        const border = isCurrent ? '#7dd3fc' : isDone ? '#22c55e' : isUnlocked ? '#475569' : '#1e293b';
+        const color = isCurrent ? '#fff' : isDone ? '#4ade80' : isUnlocked ? '#f8fafc' : '#475569';
+
+        gridHtml += `<button type="button" data-lvl="${i}" ${!isUnlocked ? 'disabled' : ''}
+          style="aspect-ratio:1/1;border-radius:10px;border:1.5px solid ${border};background:${bg};color:${color};font-weight:900;font-size:0.85rem;cursor:${isUnlocked ? 'pointer' : 'not-allowed'};">
+          ${isUnlocked ? i : '🔒'}
+        </button>`;
+      }
+
+      modal.innerHTML = `
+        <div style="background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid #38bdf8;border-radius:22px;padding:18px;max-width:400px;width:100%;max-height:82vh;display:flex;flex-direction:column;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="color:#38bdf8;font-size:1.05rem;font-weight:900;">📋 Bölüm Seçin (1 - ${opts.maxLevel})</h3>
+            <button type="button" id="bk-lvl-close" style="background:#334155;border:none;color:#fff;width:30px;height:30px;border-radius:8px;font-weight:900;cursor:pointer;">✕</button>
+          </div>
+          <div style="overflow-y:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:4px;">
+            ${gridHtml}
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+      document.getElementById('bk-lvl-close').onclick = () => modal.remove();
+      modal.querySelectorAll('button[data-lvl]').forEach(btn => {
+        btn.onclick = () => {
+          const secilen = parseInt(btn.dataset.lvl, 10);
+          modal.remove();
+          if (window.OyunEfekt) window.OyunEfekt.tikla();
+          opts.onSelectLevel(secilen);
+        };
+      });
+    }
+
+    function guncelle(opts) {
+      const prevMax = parseInt(localStorage.getItem(opts.storageKey + '_max') || '1', 10);
+      const maxUnlocked = Math.max(prevMax, opts.currentLevel);
+      localStorage.setItem(opts.storageKey + '_max', String(maxUnlocked));
+
+      // Üstteki Bölüm yazısını tıklanabilir butona dönüştür
+      const lvlEl = document.getElementById(opts.levelElId);
+      if (lvlEl) {
+        lvlEl.style.cursor = 'pointer';
+        lvlEl.style.textDecoration = 'underline dotted';
+        lvlEl.title = 'Bölüm seçmek için dokunun';
+        lvlEl.innerHTML = `Bölüm: ${opts.currentLevel} / ${opts.maxLevel} ▾`;
+        lvlEl.onclick = () => acBolumSecici(opts);
+      }
+
+      // Eski bir bölüm oynanıyorsa "Kaldığın Yerden Devam Et" butonu göster
+      const wrapEl = document.querySelector(opts.wrapSelector);
+      if (!wrapEl) return;
+
+      let resumeBar = document.getElementById('bk-resume-banner');
+      if (opts.currentLevel < maxUnlocked) {
+        if (!resumeBar) {
+          resumeBar = document.createElement('div');
+          resumeBar.id = 'bk-resume-banner';
+          resumeBar.style.cssText = 'margin-bottom:8px;';
+          wrapEl.insertBefore(resumeBar, wrapEl.children[1] || null);
+        }
+        resumeBar.innerHTML = `
+          <button type="button" id="bk-resume-go" style="width:100%;padding:8px 12px;border-radius:10px;border:1.5px solid #22c55e;background:rgba(34,197,94,0.18);color:#4ade80;font-weight:900;font-size:0.82rem;cursor:pointer;">
+            ▶️ Kaldığın Yerden Devam Et (Bölüm ${maxUnlocked})
+          </button>
+        `;
+        document.getElementById('bk-resume-go').onclick = () => {
+          if (window.OyunEfekt) window.OyunEfekt.tikla();
+          opts.onSelectLevel(maxUnlocked);
+        };
+      } else if (resumeBar) {
+        resumeBar.remove();
+      }
+    }
+
+    function bolumBitti(opts) {
+      const nextLvl = opts.currentLevel < opts.maxLevel ? opts.currentLevel + 1 : 1;
+      const prevMax = parseInt(localStorage.getItem(opts.storageKey + '_max') || '1', 10);
+      if (nextLvl > prevMax) localStorage.setItem(opts.storageKey + '_max', String(nextLvl));
+
+      if (window.ZekaSistemi && opts.points) window.ZekaSistemi.puanEkle(opts.points);
+      if (window.OyunEfekt) window.OyunEfekt.basari();
+
+      const old = document.getElementById('bk-win-modal');
+      if (old) old.remove();
+
+      const modal = document.createElement('div');
+      modal.id = 'bk-win-modal';
+      modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.88);z-index:100035;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(5px);';
+      modal.innerHTML = `
+        <div style="background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid #22c55e;border-radius:22px;padding:24px 18px;max-width:350px;width:100%;text-align:center;box-shadow:0 0 35px rgba(34,197,94,0.45);">
+          <div style="font-size:3rem;margin-bottom:6px;">🏆</div>
+          <h3 style="color:#4ade80;font-size:1.3rem;font-weight:900;margin-bottom:6px;">Bölüm ${opts.currentLevel} Tamamlandı!</h3>
+          <p style="color:#e2e8f0;font-size:0.9rem;margin-bottom:16px;">${opts.title} • <strong style="color:#facc15;">+${opts.points} Zeka Puanı</strong></p>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button type="button" id="bk-next-lvl-btn" style="width:100%;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-weight:900;font-size:0.98rem;cursor:pointer;">▶️ Sonraki Bölüm (${nextLvl})</button>
+            <button type="button" id="bk-open-list-btn" style="width:100%;padding:9px;border-radius:11px;border:1px solid #475569;background:#1e293b;color:#cbd5e1;font-weight:800;font-size:0.84rem;cursor:pointer;">📋 Tüm Bölümler</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+
+      document.getElementById('bk-next-lvl-btn').onclick = () => {
+        modal.remove();
+        opts.onNextLevel(nextLvl);
+      };
+      document.getElementById('bk-open-list-btn').onclick = () => {
+        modal.remove();
+        acBolumSecici({
+          storageKey: opts.storageKey,
+          currentLevel: opts.currentLevel,
+          maxLevel: opts.maxLevel,
+          onSelectLevel: opts.onNextLevel
+        });
+      };
+    }
+
+    return { guncelle, bolumBitti, acBolumSecici };
+  })();
 
   
 })();
