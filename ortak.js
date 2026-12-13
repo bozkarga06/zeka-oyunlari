@@ -935,10 +935,13 @@
     });
   }
 // ==================== CANLI GENEL SOHBET & ODA DAVET SİSTEMİ ====================
+// ==================== CANLI GENEL SOHBET & ODA DAVET SİSTEMİ ====================
 (function initGlobalLobbyChat() {
   const BAD_WORDS = ['küfür1', 'küfür2', 'aptal', 'salak', 'gerizekalı', 'oç', 'amk', 'aq', 'sik', 'piç'];
   let chatUnsub = null;
   let lastSentAt = 0;
+  let latestMsgId = '';
+  let lastSeenMsgId = localStorage.getItem('zeka_chat_last_seen_id') || '';
 
   function cleanText(str) {
     let out = String(str || '').trim().slice(0, 120);
@@ -949,12 +952,28 @@
     return out;
   }
 
-    function injectChatUI() {
+  function markChatAsReadAndScroll() {
+    const box = document.getElementById('zeka-chat-msgs');
+    const fabEl = document.getElementById('zeka-chat-fab');
+    if (latestMsgId) {
+      lastSeenMsgId = latestMsgId;
+      localStorage.setItem('zeka_chat_last_seen_id', lastSeenMsgId);
+    }
+    if (fabEl) {
+      fabEl.classList.remove('has-unread');
+      fabEl.innerHTML = '💬 <span>Sohbet</span>';
+    }
+    if (box) {
+      box.scrollTop = box.scrollHeight;
+    }
+  }
+
+  function injectChatUI() {
     if (document.getElementById('zeka-chat-fab')) return;
 
     const st = document.createElement('style');
     st.textContent = `
-         #zeka-chat-fab {
+      #zeka-chat-fab {
         position: fixed; right: 6px; top: 42%; z-index: 9990;
         height: 30px; padding: 0 10px;
         background: linear-gradient(135deg, rgba(2, 132, 199, 0.90), rgba(37, 99, 235, 0.90));
@@ -965,13 +984,12 @@
         touch-action: none; user-select: none; white-space: nowrap;
         transition: left 0.22s ease, right 0.22s ease, transform 0.15s ease;
       }
-
       #zeka-chat-fab.dragging {
         cursor: grabbing;
         transition: none;
         transform: scale(1.08);
       }
-            @keyframes zekaChatPulse {
+      @keyframes zekaChatPulse {
         0%   { transform: scale(1);    box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.9); }
         50%  { transform: scale(1.1);  box-shadow: 0 0 18px 6px rgba(250, 204, 21, 0.85); }
         100% { transform: scale(1);    box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
@@ -981,7 +999,6 @@
         border: 1.5px solid #fef08a !important;
         animation: zekaChatPulse 1s infinite !important;
       }
-
       #zeka-chat-drawer {
         position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 9991;
         width: 340px; max-width: 94vw; background: rgba(15, 23, 42, 0.97);
@@ -1010,8 +1027,6 @@
     fab.title = 'Sohbet (Sürükleyerek taşıyabilirsiniz)';
     fab.innerHTML = '💬 <span>Sohbet</span>';
 
-
-    // Kayıtlı konumu geri yükle
     try {
       const savedPos = JSON.parse(localStorage.getItem('zeka_chat_fab_pos') || 'null');
       if (savedPos && typeof savedPos.top === 'number') {
@@ -1046,8 +1061,6 @@
 
     document.body.appendChild(fab);
     document.body.appendChild(drawer);
-
-    // Parmakla & Fareyle Sürükleme + En Yakın Kenara Yaslama Mantığı
     let startX = 0, startY = 0, origLeft = 0, origTop = 0, moved = false, pointerActive = false;
 
     fab.addEventListener('pointerdown', (e) => {
@@ -1098,19 +1111,17 @@
         try {
           localStorage.setItem('zeka_chat_fab_pos', JSON.stringify({ side, top: Math.round(rect.top) }));
         } catch (err) {}
-                   } else {
+      } else {
         const opening = !drawer.classList.contains('open');
         drawer.classList.toggle('open');
         if (opening) {
-          markChatAsReadAndScroll();
           startListeningChat();
-          setTimeout(markChatAsReadAndScroll, 60);
-          setTimeout(markChatAsReadAndScroll, 250);
+          requestAnimationFrame(markChatAsReadAndScroll);
+          setTimeout(markChatAsReadAndScroll, 120);
+          setTimeout(markChatAsReadAndScroll, 350);
         }
       }
     };
-
-
 
     fab.addEventListener('pointerup', endDrag);
     fab.addEventListener('pointercancel', endDrag);
@@ -1137,7 +1148,6 @@
       await sendChatMessage(`🚀 ${code.trim().toUpperCase()} nolu ${pageName} odasına rakip bekleniyor! Gelin!`, true);
     };
   }
-
 
   async function getFirestoreChatRefs() {
     const proto = 'https' + '://';
@@ -1169,28 +1179,6 @@
       });
     } catch (e) {
       console.warn('Sohbet gönderim uyarısı:', e);
-    }
-  }
-
-   let latestMsgId = '';
-  let lastSeenMsgId = localStorage.getItem('zeka_chat_last_seen_id') || '';
-
-  function markChatAsReadAndScroll() {
-    const box = document.getElementById('zeka-chat-msgs');
-    const fabEl = document.getElementById('zeka-chat-fab');
-    if (latestMsgId) {
-      lastSeenMsgId = latestMsgId;
-      localStorage.setItem('zeka_chat_last_seen_id', lastSeenMsgId);
-    }
-    if (fabEl) {
-      fabEl.classList.remove('has-unread');
-      fabEl.innerHTML = '💬 <span>Sohbet</span>';
-    }
-    if (box) {
-      box.scrollTop = box.scrollHeight;
-      if (box.lastElementChild) {
-        box.lastElementChild.scrollIntoView({ behavior: 'auto', block: 'end' });
-      }
     }
   }
 
@@ -1252,8 +1240,6 @@
     } catch (e) {}
   }
 
-
-
   function bootGlobalChat() {
     injectChatUI();
     const waitFb = setInterval(() => {
@@ -1268,6 +1254,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootGlobalChat);
   else bootGlobalChat();
 })();
+
 
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addArenaLink);
