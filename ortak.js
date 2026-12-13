@@ -1170,7 +1170,7 @@
     }
   }
 
-    let lastSeenMsgTs = 0;
+      let lastSeenMsgTs = parseInt(localStorage.getItem('zeka_chat_last_seen_ts') || '0', 10);
 
   async function startListeningChat() {
     if (chatUnsub) return;
@@ -1191,15 +1191,32 @@
           return;
         }
 
-        const newestTs = list[list.length - 1].createdAt || 0;
+        const lastMsg = list[list.length - 1];
+        const newestTs = lastMsg.createdAt || 0;
+        const myName = (localStorage.getItem('zeka_oyuncu_adi') || localStorage.getItem('zeka_kullanici_adi') || '').trim();
+        const isFromMe = myName && lastMsg.sender === myName;
+
         const drawerEl = document.getElementById('zeka-chat-drawer');
         const fabEl = document.getElementById('zeka-chat-fab');
+        const isDrawerOpen = drawerEl && drawerEl.classList.contains('open');
 
-        if (lastSeenMsgTs === 0) {
+        if (isDrawerOpen || isFromMe) {
+          // Sohbet açıksa veya mesajı biz gönderdiysek okundu olarak kaydet
+          if (newestTs > lastSeenMsgTs) {
+            lastSeenMsgTs = newestTs;
+            localStorage.setItem('zeka_chat_last_seen_ts', String(lastSeenMsgTs));
+          }
+          if (fabEl && fabEl.classList.contains('has-unread')) {
+            fabEl.classList.remove('has-unread');
+            fabEl.innerHTML = '💬 <span>Sohbet</span>';
+          }
+        } else if (lastSeenMsgTs === 0) {
+          // İlk kurulumda geçmiş mesajları okundu say
           lastSeenMsgTs = newestTs;
+          localStorage.setItem('zeka_chat_last_seen_ts', String(lastSeenMsgTs));
         } else if (newestTs > lastSeenMsgTs) {
-          lastSeenMsgTs = newestTs;
-          if (drawerEl && !drawerEl.classList.contains('open') && fabEl) {
+          // Gerçekten yeni ve okunmamış bir mesaj geldiyse uyar
+          if (fabEl && !fabEl.classList.contains('has-unread')) {
             fabEl.classList.add('has-unread');
             fabEl.innerHTML = '🔴 <span>Yeni Mesaj!</span>';
             if (window.OyunEfekt && typeof window.OyunEfekt.tikla === 'function') {
@@ -1221,6 +1238,7 @@
       });
     } catch (e) {}
   }
+
 
   function bootGlobalChat() {
     injectChatUI();
