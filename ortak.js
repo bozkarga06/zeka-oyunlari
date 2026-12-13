@@ -2747,30 +2747,5 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
 
     return { guncelle, bolumBitti, acBolumSecici };
   })();
-
-    // ==================== SOHBET YENİ MESAJ PARLAMA & UYARI BİLDİRİMİ (GÜNCEL) ====================
-  (function initChatUnreadNotifier() {
-    let hasUnread = false;
-    let lastSignature = '';
-
-    function injectNotifierStyles() {
-      if (document.getElementById('hub-chat-notify-style')) return;
-      const st = document.createElement('style');
-      st.id = 'hub-chat-notify-style';
-      st.textContent = `
-        @keyframes chatUnreadPulse {
-          0%   { transform: scale(1);    box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.9); }
-          50%  { transform: scale(1.1);  box-shadow: 0 0 20px 6px rgba(250, 204, 21, 0.85); }
-          100% { transform: scale(1);    box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
-        }
-        .hub-chat-btn-unread {
-          background: linear-gradient(135deg, #f43f5e 0%, #f59e0b 100%) !important;
-          border: 2px solid #fef08a !important;
-          color: #ffffff !important;
-          animation: chatUnreadPulse 1s infinite !important;
-        }
-      `;
-      document.head.appendChild(st);
-    }
   
 })();
