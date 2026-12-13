@@ -1200,7 +1200,7 @@
       if (!refObj) return;
       const { db, fs } = refObj;
       const q = fs.query(fs.collection(db, 'global_chat'), fs.orderBy('createdAt', 'desc'), fs.limit(25));
-      chatUnsub = fs.onSnapshot(q, (snap) => {
+           chatUnsub = fs.onSnapshot(q, (snap) => {
         const box = document.getElementById('zeka-chat-msgs');
         if (!box) return;
         const list = [];
@@ -1212,7 +1212,8 @@
           return;
         }
 
-                const hiddenMsgs = JSON.parse(localStorage.getItem('zeka_hidden_chat_ids') || '[]');
+        const myName = (localStorage.getItem('zeka_oyuncu_adi') || localStorage.getItem('zeka_kullanici_adi') || '').trim();
+        const hiddenMsgs = JSON.parse(localStorage.getItem('zeka_hidden_chat_ids') || '[]');
         const visibleList = list.filter(m => !hiddenMsgs.includes(m.id));
 
         box.innerHTML = visibleList.map(m => {
@@ -1222,12 +1223,11 @@
           return `
             <div class="zchat-msg ${m.isInvite ? 'invite' : ''}" style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
               <div><strong style="color:#38bdf8;">${safeSender}:</strong> <span>${safeText}</span></div>
-              ${!isOwn ? `<button type="button" data-hide-msg="${m.id}" title="Mesajı Gizle / Şikayet Et" style="background:none;border:none;color:#94a3b8;font-size:0.75rem;cursor:pointer;padding:0 2px;flex-shrink:0;">🚫</button>` : ''}
+              ${!isOwn ? `<button type="button" data-hide-msg="${m.id}" title="Mesajı Gizle / Şikayet Et" style="background:none;border:none;color:#94a3b8;font-size:0.78rem;cursor:pointer;padding:0 2px;flex-shrink:0;">🚫</button>` : ''}
             </div>
           `;
         }).join('');
 
-        // Gizle / Şikayet Et butonlarına tıklama dinleyicisi
         box.querySelectorAll('button[data-hide-msg]').forEach(btn => {
           btn.onclick = () => {
             const msgId = btn.getAttribute('data-hide-msg');
@@ -1240,18 +1240,14 @@
           };
         });
 
-
         const lastMsg = list[list.length - 1];
         latestMsgId = lastMsg.id;
-
-        const myName = (localStorage.getItem('zeka_oyuncu_adi') || localStorage.getItem('zeka_kullanici_adi') || '').trim();
         const isFromMe = myName && lastMsg.sender === myName;
 
         const drawerEl = document.getElementById('zeka-chat-drawer');
         const fabEl = document.getElementById('zeka-chat-fab');
         const isDrawerOpen = drawerEl && drawerEl.classList.contains('open');
-
-                const lastSeenTs = parseInt(localStorage.getItem('zeka_chat_last_seen_ts') || '0', 10);
+        const lastSeenTs = parseInt(localStorage.getItem('zeka_chat_last_seen_ts') || '0', 10);
         const msgTs = Number(lastMsg.createdAt || 0);
 
         if (isDrawerOpen || isFromMe || !lastSeenMsgId || (lastSeenTs > 0 && msgTs <= lastSeenTs)) {
@@ -1270,6 +1266,7 @@
           }
         }
       });
+
     } catch (e) {}
   }
 
