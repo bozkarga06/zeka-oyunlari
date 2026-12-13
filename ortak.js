@@ -2747,7 +2747,7 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
 
     return { guncelle, bolumBitti, acBolumSecici };
   })();
-  // ==================== SOHBET YENİ MESAJ PARLAMA & UYARI BİLDİRİMİ ====================
+
     // ==================== SOHBET YENİ MESAJ PARLAMA & UYARI BİLDİRİMİ (GÜNCEL) ====================
   (function initChatUnreadNotifier() {
     let hasUnread = false;
@@ -2772,79 +2772,5 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
       `;
       document.head.appendChild(st);
     }
-
-    function findChatButton() {
-      return document.getElementById('hub-chat-toggle-btn') ||
-        Array.from(document.querySelectorAll('button, div')).find(el => {
-          const st = window.getComputedStyle(el);
-          const txt = (el.textContent || '').trim();
-          return st.position === 'fixed' && (txt.includes('💬') || txt.includes('Yeni Mesaj')) && el.offsetHeight > 20 && el.offsetHeight < 65;
-        });
-    }
-
-    function findChatPanel() {
-      return document.getElementById('hub-chat-panel') ||
-        Array.from(document.querySelectorAll('div, section')).find(el =>
-          el.textContent && el.textContent.includes('Oyuncu Sohbeti') && window.getComputedStyle(el).position === 'fixed'
-        );
-    }
-
-    function isChatModalOpen(panel) {
-      if (!panel) return false;
-      const st = window.getComputedStyle(panel);
-      return st.display !== 'none' && st.visibility !== 'hidden' && panel.offsetHeight > 100;
-    }
-
-    function getChatSignature(panel) {
-      if (!panel) return '';
-      const listArea = panel.querySelector('[id*="msg"], [id*="list"], [class*="msg"], div[style*="overflow"]');
-      const target = listArea || panel;
-      return target.children.length + '|' + (target.textContent || '').trim().slice(-60);
-    }
-
-    function setUnreadVisual(state) {
-      hasUnread = state;
-      const btn = findChatButton();
-      if (!btn) return;
-
-      if (state) {
-        btn.classList.add('hub-chat-btn-unread');
-        if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
-        btn.innerHTML = '🔴 Yeni Mesaj!';
-      } else {
-        btn.classList.remove('hub-chat-btn-unread');
-        if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
-      }
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      injectNotifierStyles();
-
-      setInterval(() => {
-        const panel = findChatPanel();
-        if (!panel) return;
-
-        const open = isChatModalOpen(panel);
-        const sig = getChatSignature(panel);
-
-        if (open) {
-          if (hasUnread) setUnreadVisual(false);
-          if (sig) lastSignature = sig;
-        } else {
-          if (!lastSignature && sig) {
-            lastSignature = sig;
-          } else if (sig && sig !== lastSignature) {
-            lastSignature = sig;
-            if (!hasUnread) {
-              setUnreadVisual(true);
-              if (window.OyunEfekt && typeof window.OyunEfekt.tikla === 'function') {
-                window.OyunEfekt.tikla();
-              }
-            }
-          }
-        }
-      }, 600);
-    });
-  })();
   
 })();
