@@ -952,13 +952,14 @@
     return out;
   }
 
-  function markChatAsReadAndScroll() {
+    function markChatAsReadAndScroll() {
     const box = document.getElementById('zeka-chat-msgs');
     const fabEl = document.getElementById('zeka-chat-fab');
     if (latestMsgId) {
       lastSeenMsgId = latestMsgId;
       localStorage.setItem('zeka_chat_last_seen_id', lastSeenMsgId);
     }
+    localStorage.setItem('zeka_chat_last_seen_ts', String(Date.now()));
     if (fabEl) {
       fabEl.classList.remove('has-unread');
       fabEl.innerHTML = '💬 <span>Sohbet</span>';
@@ -967,6 +968,7 @@
       box.scrollTop = box.scrollHeight;
     }
   }
+
 
   function injectChatUI() {
     if (document.getElementById('zeka-chat-fab')) return;
@@ -1221,7 +1223,10 @@
         const fabEl = document.getElementById('zeka-chat-fab');
         const isDrawerOpen = drawerEl && drawerEl.classList.contains('open');
 
-        if (isDrawerOpen || isFromMe || !lastSeenMsgId) {
+                const lastSeenTs = parseInt(localStorage.getItem('zeka_chat_last_seen_ts') || '0', 10);
+        const msgTs = Number(lastMsg.createdAt || 0);
+
+        if (isDrawerOpen || isFromMe || !lastSeenMsgId || (lastSeenTs > 0 && msgTs <= lastSeenTs)) {
           lastSeenMsgId = latestMsgId;
           localStorage.setItem('zeka_chat_last_seen_id', lastSeenMsgId);
           if (isDrawerOpen) {
@@ -1254,7 +1259,6 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootGlobalChat);
   else bootGlobalChat();
 })();
-
 
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addArenaLink);
