@@ -934,7 +934,7 @@
       nav.appendChild(a);
     });
   }
-// ==================== CANLI GENEL SOHBET & ODA DAVET SİSTEMİ ====================
+
 // ==================== CANLI GENEL SOHBET & ODA DAVET SİSTEMİ ====================
 (function initGlobalLobbyChat() {
   const BAD_WORDS = ['küfür1', 'küfür2', 'aptal', 'salak', 'gerizekalı', 'oç', 'amk', 'aq', 'sik', 'piç'];
