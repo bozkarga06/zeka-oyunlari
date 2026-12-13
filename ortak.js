@@ -1172,8 +1172,6 @@
     }
   }
 
-        let lastSeenMsgId = localStorage.getItem('zeka_chat_last_seen_id') || '';
-
    let latestMsgId = '';
   let lastSeenMsgId = localStorage.getItem('zeka_chat_last_seen_id') || '';
 
