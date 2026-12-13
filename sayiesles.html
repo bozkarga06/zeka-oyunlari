@@ -98,8 +98,8 @@
   <script src="online.js"></script>
   <script src="efektler.js"></script>
 
-  <script>
-       (function initNumberMatchGame() {
+    <script>
+    (function initNumberMatchGame() {
       const COLS = 9;
       const MAX_LEVEL = 120;
       let level = parseInt(localStorage.getItem('bozkarga_nm_level') || '1', 10);
@@ -114,7 +114,6 @@
         const compacted = [];
         for (let i = 0; i < cells.length; i += COLS) {
           const rowSlice = cells.slice(i, i + COLS);
-          // Satırda en az 1 aktif rakam varsa satırı koru; hepsi bittiyse satırı tamamen kaldır
           if (rowSlice.some(c => !c.cleared)) {
             compacted.push(...rowSlice);
           }
@@ -129,7 +128,6 @@
         addRowsLeft = 3;
         document.getElementById('nm-add-left').textContent = addRowsLeft;
 
-        // 4 satır (36 rakam) ile başlar, ileri bölümlerde 6 satıra çıkar
         const rowCount = Math.min(6, 4 + Math.floor(level / 30));
         const total = rowCount * COLS;
         const pairCount = Math.floor(total / 2);
@@ -188,6 +186,7 @@
       function renderGrid() {
         gridEl.innerHTML = '';
         const rem = cells.filter(c => !c.cleared).length;
+        document.getElementById('nm-level-txt').textContent = `Bölüm: ${level} / ${MAX_LEVEL}`;
         document.getElementById('nm-left-txt').textContent = `Kalan: ${rem}`;
 
         if (window.BozkargaBolumSistemi) {
@@ -218,7 +217,7 @@
                 cells[selectedIdx].cleared = true;
                 cells[idx].cleared = true;
                 selectedIdx = null;
-                collapseEmptyRows(); // Biten satırları sil ve boşluğu kapat
+                collapseEmptyRows();
                 if (window.OyunEfekt) window.OyunEfekt.basari();
                 renderGrid();
 
@@ -274,35 +273,6 @@
           }
         }
         if (window.OyunEfekt) window.OyunEfekt.hata();
-      };
-
-      document.getElementById('nm-restart-btn').onclick = () => initLevel(level);
-      initLevel(level);
-    })();
-
-        const activeNums = cells.filter(c => !c.cleared).map(c => ({ val: c.val, cleared: false }));
-        if (activeNums.length === 0) return;
-        addRowsLeft--;
-        document.getElementById('nm-add-left').textContent = addRowsLeft;
-        cells = cells.concat(activeNums);
-        if (window.OyunEfekt) window.OyunEfekt.hamle();
-        renderGrid();
-      };
-
-      document.getElementById('nm-hint-btn').onclick = () => {
-        for (let i = 0; i < cells.length; i++) {
-          if (cells[i].cleared) continue;
-          for (let j = i + 1; j < cells.length; j++) {
-            if (!cells[j].cleared && canMatch(i, j)) {
-              gridEl.querySelectorAll('.nm-cell').forEach(el => {
-                if (el.dataset.idx == i || el.dataset.idx == j) el.classList.add('hinted');
-              });
-              if (window.OyunEfekt) window.OyunEfekt.tikla();
-              return;
-            }
-          }
-        }
-        alert('Tahtada açık eşleşme kalmadı! "➕ Satır Ekle" butonunu kullanabilirsiniz.');
       };
 
       document.getElementById('nm-restart-btn').onclick = () => initLevel(level);
