@@ -134,20 +134,160 @@
 
   <script>
     (function initHizliDuello() {
-      const FLAGS = [
-        { f: '🇹🇷', c: 'Türkiye' }, { f: '🇯🇵', c: 'Japonya' }, { f: '🇧🇷', c: 'Brezilya' },
-        { f: '🇩🇪', c: 'Almanya' }, { f: '🇮🇹', c: 'İtalya' }, { f: '🇫🇷', c: 'Fransa' },
-        { f: '🇪🇸', c: 'İspanya' }, { f: '🇰🇷', c: 'Güney Kore' }, { f: '🇨🇦', c: 'Kanada' },
-        { f: '🇦🇷', c: 'Arjantin' }, { f: '🇬🇧', c: 'İngiltere' }, { f: '🇦🇿', c: 'Azerbaycan' }
+           const FLAGS = [
+        { code: 'tr', f: '🇹🇷', c: 'Türkiye' }, { code: 'ps', f: '🇵🇸', c: 'Filistin' },
+        { code: 'kr', f: '🇰🇷', c: 'Güney Kore' }, { code: 'az', f: '🇦🇿', c: 'Azerbaycan' },
+        { code: 'de', f: '🇩🇪', c: 'Almanya' }, { code: 'jp', f: '🇯🇵', c: 'Japonya' },
+        { code: 'gb', f: '🇬🇧', c: 'İngiltere' }, { code: 'fr', f: '🇫🇷', c: 'Fransa' },
+        { code: 'it', f: '🇮🇹', c: 'İtalya' }, { code: 'es', f: '🇪🇸', c: 'İspanya' },
+        { code: 'br', f: '🇧🇷', c: 'Brezilya' }, { code: 'ca', f: '🇨🇦', c: 'Kanada' },
+        { code: 'kz', f: '🇰🇿', c: 'Kazakistan' }, { code: 'uz', f: '🇺🇿', c: 'Özbekistan' },
+        { code: 'tm', f: '🇹🇲', c: 'Türkmenistan' }, { code: 'kg', f: '🇰🇬', c: 'Kırgızistan' },
+        { code: 'us', f: '🇺🇸', c: 'ABD' }, { code: 'nl', f: '🇳🇱', c: 'Hollanda' },
+        { code: 'be', f: '🇧🇪', c: 'Belçika' }, { code: 'ch', f: '🇨🇭', c: 'İsviçre' },
+        { code: 'se', f: '🇸🇪', c: 'İsveç' }, { code: 'no', f: '🇳🇴', c: 'Norveç' },
+        { code: 'fi', f: '🇫🇮', c: 'Finlandiya' }, { code: 'dk', f: '🇩🇰', c: 'Danimarka' },
+        { code: 'pl', f: '🇵🇱', c: 'Polonya' }, { code: 'pt', f: '🇵🇹', c: 'Portekiz' },
+        { code: 'gr', f: '🇬🇷', c: 'Yunanistan' }, { code: 'at', f: '🇦🇹', c: 'Avusturya' },
+        { code: 'cz', f: '🇨🇿', c: 'Çekya' }, { code: 'hu', f: '🇭🇺', c: 'Macaristan' },
+        { code: 'ro', f: '🇷🇴', c: 'Romanya' }, { code: 'bg', f: '🇧🇬', c: 'Bulgaristan' },
+        { code: 'ua', f: '🇺🇦', c: 'Ukrayna' }, { code: 'ru', f: '🇷🇺', c: 'Rusya' },
+        { code: 'cn', f: '🇨🇳', c: 'Çin' }, { code: 'in', f: '🇮🇳', c: 'Hindistan' },
+        { code: 'id', f: '🇮🇩', c: 'Endonezya' }, { code: 'my', f: '🇲🇾', c: 'Malezya' },
+        { code: 'th', f: '🇹🇭', c: 'Tayland' }, { code: 'vn', f: '🇻🇳', c: 'Vietnam' },
+        { code: 'ph', f: '🇵🇭', c: 'Filipinler' }, { code: 'pk', f: '🇵🇰', c: 'Pakistan' },
+        { code: 'sa', f: '🇸🇦', c: 'Suudi Arabistan' }, { code: 'ae', f: '🇦🇪', c: 'BAE' },
+        { code: 'qa', f: '🇶🇦', c: 'Katar' }, { code: 'eg', f: '🇪🇬', c: 'Mısır' },
+        { code: 'ma', f: '🇲🇦', c: 'Fas' }, { code: 'tn', f: '🇹🇳', c: 'Tunus' },
+        { code: 'dz', f: '🇩🇿', c: 'Cezayir' }, { code: 'za', f: '🇿🇦', c: 'Güney Afrika' },
+        { code: 'ng', f: '🇳🇬', c: 'Nijerya' }, { code: 'ke', f: '🇰🇪', c: 'Kenya' },
+        { code: 'ar', f: '🇦🇷', c: 'Arjantin' }, { code: 'cl', f: '🇨🇱', c: 'Şili' },
+        { code: 'co', f: '🇨🇴', c: 'Kolombiya' }, { code: 'pe', f: '🇵🇪', c: 'Peru' },
+        { code: 'mx', f: '🇲🇽', c: 'Meksika' }, { code: 'au', f: '🇦🇺', c: 'Avustralya' },
+        { code: 'nz', f: '🇳🇿', c: 'Yeni Zelanda' }, { code: 'ie', f: '🇮🇪', c: 'İrlanda' },
+        { code: 'is', f: '🇮🇸', c: 'İzlanda' }, { code: 'hr', f: '🇭🇷', c: 'Hırvatistan' },
+        { code: 'rs', f: '🇷🇸', c: 'Sırbistan' }, { code: 'ba', f: '🇧🇦', c: 'Bosna Hersek' },
+        { code: 'ge', f: '🇬🇪', c: 'Gürcistan' }, { code: 'al', f: '🇦🇱', c: 'Arnavutluk' },
+        { code: 'mk', f: '🇲🇰', c: 'Kuzey Makedonya' }, { code: 'si', f: '🇸🇮', c: 'Slovenya' },
+        { code: 'sk', f: '🇸🇰', c: 'Slovakya' }, { code: 'mn', f: '🇲🇳', c: 'Moğolistan' },
+        { code: 'sg', f: '🇸🇬', c: 'Singapur' }, { code: 'kw', f: '🇰🇼', c: 'Kuveyt' },
+        { code: 'jo', f: '🇯🇴', c: 'Ürdün' }, { code: 'lb', f: '🇱🇧', c: 'Lübnan' },
+        { code: 'iq', f: '🇮🇶', c: 'Irak' }, { code: 'ir', f: '🇮🇷', c: 'İran' },
+        { code: 'ly', f: '🇱🇾', c: 'Libya' }, { code: 'gh', f: '🇬🇭', c: 'Gana' },
+        { code: 'et', f: '🇪🇹', c: 'Etiyopya' }, { code: 'sn', f: '🇸🇳', c: 'Senegal' },
+        { code: 'cm', f: '🇨🇲', c: 'Kamerun' }, { code: 'ug', f: '🇺🇬', c: 'Uganda' },
+        { code: 'tz', f: '🇹🇿', c: 'Tanzanya' }, { code: 'cu', f: '🇨🇺', c: 'Küba' },
+        { code: 'jm', f: '🇯🇲', c: 'Jamaika' }, { code: 'pa', f: '🇵🇦', c: 'Panama' },
+        { code: 'cr', f: '🇨🇷', c: 'Kosta Rika' }, { code: 'uy', f: '🇺🇾', c: 'Uruguay' },
+        { code: 'ec', f: '🇪🇨', c: 'Ekvador' }, { code: 'bo', f: '🇧🇴', c: 'Bolivya' },
+        { code: 'py', f: '🇵🇾', c: 'Paraguay' }, { code: 'fj', f: '🇫🇯', c: 'Fiji' },
+        { code: 'lt', f: '🇱🇹', c: 'Litvanya' }, { code: 'lv', f: '🇱🇻', c: 'Letonya' },
+        { code: 'ee', f: '🇪🇪', c: 'Estonya' }, { code: 'mt', f: '🇲🇹', c: 'Malta' },
+        { code: 'cy', f: '🇨🇾', c: 'Kıbrıs' }, { code: 'lu', f: '🇱🇺', c: 'Lüksemburg' },
+        { code: 'mc', f: '🇲🇨', c: 'Monako' }, { code: 'np', f: '🇳🇵', c: 'Nepal' }
       ];
 
-      const WORDS = [
+           const WORDS = [
         { q: '"CESUR" kelimesinin zıt anlamlısı?', a: 'Korkak', opts: ['Korkak', 'Güçlü', 'Atılgan', 'Mert'] },
         { q: '"CÖMERT" kelimesinin zıt anlamlısı?', a: 'Cimri', opts: ['Cimri', 'Zengin', 'Bonkör', 'Fakir'] },
         { q: '"MÜTEVAZI" ne demektir?', a: 'Alçak gönüllü', opts: ['Alçak gönüllü', 'Kibirli', 'Sabırsız', 'Öfkeli'] },
         { q: '"İVEDİ" kelimesinin eş anlamlısı?', a: 'Acele', opts: ['Acele', 'Yavaş', 'Sakin', 'Gizli'] },
         { q: '"NADİR" kelimesinin zıt anlamlısı?', a: 'Yaygın', opts: ['Yaygın', 'Az', 'Değerli', 'Ender'] },
-        { q: '"SEHA" ne anlama gelir?', a: 'Cömertlik', opts: ['Cömertlik', 'Karanlık', 'Yolculuk', 'Bilgelik'] }
+        { q: '"SEHA" ne anlama gelir?', a: 'Cömertlik', opts: ['Cömertlik', 'Karanlık', 'Yolculuk', 'Bilgelik'] },
+        { q: '"GAYRET" kelimesinin eş anlamlısı?', a: 'Çaba', opts: ['Çaba', 'Tembellik', 'Uyku', 'Korku'] },
+        { q: '"ESARET" kelimesinin zıt anlamlısı?', a: 'Özgürlük', opts: ['Özgürlük', 'Tutsaklık', 'Adalet', 'Kader'] },
+        { q: '"MÜPHEM" ne demektir?', a: 'Belirsiz', opts: ['Belirsiz', 'Açık', 'Kesin', 'Parlak'] },
+        { q: '"HÜZÜN" kelimesinin zıt anlamlısı?', a: 'Sevinç', opts: ['Sevinç', 'Keder', 'Hasret', 'Kaygı'] },
+        { q: '"YADİGAR" ne anlama gelir?', a: 'Hatıra', opts: ['Hatıra', 'Yabancı', 'Düşman', 'Gelecek'] },
+        { q: '"KADİM" kelimesinin anlamı nedir?', a: 'Çok eski', opts: ['Çok eski', 'Yepyeni', 'Hızlı', 'Küçük'] },
+        { q: '"SÜKUT" ne demektir?', a: 'Sessizlik', opts: ['Sessizlik', 'Gürültü', 'Fırtına', 'Kalabalık'] },
+        { q: '"TEBESSÜM" kelimesinin eş anlamlısı?', a: 'Gülümseme', opts: ['Gülümseme', 'Ağlama', 'Öfke', 'Şaşkınlık'] },
+        { q: '"ZİRVE" kelimesinin zıt anlamlısı?', a: 'Dip', opts: ['Dip', 'Doruk', 'Tepe', 'Yüksek'] },
+        { q: '"MEÇHUL" ne demektir?', a: 'Bilinmeyen', opts: ['Bilinmeyen', 'Tanıdık', 'Meşhur', 'Açık'] },
+        { q: '"AFET" kelimesinin eş anlamlısı?', a: 'Felaket', opts: ['Felaket', 'Nimet', 'Sevinç', 'Barış'] },
+        { q: '"CEFA" kelimesinin zıt anlamlısı?', a: 'Sefa', opts: ['Sefa', 'Eziyet', 'Dert', 'Keder'] },
+        { q: '"İHTİYAR" kelimesinin zıt anlamlısı?', a: 'Genç', opts: ['Genç', 'Yaşlı', 'Bilge', 'Tecrübeli'] },
+        { q: '"HAKİKAT" kelimesinin eş anlamlısı?', a: 'Gerçek', opts: ['Gerçek', 'Yalan', 'Hayal', 'Masal'] },
+        { q: '"PAYİDAR" ne anlama gelir?', a: 'Kalıcı', opts: ['Kalıcı', 'Geçici', 'Yıkık', 'Zayıf'] },
+        { q: '"MAĞRUR" ne demektir?', a: 'Kibirli', opts: ['Kibirli', 'Alçak gönüllü', 'Üzgün', 'Çekingen'] },
+        { q: '"İMTİHAN" kelimesinin eş anlamlısı?', a: 'Sınav', opts: ['Sınav', 'Ödül', 'Tatil', 'Ders'] },
+        { q: '"BARIŞ" kelimesinin zıt anlamlısı?', a: 'Savaş', opts: ['Savaş', 'Huzur', 'Dostluk', 'Uyum'] },
+        { q: '"LİSAN" kelimesinin eş anlamlısı?', a: 'Dil', opts: ['Dil', 'Yazı', 'Ses', 'Harf'] },
+        { q: '"MİSAFİR" kelimesinin eş anlamlısı?', a: 'Konuk', opts: ['Konuk', 'Ev sahibi', 'Komşu', 'Yolcu'] },
+        { q: '"BERRAK" kelimesinin zıt anlamlısı?', a: 'Bulanık', opts: ['Bulanık', 'Duru', 'Temiz', 'Saf'] },
+        { q: '"ŞAHİT" kelimesinin eş anlamlısı?', a: 'Tanık', opts: ['Tanık', 'Sanık', 'Hakim', 'Savcı'] },
+        { q: '"GÜZ" hangi mevsimin diğer adıdır?', a: 'Sonbahar', opts: ['Sonbahar', 'İlkbahar', 'Yaz', 'Kış'] },
+        { q: '"KUZEY" yönünün tam zıttı nedir?', a: 'Güney', opts: ['Güney', 'Doğu', 'Batı', 'Kuzeydoğu'] },
+        { q: '"TÖREN" kelimesinin eş anlamlısı?', a: 'Merasim', opts: ['Merasim', 'Eğlence', 'Toplantı', 'Gezi'] },
+        { q: '"CİHAN" ne demektir?', a: 'Dünya', opts: ['Dünya', 'Güneş', 'Yıldız', 'Deniz'] },
+        { q: '"İSTİKBAL" ne anlama gelir?', a: 'Gelecek', opts: ['Gelecek', 'Geçmiş', 'Bugün', 'Tarih'] },
+        { q: '"MUKADDES" ne demektir?', a: 'Kutsal', opts: ['Kutsal', 'Sıradan', 'Eski', 'Uzak'] },
+        { q: '"SAADET" kelimesinin eş anlamlısı?', a: 'Mutluluk', opts: ['Mutluluk', 'Üzüntü', 'Fakirlik', 'Yalnızlık'] },
+        { q: '"İKTİSAT" hangi bilim dalıdır?', a: 'Ekonomi', opts: ['Ekonomi', 'Tarih', 'Coğrafya', 'Felsefe'] },
+        { q: '"MÜHİM" kelimesinin eş anlamlısı?', a: 'Önemli', opts: ['Önemli', 'Değersiz', 'Kolay', 'Basit'] },
+        { q: '"SEYYAH" kime denir?', a: 'Gezgin', opts: ['Gezgin', 'Yazar', 'Tüccar', 'Kaptan'] },
+        { q: '"KANAAT" ne anlama gelir?', a: 'Elindekine yetinme', opts: ['Elindekine yetinme', 'Açgözlülük', 'İsraf', 'Kıskançlık'] },
+        { q: '"EVVEL" kelimesinin zıt anlamlısı?', a: 'Sonra', opts: ['Sonra', 'Önce', 'Şimdi', 'Dün'] },
+        { q: '"FAYDA" kelimesinin zıt anlamlısı?', a: 'Zarar', opts: ['Zarar', 'Yarar', 'Kazanç', 'Kar'] },
+        { q: '"BEYAZ" kelimesinin eş anlamlısı?', a: 'Ak', opts: ['Ak', 'Kara', 'Al', 'Gök'] },
+        { q: '"SİYAH" kelimesinin eş anlamlısı?', a: 'Kara', opts: ['Kara', 'Ak', 'Boz', 'Kızıl'] },
+        { q: '"KIRMIZI" kelimesinin eş anlamlısı?', a: 'Al', opts: ['Al', 'Ak', 'Mor', 'Sarı'] },
+        { q: '"YIL" kelimesinin eş anlamlısı?', a: 'Sene', opts: ['Sene', 'Asır', 'Çağ', 'Mevsim'] },
+        { q: '"YÜZYIL" kelimesinin eş anlamlısı?', a: 'Asır', opts: ['Asır', 'Sene', 'Dönem', 'Çağ'] },
+        { q: '"CEVAP" kelimesinin eş anlamlısı?', a: 'Yanıt', opts: ['Yanıt', 'Soru', 'Mesaj', 'Haber'] },
+        { q: '"SORU" kelimesinin eş anlamlısı?', a: 'Sual', opts: ['Sual', 'Yanıt', 'Bilgi', 'Konu'] },
+        { q: '"VAZİFE" kelimesinin eş anlamlısı?', a: 'Görev', opts: ['Görev', 'Hak', 'İzin', 'Tatbikat'] },
+        { q: '"TALEP" kelimesinin eş anlamlısı?', a: 'İstek', opts: ['İstek', 'Ret', 'Cevap', 'Teklif'] },
+        { q: '"İMTİYAZ" ne demektir?', a: 'Ayrıcalık', opts: ['Ayrıcalık', 'Eşitlik', 'Ceza', 'Kural'] },
+        { q: '"MÜCADELE" kelimesinin eş anlamlısı?', a: 'Savaşım', opts: ['Savaşım', 'Teslimiyet', 'Kaçış', 'Dinlenme'] },
+        { q: '"İTTİFAK" ne anlama gelir?', a: 'Anlaşma', opts: ['Anlaşma', 'Ayrılık', 'Çatışma', 'Rekabet'] },
+        { q: '"ŞEFKAT" ne demektir?', a: 'Sevecenlik', opts: ['Sevecenlik', 'Acımasızlık', 'Öfke', 'Nefret'] },
+        { q: '"KÜSTAH" ne demektir?', a: 'Saygısız', opts: ['Saygısız', 'Nazik', 'Terbiyeli', 'Çekingen'] },
+        { q: '"ZAFİYET" ne anlama gelir?', a: 'Zayıflık', opts: ['Zayıflık', 'Güç', 'Dayanıklılık', 'Sağlık'] },
+        { q: '"METANET" ne demektir?', a: 'Dayanma gücü', opts: ['Dayanma gücü', 'Korkaklık', 'Sabırsızlık', 'Ümitsizlik'] },
+        { q: '"İSTİKRAR" ne anlama gelir?', a: 'Kararlılık', opts: ['Kararlılık', 'Düzensizlik', 'Değişkenlik', 'Karmaşa'] },
+        { q: '"TECRÜBE" kelimesinin eş anlamlısı?', a: 'Deneyim', opts: ['Deneyim', 'Acemilik', 'Bilgisizlik', 'Tahmin'] },
+        { q: '"KUSUR" kelimesinin eş anlamlısı?', a: 'Hata', opts: ['Hata', 'Mükemmellik', 'Başarı', 'Doğruluk'] },
+        { q: '"GÜZERGÂH" ne demektir?', a: 'Yol boyu', opts: ['Yol boyu', 'Durak', 'İstasyon', 'Kavşak'] },
+        { q: '"MÜREFFEH" ne anlama gelir?', a: 'Refah içinde', opts: ['Refah içinde', 'Yoksul', 'Sıkıntılı', 'Muhtaç'] },
+        { q: '"MÜTEESSİR" ne demektir?', a: 'Üzülmüş', opts: ['Üzülmüş', 'Sevinçli', 'Neşeli', 'Heyecanlı'] },
+        { q: '"İHTİRAS" ne anlama gelir?', a: 'Aşırı tutku', opts: ['Aşırı tutku', 'İlgisizlik', 'Soğukkanlılık', 'Bıkkınlık'] },
+        { q: '"SEBAT" ne demektir?', a: 'Sözünden dönmeme', opts: ['Sözünden dönmeme', 'Vazgeçme', 'Kararsızlık', 'Döneklik'] },
+        { q: '"HÜNER" kelimesinin eş anlamlısı?', a: 'Yetenek', opts: ['Yetenek', 'Beceriksizlik', 'Şans', 'Tesadüf'] },
+        { q: '"MAKSAT" kelimesinin eş anlamlısı?', a: 'Amaç', opts: ['Amaç', 'Sonuç', 'Sebep', 'Araç'] },
+        { q: '"VESİLE" ne demektir?', a: 'Sebep', opts: ['Sebep', 'Engel', 'Sonuç', 'Yasak'] },
+        { q: '"MÜHLET" kelimesinin eş anlamlısı?', a: 'Süre', opts: ['Süre', 'An', 'Gecikme', 'İptal'] },
+        { q: '"İSTİRAHAT" kelimesinin eş anlamlısı?', a: 'Dinlenme', opts: ['Dinlenme', 'Çalışma', 'Yorulma', 'Koşma'] },
+        { q: '"HAFIZA" kelimesinin eş anlamlısı?', a: 'Bellek', opts: ['Bellek', 'Unutkanlık', 'Düşünce', 'Hayal'] },
+        { q: '"HAYAL" kelimesinin eş anlamlısı?', a: 'Düş', opts: ['Düş', 'Gerçek', 'Anı', 'Bilgi'] },
+        { q: '"RÜYA" kelimesinin eş anlamlısı?', a: 'Düş', opts: ['Düş', 'Uyanıklık', 'Kabus', 'Uyku'] },
+        { q: '"KALP" kelimesinin eş anlamlısı?', a: 'Yürek', opts: ['Yürek', 'Akıl', 'Beyin', 'Damar'] },
+        { q: '"AKIL" kelimesinin eş anlamlısı?', a: 'Us', opts: ['Us', 'Duygu', 'His', 'Sezgi'] },
+        { q: '"DELİL" kelimesinin eş anlamlısı?', a: 'Kanıt', opts: ['Kanıt', 'Şüphe', 'İddia', 'Tahmin'] },
+        { q: '"MİLLET" kelimesinin eş anlamlısı?', a: 'Ulus', opts: ['Ulus', 'Devlet', 'Bayrak', 'Vatan'] },
+        { q: '"VATAN" kelimesinin eş anlamlısı?', a: 'Yurt', opts: ['Yurt', 'Gurbet', 'Sınır', 'Şehir'] },
+        { q: '"HÜRRİYET" kelimesinin eş anlamlısı?', a: 'Özgürlük', opts: ['Özgürlük', 'Esaret', 'Baskı', 'Yasak'] },
+        { q: '"ADALET" kelimesinin zıt anlamlısı?', a: 'Zulüm', opts: ['Zulüm', 'Hukuk', 'Eşitlik', 'Hak'] },
+        { q: '"Kıbrıs" hangi denizde yer alır?', a: 'Akdeniz', opts: ['Akdeniz', 'Karadeniz', 'Ege Denizi', 'Marmara'] },
+        { q: '"Ağrı Dağı" hangi bölgemizdedir?', a: 'Doğu Anadolu', opts: ['Doğu Anadolu', 'Karadeniz', 'İç Anadolu', 'Akdeniz'] },
+        { q: '"Van Gölü"nün en büyük özelliği nedir?', a: 'En büyük gölümüz', opts: ['En büyük gölümüz', 'En derin deniz', 'En uzun nehir', 'En yüksek şelale'] },
+        { q: '"Kızılırmak" nereye dökülür?', a: 'Karadeniz', opts: ['Karadeniz', 'Akdeniz', 'Ege Denizi', 'Marmara'] },
+        { q: 'Güneş sisteminin en büyük gezegeni?', a: 'Jüpiter', opts: ['Jüpiter', 'Satürn', 'Mars', 'Venüs'] },
+        { q: '"Kızıl Gezegen" olarak bilinen gezegen?', a: 'Mars', opts: ['Mars', 'Merkür', 'Neptün', 'Uranüs'] },
+        { q: 'Suyun deniz seviyesinde kaynama noktası?', a: '100 °C', opts: ['100 °C', '50 °C', '80 °C', '120 °C'] },
+        { q: 'Bir yılda kaç hafta vardır?', a: '52', opts: ['52', '48', '50', '54'] },
+        { q: 'Bir düzine kaç adettir?', a: '12', opts: ['12', '10', '20', '6'] },
+        { q: 'Bir deste kaç adettir?', a: '10', opts: ['10', '12', '8', '15'] },
+        { q: 'Türkiye’nin başkenti neresidir?', a: 'Ankara', opts: ['Ankara', 'İstanbul', 'İzmir', 'Bursa'] },
+        { q: 'Japonya’nın başkenti neresidir?', a: 'Tokyo', opts: ['Tokyo', 'Seul', 'Pekin', 'Bangkok'] },
+        { q: 'İtalya’nın başkenti neresidir?', a: 'Roma', opts: ['Roma', 'Milano', 'Venedik', 'Napoli'] },
+        { q: 'Fransa’nın başkenti neresidir?', a: 'Paris', opts: ['Paris', 'Lyon', 'Marsilya', 'Nice'] },
+        { q: 'İspanya’nın başkenti neresidir?', a: 'Madrid', opts: ['Madrid', 'Barselona', 'Sevilla', 'Valensiya'] },
+        { q: 'Almanya’nın başkenti neresidir?', a: 'Berlin', opts: ['Berlin', 'Münih', 'Hamburg', 'Frankfurt'] },
+        { q: 'İngiltere’nin başkenti neresidir?', a: 'Londra', opts: ['Londra', 'Manchester', 'Liverpool', 'Oxford'] },
+        { q: 'Mısır’ın başkenti neresidir?', a: 'Kahire', opts: ['Kahire', 'İskenderiye', 'Luksor', 'Gize'] },
+        { q: 'Brezilya’nın başkenti neresidir?', a: 'Brasília', opts: ['Brasília', 'Rio de Janeiro', 'São Paulo', 'Salvador'] },
+        { q: 'Avustralya’nın başkenti neresidir?', a: 'Canberra', opts: ['Canberra', 'Sidney', 'Melbourne', 'Perth'] }
       ];
 
       let mode = 'bot';
@@ -164,6 +304,7 @@
 
       const myName = (localStorage.getItem('zeka_oyuncu_adi') || 'Sen').slice(0, 16);
 
+
       function getFirebaseBase() {
         const proto = 'https' + '://';
         const host = 'www.' + 'gstatic.com';
@@ -173,17 +314,76 @@
       function generateQuestion() {
         const type = Math.floor(Math.random() * 4);
 
-        if (type === 0) {
-          const a = 4 + Math.floor(Math.random() * 14);
-          const b = 3 + Math.floor(Math.random() * 12);
-          const isMul = Math.random() < 0.5;
-          const ans = isMul ? a * b : a + b + 15;
-          const title = isMul ? `${a} × ${b} = ?` : `${a} + ${b} + 15 = ?`;
-          const set = new Set([ans]);
-          while (set.size < 4) {
-            const fake = ans + (Math.floor(Math.random() * 11) - 5);
-            if (fake !== ans && fake > 0) set.add(fake);
+                if (type === 0) {
+          const subType = Math.floor(Math.random() * 7);
+          let title = '';
+          let ans = 0;
+
+          if (subType === 0) {
+            // 1. Kolay Toplama (12..48 + 7..35)
+            const a = 12 + Math.floor(Math.random() * 37);
+            const b = 7 + Math.floor(Math.random() * 29);
+            ans = a + b;
+            title = `${a} + ${b} = ?`;
+          } else if (subType === 1) {
+            // 2. Kolay Çıkarma (25..75 - 6..24)
+            const a = 25 + Math.floor(Math.random() * 51);
+            const b = 6 + Math.floor(Math.random() * 19);
+            ans = a - b;
+            title = `${a} − ${b} = ?`;
+          } else if (subType === 2) {
+            // 3. Çarpım Tablosu (3..11 x 3..9)
+            const a = 3 + Math.floor(Math.random() * 9);
+            const b = 3 + Math.floor(Math.random() * 7);
+            ans = a * b;
+            title = `${a} × ${b} = ?`;
+          } else if (subType === 3) {
+            // 4. Tam Bölme (Kalan yok, zihinden kolay)
+            const b = 3 + Math.floor(Math.random() * 7);
+            ans = 4 + Math.floor(Math.random() * 9);
+            const a = ans * b;
+            title = `${a} ÷ ${b} = ?`;
+          } else if (subType === 4) {
+            // 5. Üç Sayılı Hızlı Toplama
+            const a = 5 + Math.floor(Math.random() * 15);
+            const b = 5 + Math.floor(Math.random() * 15);
+            const c = 2 + Math.floor(Math.random() * 10);
+            ans = a + b + c;
+            title = `${a} + ${b} + ${c} = ?`;
+          } else if (subType === 5) {
+            // 6. İki Adımlı Mini İşlem ((a x b) + c veya (a x b) - c)
+            const a = 3 + Math.floor(Math.random() * 6);
+            const b = 3 + Math.floor(Math.random() * 6);
+            const c = 2 + Math.floor(Math.random() * 9);
+            if (Math.random() < 0.5) {
+              ans = a * b + c;
+              title = `(${a} × ${b}) + ${c} = ?`;
+            } else {
+              ans = a * b - c;
+              title = `(${a} × ${b}) − ${c} = ?`;
+            }
+          } else {
+            // 7. Yarısı veya 2 Katı
+            const base = 8 + Math.floor(Math.random() * 25);
+            if (Math.random() < 0.5) {
+              const even = base * 2;
+              ans = base;
+              title = `${even} sayısının yarısı kaçtır?`;
+            } else {
+              ans = base * 2;
+              title = `${base} sayısının 2 katı kaçtır?`;
+            }
           }
+
+          // Yakın ve şaşırtıcı seçenekler üret (negatif sayı çıkmaz)
+          const set = new Set([ans]);
+          const offsets = [-10, -4, -2, -1, 1, 2, 4, 10];
+          while (set.size < 4) {
+            const delta = offsets[Math.floor(Math.random() * offsets.length)];
+            const fake = ans + delta;
+            if (fake > 0 && fake !== ans) set.add(fake);
+          }
+
           return {
             tag: '🔢 HIZLI MATEMATİK',
             type: 'choice',
@@ -193,18 +393,28 @@
           };
         }
 
-        if (type === 1) {
+
+                if (type === 1) {
           const pick = FLAGS[Math.floor(Math.random() * FLAGS.length)];
           const set = new Set([pick.c]);
           while (set.size < 4) set.add(FLAGS[Math.floor(Math.random() * FLAGS.length)].c);
           return {
             tag: '🌍 BAYRAK TANIMA',
             type: 'choice',
-            title: `<span style="font-size:3rem;">${pick.f}</span><br><span style="font-size:0.95rem;">Hangi Ülke?</span>`,
+            title: `
+              <div style="display:flex;justify-content:center;align-items:center;margin-bottom:6px;">
+                <img src="https://flagcdn.com{pick.code}.png" alt=""
+                     style="width:116px;height:76px;object-fit:cover;border-radius:10px;border:2px solid #475569;box-shadow:0 6px 16px rgba(0,0,0,0.5);"
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block';">
+                <span style="display:none;font-size:3.2rem;line-height:1;">${pick.f}</span>
+              </div>
+              <span style="font-size:0.92rem;color:#cbd5e1;">Bu bayrak hangi ülkeye aittir?</span>
+            `,
             answer: pick.c,
             options: Array.from(set).sort(() => Math.random() - 0.5)
           };
         }
+
 
         if (type === 2) {
           const hue = Math.floor(Math.random() * 360);
