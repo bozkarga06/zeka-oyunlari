@@ -2827,6 +2827,21 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
                      location.pathname.endsWith('/');
       if (!isHome) return;
 
+      // Üstteki eski Gizlilik Politikasını gizle, Ses ve Titreşim butonlarını şeride tam yay
+      document.querySelectorAll('a[href*="gizlilik"]').forEach(el => {
+        if (!el.closest('#zeka-footer-feedback')) {
+          const parentBar = el.parentElement;
+          el.remove();
+          if (parentBar) {
+            parentBar.style.justifyContent = 'space-between';
+            parentBar.querySelectorAll('button').forEach(b => {
+              b.style.flex = '1';
+              b.style.justifyContent = 'center';
+            });
+          }
+        }
+      });
+
       const oldFooter = document.getElementById('zeka-footer-feedback');
       if (oldFooter) oldFooter.remove();
 
@@ -2873,6 +2888,7 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
       window.addEventListener('load', renderFooterBar);
     }
   })();
+
 
  
 })();
