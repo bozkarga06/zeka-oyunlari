@@ -156,21 +156,21 @@
 
   <script>
     (function initHarfCarkiGame() {
-            const PRESET_SETS = [
+                  const PRESET_SETS = [
         { letters: ['K','A','R','G','A'], words: ['KAR','GAR','ARK','KARA','KARGA'] },
         { letters: ['K','İ','T','A','P'], words: ['KİT','TİP','PAT','PİK','KATİP','KİTAP'] },
-        { letters: ['D','E','N','İ','Z'], words: ['DİZ','DİN','İZİN','ZİNDE','DENİZ'] },
-        { letters: ['B','A','H','A','R'], words: ['BAR','HAR','RAB','HARA','BAHAR'] },
-        { letters: ['G','Ü','N','E','Ş'], words: ['GÜN','ŞEN','GEN','GÜNE','GÜNEŞ'] },
+        { letters: ['D','E','N','İ','Z'], words: ['DİZ','DİN','DİZE','ZİNDE','DENİZ'] },
+        { letters: ['B','A','H','A','R'], words: ['BAR','HAR','HARA','BAHAR'] },
+        { letters: ['G','Ü','N','E','Ş'], words: ['GÜN','ŞEN','GEN','GÜNEŞ'] },
         { letters: ['K','A','L','E','M'], words: ['KAL','KEL','ELA','ALEM','KALE','ELMA','KALEM'] },
-        { letters: ['O','R','M','A','N'], words: ['MOR','NAR','ORA','ROM','ORAN','ROMA','ORMAN'] },
-        { letters: ['Y','I','L','D','I','Z'], words: ['YIL','YAZ','DİL','YILDIZ'] },
-        { letters: ['S','A','R','A','Y'], words: ['SAR','RAY','YAR','SAY','ASYA','SAYA','SARAY'] },
+        { letters: ['O','R','M','A','N'], words: ['MOR','NAR','ORA','ORAN','ROMA','ORMAN'] },
+        { letters: ['Y','I','L','D','I','Z'], words: ['YIL','DİL','YILDIZ'] },
+        { letters: ['S','A','R','A','Y'], words: ['SAR','RAY','YAR','SAY','ASYA','SARAY'] },
         { letters: ['K','Ö','P','R','Ü'], words: ['KÖR','KÜP','KÖPRÜ'] },
         { letters: ['Ç','İ','Ç','E','K'], words: ['ÇEK','KEÇİ','ÇİÇEK'] },
         { letters: ['B','U','L','U','T'], words: ['BUL','TUT','ULU','BUT','BULUT'] },
         { letters: ['E','L','M','A','S'], words: ['SEL','SAM','ALEM','ELMA','SELAM','ELMAS'] },
-        { letters: ['A','S','L','A','N'], words: ['SAL','SAN','NAL','ALAN','SANA','ASLAN'] },
+        { letters: ['A','S','L','A','N'], words: ['SAL','SAN','NAL','ALAN','ASLAN'] },
         { letters: ['Ş','A','H','İ','N'], words: ['ŞAH','HAN','HİN','ANİ','ŞAHİN'] },
         { letters: ['M','A','S','A','L'], words: ['SAL','MAL','SAM','ALMA','MASA','ASMA','MASAL'] },
         { letters: ['S','A','N','A','T'], words: ['SAN','TAS','TAN','ANA','ATA','SAAT','SANAT'] },
@@ -182,10 +182,11 @@
         { letters: ['T','O','P','R','A','K'], words: ['TOP','POT','KOT','ROT','ORTA','KART','TOPRAK'] },
         { letters: ['Y','A','P','R','A','K'], words: ['YAR','PAY','KAR','ARK','KAYA','PARA','YAPRAK'] },
         { letters: ['B','A','Y','R','A','K'], words: ['BAY','YAR','KAR','RAY','KAYA','AYAK','BAYRAK'] },
-        { letters: ['S','A','B','A','H'], words: ['BAS','HAS','SAH','SABA','SAHA','SABAH'] },
+        { letters: ['S','A','B','A','H'], words: ['BAS','HAS','SAHA','SABAH'] },
         { letters: ['K','A','D','E','R'], words: ['DAR','KAR','ARK','KARE','KADER'] },
         { letters: ['Ş','E','K','E','R'], words: ['ŞER','KEŞ','ERK','KERE','EŞEK','ŞEKER'] }
       ];
+
 
 
       const MAX_LEVEL = 300;
