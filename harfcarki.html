@@ -212,16 +212,35 @@
         return String(s).replace(/i/g, 'İ').replace(/ı/g, 'I').toLocaleUpperCase('tr-TR');
       }
 
-            // Merkezi sözlükten (sozluk_veri.js) 3-6 harfli tüm Türkçe kelimeleri yükle
+            // Merkezi sözlükteki (sozluk_veri.js) TÜM 3-6 harfli Türkçe kelimeleri otomatik yükle
       (function loadDictionaryWords() {
         const rawSources = [];
+
+        // 1. Bilinen motor ve değişkenleri kontrol et
         if (window.SozlukMotoru && typeof window.SozlukMotoru.tumKelimeler === 'function') {
           rawSources.push(...window.SozlukMotoru.tumKelimeler());
         }
-        ['SOZLUK_KELIMELER', 'KELIMELER', 'SOZLUK', 'WORDS_DB', 'TR_SOZLUK'].forEach(key => {
-          if (Array.isArray(window[key])) rawSources.push(...window[key]);
-          else if (window[key] && typeof window[key] === 'object') rawSources.push(...Object.keys(window[key]));
+
+        // 2. Global window altındaki sözlük dizilerini ve nesnelerini otomatik tara
+        Object.keys(window).forEach(k => {
+          const upperK = k.toUpperCase();
+          if (upperK.includes('SOZLUK') || upperK.includes('KELIME') || upperK.includes('WORD') || upperK.includes('ANLAM')) {
+            const val = window[k];
+            if (Array.isArray(val)) {
+              val.forEach(item => {
+                if (typeof item === 'string') rawSources.push(item);
+                else if (item && typeof item === 'object') {
+                  if (item.kelime) rawSources.push(item.kelime);
+                  if (item.word) rawSources.push(item.word);
+                }
+              });
+            } else if (val && typeof val === 'object' && val !== window) {
+              rawSources.push(...Object.keys(val));
+            }
+          }
         });
+
+        // 3. Yedek setlerdeki tüm kelimeleri de havuza ekle
         PRESET_SETS.forEach(s => {
           rawSources.push(s.letters.join(''), ...s.words);
         });
