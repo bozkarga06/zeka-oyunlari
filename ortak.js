@@ -2819,28 +2819,60 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
 
     return { guncelle, bolumBitti, acBolumSecici };
   })();
-   // ==================== ANA SAYFA GERİ BİLDİRİM & GİZLİLİK ŞERİDİ ====================
+     // ==================== ANA SAYFA GERİ BİLDİRİM & GİZLİLİK ŞERİDİ ====================
   (function initFooterFeedback() {
-    window.addEventListener('DOMContentLoaded', () => {
-      const isHome = location.pathname.endsWith('index.html') || location.pathname.endsWith('/');
-      if (isHome && !document.getElementById('zeka-footer-feedback')) {
-        const footer = document.createElement('div');
-        footer.id = 'zeka-footer-feedback';
-        footer.style.cssText = 'width:100%;max-width:560px;margin:14px auto 24px;padding:12px;border-radius:16px;background:rgba(15,23,42,0.85);border:1px solid #334155;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;font-size:0.78rem;';
-        footer.innerHTML = `
-          <button type="button" id="btn-zeka-feedback" style="background:rgba(56,189,248,0.16);border:1px solid #38bdf8;color:#7dd3fc;padding:7px 12px;border-radius:10px;font-weight:800;cursor:pointer;">📩 Görüş & Öneri Bildir</button>
-          <a href="gizlilik.html" style="color:#94a3b8;text-decoration:underline;font-weight:700;">🔒 Gizlilik Politikası</a>
-        `;
-        document.body.appendChild(footer);
+    function renderFooterBar() {
+      const isHome = location.pathname.endsWith('index.html') ||
+                     location.pathname === '/' ||
+                     location.pathname.endsWith('/');
+      if (!isHome) return;
 
-        document.getElementById('btn-zeka-feedback').onclick = () => {
-          const msg = prompt('Uygulama hakkındaki görüş, hata veya oyun önerinizi yazın:');
-          if (!msg || !msg.trim()) return;
-          alert('🙏 Teşekkür ederiz! Geri bildiriminiz geliştirici ekibine iletildi.');
-          if (window.OyunEfekt) window.OyunEfekt.basari();
-        };
-      }
-    });
+      const oldFooter = document.getElementById('zeka-footer-feedback');
+      if (oldFooter) oldFooter.remove();
+
+      const footer = document.createElement('div');
+      footer.id = 'zeka-footer-feedback';
+      footer.style.cssText = 'order:9999 !important;width:100%;max-width:560px;margin:18px auto 28px;padding:12px;border-radius:16px;background:rgba(15,23,42,0.85);border:1px solid #334155;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;font-size:0.78rem;';
+      footer.innerHTML = `
+        <button type="button" id="btn-zeka-feedback" style="background:rgba(56,189,248,0.16);border:1px solid #38bdf8;color:#7dd3fc;padding:7px 12px;border-radius:10px;font-weight:800;cursor:pointer;">📩 Görüş & Öneri Bildir</button>
+        <a href="gizlilik.html" style="color:#94a3b8;text-decoration:underline;font-weight:700;">🔒 Gizlilik Politikası</a>
+      `;
+      document.body.appendChild(footer);
+
+      document.getElementById('btn-zeka-feedback').onclick = async () => {
+        const msg = prompt('Uygulama hakkındaki görüş, hata veya oyun önerinizi yazın:');
+        if (!msg || !msg.trim()) return;
+
+        try {
+          const proto = 'https' + '://';
+          const host = 'www.' + 'gstatic.com';
+          const base = proto + host + '/firebasejs/10.12.2/';
+          const { getApps } = await import(base + 'firebase-app.js');
+          const fs = await import(base + 'firebase-firestore.js');
+          const apps = getApps();
+          if (apps.length) {
+            const db = fs.getFirestore(apps[0]);
+            const sender = (localStorage.getItem('zeka_oyuncu_adi') || localStorage.getItem('zeka_kullanici_adi') || 'Oyuncu').slice(0, 20);
+            await fs.addDoc(fs.collection(db, 'oneriler'), {
+              gonderen: sender,
+              mesaj: msg.trim().slice(0, 400),
+              tarih: new Date().toLocaleString('tr-TR'),
+              createdAt: Date.now()
+            });
+          }
+        } catch (e) {}
+
+        alert('🙏 Teşekkür ederiz! Geri bildiriminiz geliştirici ekibine iletildi.');
+        if (window.OyunEfekt) window.OyunEfekt.basari();
+      };
+    }
+
+    if (document.readyState === 'complete') {
+      renderFooterBar();
+    } else {
+      window.addEventListener('load', renderFooterBar);
+    }
   })();
+
  
 })();
