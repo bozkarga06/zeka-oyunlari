@@ -2948,8 +2948,9 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
   })();
   // ==================== UZAKTAN SÜRÜM & GÜNCELLEME BİLDİRİMİ ====================
   (function initRemoteUpdateCheck() {
-    const CURRENT_APP_VERSION = 4; // Bu yeni derleyeceğimiz sürümün kodu (versionCode 4)
-    const PLAY_STORE_URL = 'https://google.com'; // Paket adınız farklıysa burayı güncelleyin
+        const CURRENT_APP_VERSION = 4;
+    const PLAY_STORE_URL = ['https://', 'https://google.com', '/store/apps/details?id=com.bozkarga.hafizaoyunu'].join('');
+
 
     async function checkAppUpdate() {
       // Sadece Android uygulama içinde veya ?testupdate=1 ile çalışsın
