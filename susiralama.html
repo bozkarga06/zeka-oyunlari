@@ -39,10 +39,12 @@
       border: 1px solid #334155; margin-bottom: 10px; font-size: 0.83rem; font-weight: 800;
     }
     .ws-tubes-stage {
+      position: relative;
       display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end;
-      gap: 14px 12px; padding: 24px 8px 16px; min-height: 290px;
+      gap: 28px 14px; padding: 48px 10px 18px; min-height: 310px;
       background: radial-gradient(circle at center, #111827 0%, #070b14 100%);
       border-radius: 16px; border: 1.5px solid #334155;
+      overflow: hidden;
     }
     .ws-tube {
       width: 46px; height: 156px;
@@ -51,19 +53,26 @@
       border-radius: 4px 4px 22px 22px;
       background: rgba(255, 255, 255, 0.04);
       display: flex; flex-direction: column-reverse;
-      padding: 3px; gap: 2px; cursor: pointer;
+      padding: 3px; gap: 1px; cursor: pointer;
       position: relative;
       box-shadow: inset 0 0 12px rgba(255,255,255,0.08), 0 6px 14px rgba(0,0,0,0.5);
-      transition: transform 0.22s cubic-bezier(0.3, 1.3, 0.4, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.28s cubic-bezier(0.25, 1, 0.5, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+      z-index: 2;
     }
     .ws-tube::before {
       content: ''; position: absolute; top: -6px; left: -5px; right: -5px; height: 5px;
       border-radius: 99px; background: rgba(203, 213, 225, 0.65);
     }
     .ws-tube.selected {
-      transform: translateY(-18px) scale(1.05);
+      transform: translateY(-20px) scale(1.05);
       border-color: #facc15;
       box-shadow: 0 14px 24px rgba(250, 204, 21, 0.35);
+      z-index: 10;
+    }
+    .ws-tube.pouring {
+      z-index: 30;
+      border-color: #7dd3fc;
+      box-shadow: 0 18px 32px rgba(0, 0, 0, 0.65);
     }
     .ws-tube.completed {
       border-color: #22c55e;
@@ -71,13 +80,44 @@
     }
     .ws-liquid {
       width: 100%; height: 25%;
-      border-radius: 4px;
-      transition: all 0.2s ease;
+      border-radius: 3px;
+      transition: height 0.22s ease, opacity 0.22s ease, transform 0.22s ease;
       box-shadow: inset 0 2px 4px rgba(255,255,255,0.35);
+      transform-origin: bottom center;
     }
     .ws-liquid:first-child {
       border-bottom-left-radius: 17px;
       border-bottom-right-radius: 17px;
+    }
+    .ws-liquid.draining {
+      height: 0% !important;
+      opacity: 0.2;
+      margin: 0;
+    }
+    .ws-liquid.filling {
+      animation: liquidRise 0.28s ease-out forwards;
+    }
+    @keyframes liquidRise {
+      0% { height: 0%; opacity: 0.5; transform: scaleY(0.2); }
+      75% { height: 27%; opacity: 1; transform: scaleY(1.06); }
+      100% { height: 25%; opacity: 1; transform: scaleY(1); }
+    }
+    /* Su akış çizgisi (Stream) */
+    .ws-pour-stream {
+      position: absolute;
+      width: 6px;
+      border-radius: 99px;
+      pointer-events: none;
+      z-index: 25;
+      transform-origin: top center;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
+      animation: streamFlow 0.34s ease-in-out forwards;
+    }
+    @keyframes streamFlow {
+      0% { transform: scaleY(0); opacity: 0.95; }
+      35% { transform: scaleY(1); opacity: 1; }
+      80% { transform: scaleY(1); opacity: 0.95; }
+      100% { transform: scaleY(0); opacity: 0; transform-origin: bottom center; }
     }
     .ws-sort-actions { display: flex; gap: 8px; margin-top: 10px; }
     .ws-sort-btn {
@@ -132,6 +172,11 @@
         'linear-gradient(180deg, #a3e635, #4d7c0f)'  // Limon
       ];
 
+      const SOLID_COLORS = [
+        '#38bdf8', '#f43f5e', '#4ade80', '#facc15', '#c084fc',
+        '#fb923c', '#2dd4bf', '#f472b6', '#a3e635'
+      ];
+
       const MAX_LEVEL = 200;
       const TUBE_CAP = 4;
       let level = parseInt(localStorage.getItem('bozkarga_wss_level') || '1', 10);
@@ -143,6 +188,7 @@
       let history = [];
       let undoLeft = 5;
       let extraTubeLeft = 1;
+      let isAnimating = false;
 
       const stageEl = document.getElementById('wss-stage');
 
@@ -150,6 +196,7 @@
         level = lvl;
         localStorage.setItem('bozkarga_wss_level', String(level));
         selectedIdx = null;
+        isAnimating = false;
         moves = 0;
         history = [];
         undoLeft = 5;
@@ -157,14 +204,12 @@
         document.getElementById('wss-undo-left').textContent = undoLeft;
         document.getElementById('wss-tube-left').textContent = extraTubeLeft;
 
-        // Bölüm ilerledikçe renk sayısı 3'ten 9'a kadar çıkar + 2 boş tüp eklenir
         const colorCount = Math.min(9, 3 + Math.floor((level - 1) / 18));
         const pool = [];
         for (let c = 0; c < colorCount; c++) {
           for (let k = 0; k < TUBE_CAP; k++) pool.push(c);
         }
 
-        // Karıştır (hiçbir tüp başlangıçta tam dolu tek renk olmasın)
         let valid = false;
         while (!valid) {
           pool.sort(() => Math.random() - 0.5);
@@ -175,7 +220,6 @@
           valid = !tubes.some(t => t.every(x => x === t[0]));
         }
 
-        // 2 adet boş yardımcı tüp ekle
         tubes.push([], []);
         renderTubes();
       }
@@ -193,7 +237,99 @@
         return src[src.length - 1] === dst[dst.length - 1];
       }
 
-      function pourWater(fromIdx, toIdx) {
+      function animatePourWater(fromIdx, toIdx, onComplete) {
+        const tubeEls = stageEl.querySelectorAll('.ws-tube');
+        const srcEl = tubeEls[fromIdx];
+        const dstEl = tubeEls[toIdx];
+
+        if (!srcEl || !dstEl) {
+          pourWaterData(fromIdx, toIdx);
+          onComplete();
+          return;
+        }
+
+        isAnimating = true;
+        const src = tubes[fromIdx];
+        const dst = tubes[toIdx];
+        const topColorIdx = src[src.length - 1];
+
+        // Kaç katman su döküleceğini hesapla
+        let pourCount = 0;
+        for (let i = src.length - 1; i >= 0; i--) {
+          if (src[i] === topColorIdx && (dst.length + pourCount) < TUBE_CAP) {
+            pourCount++;
+          } else {
+            break;
+          }
+        }
+
+        const stageRect = stageEl.getBoundingClientRect();
+        const srcRect = srcEl.getBoundingClientRect();
+        const dstRect = dstEl.getBoundingClientRect();
+
+        // Kaynak tüp hedef tüpün solunda mı sağında mı?
+        const pourToRight = (srcRect.left <= dstRect.left);
+        const tiltAngle = pourToRight ? 54 : -54;
+
+        // Hedef tüpün üst ağzına yakın konumlandırma
+        const targetX = (dstRect.left - srcRect.left) + (pourToRight ? -38 : 38);
+        const targetY = (dstRect.top - srcRect.top) - 34;
+
+        srcEl.classList.remove('selected');
+        srcEl.classList.add('pouring');
+        srcEl.style.transform = `translate(${targetX}px, ${targetY}px) rotate(${tiltAngle}deg)`;
+
+        // 1. Aşama: Tüp hedef tüpün üzerine gelip eğildikten sonra su akışı başlar
+        setTimeout(() => {
+          // Su akış şeridini oluştur
+          const stream = document.createElement('div');
+          stream.className = 'ws-pour-stream';
+          const streamX = (dstRect.left - stageRect.left) + (dstRect.width / 2) - 3;
+          const streamTop = (dstRect.top - stageRect.top) - 14;
+          const fillRatio = (dst.length + pourCount * 0.5) / TUBE_CAP;
+          const streamHeight = Math.max(45, dstRect.height * (1 - fillRatio) + 18);
+
+          stream.style.left = `${streamX}px`;
+          stream.style.top = `${streamTop}px`;
+          stream.style.height = `${streamHeight}px`;
+          stream.style.background = SOLID_COLORS[topColorIdx % SOLID_COLORS.length];
+          stageEl.appendChild(stream);
+
+          // Kaynak tüpteki dökülen katmanları küçült (draining)
+          const srcLiquids = srcEl.querySelectorAll('.ws-liquid');
+          for (let k = 0; k < pourCount; k++) {
+            const liqIdx = srcLiquids.length - 1 - k;
+            if (srcLiquids[liqIdx]) {
+              srcLiquids[liqIdx].classList.add('draining');
+            }
+          }
+
+          // Hedef tüpe yükselen su katmanlarını animasyonlu ekle
+          for (let k = 0; k < pourCount; k++) {
+            const newLiq = document.createElement('div');
+            newLiq.className = 'ws-liquid filling';
+            newLiq.style.background = COLORS[topColorIdx % COLORS.length];
+            dstEl.appendChild(newLiq);
+          }
+
+          // Gerçek oyun verisini güncelle ve ses çal
+          pourWaterData(fromIdx, toIdx);
+
+          // 2. Aşama: Su akışı bittikten sonra tüp eski yerine döner
+          setTimeout(() => {
+            if (stream && stream.parentNode) stream.remove();
+            srcEl.style.transform = '';
+            srcEl.classList.remove('pouring');
+
+            setTimeout(() => {
+              isAnimating = false;
+              onComplete();
+            }, 220);
+          }, 320);
+
+        }, 210);
+      }
+      function pourWaterData(fromIdx, toIdx) {
         history.push(JSON.parse(JSON.stringify(tubes)));
         const src = tubes[fromIdx];
         const dst = tubes[toIdx];
@@ -255,6 +391,8 @@
           });
 
           tubeEl.onclick = () => {
+            if (isAnimating) return;
+
             if (selectedIdx === null) {
               if (tubeColors.length === 0 || done) return;
               selectedIdx = idx;
@@ -266,12 +404,13 @@
               renderTubes();
             } else {
               if (canPour(selectedIdx, idx)) {
-                pourWater(selectedIdx, idx);
+                const from = selectedIdx;
                 selectedIdx = null;
-                renderTubes();
-                checkWin();
+                animatePourWater(from, idx, () => {
+                  renderTubes();
+                  checkWin();
+                });
               } else {
-                // Dökülemiyorsa eğer dokunulan tüpte su varsa seçimi ona geçir
                 if (tubeColors.length > 0 && !done) {
                   selectedIdx = idx;
                   if (window.OyunEfekt) window.OyunEfekt.tikla();
@@ -289,7 +428,7 @@
       }
 
       document.getElementById('wss-undo-btn').onclick = () => {
-        if (undoLeft <= 0 || history.length === 0) {
+        if (isAnimating || undoLeft <= 0 || history.length === 0) {
           if (window.OyunEfekt) window.OyunEfekt.hata();
           return;
         }
@@ -302,7 +441,7 @@
       };
 
       document.getElementById('wss-addtube-btn').onclick = () => {
-        if (extraTubeLeft <= 0) {
+        if (isAnimating || extraTubeLeft <= 0) {
           if (window.OyunEfekt) window.OyunEfekt.hata();
           return;
         }
@@ -314,7 +453,11 @@
         renderTubes();
       };
 
-      document.getElementById('wss-restart-btn').onclick = () => initLevel(level);
+      document.getElementById('wss-restart-btn').onclick = () => {
+        if (isAnimating) return;
+        initLevel(level);
+      };
+
       initLevel(level);
     })();
   </script>
