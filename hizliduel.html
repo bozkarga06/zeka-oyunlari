@@ -398,7 +398,7 @@
           const pick = FLAGS[Math.floor(Math.random() * FLAGS.length)];
           const set = new Set([pick.c]);
           while (set.size < 4) set.add(FLAGS[Math.floor(Math.random() * FLAGS.length)].c);
-          const flagImgUrl = `https://flagcdn.com{pick.code}.png`;
+          const flagImgUrl = 'https://flagcdn.com' + pick.code + '.png';
           return {
             tag: '🌍 BAYRAK TANIMA',
             type: 'choice',
