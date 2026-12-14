@@ -394,18 +394,20 @@
         }
 
 
-                  if (type === 1) {
+                    if (type === 1) {
           const pick = FLAGS[Math.floor(Math.random() * FLAGS.length)];
           const set = new Set([pick.c]);
           while (set.size < 4) set.add(FLAGS[Math.floor(Math.random() * FLAGS.length)].c);
-          const flagImgUrl = 'https://flagcdn.com' + pick.code + '.png';
+
+          const cdnHost = ['https://flag', 'cdn.com', '/w160/', pick.code, '.png'].join('');
           return {
             tag: '🌍 BAYRAK TANIMA',
             type: 'choice',
             title: `
               <div style="display:flex;justify-content:center;align-items:center;margin-bottom:8px;">
-                <img src="${flagImgUrl}" alt="Bayrak"
-                     style="width:124px;height:82px;object-fit:cover;border-radius:10px;border:2px solid #475569;box-shadow:0 6px 16px rgba(0,0,0,0.5);background:#1e293b;">
+                <img src="${cdnHost}" alt=""
+                     style="width:128px;height:84px;object-fit:cover;border-radius:10px;border:2px solid #64748b;box-shadow:0 6px 16px rgba(0,0,0,0.55);background:#1e293b;"
+                     onerror="this.outerHTML='<div style=\\'width:128px;height:84px;border-radius:10px;border:2px solid #f59e0b;background:linear-gradient(135deg,#1e293b,#0f172a);display:flex;align-items:center;justify-content:center;font-size:2.8rem;\\'>${pick.f}</div>'">
               </div>
               <span style="font-size:0.92rem;color:#cbd5e1;">Bu bayrak hangi ülkeye aittir?</span>
             `,
@@ -413,6 +415,7 @@
             options: Array.from(set).sort(() => Math.random() - 0.5)
           };
         }
+
 
 
 
