@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Harf Çarkı (300 Bölüm) - Zeka Oyunları Merkezi</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root { --bg: #0f172a; --panel: #1e293b; --accent: #38bdf8; --text: #f8fafc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background-color: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex !important; flex-direction: column !important; align-items: center !important;
+      padding: 12px; user-select: none; touch-action: manipulation;
+    }
+    .hub-nav {
+      order: 1 !important; display: flex; gap: 8px; background: rgba(15, 23, 42, 0.92);
+      padding: 8px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 6px auto 12px auto !important; width: 100%; max-width: 560px;
+    }
+    .hub-link {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; padding: 9px 4px; border-radius: 13px; text-decoration: none;
+      color: #94a3b8; font-weight: 700; font-size: 0.76rem; background: rgba(255, 255, 255, 0.03);
+    }
+    .hub-link .nav-icon { font-size: 1.25rem; }
+    #zeka-profil-bar, .zeka-profil-bar, .profil-bar {
+      order: 2 !important; width: 100% !important; max-width: 560px !important; margin: 0 auto 12px auto !important;
+    }
+    .hc-wrap {
+      order: 3 !important; width: 100%; max-width: 460px;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 2px solid #f59e0b; border-radius: 20px; padding: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); text-align: center;
+    }
+    .hc-hud {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      background: rgba(15, 23, 42, 0.88); padding: 8px 12px; border-radius: 12px;
+      border: 1px solid #334155; margin-bottom: 10px; font-size: 0.82rem; font-weight: 800;
+    }
+    .hc-words-box {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px;
+      background: rgba(9, 13, 22, 0.88); border: 1.5px solid #334155;
+      border-radius: 14px; padding: 12px 8px; min-height: 125px; align-content: center;
+    }
+    .hc-word-row {
+      display: flex; gap: 4px;
+    }
+    .hc-slot {
+      width: 32px; height: 34px; border-radius: 8px;
+      background: #1e293b; border: 1.5px solid #475569;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.05rem; font-weight: 900; color: transparent;
+      transition: 0.2s;
+    }
+    .hc-slot.revealed {
+      background: linear-gradient(145deg, #22c55e, #15803d);
+      border-color: #86efac; color: #ffffff;
+      transform: scale(1.04);
+    }
+    .hc-slot.hinted {
+      background: rgba(250, 204, 21, 0.25);
+      border-color: #facc15; color: #fde047;
+    }
+    .hc-preview {
+      height: 34px; margin: 8px auto; display: inline-flex; align-items: center; justify-content: center;
+      padding: 0 18px; border-radius: 999px; background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45); color: #fcd34d;
+      font-weight: 900; font-size: 1.05rem; letter-spacing: 2px; min-width: 110px;
+    }
+    .hc-wheel-area {
+      position: relative; width: 230px; height: 230px; margin: 4px auto 8px;
+      border-radius: 50%; background: radial-gradient(circle, #1e293b 0%, #090d16 100%);
+      border: 3px solid rgba(245, 158, 11, 0.55);
+      box-shadow: inset 0 0 24px rgba(0,0,0,0.7), 0 8px 20px rgba(0,0,0,0.5);
+      touch-action: none;
+    }
+    #hc-line-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2;
+    }
+    .hc-node {
+      position: absolute; width: 52px; height: 52px; margin-left: -26px; margin-top: -26px;
+      border-radius: 50%; background: #1e293b; border: 2px solid #64748b;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; font-weight: 900; color: #f8fafc;
+      z-index: 4; cursor: pointer; transition: transform 0.12s, background 0.12s;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+    }
+    .hc-node.active {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: #fef08a; color: #ffffff; transform: scale(1.14);
+    }
+    .hc-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .hc-btn {
+      flex: 1; padding: 9px 6px; border-radius: 10px; border: 1px solid #475569;
+      background: #1e293b; color: #f8fafc; font-weight: 800; font-size: 0.78rem; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div class="hc-wrap">
+    <div class="hc-hud">
+      <span style="color:#fbbf24;">🎡 HARF ÇARKI</span>
+      <span id="hc-level-txt" style="color:#38bdf8;">Bölüm: 1 / 300</span>
+      <span id="hc-extra-txt" style="color:#4ade80;">Ekstra: 0</span>
+    </div>
+
+    <div id="hc-words-box" class="hc-words-box"></div>
+    <div id="hc-preview" class="hc-preview">HARFLERİ BİRLEŞTİR</div>
+
+    <div id="hc-wheel" class="hc-wheel-area">
+      <canvas id="hc-line-canvas" width="230" height="230"></canvas>
+    </div>
+
+    <div class="hc-actions">
+      <button type="button" class="hc-btn" id="hc-shuffle-btn">🔀 Karıştır</button>
+      <button type="button" class="hc-btn" id="hc-hint-btn">💡 Harf Aç</button>
+      <button type="button" class="hc-btn" id="hc-restart-btn" style="background:#f59e0b;color:#0f172a;border:none;">🔄 Yeni Set</button>
+    </div>
+  </div>
+
+  <script src="sozluk_veri.js"></script>
+  <script src="ortak.js?v=4"></script>
+  <script src="online.js"></script>
+  <script src="efektler.js"></script>
+
+  <script>
+    (function initHarfCarkiGame() {
+      const PRESET_SETS = [
+        { letters: ['K','A','R','G','A'], words: ['KAR','GAR','ARK','KARA','ARGA','KARGA'] },
+        { letters: ['K','İ','T','A','P'], words: ['KİT','TİP','PAT','PİK','KATİP','KİTAP'] },
+        { letters: ['D','E','N','İ','Z'], words: ['DİZ','DİN','İZ','DENİ','ZİNDE','DENİZ'] },
+        { letters: ['B','A','H','A','R'], words: ['BAR','HAR','RAB','ARAB','HARA','BAHAR'] },
+        { letters: ['G','Ü','N','E','Ş'], words: ['GÜN','ŞEN','GEN','EŞ','GÜNE','GÜNEŞ'] },
+        { letters: ['K','A','L','E','M'], words: ['KAL','KEL','ELA','ALEM','KALE','ELMA','KALEM'] },
+        { letters: ['O','R','M','A','N'], words: ['MOR','NAR','ORA','ROM','ORAN','ROMA','ORMAN'] },
+        { letters: ['Y','I','L','D','I','Z'], words: ['YIL','DIZ','YAZ','DİL','YILDIZ'] },
+        { letters: ['S','A','R','A','Y'], words: ['SAR','RAY','YAR','SAY','ASYA','SAYA','SARAY'] },
+        { letters: ['K','Ö','P','R','Ü'], words: ['KÖR','KÜP','ÖP','KÖPRÜ'] },
+        { letters: ['Ç','İ','Ç','E','K'], words: ['ÇEK','İÇ','KEÇİ','ÇİÇEK'] },
+        { letters: ['B','U','L','U','T'], words: ['BUL','TUT','ULU','BUT','BULUT'] },
+        { letters: ['E','L','M','A','S'], words: ['ELM','SEL','SAM','ALEM','ELMA','SELAM','ELMAS'] },
+        { letters: ['A','S','L','A','N'], words: ['SAL','SAN','NAL','ALAN','SANA','ASLAN'] },
+        { letters: ['Ş','A','H','İ','N'], words: ['ŞAH','HAN','HİN','ANİ','ŞAHİN'] }
+      ];
+
+      const MAX_LEVEL = 300;
+      let level = parseInt(localStorage.getItem('bozkarga_hc_level') || '1', 10);
+      if (level < 1 || level > MAX_LEVEL) level = 1;
+
+      let wheelLetters = [];
+      let targetWords = [];
+      let extraFound = new Set();
+      let dictSet = new Set();
+
+      let selectedNodes = [];
+      let isDragging = false;
+      let pointerPos = null;
+
+      const wheelEl = document.getElementById('hc-wheel');
+      const canvas = document.getElementById('hc-line-canvas');
+      const ctx = canvas.getContext('2d');
+      const previewEl = document.getElementById('hc-preview');
+      const wordsBoxEl = document.getElementById('hc-words-box');
+
+      function toTrUpper(s) {
+        return String(s).replace(/i/g, 'İ').replace(/ı/g, 'I').toLocaleUpperCase('tr-TR');
+      }
+
+      if (window.SozlukMotoru && typeof window.SozlukMotoru.tumKelimeler === 'function') {
+        window.SozlukMotoru.tumKelimeler().forEach(w => {
+          const clean = toTrUpper(w.trim());
+          if (/^[A-ZÇĞİÖŞÜ]{3,6}$/.test(clean)) dictSet.add(clean);
+        });
+      }
+
+      function canFormWord(word, availableLetters) {
+        const counts = {};
+        availableLetters.forEach(ch => { counts[ch] = (counts[ch] || 0) + 1; });
+        for (const ch of word) {
+          if (!counts[ch]) return false;
+          counts[ch]--;
+        }
+        return true;
+      }
+
+      function buildPuzzleFromDict(lvl) {
+        if (dictSet.size > 200) {
+          const roots = Array.from(dictSet).filter(w => w.length === (lvl < 25 ? 5 : 6));
+          if (roots.length > 0) {
+            const root = roots[(lvl * 17) % roots.length];
+            const letters = root.split('');
+            const subWords = Array.from(dictSet)
+              .filter(w => w.length >= 3 && w.length <= letters.length && canFormWord(w, letters))
+              .sort((a, b) => a.length - b.length || a.localeCompare(b, 'tr'));
+
+            if (subWords.length >= 4) {
+              const picked = subWords.slice(0, 6);
+              if (!picked.includes(root)) picked[picked.length - 1] = root;
+              return { letters: letters.sort(() => Math.random() - 0.5), words: picked };
+            }
+          }
+        }
+        const preset = PRESET_SETS[(lvl - 1) % PRESET_SETS.length];
+        return {
+          letters: [...preset.letters].sort(() => Math.random() - 0.5),
+          words: [...preset.words]
+        };
+      }
+
+      function initLevel(lvl) {
+        level = lvl;
+        localStorage.setItem('bozkarga_hc_level', String(level));
+        extraFound = new Set();
+        selectedNodes = [];
+        isDragging = false;
+        pointerPos = null;
+
+        const puz = buildPuzzleFromDict(level);
+        wheelLetters = puz.letters;
+        targetWords = puz.words.map(w => ({ word: w, found: false, hinted: new Set() }));
+
+        document.getElementById('hc-extra-txt').textContent = 'Ekstra: 0';
+        previewEl.textContent = 'HARFLERİ BİRLEŞTİR';
+        renderWords();
+        renderWheel();
+      }
+      function renderWords() {
+        if (window.BozkargaBolumSistemi) {
+          window.BozkargaBolumSistemi.guncelle({
+            storageKey: 'bozkarga_hc_level',
+            currentLevel: level,
+            maxLevel: MAX_LEVEL,
+            levelElId: 'hc-level-txt',
+            wrapSelector: '.hc-wrap',
+            onSelectLevel: (secilen) => initLevel(secilen)
+          });
+        }
+
+        wordsBoxEl.innerHTML = '';
+        targetWords.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'hc-word-row';
+          for (let i = 0; i < item.word.length; i++) {
+            const slot = document.createElement('div');
+            const isRev = item.found;
+            const isHint = !isRev && item.hinted.has(i);
+            slot.className = 'hc-slot' + (isRev ? ' revealed' : isHint ? ' hinted' : '');
+            slot.textContent = (isRev || isHint) ? item.word[i] : '';
+            row.appendChild(slot);
+          }
+          wordsBoxEl.appendChild(row);
+        });
+      }
+
+      function renderWheel() {
+        wheelEl.querySelectorAll('.hc-node').forEach(n => n.remove());
+        const cx = 115, cy = 115, radius = 78;
+        const count = wheelLetters.length;
+
+        wheelLetters.forEach((ch, idx) => {
+          const angle = (idx / count) * Math.PI * 2 - Math.PI / 2;
+          const nx = cx + Math.cos(angle) * radius;
+          const ny = cy + Math.sin(angle) * radius;
+
+          const node = document.createElement('div');
+          node.className = 'hc-node' + (selectedNodes.some(s => s.idx === idx) ? ' active' : '');
+          node.dataset.idx = idx;
+          node.dataset.x = nx;
+          node.dataset.y = ny;
+          node.style.left = nx + 'px';
+          node.style.top = ny + 'px';
+          node.textContent = ch;
+          wheelEl.appendChild(node);
+        });
+
+        drawLines();
+      }
+
+      function drawLines() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (selectedNodes.length === 0) return;
+
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        ctx.beginPath();
+        selectedNodes.forEach((n, i) => {
+          if (i === 0) ctx.moveTo(n.x, n.y);
+          else ctx.lineTo(n.x, n.y);
+        });
+        if (isDragging && pointerPos) {
+          ctx.lineTo(pointerPos.x, pointerPos.y);
+        }
+        ctx.stroke();
+      }
+
+      function tryAddNodeAt(clientX, clientY) {
+        const rect = wheelEl.getBoundingClientRect();
+        const px = clientX - rect.left;
+        const py = clientY - rect.top;
+        pointerPos = { x: px, y: py };
+
+        wheelEl.querySelectorAll('.hc-node').forEach(node => {
+          const idx = parseInt(node.dataset.idx, 10);
+          const nx = parseFloat(node.dataset.x);
+          const ny = parseFloat(node.dataset.y);
+          const dist = Math.hypot(px - nx, py - ny);
+
+          if (dist < 26) {
+            if (selectedNodes.length >= 2 && selectedNodes[selectedNodes.length - 2].idx === idx) {
+              selectedNodes.pop();
+              if (window.OyunEfekt) window.OyunEfekt.tikla();
+            } else if (!selectedNodes.some(s => s.idx === idx)) {
+              selectedNodes.push({ idx, x: nx, y: ny, char: wheelLetters[idx] });
+              if (window.OyunEfekt) window.OyunEfekt.tikla();
+            }
+          }
+        });
+
+        previewEl.textContent = selectedNodes.length > 0
+          ? selectedNodes.map(s => s.char).join('')
+          : 'HARFLERİ BİRLEŞTİR';
+        renderWheel();
+      }
+
+      function submitWord() {
+        const formed = selectedNodes.map(s => s.char).join('');
+        selectedNodes = [];
+        isDragging = false;
+        pointerPos = null;
+        renderWheel();
+
+        if (formed.length < 2) {
+          previewEl.textContent = 'HARFLERİ BİRLEŞTİR';
+          return;
+        }
+
+        const match = targetWords.find(t => t.word === formed);
+        if (match) {
+          if (!match.found) {
+            match.found = true;
+            previewEl.textContent = `✅ ${formed}!`;
+            if (window.OyunEfekt) window.OyunEfekt.basari();
+            renderWords();
+
+            if (targetWords.every(t => t.found)) {
+              setTimeout(() => {
+                if (window.BozkargaBolumSistemi) {
+                  window.BozkargaBolumSistemi.bolumBitti({
+                    title: 'Harf Çarkı',
+                    storageKey: 'bozkarga_hc_level',
+                    currentLevel: level,
+                    maxLevel: MAX_LEVEL,
+                    points: 85,
+                    onNextLevel: (next) => initLevel(next)
+                  });
+                }
+              }, 300);
+            }
+          } else {
+            previewEl.textContent = `⚠️ ${formed} ZATEN AÇIK`;
+            if (window.OyunEfekt) window.OyunEfekt.tikla();
+          }
+        } else if (dictSet.has(formed) && !extraFound.has(formed)) {
+          extraFound.add(formed);
+          document.getElementById('hc-extra-txt').textContent = `Ekstra: ${extraFound.size}`;
+          previewEl.textContent = `✨ EKSTRA: ${formed} (+15 P)`;
+          if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(15);
+          if (window.OyunEfekt) window.OyunEfekt.basari();
+        } else {
+          previewEl.textContent = `❌ ${formed}`;
+          if (window.OyunEfekt) window.OyunEfekt.hata();
+        }
+      }
+
+      wheelEl.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        isDragging = true;
+        selectedNodes = [];
+        tryAddNodeAt(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        tryAddNodeAt(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (!isDragging) return;
+        submitWord();
+      });
+
+      document.getElementById('hc-shuffle-btn').onclick = () => {
+        wheelLetters.sort(() => Math.random() - 0.5);
+        if (window.OyunEfekt) window.OyunEfekt.hamle();
+        renderWheel();
+      };
+
+      document.getElementById('hc-hint-btn').onclick = () => {
+        const unfound = targetWords.find(t => !t.found);
+        if (!unfound) return;
+        for (let i = 0; i < unfound.word.length; i++) {
+          if (!unfound.hinted.has(i)) {
+            unfound.hinted.add(i);
+            if (window.OyunEfekt) window.OyunEfekt.tikla();
+            renderWords();
+            return;
+          }
+        }
+      };
+
+      document.getElementById('hc-restart-btn').onclick = () => initLevel(level);
+      initLevel(level);
+    })();
+  </script>
+</body>
+</html>
