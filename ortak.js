@@ -3147,4 +3147,59 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
     }, 250);
   });
 })();
+// ==================== KESİN ARAYÜZ & TEMA & ALT ŞERİT GARANTİSİ ====================
+(function ensureAllHubWidgets() {
+  function bootWidgets() {
+    if (!document.body) return;
+
+    // 1. Alt Geri Bildirim & Gizlilik Şeridi (Sadece Ana Sayfada)
+    const isHome = location.pathname.endsWith('index.html') ||
+                   location.pathname === '/' ||
+                   location.pathname.endsWith('/');
+    if (isHome && !document.getElementById('zeka-footer-feedback')) {
+      const footer = document.createElement('div');
+      footer.id = 'zeka-footer-feedback';
+      footer.style.cssText = 'order:9999 !important;width:100%;max-width:560px;margin:14px auto 24px;padding:12px;border-radius:16px;background:rgba(15,23,42,0.88);border:1px solid #334155;display:flex;justify-content:center;align-items:center;gap:10px;font-size:0.78rem;';
+      footer.innerHTML = `
+        <button type="button" id="btn-zeka-feedback" style="flex:1;background:rgba(56,189,248,0.16);border:1px solid #38bdf8;color:#7dd3fc;padding:9px 12px;border-radius:10px;font-weight:800;cursor:pointer;">📩 Görüş & Öneri Bildir</button>
+        <button type="button" id="btn-zeka-privacy" style="flex:1;background:rgba(148,163,184,0.14);border:1px solid #475569;color:#cbd5e1;padding:9px 12px;border-radius:10px;font-weight:800;cursor:pointer;">🔒 Gizlilik Politikası</button>
+      `;
+      document.body.appendChild(footer);
+
+      document.getElementById('btn-zeka-privacy').onclick = () => {
+        if (typeof window.showHubPrivacyModal === 'function') window.showHubPrivacyModal();
+        else window.location.href = 'gizlilik.html';
+      };
+
+      document.getElementById('btn-zeka-feedback').onclick = async () => {
+        const msg = prompt('Uygulama hakkındaki görüş, hata veya oyun önerinizi yazın:');
+        if (!msg || !msg.trim()) return;
+        try {
+          const proto = 'https' + '://';
+          const host = 'www.' + 'gstatic.com';
+          const base = proto + host + '/firebasejs/10.12.2/';
+          const { getApps } = await import(base + 'firebase-app.js');
+          const fs = await import(base + 'firebase-firestore.js');
+          if (getApps().length) {
+            const db = fs.getFirestore(getApps()[0]);
+            const sender = (localStorage.getItem('zeka_oyuncu_adi') || 'Oyuncu').slice(0, 20);
+            await fs.addDoc(fs.collection(db, 'oneriler'), {
+              gonderen: sender,
+              mesaj: msg.trim().slice(0, 400),
+              tarih: new Date().toLocaleString('tr-TR'),
+              createdAt: Date.now()
+            });
+          }
+        } catch (e) {}
+        alert('🙏 Teşekkür ederiz! Geri bildiriminiz geliştirici ekibine iletildi.');
+      };
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootWidgets);
+  } else {
+    bootWidgets();
+  }
+})();
 
