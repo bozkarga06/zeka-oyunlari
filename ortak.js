@@ -2946,102 +2946,65 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
 
     setTimeout(runCleanup, 6000);
   })();
-  // ==================== UZAKTAN SÜRÜM & GÜNCELLEME BİLDİRİMİ ====================
-  (function initRemoteUpdateCheck() {
-        const CURRENT_APP_VERSION = 4;
-    const PLAY_STORE_URL = ['https://', 'https://google.com', '/store/apps/details?id=com.bozkarga.hafizaoyunu'].join('');
+ // ==================== UZAKTAN SÜRÜM & GÜNCELLEME BİLDİRİMİ ====================
+(function initRemoteUpdateCheck() {
+  const CURRENT_APP_VERSION = 4;
+  const PLAY_STORE_URL = ['https://', 'https://google.com', '/store/apps/details?id=com.bozkarga.hafizaoyunu'].join('');
 
+  async function checkAppUpdate() {
+    const isApp = Boolean(window.Capacitor) || location.search.includes('testupdate=1');
+    if (!isApp) return;
 
-    async function checkAppUpdate() {
-      // Sadece Android uygulama içinde veya ?testupdate=1 ile çalışsın
-      const isApp = Boolean(window.Capacitor) || location.search.includes('testupdate=1');
-      if (!isApp) return;
+    try {
+      const proto = 'https' + '://';
+      const host = 'www.' + 'gstatic.com';
+      const base = proto + host + '/firebasejs/10.12.2/';
+      const { getApps } = await import(base + 'firebase-app.js');
+      const fs = await import(base + 'firebase-firestore.js');
+      if (!getApps().length) return;
 
-      try {
-        const proto = 'https' + '://';
-        const host = 'www.' + 'gstatic.com';
-        const base = proto + host + '/firebasejs/10.12.2/';
-        const { getApps } = await import(base + 'firebase-app.js');
-        const fs = await import(base + 'firebase-firestore.js');
-        if (!getApps().length) return;
+      const db = fs.getFirestore(getApps()[0]);
+      const snap = await fs.getDoc(fs.doc(db, 'ayarlar', 'yayindaki_oyunlar'));
+      if (!snap.exists()) return;
 
-        const db = fs.getFirestore(getApps()[0]);
-        const snap = await fs.getDoc(fs.doc(db, 'ayarlar', 'yayindaki_oyunlar'));
-        if (!snap.exists()) return;
+      const data = snap.data() || {};
+      const latestVer = Number(data.son_surum || 0);
+      const updateNote = data.guncelleme_notu || 'Yeni oyunlar, iyileştirilmiş performans ve canlı düello özellikleri eklendi!';
 
-        const data = snap.data() || {};
-        const latestVer = Number(data.son_surum || 0);
-        const updateNote = data.guncelleme_notu || 'Yeni oyunlar, iyileştirilmiş performans ve canlı düello özellikleri eklendi!';
-
-        if (latestVer > CURRENT_APP_VERSION && !document.getElementById('zeka-update-modal')) {
-          const modal = document.createElement('div');
-          modal.id = 'zeka-update-modal';
-          modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.88);z-index:100009;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(5px);';
-          modal.innerHTML = `
-            <div style="background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid #38bdf8;border-radius:22px;padding:22px 18px;max-width:340px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.85);">
-              <div style="font-size:2.8rem;margin-bottom:6px;">🚀</div>
-              <h3 style="color:#facc15;font-size:1.2rem;font-weight:900;margin-bottom:8px;">Yeni Güncelleme Hazır!</h3>
-              <p style="color:#cbd5e1;font-size:0.86rem;line-height:1.45;margin-bottom:16px;">${updateNote}</p>
-              <div style="display:flex;flex-direction:column;gap:8px;">
-                <a href="${PLAY_STORE_URL}" target="_blank" style="display:block;padding:12px;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#0f172a;font-weight:900;text-decoration:none;font-size:0.95rem;">📲 Play Store'dan Güncelle</a>
-                <button id="zeka-update-later" type="button" style="padding:9px;border-radius:10px;border:1px solid #475569;background:transparent;color:#94a3b8;font-weight:700;font-size:0.8rem;cursor:pointer;">Daha Sonra Hatırlat</button>
-              </div>
+      if (latestVer > CURRENT_APP_VERSION && !document.getElementById('zeka-update-modal')) {
+        const modal = document.createElement('div');
+        modal.id = 'zeka-update-modal';
+        modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.88);z-index:100009;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(5px);';
+        modal.innerHTML = `
+          <div style="background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid #38bdf8;border-radius:22px;padding:22px 18px;max-width:340px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.85);">
+            <div style="font-size:2.8rem;margin-bottom:6px;">🚀</div>
+            <h3 style="color:#facc15;font-size:1.2rem;font-weight:900;margin-bottom:8px;">Yeni Güncelleme Hazır!</h3>
+            <p style="color:#cbd5e1;font-size:0.86rem;line-height:1.45;margin-bottom:16px;">${updateNote}</p>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <a href="${PLAY_STORE_URL}" target="_blank" style="display:block;padding:12px;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#0f172a;font-weight:900;text-decoration:none;font-size:0.95rem;">📲 Play Store'dan Güncelle</a>
+              <button id="zeka-update-later" type="button" style="padding:9px;border-radius:10px;border:1px solid #475569;background:transparent;color:#94a3b8;font-weight:700;font-size:0.8rem;cursor:pointer;">Daha Sonra Hatırlat</button>
             </div>
-          `;
-          document.body.appendChild(modal);
-          document.getElementById('zeka-update-later').onclick = () => modal.remove();
-        }
-      } catch (e) {}
-    }
+          </div>
+        `;
+        document.body.appendChild(modal);
+        document.getElementById('zeka-update-later').onclick = () => modal.remove();
+      }
+    } catch (e) {}
+  }
 
-    setTimeout(checkAppUpdate, 3500);
-  })();
- // ==================== ÇOKLU TEMA SEÇİCİ (CİHAZ HAFIZASINDA KALICI) ====================
+  setTimeout(checkAppUpdate, 3500);
+})();
+
+// ==================== ÇOKLU TEMA SEÇİCİ (CİHAZ HAFIZASINDA KALICI) ====================
 (function initGlobalThemeSwitcher() {
   const THEME_KEY = 'zeka_secili_tema_v1';
   const THEMES = {
-    gece: {
-      name: '🌌 Gece Mavisi',
-      bg: '#0f172a',
-      panel: '#1e293b',
-      accent: '#38bdf8',
-      text: '#f8fafc',
-      isLight: false
-    },
-    orman: {
-      name: '🌲 Zümrüt Orman',
-      bg: '#061c14',
-      panel: '#0d2e22',
-      accent: '#34d399',
-      text: '#ecfdf5',
-      isLight: false
-    },
-    mor: {
-      name: '🔮 Kraliyet Moru',
-      bg: '#160b28',
-      panel: '#251342',
-      accent: '#c084fc',
-      text: '#faf5ff',
-      isLight: false
-    },
-    amoled: {
-      name: '🖤 AMOLED Siyah',
-      bg: '#000000',
-      panel: '#121212',
-      accent: '#fb923c',
-      text: '#ffffff',
-      isLight: false
-    },
-    gunduz: {
-      name: '☀️ Aydınlık Gündüz',
-      bg: '#f1f5f9',
-      panel: '#ffffff',
-      accent: '#0284c7',
-      text: '#0f172a',
-      isLight: true
-    }
+    gece:   { name: '🌌 Gece Mavisi',   bg: '#0f172a', panel: '#1e293b', accent: '#38bdf8', text: '#f8fafc', isLight: false },
+    orman:  { name: '🌲 Zümrüt Orman',  bg: '#061c14', panel: '#0d2e22', accent: '#34d399', text: '#ecfdf5', isLight: false },
+    mor:    { name: '🔮 Kraliyet Moru', bg: '#160b28', panel: '#251342', accent: '#c084fc', text: '#faf5ff', isLight: false },
+    amoled: { name: '🖤 AMOLED Siyah',  bg: '#000000', panel: '#121212', accent: '#fb923c', text: '#ffffff', isLight: false },
+    gunduz: { name: '☀️ Aydınlık Gündüz', bg: '#f1f5f9', panel: '#ffffff', accent: '#0284c7', text: '#0f172a', isLight: true }
   };
-
   function applyTheme(themeId) {
     const t = THEMES[themeId] || THEMES.gece;
     localStorage.setItem(THEME_KEY, themeId in THEMES ? themeId : 'gece');
@@ -3074,7 +3037,6 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
       }
       ${t.isLight ? `
         h1, h2, h3, strong, .hub-card-title { color: #0f172a !important; }
-        p, span, div { color: inherit; }
         #zeka-footer-feedback, #hub-unified-settings-bar { background: #ffffff !important; border-color: #cbd5e1 !important; }
       ` : ''}
     `;
@@ -3084,7 +3046,7 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
   }
 
   function injectThemeUI() {
-    if (document.getElementById('zeka-theme-btn')) return;
+    if (!document.body || document.getElementById('zeka-theme-btn')) return;
 
     const btn = document.createElement('button');
     btn.id = 'zeka-theme-btn';
@@ -3116,9 +3078,7 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
     };
 
     document.addEventListener('click', (e) => {
-      if (!menu.contains(e.target) && e.target !== btn) {
-        menu.style.display = 'none';
-      }
+      if (!menu.contains(e.target) && e.target !== btn) menu.style.display = 'none';
     });
 
     document.body.appendChild(btn);
@@ -3128,11 +3088,8 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
     applyTheme(saved);
   }
 
-  // Sayfa açılır açılmaz titreme olmadan kayıtlı temayı uygula
   const initialSaved = localStorage.getItem(THEME_KEY);
-  if (initialSaved && THEMES[initialSaved]) {
-    applyTheme(initialSaved);
-  }
+  if (initialSaved && THEMES[initialSaved]) applyTheme(initialSaved);
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', injectThemeUI);
@@ -3142,3 +3099,4 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
 })();
 
 })();
+
