@@ -3111,4 +3111,40 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
 })();
 
 })();
+// ==================== ANA SAYFADAN GELEN ?oyun=... PARAMETRESİNİ OTOMATİK AÇ ====================
+(function autoSelectSubGameFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const targetGame = (params.get('oyun') || '').toLowerCase();
+  if (!targetGame) return;
+
+  const MAP = {
+    kelime: ['kelime avı', 'wordle'],
+    anagram: ['anagram'],
+    sudoku: ['sudoku'],
+    adam: ['adam asmaca'],
+    sifre: ['şifre kırma'],
+    hanoi: ['hanoi'],
+    simon: ['simon'],
+    '2048': ['2048'],
+    mayin: ['mayın'],
+    yilan: ['yılan', 'snake'],
+    tetris: ['tetris'],
+    galaksi: ['galaksi'],
+    xox: ['xox', 'tic-tac']
+  };
+
+  const keywords = MAP[targetGame] || [targetGame];
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+      document.querySelectorAll('select option').forEach(opt => {
+        const txt = (opt.textContent || '').toLocaleLowerCase('tr-TR');
+        if (keywords.some(k => txt.includes(k))) {
+          const sel = opt.parentElement;
+          sel.value = opt.value;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      });
+    }, 250);
+  });
+})();
 
