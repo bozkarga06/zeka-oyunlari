@@ -2844,11 +2844,17 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
       const footer = document.createElement('div');
       footer.id = 'zeka-footer-feedback';
       footer.style.cssText = 'order:9999 !important;width:100%;max-width:560px;margin:18px auto 28px;padding:12px;border-radius:16px;background:rgba(15,23,42,0.85);border:1px solid #334155;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;font-size:0.78rem;';
-      footer.innerHTML = `
-        <button type="button" id="btn-zeka-feedback" style="background:rgba(56,189,248,0.16);border:1px solid #38bdf8;color:#7dd3fc;padding:7px 12px;border-radius:10px;font-weight:800;cursor:pointer;">📩 Görüş & Öneri Bildir</button>
-        <a href="gizlilik.html" style="color:#94a3b8;text-decoration:underline;font-weight:700;">🔒 Gizlilik Politikası</a>
+           footer.innerHTML = `
+        <button type="button" id="btn-zeka-feedback" style="flex:1;background:rgba(56,189,248,0.16);border:1px solid #38bdf8;color:#7dd3fc;padding:8px 12px;border-radius:10px;font-weight:800;cursor:pointer;">📩 Görüş & Öneri Bildir</button>
+        <button type="button" id="btn-zeka-privacy" style="flex:1;background:rgba(148,163,184,0.14);border:1px solid #475569;color:#cbd5e1;padding:8px 12px;border-radius:10px;font-weight:800;cursor:pointer;">🔒 Gizlilik Politikası</button>
       `;
       document.body.appendChild(footer);
+
+      document.getElementById('btn-zeka-privacy').onclick = () => {
+        if (typeof window.showHubPrivacyModal === 'function') window.showHubPrivacyModal();
+        else window.location.href = 'gizlilik.html';
+      };
+
 
       document.getElementById('btn-zeka-feedback').onclick = async () => {
         const msg = prompt('Uygulama hakkındaki görüş, hata veya oyun önerinizi yazın:');
