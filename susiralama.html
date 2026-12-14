@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Su Sıralama (200 Bölüm) - Zeka Oyunları Merkezi</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root { --bg: #0f172a; --panel: #1e293b; --accent: #38bdf8; --text: #f8fafc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background-color: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex !important; flex-direction: column !important; align-items: center !important;
+      padding: 12px; user-select: none; touch-action: manipulation;
+    }
+    .hub-nav {
+      order: 1 !important; display: flex; gap: 8px; background: rgba(15, 23, 42, 0.92);
+      padding: 8px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 6px auto 12px auto !important; width: 100%; max-width: 560px;
+    }
+    .hub-link {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; padding: 9px 4px; border-radius: 13px; text-decoration: none;
+      color: #94a3b8; font-weight: 700; font-size: 0.76rem; background: rgba(255, 255, 255, 0.03);
+    }
+    .hub-link .nav-icon { font-size: 1.25rem; }
+    #zeka-profil-bar, .zeka-profil-bar, .profil-bar {
+      order: 2 !important; width: 100% !important; max-width: 560px !important; margin: 0 auto 12px auto !important;
+    }
+    .ws-sort-wrap {
+      order: 3 !important; width: 100%; max-width: 480px;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 2px solid #38bdf8; border-radius: 20px; padding: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); text-align: center;
+    }
+    .ws-sort-hud {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      background: rgba(15, 23, 42, 0.88); padding: 8px 12px; border-radius: 12px;
+      border: 1px solid #334155; margin-bottom: 10px; font-size: 0.83rem; font-weight: 800;
+    }
+    .ws-tubes-stage {
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end;
+      gap: 14px 12px; padding: 24px 8px 16px; min-height: 290px;
+      background: radial-gradient(circle at center, #111827 0%, #070b14 100%);
+      border-radius: 16px; border: 1.5px solid #334155;
+    }
+    .ws-tube {
+      width: 46px; height: 156px;
+      border: 3px solid rgba(148, 163, 184, 0.75);
+      border-top: 2px solid rgba(255, 255, 255, 0.35);
+      border-radius: 4px 4px 22px 22px;
+      background: rgba(255, 255, 255, 0.04);
+      display: flex; flex-direction: column-reverse;
+      padding: 3px; gap: 2px; cursor: pointer;
+      position: relative;
+      box-shadow: inset 0 0 12px rgba(255,255,255,0.08), 0 6px 14px rgba(0,0,0,0.5);
+      transition: transform 0.22s cubic-bezier(0.3, 1.3, 0.4, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .ws-tube::before {
+      content: ''; position: absolute; top: -6px; left: -5px; right: -5px; height: 5px;
+      border-radius: 99px; background: rgba(203, 213, 225, 0.65);
+    }
+    .ws-tube.selected {
+      transform: translateY(-18px) scale(1.05);
+      border-color: #facc15;
+      box-shadow: 0 14px 24px rgba(250, 204, 21, 0.35);
+    }
+    .ws-tube.completed {
+      border-color: #22c55e;
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.5);
+    }
+    .ws-liquid {
+      width: 100%; height: 25%;
+      border-radius: 4px;
+      transition: all 0.2s ease;
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.35);
+    }
+    .ws-liquid:first-child {
+      border-bottom-left-radius: 17px;
+      border-bottom-right-radius: 17px;
+    }
+    .ws-sort-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .ws-sort-btn {
+      flex: 1; padding: 9px 6px; border-radius: 10px; border: 1px solid #475569;
+      background: #1e293b; color: #f8fafc; font-weight: 800; font-size: 0.78rem; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div class="ws-sort-wrap">
+    <div class="ws-sort-hud">
+      <span style="color:#38bdf8;">🧪 SU SIRALAMA</span>
+      <span id="wss-level-txt" style="color:#facc15;">Bölüm: 1 / 200</span>
+      <span id="wss-moves-txt" style="color:#4ade80;">Hamle: 0</span>
+    </div>
+
+    <div style="font-size:0.74rem;color:#94a3b8;margin-bottom:8px;">
+      Tüpe dokunup kaldır, aynı renkteki veya boş tüpe dokunarak tüm renkleri tek tüpte topla!
+    </div>
+
+    <div id="wss-stage" class="ws-tubes-stage"></div>
+
+    <div class="ws-sort-actions">
+      <button type="button" class="ws-sort-btn" id="wss-undo-btn">↩️ Geri Al (<span id="wss-undo-left">5</span>)</button>
+      <button type="button" class="ws-sort-btn" id="wss-addtube-btn">🧪 +1 Tüp (<span id="wss-tube-left">1</span>)</button>
+      <button type="button" class="ws-sort-btn" id="wss-restart-btn" style="background:#0284c7;color:#fff;border:none;">🔄 Yenile</button>
+    </div>
+  </div>
+
+  <script src="ortak.js?v=4"></script>
+  <script src="online.js"></script>
+  <script src="efektler.js"></script>
+
+  <script>
+    (function initWaterSortGame() {
+      const COLORS = [
+        'linear-gradient(180deg, #38bdf8, #0284c7)', // Mavi
+        'linear-gradient(180deg, #f43f5e, #be123c)', // Kırmızı
+        'linear-gradient(180deg, #4ade80, #15803d)', // Yeşil
+        'linear-gradient(180deg, #facc15, #ca8a04)', // Sarı
+        'linear-gradient(180deg, #c084fc, #7e22ce)', // Mor
+        'linear-gradient(180deg, #fb923c, #c2410c)', // Turuncu
+        'linear-gradient(180deg, #2dd4bf, #0f766e)', // Turkuaz
+        'linear-gradient(180deg, #f472b6, #be185d)', // Pembe
+        'linear-gradient(180deg, #a3e635, #4d7c0f)'  // Limon
+      ];
+
+      const MAX_LEVEL = 200;
+      const TUBE_CAP = 4;
+      let level = parseInt(localStorage.getItem('bozkarga_wss_level') || '1', 10);
+      if (level < 1 || level > MAX_LEVEL) level = 1;
+
+      let tubes = [];
+      let selectedIdx = null;
+      let moves = 0;
+      let history = [];
+      let undoLeft = 5;
+      let extraTubeLeft = 1;
+
+      const stageEl = document.getElementById('wss-stage');
+
+      function initLevel(lvl) {
+        level = lvl;
+        localStorage.setItem('bozkarga_wss_level', String(level));
+        selectedIdx = null;
+        moves = 0;
+        history = [];
+        undoLeft = 5;
+        extraTubeLeft = 1;
+        document.getElementById('wss-undo-left').textContent = undoLeft;
+        document.getElementById('wss-tube-left').textContent = extraTubeLeft;
+
+        // Bölüm ilerledikçe renk sayısı 3'ten 9'a kadar çıkar + 2 boş tüp eklenir
+        const colorCount = Math.min(9, 3 + Math.floor((level - 1) / 18));
+        const pool = [];
+        for (let c = 0; c < colorCount; c++) {
+          for (let k = 0; k < TUBE_CAP; k++) pool.push(c);
+        }
+
+        // Karıştır (hiçbir tüp başlangıçta tam dolu tek renk olmasın)
+        let valid = false;
+        while (!valid) {
+          pool.sort(() => Math.random() - 0.5);
+          tubes = [];
+          for (let t = 0; t < colorCount; t++) {
+            tubes.push(pool.slice(t * TUBE_CAP, (t + 1) * TUBE_CAP));
+          }
+          valid = !tubes.some(t => t.every(x => x === t[0]));
+        }
+
+        // 2 adet boş yardımcı tüp ekle
+        tubes.push([], []);
+        renderTubes();
+      }
+
+      function isTubeDone(t) {
+        return t.length === TUBE_CAP && t.every(c => c === t[0]);
+      }
+
+      function canPour(fromIdx, toIdx) {
+        if (fromIdx === toIdx) return false;
+        const src = tubes[fromIdx];
+        const dst = tubes[toIdx];
+        if (!src || !dst || src.length === 0 || dst.length >= TUBE_CAP) return false;
+        if (dst.length === 0) return true;
+        return src[src.length - 1] === dst[dst.length - 1];
+      }
+
+      function pourWater(fromIdx, toIdx) {
+        history.push(JSON.parse(JSON.stringify(tubes)));
+        const src = tubes[fromIdx];
+        const dst = tubes[toIdx];
+        const topColor = src[src.length - 1];
+
+        while (src.length > 0 && src[src.length - 1] === topColor && dst.length < TUBE_CAP) {
+          dst.push(src.pop());
+        }
+        moves++;
+        if (isTubeDone(dst)) {
+          if (window.OyunEfekt) window.OyunEfekt.basari();
+        } else {
+          if (window.OyunEfekt) window.OyunEfekt.hamle();
+        }
+      }
+
+      function checkWin() {
+        const won = tubes.every(t => t.length === 0 || isTubeDone(t));
+        if (!won) return;
+        setTimeout(() => {
+          if (window.BozkargaBolumSistemi) {
+            window.BozkargaBolumSistemi.bolumBitti({
+              title: 'Bozkarga: Su Sıralama',
+              storageKey: 'bozkarga_wss_level',
+              currentLevel: level,
+              maxLevel: MAX_LEVEL,
+              points: 75,
+              onNextLevel: (next) => initLevel(next)
+            });
+          }
+        }, 250);
+      }
+
+      function renderTubes() {
+        stageEl.innerHTML = '';
+        document.getElementById('wss-moves-txt').textContent = `Hamle: ${moves}`;
+
+        if (window.BozkargaBolumSistemi) {
+          window.BozkargaBolumSistemi.guncelle({
+            storageKey: 'bozkarga_wss_level',
+            currentLevel: level,
+            maxLevel: MAX_LEVEL,
+            levelElId: 'wss-level-txt',
+            wrapSelector: '.ws-sort-wrap',
+            onSelectLevel: (secilen) => initLevel(secilen)
+          });
+        }
+
+        tubes.forEach((tubeColors, idx) => {
+          const tubeEl = document.createElement('div');
+          const done = isTubeDone(tubeColors);
+          tubeEl.className = 'ws-tube' + (selectedIdx === idx ? ' selected' : '') + (done ? ' completed' : '');
+
+          tubeColors.forEach(cIdx => {
+            const liq = document.createElement('div');
+            liq.className = 'ws-liquid';
+            liq.style.background = COLORS[cIdx % COLORS.length];
+            tubeEl.appendChild(liq);
+          });
+
+          tubeEl.onclick = () => {
+            if (selectedIdx === null) {
+              if (tubeColors.length === 0 || done) return;
+              selectedIdx = idx;
+              if (window.OyunEfekt) window.OyunEfekt.tikla();
+              renderTubes();
+            } else if (selectedIdx === idx) {
+              selectedIdx = null;
+              if (window.OyunEfekt) window.OyunEfekt.tikla();
+              renderTubes();
+            } else {
+              if (canPour(selectedIdx, idx)) {
+                pourWater(selectedIdx, idx);
+                selectedIdx = null;
+                renderTubes();
+                checkWin();
+              } else {
+                // Dökülemiyorsa eğer dokunulan tüpte su varsa seçimi ona geçir
+                if (tubeColors.length > 0 && !done) {
+                  selectedIdx = idx;
+                  if (window.OyunEfekt) window.OyunEfekt.tikla();
+                } else {
+                  selectedIdx = null;
+                  if (window.OyunEfekt) window.OyunEfekt.hata();
+                }
+                renderTubes();
+              }
+            }
+          };
+
+          stageEl.appendChild(tubeEl);
+        });
+      }
+
+      document.getElementById('wss-undo-btn').onclick = () => {
+        if (undoLeft <= 0 || history.length === 0) {
+          if (window.OyunEfekt) window.OyunEfekt.hata();
+          return;
+        }
+        undoLeft--;
+        document.getElementById('wss-undo-left').textContent = undoLeft;
+        tubes = history.pop();
+        selectedIdx = null;
+        if (window.OyunEfekt) window.OyunEfekt.tikla();
+        renderTubes();
+      };
+
+      document.getElementById('wss-addtube-btn').onclick = () => {
+        if (extraTubeLeft <= 0) {
+          if (window.OyunEfekt) window.OyunEfekt.hata();
+          return;
+        }
+        extraTubeLeft--;
+        document.getElementById('wss-tube-left').textContent = extraTubeLeft;
+        tubes.push([]);
+        selectedIdx = null;
+        if (window.OyunEfekt) window.OyunEfekt.basari();
+        renderTubes();
+      };
+
+      document.getElementById('wss-restart-btn').onclick = () => initLevel(level);
+      initLevel(level);
+    })();
+  </script>
+</body>
+</html>
