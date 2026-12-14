@@ -2996,5 +2996,149 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
 
     setTimeout(checkAppUpdate, 3500);
   })();
- 
+ // ==================== ÇOKLU TEMA SEÇİCİ (CİHAZ HAFIZASINDA KALICI) ====================
+(function initGlobalThemeSwitcher() {
+  const THEME_KEY = 'zeka_secili_tema_v1';
+  const THEMES = {
+    gece: {
+      name: '🌌 Gece Mavisi',
+      bg: '#0f172a',
+      panel: '#1e293b',
+      accent: '#38bdf8',
+      text: '#f8fafc',
+      isLight: false
+    },
+    orman: {
+      name: '🌲 Zümrüt Orman',
+      bg: '#061c14',
+      panel: '#0d2e22',
+      accent: '#34d399',
+      text: '#ecfdf5',
+      isLight: false
+    },
+    mor: {
+      name: '🔮 Kraliyet Moru',
+      bg: '#160b28',
+      panel: '#251342',
+      accent: '#c084fc',
+      text: '#faf5ff',
+      isLight: false
+    },
+    amoled: {
+      name: '🖤 AMOLED Siyah',
+      bg: '#000000',
+      panel: '#121212',
+      accent: '#fb923c',
+      text: '#ffffff',
+      isLight: false
+    },
+    gunduz: {
+      name: '☀️ Aydınlık Gündüz',
+      bg: '#f1f5f9',
+      panel: '#ffffff',
+      accent: '#0284c7',
+      text: '#0f172a',
+      isLight: true
+    }
+  };
+
+  function applyTheme(themeId) {
+    const t = THEMES[themeId] || THEMES.gece;
+    localStorage.setItem(THEME_KEY, themeId in THEMES ? themeId : 'gece');
+
+    document.documentElement.style.setProperty('--bg', t.bg);
+    document.documentElement.style.setProperty('--panel', t.panel);
+    document.documentElement.style.setProperty('--accent', t.accent);
+    document.documentElement.style.setProperty('--text', t.text);
+
+    if (document.body) {
+      document.body.style.backgroundColor = t.bg;
+      document.body.style.color = t.text;
+    }
+
+    let styleEl = document.getElementById('zeka-dynamic-theme-style');
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = 'zeka-dynamic-theme-style';
+      document.head.appendChild(styleEl);
+    }
+
+    styleEl.textContent = `
+      body { background: ${t.bg} !important; color: ${t.text} !important; transition: background 0.25s ease, color 0.25s ease; }
+      .hub-nav { background: ${t.isLight ? 'rgba(255,255,255,0.94)' : t.panel} !important; border-color: ${t.accent}55 !important; }
+      .hub-link { color: ${t.isLight ? '#334155' : '#cbd5e1'} !important; }
+      .hub-card, .game-panel, .ws-sort-wrap, .hc-wrap, .rk-wrap, .hd-wrap, .ok-wrap, .mj-wrap, .mp-wrap, .sp-wrap, .ka-wrap {
+        background: ${t.isLight ? '#ffffff' : `linear-gradient(145deg, ${t.panel}, ${t.bg})`} !important;
+        border-color: ${t.accent}88 !important;
+        color: ${t.text} !important;
+      }
+      ${t.isLight ? `
+        h1, h2, h3, strong, .hub-card-title { color: #0f172a !important; }
+        p, span, div { color: inherit; }
+        #zeka-footer-feedback, #hub-unified-settings-bar { background: #ffffff !important; border-color: #cbd5e1 !important; }
+      ` : ''}
+    `;
+
+    const btn = document.getElementById('zeka-theme-btn');
+    if (btn) btn.innerHTML = `🎨 <span>${t.name.split(' ')[1]}</span>`;
+  }
+
+  function injectThemeUI() {
+    if (document.getElementById('zeka-theme-btn')) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'zeka-theme-btn';
+    btn.type = 'button';
+    btn.title = 'Tema Değiştir';
+    btn.style.cssText = 'position:fixed;left:6px;bottom:14px;z-index:9989;height:30px;padding:0 10px;border-radius:999px;border:1.5px solid #38bdf8;background:rgba(15,23,42,0.92);color:#f8fafc;font-weight:800;font-size:0.74rem;display:inline-flex;align-items:center;gap:4px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.45);';
+
+    const menu = document.createElement('div');
+    menu.id = 'zeka-theme-menu';
+    menu.style.cssText = 'position:fixed;left:8px;bottom:50px;z-index:9992;background:rgba(15,23,42,0.97);border:1.5px solid #38bdf8;border-radius:14px;padding:8px;display:none;flex-direction:column;gap:5px;min-width:175px;box-shadow:0 12px 30px rgba(0,0,0,0.75);backdrop-filter:blur(6px);';
+
+    Object.entries(THEMES).forEach(([id, info]) => {
+      const opt = document.createElement('button');
+      opt.type = 'button';
+      opt.textContent = info.name;
+      opt.style.cssText = `text-align:left;padding:8px 10px;border-radius:9px;border:1px solid rgba(255,255,255,0.12);background:${info.bg};color:${info.text};font-weight:800;font-size:0.8rem;cursor:pointer;`;
+      opt.onclick = () => {
+        applyTheme(id);
+        menu.style.display = 'none';
+        if (window.OyunEfekt) window.OyunEfekt.tikla();
+      };
+      menu.appendChild(opt);
+    });
+
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex';
+      if (window.OyunEfekt) window.OyunEfekt.tikla();
+    };
+
+    document.addEventListener('click', (e) => {
+      if (!menu.contains(e.target) && e.target !== btn) {
+        menu.style.display = 'none';
+      }
+    });
+
+    document.body.appendChild(btn);
+    document.body.appendChild(menu);
+
+    const saved = localStorage.getItem(THEME_KEY) || 'gece';
+    applyTheme(saved);
+  }
+
+  // Sayfa açılır açılmaz titreme olmadan kayıtlı temayı uygula
+  const initialSaved = localStorage.getItem(THEME_KEY);
+  if (initialSaved && THEMES[initialSaved]) {
+    applyTheme(initialSaved);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', injectThemeUI);
+  } else {
+    injectThemeUI();
+  }
+})();
+
 })();
