@@ -2946,5 +2946,54 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
 
     setTimeout(runCleanup, 6000);
   })();
+  // ==================== UZAKTAN SÜRÜM & GÜNCELLEME BİLDİRİMİ ====================
+  (function initRemoteUpdateCheck() {
+    const CURRENT_APP_VERSION = 4; // Bu yeni derleyeceğimiz sürümün kodu (versionCode 4)
+    const PLAY_STORE_URL = 'https://google.com'; // Paket adınız farklıysa burayı güncelleyin
+
+    async function checkAppUpdate() {
+      // Sadece Android uygulama içinde veya ?testupdate=1 ile çalışsın
+      const isApp = Boolean(window.Capacitor) || location.search.includes('testupdate=1');
+      if (!isApp) return;
+
+      try {
+        const proto = 'https' + '://';
+        const host = 'www.' + 'gstatic.com';
+        const base = proto + host + '/firebasejs/10.12.2/';
+        const { getApps } = await import(base + 'firebase-app.js');
+        const fs = await import(base + 'firebase-firestore.js');
+        if (!getApps().length) return;
+
+        const db = fs.getFirestore(getApps()[0]);
+        const snap = await fs.getDoc(fs.doc(db, 'ayarlar', 'yayindaki_oyunlar'));
+        if (!snap.exists()) return;
+
+        const data = snap.data() || {};
+        const latestVer = Number(data.son_surum || 0);
+        const updateNote = data.guncelleme_notu || 'Yeni oyunlar, iyileştirilmiş performans ve canlı düello özellikleri eklendi!';
+
+        if (latestVer > CURRENT_APP_VERSION && !document.getElementById('zeka-update-modal')) {
+          const modal = document.createElement('div');
+          modal.id = 'zeka-update-modal';
+          modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.88);z-index:100009;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(5px);';
+          modal.innerHTML = `
+            <div style="background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid #38bdf8;border-radius:22px;padding:22px 18px;max-width:340px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.85);">
+              <div style="font-size:2.8rem;margin-bottom:6px;">🚀</div>
+              <h3 style="color:#facc15;font-size:1.2rem;font-weight:900;margin-bottom:8px;">Yeni Güncelleme Hazır!</h3>
+              <p style="color:#cbd5e1;font-size:0.86rem;line-height:1.45;margin-bottom:16px;">${updateNote}</p>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <a href="${PLAY_STORE_URL}" target="_blank" style="display:block;padding:12px;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#0f172a;font-weight:900;text-decoration:none;font-size:0.95rem;">📲 Play Store'dan Güncelle</a>
+                <button id="zeka-update-later" type="button" style="padding:9px;border-radius:10px;border:1px solid #475569;background:transparent;color:#94a3b8;font-weight:700;font-size:0.8rem;cursor:pointer;">Daha Sonra Hatırlat</button>
+              </div>
+            </div>
+          `;
+          document.body.appendChild(modal);
+          document.getElementById('zeka-update-later').onclick = () => modal.remove();
+        }
+      } catch (e) {}
+    }
+
+    setTimeout(checkAppUpdate, 3500);
+  })();
  
 })();
