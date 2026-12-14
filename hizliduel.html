@@ -394,19 +394,18 @@
         }
 
 
-                if (type === 1) {
+                  if (type === 1) {
           const pick = FLAGS[Math.floor(Math.random() * FLAGS.length)];
           const set = new Set([pick.c]);
           while (set.size < 4) set.add(FLAGS[Math.floor(Math.random() * FLAGS.length)].c);
+          const flagImgUrl = `https://flagcdn.com{pick.code}.png`;
           return {
             tag: '🌍 BAYRAK TANIMA',
             type: 'choice',
             title: `
-              <div style="display:flex;justify-content:center;align-items:center;margin-bottom:6px;">
-                <img src="https://flagcdn.com{pick.code}.png" alt=""
-                     style="width:116px;height:76px;object-fit:cover;border-radius:10px;border:2px solid #475569;box-shadow:0 6px 16px rgba(0,0,0,0.5);"
-                     onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block';">
-                <span style="display:none;font-size:3.2rem;line-height:1;">${pick.f}</span>
+              <div style="display:flex;justify-content:center;align-items:center;margin-bottom:8px;">
+                <img src="${flagImgUrl}" alt="Bayrak"
+                     style="width:124px;height:82px;object-fit:cover;border-radius:10px;border:2px solid #475569;box-shadow:0 6px 16px rgba(0,0,0,0.5);background:#1e293b;">
               </div>
               <span style="font-size:0.92rem;color:#cbd5e1;">Bu bayrak hangi ülkeye aittir?</span>
             `,
@@ -414,6 +413,7 @@
             options: Array.from(set).sort(() => Math.random() - 0.5)
           };
         }
+
 
 
         if (type === 2) {
