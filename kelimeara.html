@@ -6,7 +6,7 @@
   <title>Kelime Arama (120 Bölüm) - Zeka Oyunları Merkezi</title>
   <link rel="icon" href="data:," />
   <style>
-    :root { --bg: #0f172a; --panel: #1e293b; --accent: #38bdf8; --text: #f8fafc; }
+    :root { --bg: #131924; --panel: #1c2536; --accent: #7dd3fc; --text: #e2e8f0; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body {
       background-color: var(--bg); color: var(--text); min-height: 100vh;
@@ -14,8 +14,8 @@
       padding: 12px; user-select: none; touch-action: manipulation;
     }
     .hub-nav {
-      order: 1 !important; display: flex; gap: 8px; background: rgba(15, 23, 42, 0.92);
-      padding: 8px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12);
+      order: 1 !important; display: flex; gap: 8px; background: rgba(24, 32, 48, 0.92);
+      padding: 8px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.08);
       margin: 6px auto 12px auto !important; width: 100%; max-width: 560px;
     }
     .hub-link {
@@ -29,51 +29,56 @@
     }
     .ws-wrap {
       order: 3 !important; width: 100%; max-width: 480px;
-      background: linear-gradient(145deg, #1e293b, #0f172a);
-      border: 2px solid #22c55e; border-radius: 20px; padding: 12px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); text-align: center;
+      background: linear-gradient(145deg, #1c2536, #151c29);
+      border: 1.5px solid #2d6a5a; border-radius: 20px; padding: 12px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45); text-align: center;
     }
     .ws-hud {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
-      background: rgba(15, 23, 42, 0.88); padding: 8px 12px; border-radius: 12px;
-      border: 1px solid #334155; margin-bottom: 10px; font-size: 0.83rem; font-weight: 800;
+      background: rgba(19, 25, 36, 0.85); padding: 8px 12px; border-radius: 12px;
+      border: 1px solid #2c384e; margin-bottom: 8px; font-size: 0.83rem; font-weight: 800;
+    }
+    .ws-category-bar {
+      display: inline-block; background: #233046; color: #93c5fd;
+      border: 1px solid #354766; padding: 4px 14px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 800; margin-bottom: 8px; letter-spacing: 0.3px;
     }
     .ws-targets {
       display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
-      margin-bottom: 10px; padding: 8px; background: rgba(15, 23, 42, 0.75);
-      border-radius: 12px; border: 1px solid #334155;
+      margin-bottom: 10px; padding: 8px; background: rgba(19, 25, 36, 0.75);
+      border-radius: 12px; border: 1px solid #2c384e;
     }
     .ws-word-pill {
-      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 800;
-      background: #1e293b; border: 1px solid #475569; color: #e2e8f0; transition: 0.2s;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      background: #202a3c; border: 1px solid #3b4a66; color: #cbd5e1; transition: 0.2s;
     }
     .ws-word-pill.found {
-      background: rgba(34, 197, 94, 0.22); border-color: #22c55e; color: #4ade80;
-      text-decoration: line-through;
+      background: #1e463c; border-color: #2f6f5e; color: #a7f3d0;
+      text-decoration: line-through; opacity: 0.85;
     }
     .ws-grid {
-      display: grid; gap: 4px; background: #090d16; padding: 8px;
-      border-radius: 14px; border: 1.5px solid #334155; width: 100%; touch-action: none;
+      display: grid; gap: 5px; background: #121824; padding: 9px;
+      border-radius: 14px; border: 1.5px solid #2c384e; width: 100%; touch-action: none;
     }
     .ws-cell {
-      aspect-ratio: 1 / 1; border-radius: 8px; background: #1e293b; border: 1px solid #334155;
+      aspect-ratio: 1 / 1; border-radius: 8px; background: #1e2738; border: 1px solid #313e56;
       display: flex; align-items: center; justify-content: center;
-      font-size: 1.05rem; font-weight: 900; color: #f8fafc; cursor: pointer; transition: 0.12s;
+      font-size: 1.05rem; font-weight: 700; color: #e2e8f0; cursor: pointer; transition: 0.12s;
     }
     .ws-cell.found-cell {
-      background: rgba(34, 197, 94, 0.28); border-color: #22c55e; color: #86efac;
+      background: #225447; border-color: #347a68; color: #d1fae5;
     }
     .ws-cell.selecting {
-      background: #0284c7 !important; border-color: #7dd3fc !important; color: #fff !important;
-      transform: scale(1.08);
+      background: #b45309 !important; border-color: #f59e0b !important; color: #fef3c7 !important;
+      transform: scale(1.06);
     }
     .ws-cell.hinted {
-      border: 2px solid #facc15; background: rgba(250, 204, 21, 0.25);
+      border: 2px solid #eab308; background: rgba(234, 179, 8, 0.22);
     }
     .ws-actions { display: flex; gap: 8px; margin-top: 10px; }
     .ws-btn {
-      flex: 1; padding: 9px 6px; border-radius: 10px; border: 1px solid #475569;
-      background: #1e293b; color: #f8fafc; font-weight: 800; font-size: 0.8rem; cursor: pointer;
+      flex: 1; padding: 9px 6px; border-radius: 10px; border: 1px solid #3b4a66;
+      background: #202a3c; color: #e2e8f0; font-weight: 700; font-size: 0.8rem; cursor: pointer;
     }
   </style>
 </head>
@@ -87,17 +92,18 @@
 
   <div class="ws-wrap">
     <div class="ws-hud">
-      <span style="color:#4ade80;">🔍 KELİME ARAMA</span>
-      <span id="ws-level-txt" style="color:#facc15;">Bölüm: 1 / 120</span>
-      <span id="ws-found-txt" style="color:#38bdf8;">0 / 0</span>
+      <span style="color:#6ee7b7;">🔍 KELİME ARAMA</span>
+      <span id="ws-level-txt" style="color:#fcd34d;">Bölüm: 1 / 120</span>
+      <span id="ws-found-txt" style="color:#7dd3fc;">0 / 0</span>
     </div>
 
+    <div id="ws-category-txt" class="ws-category-bar">Kategori: Yükleniyor...</div>
     <div id="ws-targets" class="ws-targets"></div>
     <div id="ws-grid" class="ws-grid"></div>
 
     <div class="ws-actions">
       <button type="button" class="ws-btn" id="ws-hint-btn">💡 İpucu</button>
-      <button type="button" class="ws-btn" id="ws-restart-btn" style="background:#22c55e;color:#0f172a;border:none;">🔄 Yeni Tahta</button>
+      <button type="button" class="ws-btn" id="ws-restart-btn" style="background:#2b6cb0;color:#f8fafc;border:none;">🔄 Yeni Tahta</button>
     </div>
   </div>
 
@@ -106,18 +112,60 @@
   <script src="online.js"></script>
   <script src="efektler.js"></script>
 
-    <script>
+  <script>
     (function initWordSearchGame() {
       const TR_ALPHABET = 'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ';
-      const FALLBACK_WORDS = [
-        'KARGA','BÖRÜ','KARTAL','GÜNEŞ','YILDIZ','DENİZ','ORMAN','BULUT','YAĞMUR','RÜZGAR',
-        'KİTAP','KALEM','BİLGİ','ZEKA','OYUN','MÜZİK','RESİM','TARİH','BİLİM','DOĞA',
-        'ÇİÇEK','BAHAR','YAPRAK','TOPRAK','ATEŞ','SU','HAVA','ZAMAN','SEVİNÇ','UMUT',
-        'BARIŞ','DOST','KÖPRÜ','KALE','SARAY','GEMİ','LİMAN','YOLCU','HARİTA','PUSULA',
-        'ELMAS','ALTIN','GÜMÜŞ','ZÜMRÜT','İNCİ','ASLAN','KAPLAN','ŞAHİN','BAYKUŞ','CEYLAN',
-        'ELMA','ARMUT','KİRAZ','ÇİLEK','ÜZÜM','PORTAKAL','KAYISI','ŞEFTALİ','CEVİZ','FINDIK'
-      ];
 
+      const KELIME_KATEGORILERI = [
+        {
+          ad: "🐾 Hayvanlar Alemi",
+          kelimeler: ["ASLAN","KAPLAN","ZÜRAFA","PENGUEN","KARTAL","YUNUS","TİMSAH","KELEBEK","KARINCA","GEYİK","KURT","TİLKİ","ŞAHİN","BAYKUŞ","PAPAĞAN","AHTAPOT","KİRPİ","SİNCAP","KUNDUZ","ÇİTA","LEOPAR","GORİL","KOALA","CEYLAN","BALİNA","MARTI","LEYLEK","SERÇE","KÖPEK","KEDİ"]
+        },
+        {
+          ad: "🍎 Meyve ve Sebzeler",
+          kelimeler: ["ARMUT","ÇİLEK","KARPUZ","ŞEFTALİ","KAYISI","KİRAZ","VİŞNE","ÜZÜM","İNCİR","AYVA","KAVUN","KİVİ","ANANAS","ISPANAK","PIRASA","BROKOLİ","KABAK","DOMATES","BİBER","HAVUÇ","TURP","ENGİNAR","ELMA","LİMON","MANDALİN","CEVİZ","FINDIK","BADEM","FASULYE","BEZELYE"]
+        },
+        {
+          ad: "🏙️ Türkiye Şehirleri",
+          kelimeler: ["ANKARA","İZMİR","ANTALYA","BURSA","ADANA","KONYA","TRABZON","SAMSUN","MARDİN","ERZURUM","KAYSERİ","MERSİN","MUĞLA","AYDIN","DENİZLİ","EDİRNE","BOLU","RİZE","ARTVİN","SİNOP","AMASYA","TOKAT","SİVAS","HATAY","MALATYA","ELAZIĞ","ORDU","GİRESUN","YALOVA","DÜZCE"]
+        },
+        {
+          ad: "🌍 Dünya Ülkeleri",
+          kelimeler: ["TÜRKİYE","ALMANYA","FRANSA","İTALYA","İSPANYA","JAPONYA","KANADA","MEKSİKA","MISIR","CEZAYİR","NORVEÇ","İSVEÇ","BELÇİKA","İSVİÇRE","POLONYA","ŞİLİ","PERU","KÜBA","BREZİLYA","İRAN","IRAK","SURİYE","ÜRDÜN","LÜBNAN","TUNUS","KENYA","NİJERYA","GANA","NEPAL","TAYLAND"]
+        },
+        {
+          ad: "💼 Meslekler",
+          kelimeler: ["DOKTOR","AVUKAT","MİMAR","PİLOT","KAPTAN","AŞÇI","TERZİ","BERBER","ECZACI","HEMŞİRE","DİŞÇİ","YAZAR","RESSAM","OYUNCU","TAMİRCİ","POLİS","ASKER","HAKİM","SAVCI","BANKACI","ESNAF","ÇİFTÇİ","BALIKÇI","MADENCİ","KAYNAKÇI","BOYACI","KASAP","FIRINCI","MANAV","GARSON"]
+        },
+        {
+          ad: "🏔️ Doğa ve Coğrafya",
+          kelimeler: ["ORMAN","NEHİR","OKYANUS","ŞELALE","VADİ","PLATO","KÖRFEZ","BOĞAZ","BUZUL","MAĞARA","KRATER","DEPREM","FIRTINA","YILDIRIM","BULUT","YAĞMUR","RÜZGAR","TOPRAK","KAYA","ÇAKIL","KUMSAL","DALGA","İKLİM","KUTUP","ADA","TEPE","OVA","DENİZ","IRMAK","YAYLA"]
+        },
+        {
+          ad: "🚀 Bilim ve Uzay",
+          kelimeler: ["GEZEGEN","YILDIZ","GALAKSİ","GÜNEŞ","DÜNYA","MARS","JÜPİTER","SATÜRN","VENÜS","MERKÜR","URANÜS","NEPTÜN","UYDU","ROKET","ATOM","MOLEKÜL","ENERJİ","YÖRÜNGE","TUTULMA","METEOR","EVREN","DENEY","FORMÜL","KRİSTAL","LAZER","RADAR","ROBOT","YAZILIM","ELEKTRON","PROTON"]
+        },
+        {
+          ad: "🏠 Ev Eşyaları",
+          kelimeler: ["KOLTUK","MASA","DOLAP","YATAK","YASTIK","YORGAN","PERDE","HALI","LAMBA","AYNA","SAAT","TABLO","VAZO","FIRIN","SÜPÜRGE","TENCERE","TAVA","BARDAK","TABAK","ÇATAL","KAŞIK","BIÇAK","KANEPE","SEHPA","KİLİM","BATTANİYE","ÇARŞAF","HAVLU","SABUN","TARAK"]
+        },
+        {
+          ad: "⚽ Spor Dünyası",
+          kelimeler: ["FUTBOL","TENİS","YÜZME","GÜREŞ","BOKS","KARATE","JUDO","OKÇULUK","ESKRİM","KAYAK","PATEN","GOLF","HENTBOL","SÖRF","YELKEN","KÜREK","HALTER","MARATON","HAKEM","MADALYA","KUPA","SAHA","KALE","GOL","PENALTI","KORNER","OFSAYT","VOLE","SMAC","SERVİS"]
+        },
+        {
+          ad: "🎵 Sanat ve Müzik",
+          kelimeler: ["PİYANO","GİTAR","KEMAN","BAĞLAMA","FLÜT","DAVUL","BATERİ","TROMPET","KONSER","MELODİ","RİTİM","NOTA","BESTE","ŞARKI","TÜRKÜ","OPERA","BALE","TİYATRO","SİNEMA","HEYKEL","SERAMİK","EBRU","FİLM","SENARYO","SAHNE","ROMAN","ŞİİR","HİKAYE","MASAL","DESTAN"]
+        },
+        {
+          ad: "🍲 Yiyecek ve İçecek",
+          kelimeler: ["ÇORBA","KEBAP","PİDE","BÖREK","MANTI","DOLMA","SARMA","KÖFTE","PİLAV","MAKARNA","SALATA","BAKLAVA","KÜNEFE","SÜTLAÇ","HELVA","LOKUM","POĞAÇA","SİMİT","PEYNİR","ZEYTİN","REÇEL","KAYMAK","YOĞURT","AYRAN","ŞALGAM","KAHVE","SALEP","BOZA","ŞERBET","KOMPOSTO"]
+        },
+        {
+          ad: "💡 Duygu ve Kavramlar",
+          kelimeler: ["UMUT","SEVGİ","DOSTLUK","BARIŞ","ADALET","CESARET","SABIR","SAYGI","GÜVEN","NEŞE","HUZUR","BAŞARI","ZEKA","MANTIK","HAYAL","MERAK","BİLGİ","TECRÜBE","VEFA","EMEK","GAYRET","AZİM","İNANÇ","ŞEFKAT","ÖZLEM","SEVİNÇ","GURUR","ONUR","ERDEM","VİCDAN"]
+        }
+      ];
       const MAX_LEVEL = 120;
       let level = parseInt(localStorage.getItem('bozkarga_ws_level') || '1', 10);
       if (level < 1 || level > MAX_LEVEL) level = 1;
@@ -127,39 +175,54 @@
       let placedWords = [];
       let dragStart = null;
       let currentPath = [];
+      let currentCategoryName = '';
 
       const gridEl = document.getElementById('ws-grid');
       const targetsEl = document.getElementById('ws-targets');
+      const categoryEl = document.getElementById('ws-category-txt');
 
       function toTrUpper(s) {
         return String(s).replace(/i/g, 'İ').replace(/ı/g, 'I').toLocaleUpperCase('tr-TR');
       }
 
-      function getWordPool(maxLen) {
-        let pool = [];
-        if (window.SozlukMotoru && typeof window.SozlukMotoru.tumKelimeler === 'function') {
-          pool = window.SozlukMotoru.tumKelimeler()
-            .map(w => toTrUpper(w.trim()))
-            .filter(w => /^[A-ZÇĞİÖŞÜ]{4,7}$/.test(w) && w.length <= maxLen);
+      function getCategoryWordsForLevel(lvl, count, maxLen) {
+        const catIndex = (lvl - 1) % KELIME_KATEGORILERI.length;
+        const catObj = KELIME_KATEGORILERI[catIndex];
+        currentCategoryName = catObj.ad;
+
+        const validWords = catObj.kelimeler
+          .map(w => toTrUpper(w.trim()))
+          .filter(w => w.length >= 4 && w.length <= maxLen);
+
+        // Her turda (her 12 bölümde bir) farklı alt küme gelmesi için kaydırma
+        const cycle = Math.floor((lvl - 1) / KELIME_KATEGORILERI.length);
+        const startOffset = (cycle * 3) % validWords.length;
+
+        const rotated = [];
+        for (let i = 0; i < validWords.length; i++) {
+          rotated.push(validWords[(startOffset + i) % validWords.length]);
         }
-        if (pool.length < 30) {
-          pool = FALLBACK_WORDS.filter(w => w.length <= maxLen);
-        }
-        return pool;
+
+        // İlk 'count + 4' kelimeyi alıp karıştırıyoruz (tahtaya sığmama ihtimaline karşı yedekli)
+        return rotated.slice(0, count + 5).sort(() => Math.random() - 0.5);
       }
 
       function initLevel(lvl) {
         level = lvl;
         localStorage.setItem('bozkarga_ws_level', String(level));
         gridSize = 10;
-        const targetCount = 8;
+
+        // Bölüme göre 8, 9 veya 10 kelime
+        let targetCount = 8;
+        if (level > 80) targetCount = 10;
+        else if (level > 40) targetCount = 9;
 
         board = Array.from({ length: gridSize }, () => Array(gridSize).fill(''));
         placedWords = [];
         dragStart = null;
         currentPath = [];
 
-        const pool = getWordPool(7).sort(() => Math.random() - 0.5);
+        const pool = getCategoryWordsForLevel(level, targetCount, 8);
         const dirs = [
           { dr: 0, dc: 1 }, { dr: 1, dc: 0 }, { dr: 1, dc: 1 },
           { dr: 0, dc: -1 }, { dr: -1, dc: 0 }, { dr: -1, dc: 1 }
@@ -170,7 +233,7 @@
           if (placedWords.some(p => p.word === candidate)) continue;
 
           let placed = false;
-          for (let attempt = 0; attempt < 90 && !placed; attempt++) {
+          for (let attempt = 0; attempt < 110 && !placed; attempt++) {
             const dir = dirs[Math.floor(Math.random() * dirs.length)];
             const sr = Math.floor(Math.random() * gridSize);
             const sc = Math.floor(Math.random() * gridSize);
@@ -238,11 +301,11 @@
           if (placedWords.every(p => p.found)) {
             if (window.BozkargaBolumSistemi) {
               window.BozkargaBolumSistemi.bolumBitti({
-                title: 'Kelime Arama (8 Kelime)',
+                title: `${currentCategoryName} (${placedWords.length} Kelime)`,
                 storageKey: 'bozkarga_ws_level',
                 currentLevel: level,
                 maxLevel: MAX_LEVEL,
-                points: 80,
+                points: placedWords.length * 10,
                 onNextLevel: (next) => initLevel(next)
               });
             }
@@ -253,6 +316,7 @@
       function renderAll() {
         const foundCount = placedWords.filter(p => p.found).length;
         document.getElementById('ws-found-txt').textContent = `${foundCount} / ${placedWords.length}`;
+        if (categoryEl) categoryEl.textContent = `Kategori: ${currentCategoryName}`;
 
         if (window.BozkargaBolumSistemi) {
           window.BozkargaBolumSistemi.guncelle({
