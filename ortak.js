@@ -3053,10 +3053,6 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
   }
 
 
-    const btn = document.getElementById('zeka-theme-btn');
-    if (btn) btn.innerHTML = `🎨 <span>${t.name.split(' ')[1]}</span>`;
-  }
-
   function injectThemeUI() {
     if (!document.body || document.getElementById('zeka-theme-btn')) return;
 
