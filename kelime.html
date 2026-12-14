@@ -3162,16 +3162,24 @@ async function fetchTdkCluesForPuzzle(puzzleObj) {
 
 function generateAnagramFromDict(seedValue) {
   // Sadece gerçek anlamı tanımlı (OZEL_ANLAMLAR veya KELIME_ANLAMLARI) kelimeleri havuza al
-  const allDefinedMap = Object.assign({}, KELIME_ANLAMLARI, window.OZEL_ANLAMLAR || {});
+    const allDefinedMap = Object.assign({}, KELIME_ANLAMLARI, window.OZEL_ANLAMLAR || {});
+  const EXCLUDED_ANAGRAM_WORDS = new Set([
+    'PULA', 'GÜNE', 'DENİ', 'DERA', 'SABA', 'ARAB', 'İVME', 'ELM', 'RAB'
+  ]);
+
   const meaningfulWords = Object.keys(allDefinedMap)
     .map(w => toTrUpper(w))
-    .filter(w =>
-      allDefinedMap[w] &&
-      typeof allDefinedMap[w] === 'string' &&
-      w.length >= 4 &&
-      w.length <= 10 &&
-      /^[A-ZÇĞİÖŞÜ]+$/.test(w)
-    );
+    .filter(w => {
+      if (EXCLUDED_ANAGRAM_WORDS.has(w)) return false;
+      const def = allDefinedMap[w];
+      if (!def || typeof def !== 'string') return false;
+      if (w.length < 4 || w.length > 10 || !/^[A-ZÇĞİÖŞÜ]+$/.test(w)) return false;
+      // Çekim eki açıklaması içeren ("...hali", "...eki", "bkz.") kayıtları hedef kutulara alma
+      const lowDef = def.toLowerCase();
+      if (lowDef.includes(' hali') || lowDef.includes('bkz.') || lowDef.includes('çoğulu')) return false;
+      return true;
+    });
+
 
   let roots = meaningfulWords.filter(w => w.length >= 6 && w.length <= 10);
   const isSeeded = typeof seedValue === 'number';
