@@ -1636,7 +1636,7 @@
           <p style="margin-bottom:8px;"><strong>2. Yerel Depolama (Local Storage):</strong> Ses/titreşim tercihleri, günlük giriş serisi, kazanılan rütbeler ve çözülen soru geçmişi yalnızca cihazınızın yerel hafızasında saklanır.</p>
           <p style="margin-bottom:8px;"><strong>3. Çevrimiçi Oyun ve Veritabanı Güvenliği:</strong> Online 1v1 ve Arena düello odaları yalnızca anlık eşleşme ve skor senkronizasyonu amacıyla güvenli bulut altyapısı üzerinden geçici olarak tutulur.</p>
           <p style="margin-bottom:8px;"><strong>4. Çocukların Gizliliği:</strong> Uygulama tüm yaş gruplarına uygun zeka ve strateji oyunları içerir; zararlı veya kişisel veri toplayan üçüncü taraf içerikler barındırmaz.</p>
-          <p style="margin-bottom:0;color:#94a3b8;font-size:0.76rem;">Sürüm: 1.0.0 • Tüm hakları saklıdır.</p>
+          <p style="margin-bottom:0;color:#94a3b8;font-size:0.76rem;">Sürüm: 1.2.0 • Tüm hakları saklıdır.</p>
         </div>
       </div>
     `;
@@ -1644,6 +1644,8 @@
     document.getElementById('close-privacy-modal').onclick = () => modal.remove();
     modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
   }
+
+  window.showHubPrivacyModal = showPrivacyPolicyModal;
 
   window.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
@@ -1655,19 +1657,14 @@
 
       const bar = document.createElement('div');
       bar.id = 'hub-unified-settings-bar';
-      bar.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;background:rgba(15,23,42,0.9);border:1px solid rgba(56,189,248,0.3);border-radius:12px;padding:8px 10px;margin-top:8px;';
+      bar.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;background:rgba(15,23,42,0.9);border:1px solid rgba(56,189,248,0.3);border-radius:12px;padding:8px 10px;margin-top:8px;';
 
       bar.innerHTML = `
-        <div style="display:flex;gap:6px;">
-          <button id="unified-sound-btn" type="button" style="background:#1e293b;border:1px solid #475569;color:#f8fafc;padding:6px 10px;border-radius:8px;font-size:0.78rem;font-weight:800;cursor:pointer;">
-            ${soundOn ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı'}
-          </button>
-          <button id="unified-vib-btn" type="button" style="background:#1e293b;border:1px solid #475569;color:#f8fafc;padding:6px 10px;border-radius:8px;font-size:0.78rem;font-weight:800;cursor:pointer;">
-            ${vibOn ? '📳 Titreşim: Açık' : '📴 Titreşim: Kapalı'}
-          </button>
-        </div>
-        <button id="unified-privacy-btn" type="button" style="background:rgba(56,189,248,0.15);border:1px solid rgba(56,189,248,0.4);color:#7dd3fc;padding:6px 10px;border-radius:8px;font-size:0.78rem;font-weight:800;cursor:pointer;">
-          🔒 Gizlilik Politikası
+        <button id="unified-sound-btn" type="button" style="width:100%;background:#1e293b;border:1px solid #475569;color:#f8fafc;padding:8px 10px;border-radius:8px;font-size:0.8rem;font-weight:800;cursor:pointer;">
+          ${soundOn ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı'}
+        </button>
+        <button id="unified-vib-btn" type="button" style="width:100%;background:#1e293b;border:1px solid #475569;color:#f8fafc;padding:8px 10px;border-radius:8px;font-size:0.8rem;font-weight:800;cursor:pointer;">
+          ${vibOn ? '📳 Titreşim: Açık' : '📴 Titreşim: Kapalı'}
         </button>
       `;
 
@@ -1686,11 +1683,10 @@
         document.getElementById('unified-vib-btn').textContent = vibOn ? '📳 Titreşim: Açık' : '📴 Titreşim: Kapalı';
         if (vibOn && navigator.vibrate) navigator.vibrate(40);
       };
-
-      document.getElementById('unified-privacy-btn').onclick = showPrivacyPolicyModal;
     }, 300);
   });
 })();
+
 // ==========================================
 // 🟢 GERÇEK CANLI OYUNCU SAYACI & 🔒 PLAY STORE AYARLAR/GİZLİLİK
 // ==========================================
