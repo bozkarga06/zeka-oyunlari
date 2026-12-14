@@ -1171,7 +1171,7 @@
     return { db: fs.getFirestore(apps[0]), fs };
   }
 
-  async function sendChatMessage(rawText, isInvite) {
+    async function sendChatMessage(rawText, isInvite) {
     if (Date.now() - lastSentAt < 2000) return;
     const text = cleanText(rawText);
     if (!text) return;
@@ -1188,10 +1188,24 @@
         isInvite: Boolean(isInvite),
         createdAt: Date.now()
       });
+
+      // Sohbet 1000 mesajı aşarsa en eski fazlalıkları arka planda temizle
+      try {
+        const countQ = fs.query(fs.collection(db, 'global_chat'), fs.orderBy('createdAt', 'desc'), fs.limit(1050));
+        const countSnap = await fs.getDocs(countQ);
+        if (countSnap.size > 1000) {
+          let i = 0;
+          countSnap.forEach(d => {
+            i++;
+            if (i > 1000) fs.deleteDoc(d.ref).catch(() => {});
+          });
+        }
+      } catch (cleanErr) {}
     } catch (e) {
       console.warn('Sohbet gönderim uyarısı:', e);
     }
   }
+
 
   async function startListeningChat() {
     if (chatUnsub) return;
@@ -2890,7 +2904,47 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
       window.addEventListener('load', renderFooterBar);
     }
   })();
+  // ==================== 30 GÜNLÜK ESKİ ODA & OTURUM OTOMATİK TEMİZLEYİCİ ====================
+  (function initMonthlyFirebaseCleaner() {
+    const CLEAN_KEY = 'zeka_fb_last_30d_clean';
+    const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+    const THIRTY_DAYS_MS = 30 * ONE_DAY_MS;
 
+    async function runCleanup() {
+      const lastRun = parseInt(localStorage.getItem(CLEAN_KEY) || '0', 10);
+      if (Date.now() - lastRun < ONE_DAY_MS) return;
 
+      try {
+        const proto = 'https' + '://';
+        const host = 'www.' + 'gstatic.com';
+        const base = proto + host + '/firebasejs/10.12.2/';
+        const { getApps } = await import(base + 'firebase-app.js');
+        const fs = await import(base + 'firebase-firestore.js');
+        const apps = getApps();
+        if (!apps.length) return;
+
+        const db = fs.getFirestore(apps[0]);
+        const cutoff = Date.now() - THIRTY_DAYS_MS;
+        const collectionsToClean = ['arena_rooms', 'chess_rooms', 'online_presence'];
+
+        for (const colName of collectionsToClean) {
+          try {
+            const snap = await fs.getDocs(fs.query(fs.collection(db, colName), fs.limit(100)));
+            snap.forEach(docSnap => {
+              const data = docSnap.data() || {};
+              const ts = Number(data.createdAt || data.updatedAt || data.lastSeen || 0);
+              if (ts > 0 && ts < cutoff) {
+                fs.deleteDoc(docSnap.ref).catch(() => {});
+              }
+            });
+          } catch (e) {}
+        }
+
+        localStorage.setItem(CLEAN_KEY, String(Date.now()));
+      } catch (e) {}
+    }
+
+    setTimeout(runCleanup, 6000);
+  })();
  
 })();
