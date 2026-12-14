@@ -28,6 +28,7 @@ const OFFLINE_ASSETS = [
   './ortak.js',
   './queens.js',
   './satranc.js',
+  './harfcarki.html',
   './sorular.js',
   './sozluk.js',
   './sozluk_veri.js',
