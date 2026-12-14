@@ -60,7 +60,6 @@
       font-weight: 900; font-size: 0.84rem; cursor: pointer;
       box-shadow: 0 6px 16px rgba(245, 158, 11, 0.28);
     }
-    /* MODERN 3 SÜTUNLU KARE İKON VİTRİNİ */
     .games-grid {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
     }
@@ -74,22 +73,20 @@
     }
     .game-tile:active { transform: scale(0.95); }
     .tile-icon-box {
-      width: 58px; height: 58px; border-radius: 16px;
+      width: 56px; height: 56px; border-radius: 16px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 2rem; margin-bottom: 7px;
+      font-size: 1.9rem; margin-bottom: 7px;
       box-shadow: inset 0 2px 6px rgba(255,255,255,0.28), 0 6px 12px rgba(0,0,0,0.4);
     }
     .tile-title {
-      font-size: 0.78rem; font-weight: 900; color: #f8fafc; line-height: 1.2;
+      font-size: 0.77rem; font-weight: 900; color: #f8fafc; line-height: 1.2;
       margin-bottom: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
-    .tile-sub {
-      font-size: 0.64rem; font-weight: 700; color: #94a3b8;
-    }
+    .tile-sub { font-size: 0.63rem; font-weight: 700; color: #94a3b8; }
     .tile-badge-new {
       position: absolute; top: 6px; right: 6px;
-      background: #ef4444; color: #fff; font-size: 0.56rem; font-weight: 900;
-      padding: 2px 5px; border-radius: 6px; letter-spacing: 0.3px;
+      background: #ef4444; color: #fff; font-size: 0.55rem; font-weight: 900;
+      padding: 2px 5px; border-radius: 6px;
     }
   </style>
 </head>
@@ -103,7 +100,6 @@
   </nav>
 
   <main class="hub-main">
-    <!-- CANLI BİLGİ YARIŞMASI ARENASI -->
     <section class="arena-banner">
       <div class="arena-top">
         <span class="arena-badge">⚔️ 5 KİŞİLİK CANLI ARENA</span>
@@ -117,7 +113,6 @@
       </div>
     </section>
 
-    <!-- BAŞLIK & KATEGORİ FİLTRELERİ -->
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;">
       <span style="font-weight:900;font-size:0.95rem;">🎯 Oyun Vitrini</span>
       <span id="hub-count-badge" style="font-size:0.7rem;font-weight:800;color:#38bdf8;background:rgba(56,189,248,0.14);padding:3px 9px;border-radius:999px;">Oyunlar Yükleniyor</span>
@@ -132,7 +127,6 @@
 
     <button type="button" id="hub-random-btn" class="random-btn">🎲 Kararsızım, Rastgele Oyun Seç!</button>
 
-    <!-- KARE İKONLU OYUN IZGARASI -->
     <div id="hub-games-grid" class="games-grid"></div>
   </main>
 
@@ -141,29 +135,39 @@
   <script src="efektler.js"></script>
 
   <script>
-    // MEVCUT + SONRADAN FIREBASE İLE AÇILACAK 11+ OYUNUN TAM LİSTESİ
     const HUB_OYUN_LISTESI = [
-      // --- AKTİF ANA OYUNLAR ---
-      { id: 'hafiza',     ad: 'Eşleştirme',     alt: '65 Bayrak & 20 Tema', ikon: '🧠', bg: 'linear-gradient(135deg,#0284c7,#1d4ed8)', link: 'hafiza.html',     kat: 'kelime',   yayinda: true },
-      { id: 'kelime',     ad: 'Kelime & Anagram',alt: '50.000+ Sözlük',     ikon: '🔤', bg: 'linear-gradient(135deg,#059669,#047857)', link: 'kelime.html',     kat: 'kelime',   yayinda: true },
-      { id: 'satranc',    ad: 'Satranç & Masa',  alt: 'Dama, Tavla, Amiral',ikon: '♟️', bg: 'linear-gradient(135deg,#7c3aed,#4c1d95)', link: 'satranc.html',    kat: 'strateji', yayinda: true },
-      { id: 'queens',     ad: 'Queens & Zip',    alt: 'Mantık Bulmacası',   ikon: '👑', bg: 'linear-gradient(135deg,#d97706,#b45309)', link: 'queens.html',     kat: 'strateji', yayinda: true },
-      { id: 'klasik',     ad: 'Klasik Oyunlar',  alt: 'Mayın, Yılan, 2048', ikon: '🕹️', bg: 'linear-gradient(135deg,#e11d48,#9f1239)', link: 'klasik.html',     kat: 'aksiyon',  yayinda: true },
-      { id: 'dino',       ad: 'Dino Koşusu',     alt: 'Engelleri Aş',       ikon: '🦖', bg: 'linear-gradient(135deg,#16a34a,#14532d)', link: 'dino.html',       kat: 'aksiyon',  yayinda: true },
+      // --- MEVCUT AKTİF OYUNLAR VE ALT MODLARI ---
+      { id: 'hafiza',      ad: 'Eşleştirme',        alt: '65 Bayrak & 20 Tema', ikon: '🧠', bg: 'linear-gradient(135deg,#0284c7,#1d4ed8)', link: 'hafiza.html',             kat: 'kelime',   yayinda: true },
+      { id: 'kelime',      ad: 'Kelime Avı',        alt: '50.000+ Sözlük',     ikon: '🟩', bg: 'linear-gradient(135deg,#059669,#047857)', link: 'kelime.html?oyun=kelime', kat: 'kelime',   yayinda: true },
+      { id: 'anagram',     ad: 'Anagram',           alt: 'Harflerden Türet',   ikon: '🔀', bg: 'linear-gradient(135deg,#0d9488,#115e59)', link: 'kelime.html?oyun=anagram',kat: 'kelime',   yayinda: true },
+      { id: 'sudoku',      ad: 'Sudoku',            alt: 'Klasik Sayı Zekası', ikon: '🔢', bg: 'linear-gradient(135deg,#2563eb,#1e40af)', link: 'kelime.html?oyun=sudoku', kat: 'strateji', yayinda: true },
+      { id: 'adamasmaca',  ad: 'Adam Asmaca',       alt: 'Kelimeyi Tahmin Et', ikon: '🪢', bg: 'linear-gradient(135deg,#d97706,#92400e)', link: 'kelime.html?oyun=adam',   kat: 'kelime',   yayinda: true },
+      { id: 'sifrekirma',  ad: 'Şifre Kırma',       alt: 'Gizli Kodu Çöz',     ikon: '🔐', bg: 'linear-gradient(135deg,#4f46e5,#312e81)', link: 'kelime.html?oyun=sifre',  kat: 'strateji', yayinda: true },
+      { id: 'hanoi',       ad: 'Hanoi Kuleleri',    alt: 'Diskleri Taşı',      ikon: '🗼', bg: 'linear-gradient(135deg,#b45309,#78350f)', link: 'kelime.html?oyun=hanoi',  kat: 'strateji', yayinda: true },
+      { id: 'simon',       ad: 'Simon Says',        alt: 'Renk & Ses Hafızası',ikon: '🎵', bg: 'linear-gradient(135deg,#7c3aed,#4c1d95)', link: 'kelime.html?oyun=simon',  kat: 'kelime',   yayinda: true },
+      { id: 'satranc',     ad: 'Satranç & Masa',    alt: 'Dama, Tavla, Amiral',ikon: '♟️', bg: 'linear-gradient(135deg,#6d28d9,#3b0764)', link: 'satranc.html',            kat: 'strateji', yayinda: true },
+      { id: 'queens',      ad: 'Queens & Zip',      alt: 'Bölge & Sayı Yolu',  ikon: '👑', bg: 'linear-gradient(135deg,#eab308,#a16207)', link: 'queens.html',             kat: 'strateji', yayinda: true },
+      { id: 'o2048',       ad: '2048 Bulmaca',      alt: 'Sayıları Birleştir', ikon: '🔟', bg: 'linear-gradient(135deg,#ea580c,#9a3412)', link: 'klasik.html?oyun=2048',   kat: 'strateji', yayinda: true },
+      { id: 'mayin',       ad: 'Mayın Tarlası',     alt: 'Tuzakları İşaretle', ikon: '💣', bg: 'linear-gradient(135deg,#dc2626,#7f1d1d)', link: 'klasik.html?oyun=mayin',  kat: 'strateji', yayinda: true },
+      { id: 'yilan',       ad: 'Yılan (Snake)',     alt: 'Klasik Arcade',      ikon: '🐍', bg: 'linear-gradient(135deg,#16a34a,#14532d)', link: 'klasik.html?oyun=yilan',  kat: 'aksiyon',  yayinda: true },
+      { id: 'tetris',      ad: 'Tetris',            alt: 'Blokları Diz',       ikon: '🧱', bg: 'linear-gradient(135deg,#0284c7,#075985)', link: 'klasik.html?oyun=tetris', kat: 'aksiyon',  yayinda: true },
+      { id: 'galaksi',     ad: 'Galaksi Savaşçısı', alt: 'Uzay Macerası',      ikon: '🚀', bg: 'linear-gradient(135deg,#e11d48,#881337)', link: 'klasik.html?oyun=galaksi',kat: 'aksiyon',  yayinda: true },
+      { id: 'xox',         ad: 'XOX (Tic-Tac-Toe)', alt: '3 Taşı Hizala',      ikon: '❌', bg: 'linear-gradient(135deg,#db2777,#831843)', link: 'klasik.html?oyun=xox',    kat: 'strateji', yayinda: true },
+      { id: 'dino',        ad: 'Dino Koşusu',       alt: 'Engelleri Aş',       ikon: '🦖', bg: 'linear-gradient(135deg,#15803d,#052e16)', link: 'dino.html',               kat: 'aksiyon',  yayinda: true },
 
-      // --- FIREBASE ÜZERİNDEN TEK TIKLA AÇILACAK 11+ GİZLİ OYUN ---
-      { id: 'carpan',     ad: 'Çarpan Toplam',   alt: 'Sayı Izgarası',      ikon: '✖️', bg: 'linear-gradient(135deg,#2563eb,#1e3a8a)', link: 'carpan.html',     kat: 'strateji', yayinda: false, yeni: true },
-      { id: 'bozkarga',   ad: 'Bozkarga Uçuşu',  alt: 'Refleks & Uçuş',     ikon: '🐦‍⬛', bg: 'linear-gradient(135deg,#ea580c,#9a3412)', link: 'bozkarga.html',   kat: 'aksiyon',  yayinda: false, yeni: true },
-      { id: 'mahjong',    ad: 'Bozkarga Mahjong',alt: '120 Bölüm',          ikon: '🀄', bg: 'linear-gradient(135deg,#0d9488,#115e59)', link: 'mahjong.html',    kat: 'strateji', yayinda: false, yeni: true },
-      { id: 'oklabirenti',ad: 'Ok Labirenti',    alt: '250+ Şekilli Bölüm', ikon: '🐍', bg: 'linear-gradient(135deg,#8b5cf6,#5b21b6)', link: 'oklabirenti.html',kat: 'aksiyon',  yayinda: false, yeni: true },
-      { id: 'okpuzzle',   ad: 'Ok Bulmacası',    alt: '1000 Bölüm',         ikon: '🏹', bg: 'linear-gradient(135deg,#0891b2,#164e63)', link: 'okpuzzle.html',   kat: 'strateji', yayinda: false, yeni: true },
-      { id: 'matkare',    ad: 'Matematik Kare',  alt: '1000 İşlem',         ikon: '🧮', bg: 'linear-gradient(135deg,#4f46e5,#312e81)', link: 'matkare.html',    kat: 'kelime',   yayinda: false, yeni: true },
-      { id: 'kelimeara',  ad: 'Kelime Arama',    alt: 'Gizli Kelimeler',    ikon: '🔍', bg: 'linear-gradient(135deg,#db2777,#831843)', link: 'kelimeara.html',  kat: 'kelime',   yayinda: false, yeni: true },
-      { id: 'sayiesles',  ad: 'Sayı Eşleştir',   alt: '100 Bölüm',          ikon: '🔢', bg: 'linear-gradient(135deg,#65a30d,#365314)', link: 'sayiesles.html',  kat: 'strateji', yayinda: false, yeni: true },
-      { id: 'susiralama', ad: 'Su Sıralama',     alt: '200 Renk Tüpü',      ikon: '🧪', bg: 'linear-gradient(135deg,#0284c7,#0369a1)', link: 'susiralama.html', kat: 'aksiyon',  yayinda: false, yeni: true },
-      { id: 'harfcarki',  ad: 'Harf Çarkı',      alt: '300 Kelime Çarkı',   ikon: '🎡', bg: 'linear-gradient(135deg,#d97706,#92400e)', link: 'harfcarki.html',  kat: 'kelime',   yayinda: false, yeni: true },
-      { id: 'renkkoprusu',ad: 'Renk Köprüsü',    alt: '200 Nokta Bağla',    ikon: '🌈', bg: 'linear-gradient(135deg,#10b981,#065f46)', link: 'renkkoprusu.html',kat: 'aksiyon',  yayinda: false, yeni: true },
-      { id: 'hizliduel',  ad: 'Kim Daha Hızlı?', alt: '60 Sn 1v1 Düello',   ikon: '⚡', bg: 'linear-gradient(135deg,#f43f5e,#9f1239)', link: 'hizliduel.html',  kat: 'aksiyon',  yayinda: false, yeni: true }
+      // --- FIREBASE ÜZERİNDEN TEK TIKLA AÇILACAK 12 YENİ OYUN ---
+      { id: 'carpan',      ad: 'Çarpan Toplam',     alt: 'Sayı Izgarası',      ikon: '✖️', bg: 'linear-gradient(135deg,#2563eb,#1e3a8a)', link: 'carpan.html',             kat: 'strateji', yayinda: false, yeni: true },
+      { id: 'bozkarga',    ad: 'Bozkarga Uçuşu',    alt: 'Refleks & Uçuş',     ikon: '🐦‍⬛', bg: 'linear-gradient(135deg,#ea580c,#9a3412)', link: 'bozkarga.html',           kat: 'aksiyon',  yayinda: false, yeni: true },
+      { id: 'mahjong',     ad: 'Bozkarga Mahjong',  alt: '120 Bölüm',          ikon: '🀄', bg: 'linear-gradient(135deg,#0d9488,#115e59)', link: 'mahjong.html',            kat: 'strateji', yayinda: false, yeni: true },
+      { id: 'oklabirenti', ad: 'Ok Labirenti',      alt: '250+ Şekilli Bölüm', ikon: '🏹', bg: 'linear-gradient(135deg,#8b5cf6,#5b21b6)', link: 'oklabirenti.html',        kat: 'aksiyon',  yayinda: false, yeni: true },
+      { id: 'okpuzzle',    ad: 'Ok Bulmacası',      alt: '1000 Bölüm',         ikon: '🧭', bg: 'linear-gradient(135deg,#0891b2,#164e63)', link: 'okpuzzle.html',           kat: 'strateji', yayinda: false, yeni: true },
+      { id: 'matkare',     ad: 'Matematik Kare',    alt: '1000 İşlem',         ikon: '🧮', bg: 'linear-gradient(135deg,#4f46e5,#312e81)', link: 'matkare.html',            kat: 'kelime',   yayinda: false, yeni: true },
+      { id: 'kelimeara',   ad: 'Kelime Arama',      alt: 'Gizli Kelimeler',    ikon: '🔍', bg: 'linear-gradient(135deg,#db2777,#831843)', link: 'kelimeara.html',          kat: 'kelime',   yayinda: false, yeni: true },
+      { id: 'sayiesles',   ad: 'Sayı Eşleştir',     alt: '100 Bölüm',          ikon: '🔟', bg: 'linear-gradient(135deg,#65a30d,#365314)', link: 'sayiesles.html',          kat: 'strateji', yayinda: false, yeni: true },
+      { id: 'susiralama',  ad: 'Su Sıralama',       alt: '200 Renk Tüpü',      ikon: '🧪', bg: 'linear-gradient(135deg,#0284c7,#0369a1)', link: 'susiralama.html',         kat: 'aksiyon',  yayinda: false, yeni: true },
+      { id: 'harfcarki',   ad: 'Harf Çarkı',        alt: '300 Kelime Çarkı',   ikon: '🎡', bg: 'linear-gradient(135deg,#d97706,#92400e)', link: 'harfcarki.html',          kat: 'kelime',   yayinda: false, yeni: true },
+      { id: 'renkkoprusu', ad: 'Renk Köprüsü',      alt: '200 Nokta Bağla',    ikon: '🌈', bg: 'linear-gradient(135deg,#10b981,#065f46)', link: 'renkkoprusu.html',        kat: 'aksiyon',  yayinda: false, yeni: true },
+      { id: 'hizliduel',   ad: 'Kim Daha Hızlı?',   alt: '60 Sn 1v1 Düello',   ikon: '⚡', bg: 'linear-gradient(135deg,#f43f5e,#9f1239)', link: 'hizliduel.html',          kat: 'aksiyon',  yayinda: false, yeni: true }
     ];
     const isBetaMode = window.location.search.includes('beta=1');
 
