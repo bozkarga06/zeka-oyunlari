@@ -35,6 +35,7 @@ const OFFLINE_ASSETS = [
   './susiralama.html',
   './tavla.js',
   './xox.js',
+  './renkkoprusu.html',
   './zip.js'
 ];
 
