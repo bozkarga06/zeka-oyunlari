@@ -3032,7 +3032,7 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
       body { background: ${t.bg} !important; color: ${t.text} !important; transition: background 0.25s ease, color 0.25s ease; }
       .hub-nav { background: ${t.isLight ? 'rgba(255,255,255,0.95)' : t.panel} !important; border-color: ${t.accent}66 !important; }
       .hub-link { color: ${t.isLight ? t.text : '#cbd5e1'} !important; }
-      .hub-card, .game-panel, .ws-sort-wrap, .hc-wrap, .rk-wrap, .hd-wrap, .ok-wrap, .mj-wrap, .mp-wrap, .sp-wrap, .ka-wrap {
+      .game-tile,.hub-card, .game-panel, .ws-sort-wrap, .hc-wrap, .rk-wrap, .hd-wrap, .ok-wrap, .mj-wrap, .mp-wrap, .sp-wrap, .ka-wrap {
         background: ${t.isLight ? t.panel : `linear-gradient(145deg, ${t.panel}, ${t.bg})`} !important;
         border-color: ${t.accent}88 !important;
         color: ${t.text} !important;
