@@ -68,24 +68,47 @@
       border: 1px solid rgba(245, 158, 11, 0.45); color: #fcd34d;
       font-weight: 900; font-size: 1.05rem; letter-spacing: 2px; min-width: 110px;
     }
-    .hc-wheel-area {
-      position: relative; width: 230px; height: 230px; margin: 4px auto 8px;
-      border-radius: 50%; background: radial-gradient(circle, #1e293b 0%, #090d16 100%);
-      border: 3px solid rgba(245, 158, 11, 0.55);
-      box-shadow: inset 0 0 24px rgba(0,0,0,0.7), 0 8px 20px rgba(0,0,0,0.5);
+        .hc-wheel-area {
+      position: relative; width: 244px; height: 244px; margin: 6px auto 10px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.22) 0%, rgba(30, 41, 59, 0.92) 55%, #070b14 100%);
+      border: 3px solid #f59e0b;
+      box-shadow:
+        0 0 25px rgba(245, 158, 11, 0.28),
+        inset 0 0 30px rgba(0, 0, 0, 0.85),
+        inset 0 0 12px rgba(56, 189, 248, 0.2);
       touch-action: none;
+    }
+    .hc-wheel-area::before {
+      content: '✦';
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.2rem; color: rgba(251, 191, 36, 0.16);
+      pointer-events: none; z-index: 1;
     }
     #hc-line-canvas {
       position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2;
+      filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.75));
     }
     .hc-node {
-      position: absolute; width: 52px; height: 52px; margin-left: -26px; margin-top: -26px;
-      border-radius: 50%; background: #1e293b; border: 2px solid #64748b;
+      position: absolute; width: 54px; height: 54px; margin-left: -27px; margin-top: -27px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #334155, #0f172a);
+      border: 2px solid #94a3b8;
       display: flex; align-items: center; justify-content: center;
-      font-size: 1.3rem; font-weight: 900; color: #f8fafc;
-      z-index: 4; cursor: pointer; transition: transform 0.12s, background 0.12s;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+      font-size: 1.35rem; font-weight: 900; color: #f8fafc;
+      z-index: 4; cursor: pointer;
+      transition: transform 0.14s cubic-bezier(0.3, 1.4, 0.4, 1), background 0.14s, border-color 0.14s;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.6), inset 0 2px 3px rgba(255, 255, 255, 0.2);
     }
+    .hc-node.active {
+      background: linear-gradient(135deg, #fbbf24 0%, #ea580c 100%);
+      border-color: #fef08a; color: #ffffff;
+      transform: scale(1.18);
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.85), inset 0 2px 4px rgba(255, 255, 255, 0.5);
+    }
+
     .hc-node.active {
       background: linear-gradient(135deg, #f59e0b, #d97706);
       border-color: #fef08a; color: #ffffff; transform: scale(1.14);
@@ -133,23 +156,37 @@
 
   <script>
     (function initHarfCarkiGame() {
-      const PRESET_SETS = [
-        { letters: ['K','A','R','G','A'], words: ['KAR','GAR','ARK','KARA','ARGA','KARGA'] },
+            const PRESET_SETS = [
+        { letters: ['K','A','R','G','A'], words: ['KAR','GAR','ARK','KARA','KARGA'] },
         { letters: ['K','İ','T','A','P'], words: ['KİT','TİP','PAT','PİK','KATİP','KİTAP'] },
-        { letters: ['D','E','N','İ','Z'], words: ['DİZ','DİN','İZ','DENİ','ZİNDE','DENİZ'] },
-        { letters: ['B','A','H','A','R'], words: ['BAR','HAR','RAB','ARAB','HARA','BAHAR'] },
-        { letters: ['G','Ü','N','E','Ş'], words: ['GÜN','ŞEN','GEN','EŞ','GÜNE','GÜNEŞ'] },
+        { letters: ['D','E','N','İ','Z'], words: ['DİZ','DİN','İZİN','ZİNDE','DENİZ'] },
+        { letters: ['B','A','H','A','R'], words: ['BAR','HAR','RAB','HARA','BAHAR'] },
+        { letters: ['G','Ü','N','E','Ş'], words: ['GÜN','ŞEN','GEN','GÜNE','GÜNEŞ'] },
         { letters: ['K','A','L','E','M'], words: ['KAL','KEL','ELA','ALEM','KALE','ELMA','KALEM'] },
         { letters: ['O','R','M','A','N'], words: ['MOR','NAR','ORA','ROM','ORAN','ROMA','ORMAN'] },
-        { letters: ['Y','I','L','D','I','Z'], words: ['YIL','DIZ','YAZ','DİL','YILDIZ'] },
+        { letters: ['Y','I','L','D','I','Z'], words: ['YIL','YAZ','DİL','YILDIZ'] },
         { letters: ['S','A','R','A','Y'], words: ['SAR','RAY','YAR','SAY','ASYA','SAYA','SARAY'] },
-        { letters: ['K','Ö','P','R','Ü'], words: ['KÖR','KÜP','ÖP','KÖPRÜ'] },
-        { letters: ['Ç','İ','Ç','E','K'], words: ['ÇEK','İÇ','KEÇİ','ÇİÇEK'] },
+        { letters: ['K','Ö','P','R','Ü'], words: ['KÖR','KÜP','KÖPRÜ'] },
+        { letters: ['Ç','İ','Ç','E','K'], words: ['ÇEK','KEÇİ','ÇİÇEK'] },
         { letters: ['B','U','L','U','T'], words: ['BUL','TUT','ULU','BUT','BULUT'] },
-        { letters: ['E','L','M','A','S'], words: ['ELM','SEL','SAM','ALEM','ELMA','SELAM','ELMAS'] },
+        { letters: ['E','L','M','A','S'], words: ['SEL','SAM','ALEM','ELMA','SELAM','ELMAS'] },
         { letters: ['A','S','L','A','N'], words: ['SAL','SAN','NAL','ALAN','SANA','ASLAN'] },
-        { letters: ['Ş','A','H','İ','N'], words: ['ŞAH','HAN','HİN','ANİ','ŞAHİN'] }
+        { letters: ['Ş','A','H','İ','N'], words: ['ŞAH','HAN','HİN','ANİ','ŞAHİN'] },
+        { letters: ['M','A','S','A','L'], words: ['SAL','MAL','SAM','ALMA','MASA','ASMA','MASAL'] },
+        { letters: ['S','A','N','A','T'], words: ['SAN','TAS','TAN','ANA','ATA','SAAT','SANAT'] },
+        { letters: ['V','A','T','A','N'], words: ['VAN','TAN','ANA','ATA','TAVA','VATAN'] },
+        { letters: ['Z','A','F','E','R'], words: ['ZAR','FAR','ARZ','FARE','ZAFER'] },
+        { letters: ['M','E','R','A','K'], words: ['KEM','KAR','ARK','KREM','KARE','MERA','MERAK'] },
+        { letters: ['B','İ','L','G','İ'], words: ['BİL','LİG','İLGİ','BİLGİ'] },
+        { letters: ['K','A','R','T','A','L'], words: ['KAR','KAT','ARK','KART','KARA','KARTAL'] },
+        { letters: ['T','O','P','R','A','K'], words: ['TOP','POT','KOT','ROT','ORTA','KART','TOPRAK'] },
+        { letters: ['Y','A','P','R','A','K'], words: ['YAR','PAY','KAR','ARK','KAYA','PARA','YAPRAK'] },
+        { letters: ['B','A','Y','R','A','K'], words: ['BAY','YAR','KAR','RAY','KAYA','AYAK','BAYRAK'] },
+        { letters: ['S','A','B','A','H'], words: ['BAS','HAS','SAH','SABA','SAHA','SABAH'] },
+        { letters: ['K','A','D','E','R'], words: ['DAR','KAR','ARK','KARE','KADER'] },
+        { letters: ['Ş','E','K','E','R'], words: ['ŞER','KEŞ','ERK','KERE','EŞEK','ŞEKER'] }
       ];
+
 
       const MAX_LEVEL = 300;
       let level = parseInt(localStorage.getItem('bozkarga_hc_level') || '1', 10);
@@ -174,12 +211,55 @@
         return String(s).replace(/i/g, 'İ').replace(/ı/g, 'I').toLocaleUpperCase('tr-TR');
       }
 
-      if (window.SozlukMotoru && typeof window.SozlukMotoru.tumKelimeler === 'function') {
-        window.SozlukMotoru.tumKelimeler().forEach(w => {
-          const clean = toTrUpper(w.trim());
+            // Merkezi sözlükten (sozluk_veri.js) 3-6 harfli tüm Türkçe kelimeleri yükle
+      (function loadDictionaryWords() {
+        const rawSources = [];
+        if (window.SozlukMotoru && typeof window.SozlukMotoru.tumKelimeler === 'function') {
+          rawSources.push(...window.SozlukMotoru.tumKelimeler());
+        }
+        ['SOZLUK_KELIMELER', 'KELIMELER', 'SOZLUK', 'WORDS_DB', 'TR_SOZLUK'].forEach(key => {
+          if (Array.isArray(window[key])) rawSources.push(...window[key]);
+          else if (window[key] && typeof window[key] === 'object') rawSources.push(...Object.keys(window[key]));
+        });
+        PRESET_SETS.forEach(s => {
+          rawSources.push(s.letters.join(''), ...s.words);
+        });
+
+        rawSources.forEach(w => {
+          const clean = toTrUpper(String(w || '').trim());
           if (/^[A-ZÇĞİÖŞÜ]{3,6}$/.test(clean)) dictSet.add(clean);
         });
+      })();
+
+      function buildPuzzleFromDict(lvl) {
+        if (dictSet.size > 150) {
+          const targetLen = lvl <= 40 ? 5 : 6;
+          const roots = Array.from(dictSet)
+            .filter(w => w.length === targetLen)
+            .sort((a, b) => a.localeCompare(b, 'tr'));
+
+          if (roots.length > 0) {
+            // Her bölümde farklı bir kök kelime seç (300 bölüm boyunca tekrar etmez)
+            const root = roots[(lvl * 7) % roots.length];
+            const letters = root.split('');
+            const subWords = Array.from(dictSet)
+              .filter(w => w.length >= 3 && w.length <= letters.length && canFormWord(w, letters))
+              .sort((a, b) => a.length - b.length || a.localeCompare(b, 'tr'));
+
+            if (subWords.length >= 4) {
+              const picked = subWords.slice(0, 6);
+              if (!picked.includes(root)) picked[picked.length - 1] = root;
+              return { letters: [...letters].sort(() => Math.random() - 0.5), words: picked };
+            }
+          }
+        }
+        const preset = PRESET_SETS[(lvl - 1) % PRESET_SETS.length];
+        return {
+          letters: [...preset.letters].sort(() => Math.random() - 0.5),
+          words: [...preset.words]
+        };
       }
+
 
       function canFormWord(word, availableLetters) {
         const counts = {};
