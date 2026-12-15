@@ -47,13 +47,34 @@
       font-weight: 900; font-size: 0.82rem; color: #fde047;
     }
 
+    .sure-bar {
+      width: 100%; height: 12px; background: rgba(255,255,255,0.15);
+      border-radius: 99px; overflow: hidden; margin-bottom: 10px; position: relative;
+    }
+    .sure-ic { height: 100%; width: 100%; background: linear-gradient(90deg, #22c55e, #eab308); transition: width 0.25s linear; }
+    .sure-txt { position: absolute; inset: 0; text-align: center; font-size: 0.65rem; font-weight: 900; color: #0f172a; line-height: 12px; }
+
     .harita-kutu {
       width: 100%; aspect-ratio: 16 / 9;
       background: radial-gradient(circle at center, #0c4a6e, #082f49);
       border: 2px solid #38bdf8; border-radius: 16px;
       overflow: hidden; position: relative; margin-bottom: 12px;
     }
-    svg { width: 100%; height: 100%; display: block; }
+    svg { width: 100%; height: 100%; display: block; transition: viewBox 0.35s ease; }
+
+    .zoom-kontroller {
+      position: absolute; right: 10px; bottom: 10px; z-index: 10;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .zoom-btn {
+      width: 34px; height: 34px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(15, 23, 42, 0.88); color: #f8fafc;
+      font-weight: 900; font-size: 1.05rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    }
+    .zoom-btn:active { transform: scale(0.92); background: #0d9488; }
+
     .bolge-path {
       fill: #1e3a5f;
       stroke: #64748b;
@@ -64,11 +85,11 @@
     .bolge-path.hedef {
       fill: #f59e0b !important;
       stroke: #ffffff !important;
-      stroke-width: 1.6 !important;
+      stroke-width: 1.5 !important;
     }
     .yukleniyor {
-      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      background: rgba(8, 47, 73, 0.85); font-weight: 800; color: #38bdf8; font-size: 0.95rem;
+      position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+      background: rgba(8, 47, 73, 0.9); font-weight: 800; color: #38bdf8; font-size: 0.95rem;
     }
 
     .soru-bant { text-align: center; font-weight: 900; font-size: 1.05rem; color: #f8fafc; margin-bottom: 10px; }
@@ -101,22 +122,34 @@
       <div class="skor-rozet" id="durum-rozet">Soru 1/15 | 🏆 0</div>
     </div>
 
+    <div class="sure-bar">
+      <div class="sure-ic" id="sure-ic"></div>
+      <div class="sure-txt" id="sure-txt">12s</div>
+    </div>
+
     <div class="harita-kutu">
       <div class="yukleniyor" id="yukleniyor">🗺️ Dilsiz siyasi harita yükleniyor...</div>
+      <div class="zoom-kontroller">
+        <button type="button" class="zoom-btn" title="Yakınlaş" onclick="zoomYap(0.65)">+</button>
+        <button type="button" class="zoom-btn" title="Uzaklaş" onclick="zoomYap(1.45)">−</button>
+        <button type="button" class="zoom-btn" title="Tam Ekran Görünüm" onclick="zoomSifirla()">⟲</button>
+      </div>
       <svg id="harita-svg" viewBox="0 0 800 450">
         <g id="harita-katman"></g>
         <g id="pin-katman"></g>
       </svg>
     </div>
 
-    <div class="soru-bant" id="soru-metin">Haritada turuncu ile işaretlenen yer neresidir?</div>
+    <div class="soru-bant" id="soru-metin">Turuncu sınırlarla gösterilen yer neresidir?</div>
     <div class="siklar" id="siklar"></div>
   </div>
   <script src="ortak.js?v=4"></script>
   <script src="efektler.js"></script>
   <script>
-    const URL_TR = "https://githubusercontent.com";
-    const URL_DUNYA = "https://githubusercontent.com";
+    const GH = "https://raw." + "https://githubusercontent.com";
+    const URL_TR = GH + "cihadturhan/tr-geojson/master/geo/tr-cities-utf8.json";
+    const URL_DUNYA = GH + "johan/world.geo.json/master/countries.geo.json";
+
 
     const ULKE_TR_AD = {
       "Turkey": "Türkiye", "Germany": "Almanya", "France": "Fransa", "Spain": "İspanya", "Italy": "İtalya",
@@ -140,6 +173,36 @@
     let puan = 0;
     let dogruOge = null;
     let kilit = false;
+    let sure = 12;
+    let timer = null;
+
+    // Kamera (viewBox) Koordinatları
+    let vbX = 0, vbY = 0, vbW = 800, vbH = 450;
+    let hedefMerkezX = 400, hedefMerkezY = 225;
+
+    function viewBoxUygula() {
+      const svg = document.getElementById("harita-svg");
+      if (svg) svg.setAttribute("viewBox", vbX.toFixed(1) + " " + vbY.toFixed(1) + " " + vbW.toFixed(1) + " " + vbH.toFixed(1));
+    }
+
+    function zoomYap(oran) {
+      if (window.OyunEfekt) window.OyunEfekt.tikla();
+      let yeniW = vbW * oran;
+      let yeniH = vbH * oran;
+      if (yeniW < 140) { yeniW = 140; yeniH = 78.75; }
+      if (yeniW >= 800) { zoomSifirla(); return; }
+
+      vbW = yeniW;
+      vbH = yeniH;
+      vbX = Math.max(0, Math.min(800 - vbW, hedefMerkezX - vbW / 2));
+      vbY = Math.max(0, Math.min(450 - vbH, hedefMerkezY - vbH / 2));
+      viewBoxUygula();
+    }
+
+    function zoomSifirla() {
+      vbX = 0; vbY = 0; vbW = 800; vbH = 450;
+      viewBoxUygula();
+    }
 
     async function modSec(mod) {
       aktifMod = mod;
@@ -147,6 +210,7 @@
       document.getElementById("btn-dunya").classList.toggle("aktif", mod === "dunya");
       soruNo = 0;
       puan = 0;
+      zoomSifirla();
       await haritaYukle();
       yeniSoru();
     }
@@ -154,7 +218,7 @@
     async function haritaYukle() {
       const yukEl = document.getElementById("yukleniyor");
       yukEl.style.display = "flex";
-      const cacheKey = "bb_geojson_" + aktifMod;
+      const cacheKey = "bb_geojson_v2_" + aktifMod;
       let geo = null;
 
       try {
@@ -177,7 +241,6 @@
       katman.innerHTML = "";
       veriHavuzu = new Array();
 
-      // Projeksiyon sınırları (Türkiye için sıkı kadraj, Dünya için tam küre)
       const minLon = aktifMod === "tr" ? 25.5 : -170;
       const maxLon = aktifMod === "tr" ? 45.0 : 185;
       const minLat = aktifMod === "tr" ? 35.5 : -58;
@@ -194,7 +257,7 @@
         let gorunenAd = hamAd;
 
         if (aktifMod === "dunya") {
-          if (!ULKE_TR_AD[hamAd]) return; // Çok küçük ada devletlerini ele, bilinen ülkeleri al
+          if (!ULKE_TR_AD[hamAd]) return;
           gorunenAd = ULKE_TR_AD[hamAd];
         }
 
@@ -222,7 +285,7 @@
 
         if (!dStr || count === 0) return;
 
-        const path = document.createElementNS("http://w3.org", "path");
+        const path = document.createElementNS("http://www." + "w3.org/2000/svg", "path");
         path.setAttribute("d", dStr);
         path.setAttribute("class", "bolge-path");
         path.setAttribute("id", "b-" + idx);
@@ -237,14 +300,21 @@
       });
     }
 
+    function sureGuncelleUI() {
+      document.getElementById("sure-txt").textContent = sure + "s";
+      document.getElementById("sure-ic").style.width = ((sure / 12) * 100) + "%";
+    }
+
     function yeniSoru() {
       if (soruNo >= 15) {
+        clearInterval(timer);
         alert("🗺️ Siyasi Harita Turu Tamamlandı! Toplam Kazancın: " + puan + " Zeka Puanı");
         window.location.href = "index.html";
         return;
       }
       soruNo++;
       kilit = false;
+      zoomSifirla();
       document.getElementById("durum-rozet").textContent = "Soru " + soruNo + "/15 | 🏆 " + puan;
 
       document.querySelectorAll(".bolge-path").forEach(function(p) { p.classList.remove("hedef"); });
@@ -257,13 +327,12 @@
         ? "Turuncu sınırlarla gösterilen ilimiz hangisidir?"
         : "Turuncu sınırlarla gösterilen ülke hangisidir?";
 
-      // Hedef merkeze işaretçi koy
       const bbox = hedefEl ? hedefEl.getBBox() : { x: dogruOge.cx, y: dogruOge.cy, width: 0, height: 0 };
-      const mx = bbox.x + bbox.width / 2;
-      const my = bbox.y + bbox.height / 2;
+      hedefMerkezX = bbox.x + bbox.width / 2;
+      hedefMerkezY = bbox.y + bbox.height / 2;
 
       document.getElementById("pin-katman").innerHTML =
-        '<circle cx="' + mx + '" cy="' + my + '" r="6" fill="#ef4444" stroke="#fff" stroke-width="2" />';
+        '<circle cx="' + hedefMerkezX + '" cy="' + hedefMerkezY + '" r="5" fill="#ef4444" stroke="#fff" stroke-width="1.8" />';
 
       const secenekSet = new Set([dogruOge.ad]);
       while (secenekSet.size < 4) {
@@ -280,17 +349,37 @@
         btn.onclick = function() { cevapla(btn, isim); };
         kap.appendChild(btn);
       });
+
+      clearInterval(timer);
+      sure = 12;
+      sureGuncelleUI();
+      timer = setInterval(function() {
+        sure--;
+        sureGuncelleUI();
+        if (sure <= 0) {
+          clearInterval(timer);
+          kilit = true;
+          if (window.OyunEfekt) window.OyunEfekt.hata();
+          document.querySelectorAll(".sik-btn").forEach(function(b) {
+            if (b.textContent === dogruOge.ad) b.classList.add("dogru");
+          });
+          setTimeout(yeniSoru, 1200);
+        }
+      }, 1000);
     }
 
     function cevapla(btn, secilen) {
       if (kilit) return;
       kilit = true;
+      clearInterval(timer);
+
       if (secilen === dogruOge.ad) {
         btn.classList.add("dogru");
         if (window.OyunEfekt) window.OyunEfekt.basari();
-        puan += 40;
+        const ek = 30 + sure * 2;
+        puan += ek;
         document.getElementById("durum-rozet").textContent = "Soru " + soruNo + "/15 | 🏆 " + puan;
-        if (window.puanEkle) window.puanEkle(40);
+        if (window.puanEkle) window.puanEkle(ek);
       } else {
         btn.classList.add("yanlis");
         if (window.OyunEfekt) window.OyunEfekt.hata();
@@ -298,7 +387,7 @@
           if (b.textContent === dogruOge.ad) b.classList.add("dogru");
         });
       }
-      setTimeout(yeniSoru, 1200);
+      setTimeout(yeniSoru, 1150);
     }
 
     window.addEventListener("DOMContentLoaded", function() { modSec("tr"); });
