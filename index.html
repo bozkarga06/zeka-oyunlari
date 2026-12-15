@@ -178,6 +178,19 @@
     ];
     const isBetaMode = window.location.search.includes('beta=1');
 
+        function isGameStillNew(g) {
+      if (!g.yeni) return false;
+      const key = 'bb_new_seen_' + g.id;
+      let firstSeen = Number(localStorage.getItem(key) || 0);
+      const now = Date.now();
+      if (!firstSeen) {
+        firstSeen = now;
+        localStorage.setItem(key, String(now));
+      }
+      const sevenDays = 7 * 24 * 60 * 60 * 1000;
+      return (now - firstSeen) < sevenDays;
+    }
+
     function renderHubGames(cat) {
       const grid = document.getElementById('hub-games-grid');
       if (!grid) return;
@@ -194,13 +207,14 @@
 
       grid.innerHTML = visibleGames.map(g => `
         <a href="${g.link}" class="game-tile">
-          ${g.yeni ? '<span class="tile-badge-new">YENİ</span>' : ''}
+          ${isGameStillNew(g) ? '<span class="tile-badge-new">YENİ</span>' : ''}
           <div class="tile-icon-box" style="background:${g.bg};">${g.ikon}</div>
           <div class="tile-title">${g.ad}</div>
           <div class="tile-sub">${g.alt}</div>
         </a>
       `).join('');
     }
+
 
     document.querySelectorAll('.hub-cat-btn').forEach(btn => {
       btn.onclick = () => {
