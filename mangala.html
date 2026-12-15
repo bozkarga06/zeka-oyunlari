@@ -226,35 +226,55 @@
       return div;
     }
 
-    function hamleYap(secilenIdx) {
+        function bekle(ms) {
+      return new Promise(function(resolve) { setTimeout(resolve, ms); });
+    }
+
+    async function hamleYap(secilenIdx) {
       if (kilitli || tahta[secilenIdx] === 0) return;
       kilitli = true;
-      if (window.OyunEfekt) window.OyunEfekt.tikla();
 
       let elde = tahta[secilenIdx];
       tahta[secilenIdx] = 0;
+      sonKuyu = secilenIdx;
+      tahtayiCiz();
+      if (window.OyunEfekt) window.OyunEfekt.tikla();
+      await bekle(200);
+
       let pos = secilenIdx;
       const kendiHazine = sira === 1 ? 6 : 13;
       const rakipHazine = sira === 1 ? 13 : 6;
 
-      // Türk Mangala Kuralı 1: Kuyuda tek taş varsa sağdaki kuyuya kayar
+      // Kural 1: Kuyuda tek taş varsa sağdaki kuyuya kayar
       if (elde === 1) {
         pos = (pos + 1) % 14;
         if (pos === rakipHazine) pos = (pos + 1) % 14;
         tahta[pos]++;
+        sonKuyu = pos;
+        tahtayiCiz();
+        if (window.OyunEfekt) window.OyunEfekt.tikla();
+        await bekle(220);
       } else {
-        // İlk taş kendi kuyusuna bırakılır
+        // İlk taş kendi kuyusuna bırakılır, diğerleri tek tek dağıtılır
         tahta[pos]++;
         elde--;
+        sonKuyu = pos;
+        tahtayiCiz();
+        if (window.OyunEfekt) window.OyunEfekt.tikla();
+        await bekle(220);
+
         while (elde > 0) {
           pos = (pos + 1) % 14;
           if (pos === rakipHazine) continue;
           tahta[pos]++;
           elde--;
+          sonKuyu = pos;
+          tahtayiCiz();
+          if (window.OyunEfekt) window.OyunEfekt.tikla();
+          await bekle(220);
         }
       }
 
-      sonKuyu = pos;
       let tekrarOyna = false;
 
       // Kural 2: Son taş kendi hazinesine denk gelirse tekrar oynar
@@ -265,8 +285,11 @@
       // Kural 3: Son taş rakip bölgede çift sayı yaparsa taşları alır
       else if ((sira === 1 && pos >= 7 && pos <= 12) || (sira === 2 && pos >= 0 && pos <= 5)) {
         if (tahta[pos] % 2 === 0) {
+          await bekle(180);
           tahta[kendiHazine] += tahta[pos];
           tahta[pos] = 0;
+          sonKuyu = kendiHazine;
+          tahtayiCiz();
           if (window.OyunEfekt) window.OyunEfekt.basari();
         }
       }
@@ -274,25 +297,28 @@
       else if (((sira === 1 && pos >= 0 && pos <= 5) || (sira === 2 && pos >= 7 && pos <= 12)) && tahta[pos] === 1) {
         const karsi = 12 - pos;
         if (tahta[karsi] > 0) {
+          await bekle(180);
           tahta[kendiHazine] += tahta[karsi] + 1;
           tahta[karsi] = 0;
           tahta[pos] = 0;
+          sonKuyu = kendiHazine;
+          tahtayiCiz();
           if (window.OyunEfekt) window.OyunEfekt.basari();
         }
       }
 
-      // Oyun Bitiş Kontrolü (Bir tarafın tüm kuyuları boşaldıysa)
-      const p1Bos = tahta.slice(0, 6).every(x => x === 0);
-      const p2Bos = tahta.slice(7, 13).every(x => x === 0);
+      // Oyun Bitiş Kontrolü
+      const p1Bos = tahta.slice(0, 6).every(function(x) { return x === 0; });
+      const p2Bos = tahta.slice(7, 13).every(function(x) { return x === 0; });
 
       if (p1Bos || p2Bos) {
-        // Kural 5: Kendi taşlarını ilk bitiren rakibin kalan taşlarını da hazinesine katar
+        await bekle(250);
         if (p1Bos) {
-          const kalan = tahta.slice(7, 13).reduce((a, b) => a + b, 0);
+          const kalan = tahta.slice(7, 13).reduce(function(a, b) { return a + b; }, 0);
           tahta[6] += kalan;
           for (let i = 7; i <= 12; i++) tahta[i] = 0;
         } else {
-          const kalan = tahta.slice(0, 6).reduce((a, b) => a + b, 0);
+          const kalan = tahta.slice(0, 6).reduce(function(a, b) { return a + b; }, 0);
           tahta[13] += kalan;
           for (let i = 0; i <= 5; i++) tahta[i] = 0;
         }
@@ -316,10 +342,11 @@
         } else {
           durumYaz('🤖 Rakip düşünüyor...');
           kilitli = true;
-          setTimeout(aiHamle, 650);
+          setTimeout(aiHamle, 500);
         }
       }
     }
+
 
     function aiHamle() {
       const adaylar = [];
