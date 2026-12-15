@@ -1548,10 +1548,6 @@
     if (window.__hubBackGuardInstalled) return;
     window.__hubBackGuardInstalled = true;
 
-      function setupBackButtonGuard() {
-    if (window.__hubBackGuardInstalled) return;
-    window.__hubBackGuardInstalled = true;
-
     const handleBackAction = () => {
       // 1. Açık olan sohbet/menü pencereleri varsa önce onları kapat
       const chatDrawer = document.getElementById('zeka-chat-drawer');
@@ -1635,7 +1631,6 @@
       handleBackAction();
     });
   }
-
 
   // Sayfa DOMContentLoaded beklemeden hemen korumayı başlat
   setupBackButtonGuard();
