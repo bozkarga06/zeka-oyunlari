@@ -1,7 +1,126 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BrainBox: Plaka Bilgi Yarışması</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root { --bg: #0f172a; --panel: #1e293b; --accent: #38bdf8; --text: #f8fafc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; }
+    body {
+      background-color: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 10px 12px 85px; touch-action: manipulation;
+    }
+    .hub-nav {
+      display: flex; gap: 6px; background: rgba(15, 23, 42, 0.92);
+      padding: 7px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 4px auto 10px auto; width: 100%; max-width: 560px;
+    }
+    .hub-link {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 7px 2px; border-radius: 12px; text-decoration: none;
+      color: #94a3b8; font-weight: 800; font-size: 0.72rem; background: rgba(255, 255, 255, 0.03);
+    }
+    .hub-link .nav-icon { font-size: 1.1rem; }
+    #zeka-profil-bar, .zeka-profil-bar, .profil-bar { width: 100% !important; max-width: 560px !important; margin: 0 auto 10px auto !important; }
+
+    .arena-kart {
+      width: 100%; max-width: 560px;
+      background: radial-gradient(circle at top, #1e3a8a, #0f172a);
+      border: 2px solid #38bdf8; border-radius: 22px; padding: 18px;
+      display: flex; flex-direction: column; align-items: center;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    }
+    .ust-bilgi {
+      width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+    }
+    .rozet {
+      background: rgba(255,255,255,0.12); padding: 6px 12px; border-radius: 10px;
+      font-weight: 800; font-size: 0.82rem;
+    }
+    .jokerler { display: flex; gap: 8px; }
+    .joker-btn {
+      background: linear-gradient(135deg, #a855f7, #7e22ce);
+      border: none; color: #fff; font-weight: 800; font-size: 0.78rem;
+      padding: 7px 12px; border-radius: 10px; cursor: pointer;
+    }
+    .joker-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .joker-btn.aktif { outline: 2px solid #facc15; }
+
+    .sure-bar {
+      width: 100%; height: 14px; background: rgba(255,255,255,0.15);
+      border-radius: 99px; overflow: hidden; margin-bottom: 20px; position: relative;
+    }
+    .sure-ic { height: 100%; width: 100%; background: linear-gradient(90deg, #22c55e, #84cc16); transition: width 0.25s linear; }
+    .sure-txt { position: absolute; inset: 0; text-align: center; font-size: 0.68rem; font-weight: 900; color: #0f172a; line-height: 14px; }
+
+    .plaka-kutu {
+      display: flex; background: #ffffff; color: #0f172a;
+      border: 4px solid #0f172a; border-radius: 14px;
+      width: 250px; height: 92px; margin: 14px 0 24px 0; overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    .plaka-tr {
+      background: #1d4ed8; color: #fff; width: 44px;
+      display: flex; align-items: flex-end; justify-content: center;
+      padding-bottom: 8px; font-weight: 900; font-size: 0.95rem;
+    }
+    .plaka-no {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      font-size: 3.8rem; font-weight: 900; letter-spacing: 2px;
+    }
+
+    .siklar { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+    .sik-btn {
+      background: #f8fafc; color: #0f172a; border: none; border-radius: 14px;
+      padding: 16px 10px; font-size: 1.05rem; font-weight: 800; cursor: pointer;
+      box-shadow: 0 5px 0 #cbd5e1; transition: 0.12s;
+    }
+    .sik-btn:active { transform: translateY(2px); }
+    .sik-btn.dogru { background: #22c55e; color: #fff; box-shadow: 0 5px 0 #15803d; }
+    .sik-btn.yanlis { background: #ef4444; color: #fff; box-shadow: 0 5px 0 #b91c1c; }
+    .sik-btn.elendi { opacity: 0.2; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="index.html" class="hub-link"><span class="nav-icon">🏠</span><span>Ana Sayfa</span></a>
+    <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div class="arena-kart">
+    <div class="ust-bilgi">
+      <div class="rozet" id="soru-no">Soru 1/20</div>
+      <div class="jokerler">
+        <button type="button" class="joker-btn" id="j50" onclick="joker50()">%50</button>
+        <button type="button" class="joker-btn" id="jcift" onclick="jokerCift()">Çift Cevap</button>
+      </div>
+      <div class="rozet">🏆 <span id="puan-el">0</span></div>
+    </div>
+
+    <div class="sure-bar">
+      <div class="sure-ic" id="sure-ic"></div>
+      <div class="sure-txt" id="sure-txt">10</div>
+    </div>
+
+    <div style="font-weight:800;font-size:1.1rem;color:#e2e8f0;">Bu plaka hangi ilin?</div>
+
+    <div class="plaka-kutu">
+      <div class="plaka-tr">TR</div>
+      <div class="plaka-no" id="plaka-no">06</div>
+    </div>
+
+    <div class="siklar" id="siklar"></div>
+  </div>
   <script src="ortak.js?v=4"></script>
   <script src="efektler.js"></script>
   <script>
-    const iller = [
+    const iller = new Array(
       "Adana","Adıyaman","Afyonkarahisar","Ağrı","Amasya","Ankara","Antalya","Artvin","Aydın","Balıkesir",
       "Bilecik","Bingöl","Bitlis","Bolu","Burdur","Bursa","Çanakkale","Çankırı","Çorum","Denizli",
       "Diyarbakır","Edirne","Elazığ","Erzincan","Erzurum","Eskişehir","Gaziantep","Giresun","Gümüşhane","Hakkari",
@@ -10,7 +129,7 @@
       "Niğde","Ordu","Rize","Sakarya","Samsun","Siirt","Sinop","Sivas","Tekirdağ","Tokat",
       "Trabzon","Tunceli","Şanlıurfa","Uşak","Van","Yozgat","Zonguldak","Aksaray","Bayburt","Karaman",
       "Kırıkkale","Batman","Şırnak","Bartın","Ardahan","Iğdır","Yalova","Karabük","Kilis","Osmaniye","Düzce"
-    ];
+    );
 
     let sNo = 0;
     let puan = 0;
@@ -29,7 +148,8 @@
       sNo++;
       kilit = false;
       cift = false;
-      document.getElementById("jcift").classList.remove("aktif");
+      const jciftBtn = document.getElementById("jcift");
+      if (jciftBtn) jciftBtn.classList.remove("aktif");
       document.getElementById("soru-no").textContent = "Soru " + sNo + "/20";
 
       const idx = Math.floor(Math.random() * iller.length);
@@ -128,7 +248,7 @@
       if (window.OyunEfekt) window.OyunEfekt.tikla();
     }
 
-    yeniSoru();
+    window.addEventListener("DOMContentLoaded", yeniSoru);
   </script>
 </body>
 </html>
