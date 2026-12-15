@@ -1,0 +1,134 @@
+  <script src="ortak.js?v=4"></script>
+  <script src="efektler.js"></script>
+  <script>
+    const iller = [
+      "Adana","Adıyaman","Afyonkarahisar","Ağrı","Amasya","Ankara","Antalya","Artvin","Aydın","Balıkesir",
+      "Bilecik","Bingöl","Bitlis","Bolu","Burdur","Bursa","Çanakkale","Çankırı","Çorum","Denizli",
+      "Diyarbakır","Edirne","Elazığ","Erzincan","Erzurum","Eskişehir","Gaziantep","Giresun","Gümüşhane","Hakkari",
+      "Hatay","Isparta","Mersin","İstanbul","İzmir","Kars","Kastamonu","Kayseri","Kırklareli","Kırşehir",
+      "Kocaeli","Konya","Kütahya","Malatya","Manisa","Kahramanmaraş","Mardin","Muğla","Muş","Nevşehir",
+      "Niğde","Ordu","Rize","Sakarya","Samsun","Siirt","Sinop","Sivas","Tekirdağ","Tokat",
+      "Trabzon","Tunceli","Şanlıurfa","Uşak","Van","Yozgat","Zonguldak","Aksaray","Bayburt","Karaman",
+      "Kırıkkale","Batman","Şırnak","Bartın","Ardahan","Iğdır","Yalova","Karabük","Kilis","Osmaniye","Düzce"
+    ];
+
+    let sNo = 0;
+    let puan = 0;
+    let dogru = "";
+    let sure = 10;
+    let timer = null;
+    let cift = false;
+    let kilit = false;
+
+    function yeniSoru() {
+      if (sNo >= 20) {
+        alert("🎉 Yarışma Tamamlandı! Toplam Kazancın: " + puan + " Zeka Puanı");
+        window.location.href = "index.html";
+        return;
+      }
+      sNo++;
+      kilit = false;
+      cift = false;
+      document.getElementById("jcift").classList.remove("aktif");
+      document.getElementById("soru-no").textContent = "Soru " + sNo + "/20";
+
+      const idx = Math.floor(Math.random() * iller.length);
+      dogru = iller[idx];
+      document.getElementById("plaka-no").textContent = String(idx + 1).padStart(2, "0");
+
+      const secenekSet = new Set([dogru]);
+      while (secenekSet.size < 4) {
+        secenekSet.add(iller[Math.floor(Math.random() * iller.length)]);
+      }
+      const karisik = Array.from(secenekSet).sort(function() { return Math.random() - 0.5; });
+
+      const kap = document.getElementById("siklar");
+      kap.innerHTML = "";
+      karisik.forEach(function(il) {
+        const b = document.createElement("button");
+        b.className = "sik-btn";
+        b.textContent = il;
+        b.onclick = function() { kontrol(b, il); };
+        kap.appendChild(b);
+      });
+
+      clearInterval(timer);
+      sure = 10;
+      sureCiz();
+      timer = setInterval(function() {
+        sure--;
+        sureCiz();
+        if (sure <= 0) {
+          clearInterval(timer);
+          kilit = true;
+          if (window.OyunEfekt) window.OyunEfekt.hata();
+          dogruGoster();
+          setTimeout(yeniSoru, 1200);
+        }
+      }, 1000);
+    }
+
+    function sureCiz() {
+      document.getElementById("sure-txt").textContent = sure;
+      document.getElementById("sure-ic").style.width = (sure * 10) + "%";
+    }
+
+    function kontrol(btn, sec) {
+      if (kilit) return;
+      if (sec === dogru) {
+        kilit = true;
+        clearInterval(timer);
+        btn.classList.add("dogru");
+        if (window.OyunEfekt) window.OyunEfekt.basari();
+        const ek = 25 + sure * 3;
+        puan += ek;
+        document.getElementById("puan-el").textContent = puan;
+        if (window.puanEkle) window.puanEkle(ek);
+        setTimeout(yeniSoru, 1000);
+      } else {
+        btn.classList.add("yanlis");
+        btn.disabled = true;
+        if (window.OyunEfekt) window.OyunEfekt.hata();
+        if (cift) {
+          cift = false;
+          document.getElementById("jcift").classList.remove("aktif");
+        } else {
+          kilit = true;
+          clearInterval(timer);
+          dogruGoster();
+          setTimeout(yeniSoru, 1200);
+        }
+      }
+    }
+
+    function dogruGoster() {
+      document.querySelectorAll(".sik-btn").forEach(function(b) {
+        if (b.textContent === dogru) b.classList.add("dogru");
+      });
+    }
+
+    function joker50() {
+      const b = document.getElementById("j50");
+      if (b.disabled || kilit) return;
+      b.disabled = true;
+      if (window.OyunEfekt) window.OyunEfekt.tikla();
+      Array.from(document.querySelectorAll(".sik-btn"))
+        .filter(function(x) { return x.textContent !== dogru; })
+        .sort(function() { return Math.random() - 0.5; })
+        .slice(0, 2)
+        .forEach(function(x) { x.classList.add("elendi"); });
+    }
+
+    function jokerCift() {
+      const b = document.getElementById("jcift");
+      if (b.disabled || kilit) return;
+      b.disabled = true;
+      b.classList.add("aktif");
+      cift = true;
+      if (window.OyunEfekt) window.OyunEfekt.tikla();
+    }
+
+    yeniSoru();
+  </script>
+</body>
+</html>
