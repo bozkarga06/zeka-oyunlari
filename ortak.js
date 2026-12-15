@@ -1543,8 +1543,11 @@
     updateOnlineStatus(true);
   }
 
-   // 3. ANDROID (CAPACITOR) & WEB GERİ TUŞU KORUMASI
+     // 3. ANDROID (CAPACITOR) & WEB GERİ TUŞU KORUMASI (KESİN ÇALIŞAN SÜRÜM)
   function setupBackButtonGuard() {
+    if (window.__hubBackGuardInstalled) return;
+    window.__hubBackGuardInstalled = true;
+
     const handleBackAction = () => {
       // 1. Önce açık olan Sohbet çekmecesi varsa sadece onu kapat
       const chatDrawer = document.getElementById('zeka-chat-drawer');
@@ -1553,29 +1556,38 @@
         return;
       }
 
-      // 2. Zaten çıkış onay penceresi açıksa kapat
+      // 2. Açık olan gizlilik, güncelleme veya tema menüsü varsa kapat
+      const privacyModal = document.getElementById('hub-privacy-modal');
+      if (privacyModal) { privacyModal.remove(); return; }
+
+      const themeMenu = document.getElementById('zeka-theme-menu');
+      if (themeMenu && themeMenu.style.display === 'flex') {
+        themeMenu.style.display = 'none';
+        return;
+      }
+
+      // 3. Zaten çıkış onay penceresi açıksa kapat
       const existingModal = document.getElementById('hub-exit-modal');
       if (existingModal) {
         existingModal.remove();
         return;
       }
 
-      const isHome = window.location.pathname.endsWith('index.html') ||
-                     window.location.pathname === '/' ||
-                     window.location.pathname.endsWith('/');
+      const path = window.location.pathname.toLowerCase();
+      const isHome = path.endsWith('index.html') || path === '/' || path.endsWith('/');
 
-      // 3. Oyun sayfasındaysa (kelime.html, mahjong.html vb.) doğrudan Ana Sayfaya dön
+      // 4. Oyun sayfasındaysa (kelime.html, mahjong.html vb.) doğrudan Ana Sayfaya dön
       if (!isHome) {
         window.location.href = 'index.html';
         return;
       }
 
-      // 4. Ana sayfadaysa "Çıkmak İstiyor musunuz?" penceresini göster
+      // 5. Ana sayfadaysa "Çıkmak İstiyor musunuz?" penceresini göster
       const modal = document.createElement('div');
       modal.id = 'hub-exit-modal';
-      modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.86);z-index:100003;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);';
+      modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.88);z-index:100010;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);';
       modal.innerHTML = `
-        <div style="background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid #38bdf8;border-radius:20px;padding:22px 18px;max-width:330px;width:100%;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,0.75);">
+        <div style="background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid #38bdf8;border-radius:20px;padding:22px 18px;max-width:330px;width:100%;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,0.8);">
           <div style="font-size:2.6rem;margin-bottom:6px;">🚪</div>
           <h3 style="color:#f8fafc;font-size:1.15rem;font-weight:900;margin-bottom:6px;">Uygulamadan Çıkmak İstiyor musunuz?</h3>
           <p style="color:#94a3b8;font-size:0.84rem;margin-bottom:16px;">Zeka Oyunları Merkezi'nden ayrılmak üzeresiniz.</p>
@@ -1590,20 +1602,35 @@
       document.getElementById('hub-stay-btn').onclick = () => modal.remove();
       document.getElementById('hub-leave-btn').onclick = () => {
         modal.remove();
-        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
-          window.Capacitor.Plugins.App.exitApp();
+        const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+        if (capApp && typeof capApp.exitApp === 'function') {
+          capApp.exitApp();
+        } else if (navigator.app && typeof navigator.app.exitApp === 'function') {
+          navigator.app.exitApp();
         } else {
-          window.history.go(-2);
+          window.close();
         }
       };
     };
 
-    // Android Capacitor donanım geri tuşunu yakala
-    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
-      window.Capacitor.Plugins.App.addListener('backButton', () => {
-        handleBackAction();
-      });
-    }
+    // Android Capacitor donanım geri tuşunu gecikmeli yüklense bile yakala
+    let tries = 0;
+    const capTimer = setInterval(() => {
+      tries++;
+      const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+      if (capApp && typeof capApp.addListener === 'function') {
+        clearInterval(capTimer);
+        capApp.addListener('backButton', () => handleBackAction());
+      } else if (tries > 20) {
+        clearInterval(capTimer);
+      }
+    }, 250);
+
+    // Cordova / WebView donanım geri tuşu yedeği
+    document.addEventListener('backbutton', (e) => {
+      e.preventDefault();
+      handleBackAction();
+    }, false);
 
     // Web tarayıcısı geri tuşu yedeği
     window.history.pushState({ hubGuard: true }, '', window.location.href);
@@ -1613,12 +1640,13 @@
     });
   }
 
+  // Sayfa DOMContentLoaded beklemeden hemen korumayı başlat
+  setupBackButtonGuard();
 
   window.addEventListener('DOMContentLoaded', () => {
     applyAudioSettings();
     setupNetworkBanner();
     setupBackButtonGuard();
-    // efektler.js sonradan yüklenirse ses ayarını tekrar bağla
     setTimeout(applyAudioSettings, 500);
 
     // 4. ÇEVRİMDIŞI (OFFLINE) ÇALIŞMA DESTEĞİNİ BAŞLAT
@@ -1627,6 +1655,7 @@
     }
   });
 })();
+
 
 // ==========================================
 // 🔒 PLAY STORE HAZIRLIK: AYARLAR (SES/TİTREŞİM) & GİZLİLİK POLİTİKASI
