@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BrainBox: Geniş Ekran SOS (18x18)</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root { --bg: #0f172a; --panel: #1e293b; --accent: #38bdf8; --text: #f8fafc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; }
+    body {
+      background-color: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 10px 10px 80px; touch-action: manipulation;
+    }
+    .hub-nav {
+      display: flex; gap: 6px; background: rgba(15, 23, 42, 0.92);
+      padding: 7px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 4px auto 10px auto; width: 100%; max-width: 720px;
+    }
+    .hub-link {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 7px 2px; border-radius: 12px; text-decoration: none;
+      color: #94a3b8; font-weight: 800; font-size: 0.72rem; background: rgba(255, 255, 255, 0.03);
+    }
+    .hub-link .nav-icon { font-size: 1.1rem; }
+    #zeka-profil-bar, .zeka-profil-bar, .profil-bar { width: 100% !important; max-width: 720px !important; margin: 0 auto 10px auto !important; }
+
+    .oyun-kapsayici {
+      width: 100%; max-width: 720px; background: #143624;
+      border-radius: 20px; padding: 14px; border: 2px solid #22c55e;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    }
+    .ust-skorlar {
+      display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; margin-bottom: 12px;
+    }
+    .oyuncu-kutu {
+      background: #f8fafc; color: #0f172a; padding: 10px 12px; border-radius: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      border: 3px solid transparent; transition: 0.2s;
+    }
+    .oyuncu-kutu.aktif-1 { border-color: #3b82f6; box-shadow: 0 0 14px rgba(59,130,246,0.7); }
+    .oyuncu-kutu.aktif-2 { border-color: #ef4444; box-shadow: 0 0 14px rgba(239,68,68,0.7); }
+    .skor-sayi { font-size: 1.5rem; font-weight: 900; }
+
+    .harf-secim { display: flex; gap: 8px; }
+    .harf-btn {
+      width: 48px; height: 48px; border-radius: 14px; border: none;
+      font-size: 1.5rem; font-weight: 900; cursor: pointer;
+      background: rgba(255,255,255,0.15); color: #fff; transition: 0.15s;
+    }
+    .harf-btn.secili { background: #facc15; color: #0f172a; transform: scale(1.08); box-shadow: 0 4px 12px rgba(250,204,21,0.4); }
+
+    .kontrol-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; justify-content: center;
+    }
+    .ctrl-btn {
+      background: rgba(255,255,255,0.92); color: #0f172a; border: none;
+      padding: 7px 11px; border-radius: 10px; font-weight: 800; font-size: 0.78rem; cursor: pointer;
+    }
+    .ctrl-btn.yeni { background: #22c55e; color: #fff; }
+
+    .tahta-cerceve {
+      background: #ffffff; border-radius: 14px; padding: 6px;
+      width: 100%; aspect-ratio: 1 / 1; position: relative; overflow: hidden;
+    }
+    .izgara {
+      display: grid; width: 100%; height: 100%;
+      border-top: 1px solid #cbd5e1; border-left: 1px solid #cbd5e1;
+    }
+    .hucre {
+      border-right: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; cursor: pointer; line-height: 1;
+    }
+    .hucre:hover { background: #f1f5f9; }
+    .hucre.son { background: #fef08a; }
+    #svg-cizgiler {
+      position: absolute; top: 6px; left: 6px;
+      width: calc(100% - 12px); height: calc(100% - 12px);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="index.html" class="hub-link"><span class="nav-icon">🏠</span><span>Ana Sayfa</span></a>
+    <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div class="oyun-kapsayici">
+    <div class="ust-skorlar">
+      <div class="oyuncu-kutu aktif-1" id="kutu-1">
+        <div><strong style="font-size:0.85rem;">👤 Sen</strong><br><small id="durum-1" style="font-size:0.7rem;color:#64748b;">Sıra sende</small></div>
+        <div class="skor-sayi" style="color:#2563eb;" id="skor-1">0</div>
+      </div>
+
+      <div class="harf-secim">
+        <button type="button" class="harf-btn secili" id="btn-S" onclick="harfSec('S')">S</button>
+        <button type="button" class="harf-btn" id="btn-O" onclick="harfSec('O')">O</button>
+      </div>
+
+      <div class="oyuncu-kutu" id="kutu-2">
+        <div><strong id="rakip-ad" style="font-size:0.85rem;">🤖 Bilgisayar</strong><br><small id="durum-2" style="font-size:0.7rem;color:#64748b;">Bekliyor</small></div>
+        <div class="skor-sayi" style="color:#dc2626;" id="skor-2">0</div>
+      </div>
+    </div>
+
+    <div class="kontrol-bar">
+      <button type="button" class="ctrl-btn" id="boyut-btn" onclick="boyutDegistir()">田 18x18</button>
+      <button type="button" class="ctrl-btn" id="mod-btn" onclick="modDegistir()">🤖 Yapay Zeka</button>
+      <button type="button" class="ctrl-btn" id="zorluk-btn" onclick="zorlukDegistir()">📊 Orta</button>
+      <button type="button" class="ctrl-btn yeni" onclick="oyunuKur()">🔄 Yeni Oyun</button>
+    </div>
+
+    <div class="tahta-cerceve">
+      <div class="izgara" id="izgara"></div>
+      <svg id="svg-cizgiler"></svg>
+    </div>
+  </div>
+
+  <script src="ortak.js?v=4"></script>
+  <script src="efektler.js"></script>
+  <script>
+    const boyutlar =;
+    let bIdx = 0;
+    let N = boyutlar[bIdx];
+    let tahta = [];
+    let seciliHarf = 'S';
+    let sira = 1;
+    let skor1 = 0;
+    let skor2 = 0;
+    let ikiKisilik = false;
+    let zorluk = 'Orta';
+    let bitti = false;
+    let sonEl = null;
+
+    function ses(tip) {
+      if (!window.OyunEfekt) return;
+      if (tip === 'tik') window.OyunEfekt.tikla();
+      if (tip === 'puan') window.OyunEfekt.basari();
+    }
+
+    function harfSec(h) {
+      seciliHarf = h;
+      document.getElementById('btn-S').classList.toggle('secili', h === 'S');
+      document.getElementById('btn-O').classList.toggle('secili', h === 'O');
+      ses('tik');
+    }
+
+    function boyutDegistir() {
+      bIdx = (bIdx + 1) % boyutlar.length;
+      N = boyutlar[bIdx];
+      document.getElementById('boyut-btn').textContent = '田 ' + N + 'x' + N;
+      oyunuKur();
+    }
+
+    function modDegistir() {
+      ikiKisilik = !ikiKisilik;
+      document.getElementById('mod-btn').textContent = ikiKisilik ? '👥 2 Kişilik' : '🤖 Yapay Zeka';
+      document.getElementById('rakip-ad').textContent = ikiKisilik ? '👤 2. Oyuncu' : '🤖 Bilgisayar';
+      oyunuKur();
+    }
+
+    function zorlukDegistir() {
+      const s = ['Kolay', 'Orta', 'Zor'];
+      zorluk = s[(s.indexOf(zorluk) + 1) % s.length];
+      document.getElementById('zorluk-btn').textContent = '📊 ' + zorluk;
+    }
+
+    function oyunuKur() {
+      tahta = [];
+      for (let i = 0; i < N; i++) {
+        tahta.push(new Array(N).fill(''));
+      }
+      sira = 1; skor1 = 0; skor2 = 0; bitti = false; sonEl = null;
+      document.getElementById('skor-1').textContent = '0';
+      document.getElementById('skor-2').textContent = '0';
+      document.getElementById('svg-cizgiler').innerHTML = '';
+
+      const izgara = document.getElementById('izgara');
+      izgara.innerHTML = '';
+      izgara.style.gridTemplateColumns = 'repeat(' + N + ', 1fr)';
+      izgara.style.gridTemplateRows = 'repeat(' + N + ', 1fr)';
+      const fSize = N >= 22 ? '0.78rem' : (N >= 18 ? '0.95rem' : (N >= 14 ? '1.25rem' : '1.6rem'));
+
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          const d = document.createElement('div');
+          d.className = 'hucre';
+          d.id = 'c-' + r + '-' + c;
+          d.style.fontSize = fSize;
+          d.onclick = function() { tikla(r, c); };
+          izgara.appendChild(d);
+        }
+      }
+      durumGuncelle();
+    }
+    function durumGuncelle() {
+      document.getElementById('kutu-1').classList.toggle('aktif-1', sira === 1);
+      document.getElementById('kutu-2').classList.toggle('aktif-2', sira === 2);
+      document.getElementById('durum-1').textContent = sira === 1 ? 'Sıra sende' : 'Bekliyor';
+      document.getElementById('durum-2').textContent = sira === 2 ? 'Düşünüyor...' : 'Bekliyor';
+    }
+
+    function tikla(r, c) {
+      if (bitti || tahta[r][c] !== '') return;
+      if (!ikiKisilik && sira === 2) return;
+      hamleYap(r, c, seciliHarf);
+    }
+
+    function hamleYap(r, c, h) {
+      tahta[r][c] = h;
+      if (sonEl) sonEl.classList.remove('son');
+      const el = document.getElementById('c-' + r + '-' + c);
+      el.textContent = h;
+      el.style.color = sira === 1 ? '#2563eb' : '#dc2626';
+      el.classList.add('son');
+      sonEl = el;
+
+      const list = sosBul(r, c, h);
+      if (list.length > 0) {
+        ses('puan');
+        for (let i = 0; i < list.length; i++) {
+          cizgiCek(list[i][0], list[i][1], sira);
+        }
+        if (sira === 1) {
+          skor1 += list.length;
+          document.getElementById('skor-1').textContent = skor1;
+          if (window.puanEkle) window.puanEkle(list.length * 10);
+        } else {
+          skor2 += list.length;
+          document.getElementById('skor-2').textContent = skor2;
+        }
+      } else {
+        ses('tik');
+        sira = sira === 1 ? 2 : 1;
+      }
+
+      let dolu = true;
+      for (let r2 = 0; r2 < N; r2++) {
+        for (let c2 = 0; c2 < N; c2++) {
+          if (tahta[r2][c2] === '') dolu = false;
+        }
+      }
+
+      if (dolu) {
+        bitti = true;
+        if (skor1 > skor2 && window.puanEkle) window.puanEkle(100);
+        setTimeout(function() {
+          if (skor1 > skor2) alert('🏆 Tebrikler! ' + skor1 + ' - ' + skor2 + ' Kazandın! (+100 Bonus Puan)');
+          else if (skor2 > skor1) alert('Rakip ' + skor2 + ' - ' + skor1 + ' Kazandı!');
+          else alert('🤝 Berabere! ' + skor1 + ' - ' + skor2);
+        }, 250);
+        return;
+      }
+
+      durumGuncelle();
+      if (!ikiKisilik && sira === 2 && !bitti) setTimeout(aiHamle, 280);
+    }
+
+    function sosBul(r, c, h) {
+      const yonler = [
+        [-1, 0], [1, 0], [0, -1], [0, 1],
+        [-1, -1], [1, 1], [-1, 1], [1, -1]
+      ];
+      const res = [];
+      const ok = function(x, y) { return x >= 0 && x < N && y >= 0 && y < N; };
+
+      if (h === 'S') {
+        for (let i = 0; i < yonler.length; i++) {
+          const dr = yonler[i][0];
+          const dc = yonler[i][1];
+          if (ok(r + 2 * dr, c + 2 * dc) && tahta[r + dr][c + dc] === 'O' && tahta[r + 2 * dr][c + 2 * dc] === 'S') {
+            res.push([[r, c], [r + 2 * dr, c + 2 * dc]]);
+          }
+        }
+      } else {
+        const ciftYonler = [[-1, 0], [0, -1], [-1, -1], [-1, 1]];
+        for (let i = 0; i < ciftYonler.length; i++) {
+          const dr = ciftYonler[i][0];
+          const dc = ciftYonler[i][1];
+          if (ok(r + dr, c + dc) && ok(r - dr, c - dc) && tahta[r + dr][c + dc] === 'S' && tahta[r - dr][c - dc] === 'S') {
+            res.push([[r + dr, c + dc], [r - dr, c - dc]]);
+          }
+        }
+      }
+      return res;
+    }
+
+    function cizgiCek(p1, p2, oyuncu) {
+      const svg = document.getElementById('svg-cizgiler');
+      const line = document.createElementNS('http://w3.org', 'line');
+      const step = 100 / N;
+      line.setAttribute('x1', ((p1[1] + 0.5) * step) + '%');
+      line.setAttribute('y1', ((p1[0] + 0.5) * step) + '%');
+      line.setAttribute('x2', ((p2[1] + 0.5) * step) + '%');
+      line.setAttribute('y2', ((p2[0] + 0.5) * step) + '%');
+      line.setAttribute('stroke', oyuncu === 1 ? 'rgba(37,99,235,0.65)' : 'rgba(220,38,38,0.65)');
+      line.setAttribute('stroke-width', N >= 18 ? '4' : '7');
+      line.setAttribute('stroke-linecap', 'round');
+      svg.appendChild(line);
+    }
+
+    function aiHamle() {
+      const bos = [];
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (tahta[r][c] === '') bos.push([r, c]);
+        }
+      }
+      if (!bos.length) return;
+
+      if (zorluk !== 'Kolay') {
+        for (let i = 0; i < bos.length; i++) {
+          const r = bos[i][0], c = bos[i][1];
+          const harfler = ['S', 'O'];
+          for (let j = 0; j < harfler.length; j++) {
+            if (sosBul(r, c, harfler[j]).length > 0) {
+              hamleYap(r, c, harfler[j]);
+              return;
+            }
+          }
+        }
+      }
+
+      if (zorluk === 'Zor') {
+        const guvenli = [];
+        for (let i = 0; i < bos.length; i++) {
+          const r = bos[i][0], c = bos[i][1];
+          const harfler = ['S', 'O'];
+          for (let j = 0; j < harfler.length; j++) {
+            const h = harfler[j];
+            tahta[r][c] = h;
+            let risk = false;
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                const nr = r + dr, nc = c + dc;
+                if (nr >= 0 && nr < N && nc >= 0 && nc < N && tahta[nr][nc] === '') {
+                  if (sosBul(nr, nc, 'S').length > 0 || sosBul(nr, nc, 'O').length > 0) risk = true;
+                }
+              }
+            }
+            tahta[r][c] = '';
+            if (!risk) guvenli.push([r, c, h]);
+          }
+        }
+        if (guvenli.length > 0) {
+          const sec = guvenli[Math.floor(Math.random() * guvenli.length)];
+          hamleYap(sec[0], sec[1], sec[2]);
+          return;
+        }
+      }
+
+      const rnd = bos[Math.floor(Math.random() * bos.length)];
+      hamleYap(rnd[0], rnd[1], Math.random() > 0.5 ? 'S' : 'O');
+    }
+
+    oyunuKur();
+  </script>
+</body>
+</html>
