@@ -184,8 +184,15 @@
     function norm(str) {
       return str.trim().toLocaleUpperCase('tr-TR');
     }
-         // Türkiye illeri, dünya ülkeleri ve SOZLUK verilerini dinamik olarak birleştiren set tanımları ve kelime geçerlilik kontrolü.
+             // Türkiye illeri, dünya ülkeleri ve SOZLUK verilerini dinamik olarak birleştiren set tanımları ve kelime geçerlilik kontrolü.
     const TR_81_IL = new Set(["ADANA", "ANKARA", "İSTANBUL", "İZMİR"]);
+      // 'O' harfindeki İngilizce "Oman" yazımını temizle ve 'U' harfine "Umman" ekle
+if (SOZLUK['O'] && SOZLUK['O'].ulke) {
+  SOZLUK['O'].ulke = SOZLUK['O'].ulke.filter(function(u) { return norm(u) !== 'OMAN'; });
+}
+if (SOZLUK['U'] && SOZLUK['U'].ulke && !SOZLUK['U'].ulke.some(function(u) { return norm(u) === 'UMMAN'; })) {
+  SOZLUK['U'].ulke.push('Umman');
+}
     const TUM_ULKELER = new Set(["TÜRKİYE", "ALMANYA", "FRANSA"]);
 
     Object.values(SOZLUK).forEach(function(katObj) {
@@ -201,6 +208,7 @@
       if (katListe.some(function(x) { return norm(x) === kelimeNorm; })) return true;
       return GLOBAL_SOZLUK_SET.size > 600 ? GLOBAL_SOZLUK_SET.has(kelimeNorm) : true;
     }
+
 
 
 
