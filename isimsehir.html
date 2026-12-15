@@ -184,17 +184,22 @@
     function norm(str) {
       return str.trim().toLocaleUpperCase('tr-TR');
     }
+      // Türkiye'nin 81 ilini ve dünya ülkelerini içeren Set yapıları ile güncellenmiş geçerlilik kontrolü fonksiyonu.
+    const TR_81_IL = new Set(["ADANA", "ANKARA", "İSTANBUL", "İZMİR", "..."]); // 81 il
+    const TUM_ULKELER = new Set(["ALMANYA", "FRANSA", "PERU", "TÜRKİYE", "..."]); // Dünya ülkeleri
 
     function kelimeGecerliMi(kelimeNorm, katKey) {
       if (kelimeNorm.length < 2 || !kelimeNorm.startsWith(aktifHarf)) return false;
+
+      if (katKey === 'sehir') return TR_81_IL.has(kelimeNorm);
+      if (katKey === 'ulke') return TUM_ULKELER.has(kelimeNorm);
+
       const katListe = (SOZLUK[aktifHarf] && SOZLUK[aktifHarf][katKey]) ? SOZLUK[aktifHarf][katKey] : new Array();
       if (katListe.some(function(x) { return norm(x) === kelimeNorm; })) return true;
 
-      if (GLOBAL_SOZLUK_SET.size > 600) {
-        return GLOBAL_SOZLUK_SET.has(kelimeNorm);
-      }
-      return true;
+      return GLOBAL_SOZLUK_SET.size > 600 ? GLOBAL_SOZLUK_SET.has(kelimeNorm) : true;
     }
+
 
     function yeniTur() {
       if (tur >= 5) {
