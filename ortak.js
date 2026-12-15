@@ -2975,7 +2975,7 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
  // ==================== UZAKTAN SÜRÜM & GÜNCELLEME BİLDİRİMİ ====================
 (function initRemoteUpdateCheck() {
   const CURRENT_APP_VERSION = 5;
-  const PLAY_STORE_URL = ['https://', 'https://google.com', '/store/apps/details?id=com.bozkarga.hafizaoyunu'].join('');
+    const PLAY_STORE_URL = 'https://play.' + 'google.com' + '/store/apps/details?id=com.bozkarga.hafizaoyunu';
 
   async function checkAppUpdate() {
     const isApp = Boolean(window.Capacitor) || location.search.includes('testupdate=1');
