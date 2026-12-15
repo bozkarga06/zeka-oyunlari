@@ -1543,7 +1543,7 @@
     updateOnlineStatus(true);
   }
 
-     // 3. ANDROID (CAPACITOR) & WEB GERİ TUŞU KORUMASI (KESİN ÇALIŞAN SÜRÜM)
+   // 3. ANDROID (CAPACITOR) & WEB GERİ TUŞU KORUMASI (EN ÜST KATMAN SÜRÜMÜ)
   function setupBackButtonGuard() {
     if (window.__hubBackGuardInstalled) return;
     window.__hubBackGuardInstalled = true;
@@ -1574,23 +1574,28 @@
       const path = window.location.pathname.toLowerCase();
       const isHome = path.endsWith('index.html') || path === '/' || path.endsWith('/');
 
-      // 3. Hem oyunda hem ana sayfada çıkış onay penceresini göster
+      // 3. Maksimum z-index (2147483647) ile onay penceresini en üste çiz
       const modal = document.createElement('div');
       modal.id = 'hub-exit-modal';
-      modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.88);z-index:100010;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);';
+      modal.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;width:100vw;height:100vh;background:rgba(2,6,23,0.9);z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(5px);';
       modal.innerHTML =
-        '<div style="background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid #38bdf8;border-radius:20px;padding:22px 18px;max-width:330px;width:100%;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,0.8);">' +
+        '<div style="background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid #38bdf8;border-radius:20px;padding:22px 18px;max-width:330px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.9);position:relative;z-index:2147483647;">' +
           '<div style="font-size:2.6rem;margin-bottom:6px;">🚪</div>' +
           '<h3 style="color:#f8fafc;font-size:1.15rem;font-weight:900;margin-bottom:6px;">' + (isHome ? 'Uygulamadan Çıkmak İstiyor Musunuz?' : 'Oyundan Çıkmak İstiyor Musunuz?') + '</h3>' +
           '<p style="color:#94a3b8;font-size:0.84rem;margin-bottom:16px;">' + (isHome ? 'Zeka Oyunları Merkezi\'nden ayrılmak üzeresiniz.' : 'Ana menüye dönerseniz mevcut tur puanınız sıfırlanır.') + '</p>' +
           '<div style="display:flex;gap:10px;">' +
             '<button id="hub-stay-btn" type="button" style="flex:1.2;padding:11px;border-radius:11px;border:none;background:#22c55e;color:#0f172a;font-weight:900;cursor:pointer;">🎮 Oyuna Dön</button>' +
-            '<button id="hub-leave-btn" type="button" style="flex:0.8;padding:11px;border-radius:11px;border:1px solid rgba(255,255,255,0.2);background:#334155;color:#e2e8f0;font-weight:800;cursor:pointer;">' + (isHome ? 'Uygulamayı Kapat' : 'Ana Menü') + '</button>' +
+            '<button id="hub-leave-btn" type="button" style="flex:0.8;padding:11px;border-radius:11px;border:1px solid rgba(255,255,255,0.2);background:#334155;color:#e2e8f0;font-weight:800;cursor:pointer;">' + (isHome ? 'Çıkış Yap' : 'Ana Menü') + '</button>' +
           '</div>' +
         '</div>';
-      document.body.appendChild(modal);
 
-      document.getElementById('hub-stay-btn').onclick = () => modal.remove();
+      (document.body || document.documentElement).appendChild(modal);
+
+      document.getElementById('hub-stay-btn').onclick = () => {
+        modal.remove();
+        window.history.pushState({ hubGuard: true }, '', window.location.href);
+      };
+
       document.getElementById('hub-leave-btn').onclick = () => {
         modal.remove();
         if (!isHome) {
@@ -1603,12 +1608,12 @@
         } else if (navigator.app && typeof navigator.app.exitApp === 'function') {
           navigator.app.exitApp();
         } else {
-          window.close();
+          window.history.go(-2);
         }
       };
     };
 
-    // Capacitor backButton dinleyicisi
+    // Capacitor donanım geri tuşu dinleyicisi
     let tries = 0;
     const capTimer = setInterval(() => {
       tries++;
@@ -1621,13 +1626,12 @@
       }
     }, 250);
 
-    // WebView / Tarayıcı geri tuşu koruması (sayfa oturduktan sonra geçmişe ekle)
+    // WebView / Tarayıcı geri tuşu koruması
     setTimeout(() => {
       window.history.pushState({ hubGuard: true }, '', window.location.href);
-    }, 400);
+    }, 450);
 
     window.addEventListener('popstate', () => {
-      window.history.pushState({ hubGuard: true }, '', window.location.href);
       handleBackAction();
     });
   }
@@ -1647,7 +1651,6 @@
     }
   });
 })();
-
 
 // ==========================================
 // 🔒 PLAY STORE HAZIRLIK: AYARLAR (SES/TİTREŞİM) & GİZLİLİK POLİTİKASI
