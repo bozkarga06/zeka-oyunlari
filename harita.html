@@ -146,9 +146,10 @@
   <script src="ortak.js?v=4"></script>
   <script src="efektler.js"></script>
   <script>
-    const GH = "https://raw." + "https://githubusercontent.com";
+    const GH = "https://raw." + "githubusercontent" + ".com/";
     const URL_TR = GH + "cihadturhan/tr-geojson/master/geo/tr-cities-utf8.json";
     const URL_DUNYA = GH + "johan/world.geo.json/master/countries.geo.json";
+
 
 
     const ULKE_TR_AD = {
@@ -285,7 +286,7 @@
 
         if (!dStr || count === 0) return;
 
-        const path = document.createElementNS("http://www." + "w3.org/2000/svg", "path");
+        const path = document.createElementNS("http://www." + "w3.org" + "/2000/svg", "path");
         path.setAttribute("d", dStr);
         path.setAttribute("class", "bolge-path");
         path.setAttribute("id", "b-" + idx);
