@@ -237,7 +237,7 @@
       yukEl.style.display = "none";
     }
 
-    function haritayiCiz(geo) {
+        function haritayiCiz(geo) {
       const katman = document.getElementById("harita-katman");
       katman.innerHTML = "";
       veriHavuzu = new Array();
@@ -248,6 +248,7 @@
       const maxLat = aktifMod === "tr" ? 42.5 : 82;
 
       function proj(lon, lat) {
+        if (aktifMod === "dunya" && lon < -170) lon = 180;
         const x = ((lon - minLon) / (maxLon - minLon)) * 780 + 10;
         const y = ((maxLat - lat) / (maxLat - minLat)) * 430 + 10;
         return x.toFixed(1) + "," + y.toFixed(1);
@@ -255,11 +256,17 @@
 
       geo.features.forEach(function(feat, idx) {
         const hamAd = feat.properties.name || "";
+        if (hamAd === "Antarctica") return;
+
         let gorunenAd = hamAd;
+        let sorulabilir = true;
 
         if (aktifMod === "dunya") {
-          if (!ULKE_TR_AD[hamAd]) return;
-          gorunenAd = ULKE_TR_AD[hamAd];
+          if (ULKE_TR_AD[hamAd]) {
+            gorunenAd = ULKE_TR_AD[hamAd];
+          } else {
+            sorulabilir = false;
+          }
         }
 
         const geom = feat.geometry;
@@ -292,14 +299,17 @@
         path.setAttribute("id", "b-" + idx);
         katman.appendChild(path);
 
-        veriHavuzu.push({
-          id: "b-" + idx,
-          ad: gorunenAd,
-          cx: sumX / count,
-          cy: sumY / count
-        });
+        if (sorulabilir) {
+          veriHavuzu.push({
+            id: "b-" + idx,
+            ad: gorunenAd,
+            cx: sumX / count,
+            cy: sumY / count
+          });
+        }
       });
     }
+
 
     function sureGuncelleUI() {
       document.getElementById("sure-txt").textContent = sure + "s";
