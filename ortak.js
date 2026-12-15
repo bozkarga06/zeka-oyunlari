@@ -3127,6 +3127,9 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
     tetris: ['tetris'],
     galaksi: ['galaksi'],
     xox: ['xox', 'tic-tac']
+    queens: ['queens'],
+    dino: ['dinozor', 'dino'],
+
   };
 
   const keywords = MAP[targetGame] || [targetGame];
