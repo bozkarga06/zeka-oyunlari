@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BrainBox: İsim Şehir Hayvan</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root { --bg: #0f172a; --text: #f8fafc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background-color: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 10px 12px 85px; touch-action: manipulation;
+    }
+    .hub-nav {
+      display: flex; gap: 6px; background: rgba(15, 23, 42, 0.92);
+      padding: 7px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 4px auto 10px auto; width: 100%; max-width: 600px;
+    }
+    .hub-link {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 7px 2px; border-radius: 12px; text-decoration: none;
+      color: #94a3b8; font-weight: 800; font-size: 0.72rem; background: rgba(255, 255, 255, 0.03);
+    }
+    .hub-link .nav-icon { font-size: 1.1rem; }
+    #zeka-profil-bar, .zeka-profil-bar, .profil-bar { width: 100% !important; max-width: 600px !important; margin: 0 auto 10px auto !important; }
+
+    .defter {
+      width: 100%; max-width: 600px;
+      background: #fefce8;
+      background-image: linear-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 100% 34px;
+      color: #1e293b;
+      border-radius: 18px;
+      padding: 18px 18px 22px 46px;
+      position: relative;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.5);
+      border: 2px solid #eab308;
+    }
+    .defter::before {
+      content: ''; position: absolute; top: 0; bottom: 0; left: 32px;
+      width: 2px; background: #ef4444;
+    }
+    .ust-serit {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #1e293b; color: #fff; padding: 10px 14px;
+      border-radius: 12px; margin-bottom: 14px;
+    }
+    .harf-kutu {
+      background: #facc15; color: #0f172a; font-weight: 900;
+      font-size: 1.6rem; width: 46px; height: 46px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .sure-kutu { font-size: 1.1rem; font-weight: 900; color: #38bdf8; }
+
+    .satir {
+      display: flex; flex-direction: column; margin-bottom: 12px;
+    }
+    .satir label {
+      font-size: 0.82rem; font-weight: 900; color: #0f172a; margin-bottom: 4px;
+      display: flex; justify-content: space-between;
+    }
+    .satir input {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 2px solid #94a3b8; background: rgba(255,255,255,0.92);
+      font-size: 1rem; font-weight: 700; color: #0f172a; outline: none;
+    }
+    .satir input:focus { border-color: #2563eb; }
+    .bilge-cevap {
+      font-size: 0.78rem; font-weight: 800; color: #b91c1c; margin-top: 3px; display: none;
+    }
+
+    .bitir-btn {
+      width: 100%; padding: 13px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #16a34a, #15803d); color: #fff;
+      font-size: 1rem; font-weight: 900; cursor: pointer; margin-top: 6px;
+      box-shadow: 0 5px 15px rgba(22,163,74,0.35);
+    }
+    .sonuc-panel {
+      display: none; background: #0f172a; color: #f8fafc;
+      padding: 14px; border-radius: 12px; margin-top: 12px; text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="index.html" class="hub-link"><span class="nav-icon">🏠</span><span>Ana Sayfa</span></a>
+    <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div class="defter">
+    <div class="ust-serit">
+      <div>
+        <div style="font-size:0.72rem;color:#94a3b8;">TUR <span id="tur-no">1</span>/5</div>
+        <div style="font-weight:900;font-size:0.95rem;">Sen: <span id="skor-sen">0</span> | Bilge: <span id="skor-ai">0</span></div>
+      </div>
+      <div class="harf-kutu" id="harf-el">A</div>
+      <div class="sure-kutu">⏱️ <span id="sure-el">45</span>s</div>
+    </div>
+
+    <div id="alanlar"></div>
+
+    <button type="button" class="bitir-btn" id="bitir-btn" onclick="turuBitir()">✅ Cevapları Kontrol Et</button>
+
+    <div class="sonuc-panel" id="sonuc-panel">
+      <div id="sonuc-mesaj" style="font-weight:800;margin-bottom:10px;"></div>
+      <button type="button" class="bitir-btn" style="background:#38bdf8;color:#0f172a;" onclick="yeniTur()">➡️ Sonraki Harf</button>
+    </div>
+  </div>
+  <script src="ortak.js?v=4"></script>
+  <script src="efektler.js"></script>
+  <script>
+    const KATEGORILER = [
+      { key: 'isim', ad: '👤 İsim' },
+      { key: 'sehir', ad: '🏙️ Şehir' },
+      { key: 'hayvan', ad: '🐾 Hayvan' },
+      { key: 'bitki', ad: '🌿 Bitki / Meyve' },
+      { key: 'esya', ad: '🎒 Eşya' }
+    ];
+
+    const SOZLUK = {
+      A: { isim: ['Ahmet','Ayşe','Ali','Aslı','Arda'], sehir: ['Ankara','Antalya','Adana','Aydın','Amasya'], hayvan: ['Aslan','At','Ayı','Akbaba','Arı'], bitki: ['Armut','Ayva','Avokado','Akasya'], esya: ['Ayna','Anahtar','Araba','Askı'] },
+      B: { isim: ['Burak','Bahar','Berk','Buse','Barış'], sehir: ['Bursa','Bolu','Balıkesir','Batman','Burdur'], hayvan: ['Balina','Baykuş','Bizon','Boğa','Balık'], bitki: ['Biber','Bezelye','Böğürtlen','Bamya'], esya: ['Bardak','Bıçak','Bavul','Battaniye'] },
+      C: { isim: ['Can','Cem','Ceren','Ceyda','Cihan'], sehir: ['Ceyhan','Cizre','Cide'], hayvan: ['Ceylan','Civciv','Cırcırböceği'], bitki: ['Ceviz','Ciğdem'], esya: ['Cüzdan','Cetvel','Cam'] },
+      Ç: { isim: ['Çağla','Çınar','Çiğdem','Çetin'], sehir: ['Çanakkale','Çorum','Çankırı'], hayvan: ['Çita','Çakal','Çekirge'], bitki: ['Çilek','Çınar','Çam'], esya: ['Çanta','Çekiç','Çatal','Çaydanlık'] },
+      D: { isim: ['Deniz','Derya','Doruk','Damla','Doğan'], sehir: ['Denizli','Diyarbakır','Düzce'], hayvan: ['Deve','Domuz','Denizanası'], bitki: ['Domates','Dut','Defne'], esya: ['Dolap','Defter','Dürbün'] },
+      E: { isim: ['Emre','Elif','Eren','Esra','Ece'], sehir: ['Eskişehir','Edirne','Erzurum','Elazığ'], hayvan: ['Eşek','Ejderha','Engerek'], bitki: ['Elma','Erik','Enginar'], esya: ['Elbise','Eldiven','Ekran'] },
+      F: { isim: ['Fatih','Funda','Furkan','Filiz'], sehir: ['Fethiye','Fatsa'], hayvan: ['Fil','Fare','Flamingo','Fok'], bitki: ['Fındık','Fasulye','Fesleğen'], esya: ['Fırça','Fener','Fincan'] },
+      G: { isim: ['Gökhan','Gizem','Gamze','Güney'], sehir: ['Gaziantep','Giresun','Gümüşhane'], hayvan: ['Geyik','Goril','Güvercin'], bitki: ['Gül','Greyfurt'], esya: ['Gözlük','Gitar'] },
+      H: { isim: ['Hasan','Hande','Hakan','Hülya'], sehir: ['Hatay','Hakkari'], hayvan: ['Horoz','Hamsi','Hamster'], bitki: ['Havuç','Hurma','Ihlamur'], esya: ['Halı','Havlu','Hırka'] },
+      İ: { isim: ['İbrahim','İrem','İpek','İlker'], sehir: ['İstanbul','İzmir','Isparta','İzmit'], hayvan: ['İnek','İguana','İstiridye'], bitki: ['İncir','Ispanak'], esya: ['İğne','İp','İskemle'] },
+      K: { isim: ['Kemal','Kübra','Kerem','Kaan','Kader'], sehir: ['Konya','Kayseri','Kocaeli','Kars','Kastamonu'], hayvan: ['Kedi','Köpek','Kartal','Kaplan','Kelebek'], bitki: ['Kiraz','Karpuz','Kavun','Kayısı'], esya: ['Kalem','Kitap','Koltuk','Kaşık'] },
+      L: { isim: ['Levent','Leyla','Lale'], sehir: ['Lüleburgaz','Ladik'], hayvan: ['Leylek','Leopar','Lama'], bitki: ['Limon','Lale','Lahana'], esya: ['Lamba','Leğen'] },
+      M: { isim: ['Murat','Merve','Mehmet','Melis','Mert'], sehir: ['Mersin','Muğla','Malatya','Manisa','Mardin'], hayvan: ['Maymun','Martı','Manda'], bitki: ['Muz','Mandalina','Marul','Mısır'], esya: ['Masa','Makas','Mendil'] },
+      N: { isim: ['Nihan','Necati','Nazlı','Nehir'], sehir: ['Nevşehir','Niğde','Niksar'], hayvan: ['Nilüfer','Nandu'], bitki: ['Nar','Nane','Nergis'], esya: ['Nargile','Ney'] },
+      O: { isim: ['Okan','Onur','Özge','Oğuz','Orhan'], sehir: ['Ordu','Osmaniye','Oltu'], hayvan: ['Ornitorenk','Orangutan','Oğlak'], bitki: ['Orkide','Okaliptüs'], esya: ['Oklava','Olta','Org'] },
+      P: { isim: ['Pınar','Polat','Pelin'], sehir: ['Polatlı','Pazar'], hayvan: ['Penguen','Panda','Papağan','Pars'], bitki: ['Portakal','Patates','Patlıcan','Pırasa'], esya: ['Perde','Pencere','Piyano'] },
+      R: { isim: ['Ramazan','Rüya','Recep','Rana'], sehir: ['Rize','Reyhanlı'], hayvan: ['Rakun','Ren'], bitki: ['Roka','Rezene'], esya: ['Radyo','Rende'] },
+      S: { isim: ['Selin','Serkan','Sema','Sinan','Sibel'], sehir: ['Samsun','Sivas','Sakarya','Sinop','Siirt'], hayvan: ['Sincap','Serçe','Salyangoz','Sazan'], bitki: ['Salatalık','Soğan','Sarımsak'], esya: ['Saat','Sandalye','Süpürge'] },
+      Ş: { isim: ['Şeyma','Şahin','Şule','Şenol'], sehir: ['Şanlıurfa','Şırnak'], hayvan: ['Şahin','Şempanze'], bitki: ['Şeftali','Şalgam'], esya: ['Şemsiye','Şapka','Şişe'] },
+      T: { isim: ['Tolga','Tuğba','Tarık','Tuba'], sehir: ['Trabzon','Tekirdağ','Tokat','Tunceli'], hayvan: ['Tavşan','Tilki','Tavuk','Timsah'], bitki: ['Turp','Tere','Tarçın'], esya: ['Tabak','Tencere','Telefon','Televizyon'] },
+      U: { isim: ['Uğur','Umut','Ufuk','Ümit'], sehir: ['Uşak','Urfa','Ünye'], hayvan: ['Uğurböceği','Uskumru'], bitki: ['Üzüm','Unutma'], esya: ['Uçak','Utu','Ustura'] },
+      V: { isim: ['Volkan','Vildan','Vedat'], sehir: ['Van','Vezirköprü'], hayvan: ['Vaşak','Vatoz'], bitki: ['Vişne'], esya: ['Vazo','Valiz'] },
+      Y: { isim: ['Yusuf','Yasemin','Yavuz','Yağmur'], sehir: ['Yozgat','Yalova'], hayvan: ['Yılan','Yengeç','Yunus','Yarasa'], bitki: ['Yulaf','Yonca'], esya: ['Yastık','Yorgan','Yüzük'] },
+      Z: { isim: ['Zeynep','Zafer','Zehra','Zeki'], sehir: ['Zonguldak','Zile'], hayvan: ['Zürafa','Zebra'], bitki: ['Zeytin','Zencefil'], esya: ['Zil','Zımba'] }
+    };
+
+    const HARFLER = Object.keys(SOZLUK);
+    let kullanilanHarfler = [];
+    let aktifHarf = 'A';
+    let tur = 0, skorSen = 0, skorAi = 0, sure = 45, timer = null, turBitti = false;
+
+    function norm(str) {
+      return str.trim().toLocaleUpperCase('tr-TR');
+    }
+
+    function yeniTur() {
+      if (tur >= 5) {
+        alert('🏆 Oyun Bitti! Sen: ' + skorSen + ' - Bilge: ' + skorAi);
+        window.location.href = 'index.html';
+        return;
+      }
+      tur++;
+      turBitti = false;
+      document.getElementById('tur-no').textContent = tur;
+      document.getElementById('sonuc-panel').style.display = 'none';
+      document.getElementById('bitir-btn').style.display = 'block';
+
+      const kalan = HARFLER.filter(h => !kullanilanHarfler.includes(h));
+      aktifHarf = kalan[Math.floor(Math.random() * kalan.length)];
+      kullanilanHarfler.push(aktifHarf);
+      document.getElementById('harf-el').textContent = aktifHarf;
+
+      const alanlar = document.getElementById('alanlar');
+      alanlar.innerHTML = '';
+      KATEGORILER.forEach(k => {
+        const div = document.createElement('div');
+        div.className = 'satir';
+        div.innerHTML = `
+          <label><span>${k.ad}</span><span id="puan-${k.key}" style="color:#16a34a;"></span></label>
+          <input type="text" id="inp-${k.key}" placeholder="${aktifHarf} ile başlayan ${k.ad.split(' ')[1]}..." autocomplete="off" />
+          <div class="bilge-cevap" id="ai-${k.key}"></div>
+        `;
+        alanlar.appendChild(div);
+      });
+
+      clearInterval(timer);
+      sure = 45;
+      document.getElementById('sure-el').textContent = sure;
+      timer = setInterval(() => {
+        sure--;
+        document.getElementById('sure-el').textContent = sure;
+        if (sure <= 0) turuBitir();
+      }, 1000);
+    }
+
+    function turuBitir() {
+      if (turBitti) return;
+      turBitti = true;
+      clearInterval(timer);
+      document.getElementById('bitir-btn').style.display = 'none';
+
+      let turPuanSen = 0;
+      let turPuanAi = 0;
+      const havuz = SOZLUK[aktifHarf];
+
+      KATEGORILER.forEach(k => {
+        const inp = document.getElementById('inp-' + k.key);
+        inp.disabled = true;
+        const girilen = norm(inp.value);
+        const aiList = havuz[k.key] || [];
+        const aiSecim = aiList[Math.floor(Math.random() * aiList.length)] || '-';
+        const aiNorm = norm(aiSecim);
+
+        let pSen = 0;
+        let pAi = aiSecim !== '-' ? 10 : 0;
+
+        if (girilen.length >= 2 && girilen.startsWith(aktifHarf)) {
+          if (girilen === aiNorm) {
+            pSen = 5;
+            pAi = 5;
+          } else {
+            pSen = 10;
+          }
+        }
+
+        turPuanSen += pSen;
+        turPuanAi += pAi;
+
+        document.getElementById('puan-' + k.key).textContent = '+' + pSen + ' Puan';
+        const aiDiv = document.getElementById('ai-' + k.key);
+        aiDiv.style.display = 'block';
+        aiDiv.textContent = '🤖 Bilge: ' + aiSecim + ' (+' + pAi + ' Puan)';
+      });
+
+      skorSen += turPuanSen;
+      skorAi += turPuanAi;
+      document.getElementById('skor-sen').textContent = skorSen;
+      document.getElementById('skor-ai').textContent = skorAi;
+
+      if (turPuanSen > 0) {
+        if (window.OyunEfekt) window.OyunEfekt.basari();
+        if (window.puanEkle) window.puanEkle(turPuanSen);
+      } else {
+        if (window.OyunEfekt) window.OyunEfekt.hata();
+      }
+
+      document.getElementById('sonuc-mesaj').textContent = `Bu turda ${turPuanSen} puan topladın! (Bilge: ${turPuanAi})`;
+      document.getElementById('sonuc-panel').style.display = 'block';
+    }
+
+    yeniTur();
+  </script>
+</body>
+</html>
