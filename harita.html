@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BrainBox: Haritada Konum Bul</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root { --bg: #0f172a; --text: #f8fafc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; }
+    body {
+      background-color: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 10px 12px 85px; touch-action: manipulation;
+    }
+    .hub-nav {
+      display: flex; gap: 6px; background: rgba(15, 23, 42, 0.92);
+      padding: 7px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 4px auto 10px auto; width: 100%; max-width: 640px;
+    }
+    .hub-link {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 7px 2px; border-radius: 12px; text-decoration: none;
+      color: #94a3b8; font-weight: 800; font-size: 0.72rem; background: rgba(255, 255, 255, 0.03);
+    }
+    .hub-link .nav-icon { font-size: 1.1rem; }
+    #zeka-profil-bar, .zeka-profil-bar, .profil-bar { width: 100% !important; max-width: 640px !important; margin: 0 auto 10px auto !important; }
+
+    .oyun-kart {
+      width: 100%; max-width: 640px;
+      background: #1e293b; border: 2px solid #0d9488;
+      border-radius: 22px; padding: 14px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    }
+    .ust-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+    }
+    .mod-grup { display: flex; gap: 6px; }
+    .mod-btn {
+      background: #334155; color: #cbd5e1; border: none;
+      padding: 7px 12px; border-radius: 10px; font-weight: 800; font-size: 0.8rem; cursor: pointer;
+    }
+    .mod-btn.aktif { background: #0d9488; color: #fff; }
+    .skor-rozet {
+      background: rgba(15, 23, 42, 0.8); padding: 6px 12px; border-radius: 10px;
+      font-weight: 900; font-size: 0.82rem; color: #fde047;
+    }
+
+    .harita-kutu {
+      width: 100%; aspect-ratio: 16 / 9;
+      background: radial-gradient(circle at center, #0c4a6e, #082f49);
+      border: 2px solid #38bdf8; border-radius: 16px;
+      overflow: hidden; position: relative; margin-bottom: 12px;
+    }
+    svg { width: 100%; height: 100%; display: block; transition: viewBox 0.5s ease; }
+
+    .soru-bant {
+      text-align: center; font-weight: 900; font-size: 1.05rem;
+      color: #f8fafc; margin-bottom: 10px;
+    }
+    .ipucu-txt {
+      text-align: center; font-size: 0.78rem; color: #94a3b8; margin-bottom: 10px; font-weight: 700;
+    }
+
+    .siklar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .sik-btn {
+      background: #f8fafc; color: #0f172a; border: none; border-radius: 12px;
+      padding: 14px 8px; font-size: 0.98rem; font-weight: 800; cursor: pointer;
+      box-shadow: 0 4px 0 #cbd5e1; transition: 0.12s;
+    }
+    .sik-btn:active { transform: translateY(2px); }
+    .sik-btn.dogru { background: #22c55e; color: #fff; box-shadow: 0 4px 0 #15803d; }
+    .sik-btn.yanlis { background: #ef4444; color: #fff; box-shadow: 0 4px 0 #b91c1c; }
+
+    @keyframes nabiz {
+      0% { r: 6; opacity: 1; }
+      100% { r: 22; opacity: 0; }
+    }
+    .pin-halka { animation: nabiz 1.4s infinite ease-out; }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="index.html" class="hub-link"><span class="nav-icon">🏠</span><span>Ana Sayfa</span></a>
+    <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div class="oyun-kart">
+    <div class="ust-bar">
+      <div class="mod-grup">
+        <button type="button" class="mod-btn aktif" id="btn-tr" onclick="modSec('tr')">🇹🇷 Türkiye İlleri</button>
+        <button type="button" class="mod-btn" id="btn-dunya" onclick="modSec('dunya')">🌍 Dünya Ülkeleri</button>
+      </div>
+      <div class="skor-rozet" id="durum-rozet">Soru 1/15 | 🏆 0</div>
+    </div>
+
+    <div class="harita-kutu">
+      <svg id="harita-svg" viewBox="0 0 800 450">
+        <g id="harita-zemin"></g>
+        <g id="pin-katman"></g>
+      </svg>
+    </div>
+
+    <div class="soru-bant" id="soru-metin">İşaretlenen il hangisidir?</div>
+    <div class="ipucu-txt" id="ipucu-metin">Bölge: Marmara</div>
+    <div class="siklar" id="siklar"></div>
+  </div>
+  <script src="ortak.js?v=4"></script>
+  <script src="efektler.js"></script>
+  <script>
+    const TR_ILLER = [
+      { ad: "Edirne", x: 75, y: 82, bolge: "Marmara" }, { ad: "Kırklareli", x: 102, y: 65, bolge: "Marmara" },
+      { ad: "Tekirdağ", x: 105, y: 95, bolge: "Marmara" }, { ad: "İstanbul", x: 152, y: 92, bolge: "Marmara" },
+      { ad: "Kocaeli", x: 185, y: 105, bolge: "Marmara" }, { ad: "Yalova", x: 162, y: 118, bolge: "Marmara" },
+      { ad: "Sakarya", x: 212, y: 108, bolge: "Marmara" }, { ad: "Bilecik", x: 198, y: 145, bolge: "Marmara" },
+      { ad: "Bursa", x: 160, y: 142, bolge: "Marmara" }, { ad: "Balıkesir", x: 115, y: 162, bolge: "Marmara" },
+      { ad: "Çanakkale", x: 72, y: 145, bolge: "Marmara" }, { ad: "İzmir", x: 82, y: 235, bolge: "Ege" },
+      { ad: "Manisa", x: 118, y: 215, bolge: "Ege" }, { ad: "Aydın", x: 105, y: 278, bolge: "Ege" },
+      { ad: "Muğla", x: 125, y: 318, bolge: "Ege" }, { ad: "Denizli", x: 165, y: 278, bolge: "Ege" },
+      { ad: "Uşak", x: 172, y: 225, bolge: "Ege" }, { ad: "Kütahya", x: 185, y: 185, bolge: "Ege" },
+      { ad: "Afyonkarahisar", x: 225, y: 225, bolge: "Ege" }, { ad: "Antalya", x: 235, y: 335, bolge: "Akdeniz" },
+      { ad: "Isparta", x: 238, y: 282, bolge: "Akdeniz" }, { ad: "Burdur", x: 205, y: 295, bolge: "Akdeniz" },
+      { ad: "Mersin", x: 355, y: 338, bolge: "Akdeniz" }, { ad: "Adana", x: 425, y: 315, bolge: "Akdeniz" },
+      { ad: "Osmaniye", x: 458, y: 315, bolge: "Akdeniz" }, { ad: "Hatay", x: 455, y: 365, bolge: "Akdeniz" },
+      { ad: "Kahramanmaraş", x: 472, y: 275, bolge: "Akdeniz" }, { ad: "Eskişehir", x: 245, y: 168, bolge: "İç Anadolu" },
+      { ad: "Ankara", x: 315, y: 165, bolge: "İç Anadolu" }, { ad: "Konya", x: 312, y: 265, bolge: "İç Anadolu" },
+      { ad: "Karaman", x: 335, y: 312, bolge: "İç Anadolu" }, { ad: "Aksaray", x: 365, y: 245, bolge: "İç Anadolu" },
+      { ad: "Niğde", x: 392, y: 275, bolge: "İç Anadolu" }, { ad: "Nevşehir", x: 395, y: 228, bolge: "İç Anadolu" },
+      { ad: "Kırşehir", x: 372, y: 198, bolge: "İç Anadolu" }, { ad: "Kırıkkale", x: 352, y: 168, bolge: "İç Anadolu" },
+      { ad: "Çankırı", x: 348, y: 125, bolge: "İç Anadolu" }, { ad: "Yozgat", x: 418, y: 185, bolge: "İç Anadolu" },
+      { ad: "Kayseri", x: 435, y: 238, bolge: "İç Anadolu" }, { ad: "Sivas", x: 495, y: 185, bolge: "İç Anadolu" },
+      { ad: "Düzce", x: 238, y: 105, bolge: "Karadeniz" }, { ad: "Bolu", x: 268, y: 118, bolge: "Karadeniz" },
+      { ad: "Zonguldak", x: 265, y: 82, bolge: "Karadeniz" }, { ad: "Karabük", x: 302, y: 95, bolge: "Karadeniz" },
+      { ad: "Bartın", x: 295, y: 72, bolge: "Karadeniz" }, { ad: "Kastamonu", x: 348, y: 78, bolge: "Karadeniz" },
+      { ad: "Sinop", x: 402, y: 65, bolge: "Karadeniz" }, { ad: "Çorum", x: 405, y: 128, bolge: "Karadeniz" },
+      { ad: "Amasya", x: 448, y: 118, bolge: "Karadeniz" }, { ad: "Samsun", x: 452, y: 88, bolge: "Karadeniz" },
+      { ad: "Tokat", x: 482, y: 135, bolge: "Karadeniz" }, { ad: "Ordu", x: 515, y: 98, bolge: "Karadeniz" },
+      { ad: "Giresun", x: 548, y: 105, bolge: "Karadeniz" }, { ad: "Gümüşhane", x: 575, y: 128, bolge: "Karadeniz" },
+      { ad: "Trabzon", x: 585, y: 102, bolge: "Karadeniz" }, { ad: "Bayburt", x: 605, y: 128, bolge: "Karadeniz" },
+      { ad: "Rize", x: 622, y: 98, bolge: "Karadeniz" }, { ad: "Artvin", x: 658, y: 88, bolge: "Karadeniz" },
+      { ad: "Gaziantep", x: 495, y: 318, bolge: "Güneydoğu Anadolu" }, { ad: "Kilis", x: 485, y: 338, bolge: "Güneydoğu Anadolu" },
+      { ad: "Adıyaman", x: 525, y: 282, bolge: "Güneydoğu Anadolu" }, { ad: "Şanlıurfa", x: 558, y: 315, bolge: "Güneydoğu Anadolu" },
+      { ad: "Diyarbakır", x: 605, y: 272, bolge: "Güneydoğu Anadolu" }, { ad: "Mardin", x: 625, y: 312, bolge: "Güneydoğu Anadolu" },
+      { ad: "Batman", x: 645, y: 282, bolge: "Güneydoğu Anadolu" }, { ad: "Siirt", x: 675, y: 282, bolge: "Güneydoğu Anadolu" },
+      { ad: "Şırnak", x: 695, y: 308, bolge: "Güneydoğu Anadolu" }, { ad: "Malatya", x: 518, y: 238, bolge: "Doğu Anadolu" },
+      { ad: "Elazığ", x: 568, y: 235, bolge: "Doğu Anadolu" }, { ad: "Tunceli", x: 572, y: 198, bolge: "Doğu Anadolu" },
+      { ad: "Erzincan", x: 565, y: 165, bolge: "Doğu Anadolu" }, { ad: "Bingöl", x: 618, y: 215, bolge: "Doğu Anadolu" },
+      { ad: "Erzurum", x: 645, y: 155, bolge: "Doğu Anadolu" }, { ad: "Muş", x: 658, y: 225, bolge: "Doğu Anadolu" },
+      { ad: "Bitlis", x: 685, y: 248, bolge: "Doğu Anadolu" }, { ad: "Van", x: 735, y: 245, bolge: "Doğu Anadolu" },
+      { ad: "Hakkari", x: 742, y: 305, bolge: "Doğu Anadolu" }, { ad: "Ağrı", x: 722, y: 185, bolge: "Doğu Anadolu" },
+      { ad: "Iğdır", x: 745, y: 158, bolge: "Doğu Anadolu" }, { ad: "Kars", x: 712, y: 125, bolge: "Doğu Anadolu" },
+      { ad: "Ardahan", x: 695, y: 92, bolge: "Doğu Anadolu" }
+    ];
+
+    const DUNYA_ULKELER = [
+      { ad: "Türkiye", x: 465, y: 162, bolge: "Avrasya" }, { ad: "Almanya", x: 412, y: 122, bolge: "Avrupa" },
+      { ad: "Fransa", x: 392, y: 138, bolge: "Avrupa" }, { ad: "İspanya", x: 375, y: 158, bolge: "Avrupa" },
+      { ad: "İtalya", x: 418, y: 152, bolge: "Avrupa" }, { ad: "İngiltere", x: 382, y: 115, bolge: "Avrupa" },
+      { ad: "Norveç", x: 408, y: 82, bolge: "Avrupa" }, { ad: "İsveç", x: 425, y: 85, bolge: "Avrupa" },
+      { ad: "Polonya", x: 432, y: 120, bolge: "Avrupa" }, { ad: "Yunanistan", x: 442, y: 165, bolge: "Avrupa" },
+      { ad: "Rusya", x: 580, y: 85, bolge: "Avrasya" }, { ad: "ABD", x: 175, y: 155, bolge: "Kuzey Amerika" },
+      { ad: "Kanada", x: 170, y: 105, bolge: "Kuzey Amerika" }, { ad: "Meksika", x: 165, y: 205, bolge: "Kuzey Amerika" },
+      { ad: "Brezilya", x: 275, y: 295, bolge: "Güney Amerika" }, { ad: "Arjantin", x: 252, y: 365, bolge: "Güney Amerika" },
+      { ad: "Şili", x: 235, y: 355, bolge: "Güney Amerika" }, { ad: "Kolombiya", x: 225, y: 245, bolge: "Güney Amerika" },
+      { ad: "Mısır", x: 455, y: 198, bolge: "Afrika" }, { ad: "Fas", x: 372, y: 185, bolge: "Afrika" },
+      { ad: "Nijerya", x: 408, y: 242, bolge: "Afrika" }, { ad: "Kenya", x: 478, y: 262, bolge: "Afrika" },
+      { ad: "Güney Afrika", x: 445, y: 352, bolge: "Afrika" }, { ad: "Suudi Arabistan", x: 492, y: 205, bolge: "Asya" },
+      { ad: "İran", x: 515, y: 182, bolge: "Asya" }, { ad: "Hindistan", x: 575, y: 215, bolge: "Asya" },
+      { ad: "Çin", x: 625, y: 165, bolge: "Asya" }, { ad: "Japonya", x: 702, y: 162, bolge: "Asya" },
+      { ad: "Güney Kore", x: 678, y: 165, bolge: "Asya" }, { ad: "Endonezya", x: 645, y: 272, bolge: "Asya" },
+      { ad: "Avustralya", x: 685, y: 335, bolge: "Okyanusya" }, { ad: "Yeni Zelanda", x: 748, y: 385, bolge: "Okyanusya" }
+    ];
+    let aktifMod = 'tr';
+    let soruNo = 0;
+    let puan = 0;
+    let dogruHedef = null;
+    let kilit = false;
+
+    function modSec(mod) {
+      aktifMod = mod;
+      document.getElementById('btn-tr').classList.toggle('aktif', mod === 'tr');
+      document.getElementById('btn-dunya').classList.toggle('aktif', mod === 'dunya');
+      soruNo = 0;
+      puan = 0;
+      zeminCiz();
+      yeniSoru();
+    }
+
+    function zeminCiz() {
+      const g = document.getElementById('harita-zemin');
+      if (aktifMod === 'tr') {
+        g.innerHTML =
+          '<path d="M55,65 L120,55 L165,85 L255,75 L345,62 L415,58 L480,82 L565,92 L665,78 L755,145 L750,255 L755,318 L665,318 L575,325 L485,335 L462,380 L442,368 L442,322 L365,348 L245,352 L175,335 L108,332 L72,272 L65,195 L62,135 Z" fill="#15803d" stroke="#86efac" stroke-width="3" stroke-linejoin="round" opacity="0.88" />' +
+          '<ellipse cx="145" cy="112" rx="26" ry="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.5" />' +
+          '<ellipse cx="718" cy="242" rx="18" ry="11" fill="#082f49" stroke="#38bdf8" stroke-width="1.5" />' +
+          '<ellipse cx="348" cy="235" rx="12" ry="16" fill="#082f49" stroke="#38bdf8" stroke-width="1.5" />';
+      } else {
+        g.innerHTML =
+          '<path d="M90,70 L225,65 L245,135 L195,215 L155,215 L125,155 Z" fill="#0f766e" stroke="#5eead4" stroke-width="2" />' +
+          '<path d="M215,235 L295,265 L285,345 L245,405 L225,335 Z" fill="#0f766e" stroke="#5eead4" stroke-width="2" />' +
+          '<path d="M365,155 L375,85 L455,75 L465,155 L425,168 Z" fill="#0f766e" stroke="#5eead4" stroke-width="2" />' +
+          '<path d="M365,178 L465,182 L495,255 L455,365 L415,355 L395,255 L358,225 Z" fill="#0f766e" stroke="#5eead4" stroke-width="2" />' +
+          '<path d="M468,75 L715,85 L710,225 L625,265 L555,235 L475,180 Z" fill="#0f766e" stroke="#5eead4" stroke-width="2" />' +
+          '<path d="M645,305 L725,305 L725,365 L645,365 Z" fill="#0f766e" stroke="#5eead4" stroke-width="2" />';
+      }
+    }
+
+    function yeniSoru() {
+      if (soruNo >= 15) {
+        alert('🗺️ Harita Turu Tamamlandı! Toplam Kazancın: ' + puan + ' Zeka Puanı');
+        window.location.href = 'index.html';
+        return;
+      }
+      soruNo++;
+      kilit = false;
+      document.getElementById('durum-rozet').textContent = 'Soru ' + soruNo + '/15 | 🏆 ' + puan;
+
+      const havuz = aktifMod === 'tr' ? TR_ILLER : DUNYA_ULKELER;
+      dogruHedef = havuz[Math.floor(Math.random() * havuz.length)];
+
+      document.getElementById('soru-metin').textContent = aktifMod === 'tr'
+        ? 'Haritada işaretlenen ilimiz hangisidir?'
+        : 'Haritada işaretlenen ülke hangisidir?';
+      document.getElementById('ipucu-metin').textContent = '🧭 Bölge / Kıta İpucu: ' + dogruHedef.bolge;
+
+      const pinKatman = document.getElementById('pin-katman');
+      pinKatman.innerHTML =
+        '<circle cx="' + dogruHedef.x + '" cy="' + dogruHedef.y + '" r="8" fill="#ef4444" class="pin-halka" />' +
+        '<circle cx="' + dogruHedef.x + '" cy="' + dogruHedef.y + '" r="7" fill="#ef4444" stroke="#ffffff" stroke-width="2.5" />';
+
+      const secenekSet = new Set([dogruHedef.ad]);
+      const yakinlar = havuz.filter(function(x) { return x.bolge === dogruHedef.bolge && x.ad !== dogruHedef.ad; });
+      while (secenekSet.size < 4) {
+        const kaynak = (yakinlar.length >= 3 && Math.random() < 0.7) ? yakinlar : havuz;
+        secenekSet.add(kaynak[Math.floor(Math.random() * kaynak.length)].ad);
+      }
+
+      const karisik = Array.from(secenekSet).sort(function() { return Math.random() - 0.5; });
+      const siklarDiv = document.getElementById('siklar');
+      siklarDiv.innerHTML = '';
+      karisik.forEach(function(isim) {
+        const btn = document.createElement('button');
+        btn.className = 'sik-btn';
+        btn.textContent = isim;
+        btn.onclick = function() { cevapla(btn, isim); };
+        siklarDiv.appendChild(btn);
+      });
+    }
+
+    function cevapla(btn, secilen) {
+      if (kilit) return;
+      kilit = true;
+      if (secilen === dogruHedef.ad) {
+        btn.classList.add('dogru');
+        if (window.OyunEfekt) window.OyunEfekt.basari();
+        puan += 40;
+        document.getElementById('durum-rozet').textContent = 'Soru ' + soruNo + '/15 | 🏆 ' + puan;
+        if (window.puanEkle) window.puanEkle(40);
+      } else {
+        btn.classList.add('yanlis');
+        if (window.OyunEfekt) window.OyunEfekt.hata();
+        document.querySelectorAll('.sik-btn').forEach(function(b) {
+          if (b.textContent === dogruHedef.ad) b.classList.add('dogru');
+        });
+      }
+      setTimeout(yeniSoru, 1150);
+    }
+
+    zeminCiz();
+    yeniSoru();
+  </script>
+</body>
+</html>
