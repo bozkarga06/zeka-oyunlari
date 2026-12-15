@@ -3155,7 +3155,7 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
     yilan: ['yılan', 'snake'],
     tetris: ['tetris'],
     galaksi: ['galaksi'],
-    xox: ['xox', 'tic-tac']
+    xox: ['xox', 'tic-tac'],
     queens: ['queens'],
     dino: ['dinozor', 'dino'],
 
