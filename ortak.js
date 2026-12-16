@@ -1335,63 +1335,119 @@
   }, true); // Capture fazında yakalayarak arka plandaki tüm oyun klavye dinleyicilerini durdurur
 })();
 // ==========================================
-// 📖 MERKEZİ OYUN KURALLARI & KULLANIM KILAVUZU (TÜM OYUNLAR)
+// 📖 MERKEZİ OYUN KURALLARI & KULLANIM KILAVUZU (TÜM 22 OYUN)
 // ==========================================
 (function initGameGuides() {
   const GUIDES = {
     hafiza: {
       title: '🧠 Hafıza (Eşleşme) Oyunları',
       rules: [
-        'Kart Eşleştirme: Kapalı kartlardan ikisini açarak aynı görsele sahip çiftleri en az hamlede bulmaya çalışın.',
-        'Oyun Modları: Tek Kişilik, Zamana Karşı, Yan Yana 2 Kişilik (1v1) veya Botlara (Acemi, Normal, Usta) karşı oynayabilirsiniz.',
-        'Online Eşleşme: Alt kısımdaki online kutusundan "Oda Kur" ile 4 haneli kod oluşturup arkadaşınızı davet edebilir veya doğrudan eşleşebilirsiniz.'
+        'Kart Eşleştirme: Kapalı kartlardan ikisini açarak aynı görsele sahip çiftleri en az hamlede bulun.',
+        '20 Farklı Tema: Ülke bayrakları, hayvanlar, uzay, sporlar ve daha fazlasıyla 12, 16 veya 24 kartlık tahtalarda oynayın.',
+        'Oyun Modları: Tek Kişilik, Zamana Karşı, 2 Kişilik (1v1) veya Botlara (Acemi, Normal, Usta) karşı yarışabilirsiniz.'
       ]
     },
     kelime: {
-      title: '🔤 Kelime Oyunları Rehberi',
+      title: '🔤 Kelime & Mantık Oyunları Rehberi',
       rules: [
-        'Kelime Bulmaca (Wordle): 5-6 harfli gizli kelimeyi tahmin edin. Yeşil kutu harfin doğru yerde olduğunu, sarı kutu kelimede olup yerinin yanlış olduğunu gösterir.',
-        'Adam Asmaca: İpucu kategorisine göre harf seçerek gizli kelimeyi hakkınız bitmeden tamamlayın.',
-        'Kelime Türetme / Karışık Harfler: Verilen harfleri doğru sırayla birleştirerek anlamlı kelimeler oluşturun ve süre dolmadan en yüksek puana ulaşın.',
-        'İpucu: Seri galibiyetler ve az denemede bilmek ekstra Zeka Puanı kazandırır.'
+        'Kelime Avı (Wordle): 5-6 harfli gizli kelimeyi tahmin edin. Yeşil kutu harfin doğru yerde, sarı kutu kelimede olup yerinin yanlış olduğunu gösterir.',
+        'Anagram & Adam Asmaca: Karışık harflerden anlamlı kelimeler türetin veya ipucuna göre harf seçerek adam asılmadan kelimeyi tamamlayın.',
+        'Şifre Kırma & Simon Says: Gizli renk/sayı kombinasyonunu ipuçlarıyla çözün veya yanıp sönen renk/ses sırasını hafızanızda tutup tekrarlayın.',
+        'Hanoi Kuleleri & Queens/Zip: Diskleri büyük disk küçük diskin üzerine gelmeyecek şekilde hedef kuleye taşıyın; Queens’te her bölgeye tek vezir yerleştirin.'
       ]
     },
     klasik: {
-      title: '🎮 Klasik & Zeka Oyunları Rehberi',
+      title: '🎮 Klasik & Arcade Oyunları Rehberi',
       rules: [
-        '2048: Yön tuşlarıyla (veya ekranda kaydırarak) aynı sayıdaki blokları birleştirip 2048 sayısına ulaşmaya çalışın.',
-        'Mayın Tarlası: Sayılar o karenin etrafındaki 8 komşu karede kaç mayın olduğunu gösterir. Mayın olduğunu düşündüğünüz karelere bayrak koyun.',
-        'Sudoku: 9x9 tabloda her satır, her sütun ve her 3x3 kutuda 1’den 9’a kadar rakamların yalnızca bir kez yer almasını sağlayın.',
-        'XOX (Tic-Tac-Toe): Yatay, dikey veya çapraz olarak 3 işaretinizi (X veya O) yan yana getiren ilk oyuncu kazanır.',
-        'Yılan & Tetris: Engellere ve kendi kuyruğunuza çarpmadan yemleri toplayın veya düşen bloklarla tam satırlar oluşturarak alanı temizleyin.'
+        '2048 & Mayın Tarlası: Aynı sayıları birleştirip 2048’e ulaşın; Mayın Tarlası’nda komşu sayılara bakarak tuzaklara bayrak koyun.',
+        'Sudoku & XOX: 9x9 tabloda 1-9 rakamlarını tekrarsız dizin; XOX’ta 3 işareti yatay, dikey veya çapraz hizalayın.',
+        'Yılan, Tetris & Galaksi Savaşçısı: Engellere çarpmadan yemleri toplayın, bloklarla tam satır oluşturun veya uzay geminizle düşman filosunu yok edin.',
+        'Dino Koşusu: Kaktüs ve engellerin üzerinden zıplayarak en uzun mesafeye ulaşın.'
       ]
     },
     satranc: {
       title: '🎯 Strateji & Masa Oyunları Rehberi',
       rules: [
-        '♟️ Satranç: Rakip şahı tehdit altında bırakıp kaçacak yer bırakmayarak (Şah-Mat) oyunu kazanın. Taşa tıkladığınızda hamle yapabileceği kareler gösterilir.',
-        '🔴 Türk Daması: Taşlar ileri, sağa ve sola bir kare gider (geriye gitmez). Rakip taşın arkası boşsa üzerinden atlayarak yersiniz; en çok taş yeme zorunluluğu vardır. Son sıraya ulaşan taş "Dama" olur.',
-        '🎲 Tavla: Zar atarak 15 pulunuzu kendi iç sahanıza toplayın ve dışarı çıkarın. Tek kalan rakip pulu kırabilirsiniz; kırılan pul oyuna girmeden başka hamle yapılamaz.',
-        '🚢 Amiral Battı: Gemilerinizi gizlice yerleştirin (1 Amiral, 1 Kruvazör, 1 Muhrip, 1 Denizaltı, 1 Hücumbot). Sırayla ateş ederek rakibin tüm filosunu batırın.',
-        '🌐 Online 1v1: Tüm masa oyunlarında mod seçiciden "Online 1v1" seçerek rastgele rakip bulabilir veya 4 haneli kodla oda kurabilirsiniz.'
+        '♟️ Satranç & Türk Daması: Rakip şahı mat edin veya Dama’da taşları ileri/yana doğru rakip taşların üzerinden atlayarak toplayın.',
+        '🎲 Tavla & Amiral Battı: Tavla’da 15 pulunuzu iç sahanıza toplayıp kırın; Amiral Battı’da rakibin gizli filosunu koordinat tahminiyle batırın.',
+        '🌐 Online 1v1: Mod seçiciden Online 1v1 seçerek 4 haneli oda koduyla arkadaşınızla yarışabilirsiniz.'
       ]
     },
     arena: {
       title: '🏆 Bilgi Yarışması Arenası (5 Kişilik Canlı Düello)',
       rules: [
-        'Canlı Yarışma: En fazla 5 oyuncunun aynı anda katıldığı 10 soruluk genel kültür ve zeka düellosudur.',
-        'Hız Bonusu: Her soru için süreniz kısıtlıdır. Doğru cevabı ne kadar hızlı işaretlerseniz o kadar yüksek puan kazanırsınız.',
-        'Ödüller: Yarışma sonunda 1. olan +150, 2. olan +100, 3. olan +60, diğer katılımcılar +25 Zeka Puanı kazanır.'
+        'Canlı Yarışma: 5 oyuncunun aynı anda katıldığı 10 soruluk genel kültür ve zeka düellosudur.',
+        '50:50 Jokeri & Hız Bonusu: Her maçta 1 kez 50:50 jokerini kullanabilirsiniz. Soruyu ne kadar hızlı bilirseniz o kadar yüksek puan alırsınız.',
+        'Ödüller: Yarışma sonunda 1. olan +150, 2. olan +100, 3. olan +60 Zeka Puanı kazanır.'
+      ]
+    },
+    sos: {
+      title: '⭕ Geniş Ekran SOS (10x10 - 22x22)',
+      rules: [
+        'Amaç: Sıranız geldiğinde boş bir kareye "S" veya "O" harfi koyarak yatay, dikey veya çapraz olarak "SOS" kelimesini oluşturun.',
+        'Ekstra Hamle: SOS yaptığınızda o kelimenin üzerine çizgi çekilir, 1 puan alırsınız ve sıra sizde kalır (tekrar hamle yaparsınız).',
+        'Tahta Boyutu: 18x18 dev tahtanın yanı sıra 10x10, 14x14 veya 22x22 seçenekleriyle Yapay Zeka ya da 2 Kişilik oynayabilirsiniz.'
+      ]
+    },
+    isimsehir: {
+      title: '📓 İsim Şehir Hayvan Ülke',
+      rules: [
+        'Kurallar: Seçilen harfle başlayan geçerli bir İsim, Türkiye İli, Hayvan, Bitki, Eşya ve Ülke yazıp süre dolmadan kontrol edin.',
+        'Doğrulama & Puanlama: Şehir hanesinde sadece Türkiye’nin 81 ili, Ülke hanesinde ise gerçek dünya ülkeleri kabul edilir. Bilge AI ile aynı cevabı yazarsanız 5, farklı doğru cevap yazarsanız 10 puan kazanırsınız.'
+      ]
+    },
+    mangala: {
+      title: '🪵 Türk Mangalası',
+      rules: [
+        'Dağıtım Kuralı: Kendi sıranızdaki bir kuyudan aldığınız taşları saat yönünün tersine (sağa doğru) her kuyuya birer tane bırakın. Kuyuda tek taş varsa doğrudan sağdaki kuyuya kaydırılır.',
+        'Tekrar Oynama & Taş Alma: Son taş kendi hazinenize gelirse tekrar oynarsınız. Son taş rakip kuyuyu çift yaparsa o kuyudaki tüm taşları; kendi boş kuyunuza gelirse karşı kuyudaki taşlarla birlikte hazinenize alırsınız.'
+      ]
+    },
+    plaka: {
+      title: '🚘 Plaka & İlçe Bilgi Yarışması',
+      rules: [
+        '3 Oyun Modu: Üst ayar çubuğundan "Plaka → İl", "İl → Plaka" veya "120 İlçe → İl" modlarından birini seçebilirsiniz.',
+        'Jokerler & Süre: Her soru için 10 saniyeniz vardır. Tur boyunca 1 kez %50 (iki yanlış şıkkı eler) ve 1 kez Çift Cevap jokerini kullanabilirsiniz.'
+      ]
+    },
+    harita: {
+      title: '🗺️ Gerçek Siyasi Harita Oyunu',
+      rules: [
+        'Konum Bulma: İsimsiz siyasi haritada turuncu sınırlarla işaretlenen Türkiye ilini veya dünya ülkesini 12 saniye içinde 4 şıktan tahmin edin.',
+        'Yakınlaştırma (Zoom): Harita sağ altındaki +, − ve ⟲ butonlarıyla işaretlenen bölgeye yakınlaşarak sınırları detaylı inceleyebilirsiniz.'
+      ]
+    },
+    yeniBulmacalar: {
+      title: '🧩 Yeni Zeka & Bulmaca Oyunları Rehberi',
+      rules: [
+        '✖️ Çarpan Toplam & 🧮 Matematik Kare: Satır ve sütunlardaki hedef toplam/çarpım değerlerini sağlayacak doğru sayıları ızgaraya yerleştirin.',
+        '🀄 Bozkarga Mahjong & 🔟 Sayı Eşleştir: Üzeri açık olan aynı taş çiftlerini eşleştirin; Sayı Eşleştir’de aynı veya toplamı 10 eden komşu sayıları temizleyin.',
+        '🏹 Ok Labirenti & 🧭 Ok Bulmacası: Okların gösterdiği yönü takip ederek birbirini engellemeden tüm okları labirentten dışarı çıkarın.',
+        '🧪 Su Sıralama & 🌈 Renk Köprüsü: Tüplerdeki sıvıları her tüpte tek renk kalacak şekilde aktarın; Renk Köprüsü’nde aynı renk noktaları çizgiler kesişmeden birleştirin.',
+        '🔍 Kelime Arama & 🎡 Harf Çarkı: Harf tablosundaki gizli kelimeleri bulun veya çarktaki harfleri birleştirerek bulmacadaki tüm kelimeleri doldurun.',
+        '🐦‍⬛ Bozkarga Uçuşu & ⚡ Kim Daha Hızlı?: Bozkarga ile engellere çarpmadan uçun; Kim Daha Hızlı düellosunda 60 saniyede rakibinizden hızlı tepki verin.'
       ]
     }
   };
-
   function getCurrentGuideKey() {
     const path = window.location.pathname.toLowerCase();
+    if (path.includes('sos')) return 'sos';
+    if (path.includes('isimsehir')) return 'isimsehir';
+    if (path.includes('mangala')) return 'mangala';
+    if (path.includes('plaka')) return 'plaka';
+    if (path.includes('harita')) return 'harita';
     if (path.includes('kelime')) return 'kelime';
     if (path.includes('klasik')) return 'klasik';
     if (path.includes('satranc')) return 'satranc';
     if (path.includes('arena')) return 'arena';
+    if (
+      path.includes('carpan') || path.includes('bozkarga') || path.includes('mahjong') ||
+      path.includes('oklabirenti') || path.includes('okpuzzle') || path.includes('matkare') ||
+      path.includes('kelimeara') || path.includes('sayiesles') || path.includes('susiralama') ||
+      path.includes('harfcarki') || path.includes('renkkoprusu') || path.includes('hizliduel')
+    ) {
+      return 'yeniBulmacalar';
+    }
     return 'hafiza';
   }
 
@@ -1399,68 +1455,76 @@
     const old = document.getElementById('all-guides-modal');
     if (old) old.remove();
 
-    const sectionsHtml = Object.values(GUIDES).map(g => `
-      <div style="background:rgba(15,23,42,0.88); border:1px solid rgba(56,189,248,0.28); border-radius:12px; padding:12px; margin-bottom:10px;">
-        <div style="font-weight:800; color:#38bdf8; font-size:0.95rem; margin-bottom:6px;">${g.title}</div>
-        <ul style="margin:0; padding-left:18px; color:#e2e8f0; font-size:0.82rem; line-height:1.55;">
-          ${g.rules.map(r => `<li style="margin-bottom:5px;">${r}</li>`).join('')}
-        </ul>
-      </div>
-    `).join('');
+    const sectionsHtml = Object.values(GUIDES).map(function(g) {
+      return (
+        '<div style="background:rgba(15,23,42,0.88); border:1px solid rgba(56,189,248,0.28); border-radius:12px; padding:12px; margin-bottom:10px;">' +
+          '<div style="font-weight:800; color:#38bdf8; font-size:0.95rem; margin-bottom:6px;">' + g.title + '</div>' +
+          '<ul style="margin:0; padding-left:18px; color:#e2e8f0; font-size:0.82rem; line-height:1.55;">' +
+            g.rules.map(function(r) { return '<li style="margin-bottom:5px;">' + r + '</li>'; }).join('') +
+          '</ul>' +
+        '</div>'
+      );
+    }).join('');
 
     const modal = document.createElement('div');
     modal.id = 'all-guides-modal';
-    modal.style.cssText = 'position:fixed; inset:0; background:rgba(2,6,23,0.88); z-index:99999; display:flex; align-items:center; justify-content:center; padding:14px; backdrop-filter:blur(4px);';
-    modal.innerHTML = `
-      <div style="background:linear-gradient(145deg,#1e293b,#0f172a); border:2px solid #38bdf8; border-radius:20px; padding:18px; max-width:540px; width:100%; max-height:85vh; display:flex; flex-direction:column; box-shadow:0 20px 50px rgba(0,0,0,0.8);">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:8px;">
-          <h2 style="color:#facc15; font-size:1.15rem; font-weight:900; margin:0;">📚 Tüm Oyunlar Kullanım Kılavuzu</h2>
-          <button id="close-guide-modal" type="button" style="background:#ef4444; color:#fff; border:none; border-radius:8px; padding:5px 10px; font-weight:800; cursor:pointer;">✖ Kapat</button>
-        </div>
-        <div style="overflow-y:auto; padding-right:4px; text-align:left;">
-          <div style="background:rgba(250,204,21,0.12); border:1px solid rgba(250,204,21,0.35); border-radius:12px; padding:10px; margin-bottom:12px; font-size:0.82rem; color:#fef08a; line-height:1.45;">
-            <strong>💡 Puan & Rütbe Sistemi:</strong> Tüm oyunlardan kazandığınız puanlar tek profilde birleşir. Üst menüdeki <strong>Sıralama</strong> ve <strong>Görevler</strong> butonlarından günlük hedeflerinizi ve liderlik tablosunu takip edebilirsiniz.
-          </div>
-          ${sectionsHtml}
-        </div>
-      </div>
-    `;
+    modal.style.cssText = 'position:fixed; inset:0; background:rgba(2,6,23,0.88); z-index:2147483646; display:flex; align-items:center; justify-content:center; padding:14px; backdrop-filter:blur(4px);';
+    modal.innerHTML =
+      '<div style="background:linear-gradient(145deg,#1e293b,#0f172a); border:2px solid #38bdf8; border-radius:20px; padding:18px; max-width:540px; width:100%; max-height:85vh; display:flex; flex-direction:column; box-shadow:0 20px 50px rgba(0,0,0,0.8);">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:8px;">' +
+          '<h2 style="color:#facc15; font-size:1.15rem; font-weight:900; margin:0;">📚 Tüm Oyunlar Kullanım Kılavuzu</h2>' +
+          '<button id="close-guide-modal" type="button" style="background:#ef4444; color:#fff; border:none; border-radius:8px; padding:5px 10px; font-weight:800; cursor:pointer;">✖ Kapat</button>' +
+        '</div>' +
+        '<div style="overflow-y:auto; padding-right:4px; text-align:left;">' +
+          '<div style="background:rgba(250,204,21,0.12); border:1px solid rgba(250,204,21,0.35); border-radius:12px; padding:10px; margin-bottom:12px; font-size:0.82rem; color:#fef08a; line-height:1.45;">' +
+            '<strong>💡 Puan & Rütbe Sistemi:</strong> Tüm oyunlardan kazandığınız puanlar tek profilde birleşir. Üst menüdeki <strong>Sıralama</strong> ve <strong>Görevler</strong> butonlarından günlük hedeflerinizi ve liderlik tablosunu takip edebilirsiniz.' +
+          '</div>' +
+          sectionsHtml +
+        '</div>' +
+      '</div>';
 
     document.body.appendChild(modal);
-    document.getElementById('close-guide-modal').onclick = () => modal.remove();
-    modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+    document.getElementById('close-guide-modal').onclick = function() { modal.remove(); };
+    modal.onclick = function(e) { if (e.target === modal) modal.remove(); };
   }
 
-  window.addEventListener('DOMContentLoaded', () => {
-    if (document.getElementById('game-guide-footer')) return;
+  window.addEventListener('DOMContentLoaded', function() {
+    let box = document.getElementById('game-guide-footer');
+    if (box && box.dataset.guideLoaded === '1') return;
 
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'game-guide-footer';
+      box.style.cssText = 'width:100%; max-width:540px; margin:18px auto 10px; padding:0 6px;';
+      document.body.appendChild(box);
+    }
+
+    box.dataset.guideLoaded = '1';
     const current = GUIDES[getCurrentGuideKey()];
-    const box = document.createElement('div');
-    box.id = 'game-guide-footer';
-    box.style.cssText = 'width:100%; max-width:540px; margin:18px auto 10px; padding:0 6px;';
-    box.innerHTML = `
-      <details style="background:rgba(15,23,42,0.88); border:1px solid rgba(56,189,248,0.35); border-radius:14px; padding:10px 14px; color:#f8fafc; text-align:left; box-shadow:0 6px 20px rgba(0,0,0,0.35);">
-        <summary style="cursor:pointer; font-weight:800; font-size:0.9rem; color:#38bdf8; list-style:none; display:flex; justify-content:space-between; align-items:center;">
-          <span>📖 Nasıl Oynanır & Oyun Kuralları</span>
-          <span style="font-size:0.75rem; background:rgba(56,189,248,0.18); padding:2px 8px; border-radius:999px;">Aç / Kapat ▾</span>
-        </summary>
-        <div style="margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.1);">
-          <div style="font-weight:800; color:#fde047; font-size:0.88rem; margin-bottom:6px;">${current.title}</div>
-          <ul style="margin:0 0 12px 0; padding-left:18px; color:#cbd5e1; font-size:0.82rem; line-height:1.55;">
-            ${current.rules.map(r => `<li style="margin-bottom:5px;">${r}</li>`).join('')}
-          </ul>
-          <button id="open-full-guide-btn" type="button" style="width:100%; background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; border:none; padding:9px; border-radius:10px; font-weight:800; font-size:0.83rem; cursor:pointer;">
-            📚 Tüm Oyunların Kullanım Kılavuzunu Göster
-          </button>
-        </div>
-      </details>
-    `;
 
-    document.body.appendChild(box);
+    box.innerHTML =
+      '<details style="background:rgba(15,23,42,0.88); border:1px solid rgba(56,189,248,0.35); border-radius:14px; padding:10px 14px; color:#f8fafc; text-align:left; box-shadow:0 6px 20px rgba(0,0,0,0.35);">' +
+        '<summary style="cursor:pointer; font-weight:800; font-size:0.9rem; color:#38bdf8; list-style:none; display:flex; justify-content:space-between; align-items:center;">' +
+          '<span>📖 Nasıl Oynanır & Oyun Kuralları</span>' +
+          '<span style="font-size:0.75rem; background:rgba(56,189,248,0.18); padding:2px 8px; border-radius:999px;">Aç / Kapat ▾</span>' +
+        '</summary>' +
+        '<div style="margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.1);">' +
+          '<div style="font-weight:800; color:#fde047; font-size:0.88rem; margin-bottom:6px;">' + current.title + '</div>' +
+          '<ul style="margin:0 0 12px 0; padding-left:18px; color:#cbd5e1; font-size:0.82rem; line-height:1.55;">' +
+            current.rules.map(function(r) { return '<li style="margin-bottom:5px;">' + r + '</li>'; }).join('') +
+          '</ul>' +
+          '<button id="open-full-guide-btn" type="button" style="width:100%; background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; border:none; padding:9px; border-radius:10px; font-weight:800; font-size:0.83rem; cursor:pointer;">' +
+            '📚 Tüm Oyunların Kullanım Kılavuzunu Göster' +
+          '</button>' +
+        '</div>' +
+      '</details>';
+
     const fullBtn = document.getElementById('open-full-guide-btn');
     if (fullBtn) fullBtn.onclick = showAllGuidesModal;
   });
 })();
+
+
 // ==========================================
 // 📱 MOBİL DENEYİM PAKETİ (OFFLINE, GERİ TUŞU, SES/TİTREŞİM)
 // ==========================================
