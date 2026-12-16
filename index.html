@@ -178,8 +178,11 @@
     ];
     const isBetaMode = window.location.search.includes('beta=1');
 
-        function isGameStillNew(g) {
+          function isGameStillNew(g) {
       if (!g.yeni) return false;
+      const playCount = Number(localStorage.getItem('bb_new_play_' + g.id) || 0);
+      if (playCount >= 3) return false;
+
       const key = 'bb_new_seen_' + g.id;
       let firstSeen = Number(localStorage.getItem(key) || 0);
       const now = Date.now();
@@ -190,6 +193,12 @@
       const sevenDays = 7 * 24 * 60 * 60 * 1000;
       return (now - firstSeen) < sevenDays;
     }
+
+    function trackGameOpen(gameId) {
+      const k = 'bb_new_play_' + gameId;
+      localStorage.setItem(k, String(Number(localStorage.getItem(k) || 0) + 1));
+    }
+
 
     function renderHubGames(cat) {
       const grid = document.getElementById('hub-games-grid');
@@ -206,7 +215,7 @@
       if (badgeEl) badgeEl.textContent = `${totalActive} Oyun Aktif`;
 
       grid.innerHTML = visibleGames.map(g => `
-        <a href="${g.link}" class="game-tile">
+        <a href="${g.link}" class="game-tile" onclick="trackGameOpen('${g.id}')">
           ${isGameStillNew(g) ? '<span class="tile-badge-new">YENİ</span>' : ''}
           <div class="tile-icon-box" style="background:${g.bg};">${g.ikon}</div>
           <div class="tile-title">${g.ad}</div>
