@@ -215,6 +215,52 @@
       "GİNE-BİSSAU","GİNE BİSSAU","GRENADA","GUATEMALA","GUYANA","GÜNEY AFRİKA","GÜNEY AFRİKA CUMHURİYETİ",
       "GÜNEY KORE","GÜNEY SUDAN","GÜRCİSTAN","HAİTİ","HIRVATİSTAN","HİNDİSTAN","HOLLANDA","HONDURAS"
     ));
+    // Dünya Ülkeleri Devamı (I - Z)
+    const ULKE_DEVAM = new Array(
+      "IRAK","İRAN","İRLANDA","İSPANYA","İSRAİL","İSVEÇ","İSVİÇRE","İTALYA","İZLANDA","JAMAİKA","JAPONYA",
+      "KAMBOÇYA","KAMERUN","KANADA","KARADAĞ","KATAR","KAZAKİSTAN","KENYA","KIBRIS","KUZEY KIBRIS","KKTC",
+      "KIRGIZİSTAN","KİRİBATİ","KOLOMBİYA","KOMORLAR","KONGO","KONGO DEMOKRATİK CUMHURİYETİ","KOSOVA",
+      "KOSTA RİKA","KUVEYT","KUZEY KORE","KUZEY MAKEDONYA","MAKEDONYA","KÜBA","LAOS","LESOTHO","LETONYA",
+      "LİBERYA","LİBYA","LİHTENŞTAYN","LİTVANYA","LÜBNAN","LÜKSEMBURG","MACARİSTAN","MADAGASKAR","MALAVİ",
+      "MALDİVLER","MALEZYA","MALİ","MALTA","MARSHALL ADALARI","MAURİTİUS","MEKSİKA","MISIR","MİKRONEZYA",
+      "MOĞOLİSTAN","MOLDOVA","MONAKO","MORİTANYA","MOZAMBİK","MYANMAR","BİRMANYA","NAMİBYA","NAURU","NEPAL",
+      "NİJER","NİJERYA","NİKARAGUA","NORVEÇ","ORTA AFRİKA CUMHURİYETİ","ÖZBEKİSTAN","PAKİSTAN","PALAU",
+      "PANAMA","PAPUA YENİ GİNE","PARAGUAY","PERU","POLONYA","PORTEKİZ","ROMANYA","RUANDA","RUSYA",
+      "SAİNT KİTTS VE NEVİS","SAİNT LUCİA","SAİNT VİNCENT VE GRENADİNLER","SAMOA","SAN MARİNO",
+      "SAO TOME VE PRİNCİPE","SENEGAL","SEYŞELLER","SIRBİSTAN","SİERRA LEONE","SİNGAPUR","SLOVAKYA",
+      "SLOVENYA","SOLOMON ADALARI","SOMALİ","SRİ LANKA","SUDAN","SURİNAM","SURİYE","SUUDİ ARABİSTAN",
+      "ŞİLİ","TACİKİSTAN","TANZANYA","TAYLAND","TAYVAN","TOGO","TONGA","TRİNİDAD VE TOBAGO","TUNUS",
+      "TUVALU","TÜRKİYE","TÜRKMENİSTAN","UGANDA","UKRAYNA","UMMAN","URUGUAY","ÜRDÜN","VANUATU",
+      "VATİKAN","VENEZUELA","VİETNAM","YEMEN","YENİ ZELANDA","YEŞİL BURUN ADALARI","YUNANİSTAN",
+      "ZAMBİYA","ZİMBABVE"
+    );
+    ULKE_DEVAM.forEach(function(u) { TUM_ULKELER.add(u); });
+
+    // SOZLUK içindeki "Oman" yazımını "Umman" olarak düzelt ve Bilge AI listesini güncelle
+    if (SOZLUK['O'] && SOZLUK['O'].ulke) {
+      SOZLUK['O'].ulke = SOZLUK['O'].ulke.filter(function(u) { return norm(u) !== 'OMAN'; });
+    }
+    if (SOZLUK['U'] && SOZLUK['U'].ulke && !SOZLUK['U'].ulke.some(function(u) { return norm(u) === 'UMMAN'; })) {
+      SOZLUK['U'].ulke.push('Umman');
+    }
+    if (SOZLUK['B'] && SOZLUK['B'].sehir && !SOZLUK['B'].sehir.some(function(s) { return norm(s) === 'BİLECİK'; })) {
+      SOZLUK['B'].sehir.push('Bilecik');
+    }
+    if (SOZLUK['B'] && SOZLUK['B'].ulke && !SOZLUK['B'].ulke.some(function(u) { return norm(u) === 'BELARUS'; })) {
+      SOZLUK['B'].ulke.push('Belarus');
+    }
+
+    function kelimeGecerliMi(kelimeNorm, katKey) {
+      if (kelimeNorm.length < 2 || !kelimeNorm.startsWith(aktifHarf)) return false;
+
+      if (katKey === 'sehir') return TR_81_IL.has(kelimeNorm);
+      if (katKey === 'ulke') return TUM_ULKELER.has(kelimeNorm);
+
+      const katListe = (SOZLUK[aktifHarf] && SOZLUK[aktifHarf][katKey]) ? SOZLUK[aktifHarf][katKey] : new Array();
+      if (katListe.some(function(x) { return norm(x) === kelimeNorm; })) return true;
+
+      return GLOBAL_SOZLUK_SET.size > 600 ? GLOBAL_SOZLUK_SET.has(kelimeNorm) : true;
+    }
 
 
     function yeniTur() {
