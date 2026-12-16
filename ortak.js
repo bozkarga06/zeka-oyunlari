@@ -2150,8 +2150,8 @@ window.addEventListener('DOMContentLoaded', () => {
     { min: 0, title: 'Bronz Lig', icon: '🥉', color: '#cbd5e1' },
     { min: 1000, title: 'Gümüş Lig', icon: '🥈', color: '#38bdf8' },
     { min: 2500, title: 'Altın Lig', icon: '🥇', color: '#facc15' },
-    { min: 4200, title: 'Elmas Lig', icon: '💠', color: '#4ade80' },
-    { min: 6000, title: 'Haftanın Efsanesi', icon: '👑', color: '#f43f5e' }
+    { min: 6000, title: 'Elmas Lig', icon: '💠', color: '#4ade80' },
+    { min: 12000, title: 'Haftanın Efsanesi', icon: '👑', color: '#f43f5e' }
   ];
 
   // Pazar 00:00'da yeni haftaya geçen benzersiz hafta anahtarı üretir
@@ -3036,7 +3036,7 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
   })();
  // ==================== UZAKTAN SÜRÜM & GÜNCELLEME BİLDİRİMİ ====================
 (function initRemoteUpdateCheck() {
-  const CURRENT_APP_VERSION = 6;
+  const CURRENT_APP_VERSION = 7;
     const PLAY_STORE_URL = 'https://play.' + 'google.com' + '/store/apps/details?id=com.bozkarga.hafizaoyunu';
 
   async function checkAppUpdate() {
