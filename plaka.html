@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BrainBox: Plaka Bilgi Yarışması</title>
+  <title>BrainBox: Plaka & İlçe Bilgi Yarışması</title>
   <link rel="icon" href="data:," />
   <style>
     :root { --bg: #0f172a; --panel: #1e293b; --accent: #38bdf8; --text: #f8fafc; }
@@ -11,47 +11,62 @@
     body {
       background-color: var(--bg); color: var(--text); min-height: 100vh;
       display: flex; flex-direction: column; align-items: center;
-      padding: 10px 12px 85px; touch-action: manipulation;
+      padding: 12px 12px 85px; touch-action: manipulation;
     }
     .hub-nav {
-      display: flex; gap: 6px; background: rgba(15, 23, 42, 0.92);
-      padding: 7px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.12);
-      margin: 4px auto 10px auto; width: 100%; max-width: 560px;
+      order: 1 !important; display: flex; gap: 8px; background: rgba(15, 23, 42, 0.92);
+      padding: 8px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 6px auto 12px auto !important; width: 100%; max-width: 560px;
     }
     .hub-link {
       flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 3px; padding: 7px 2px; border-radius: 12px; text-decoration: none;
-      color: #94a3b8; font-weight: 800; font-size: 0.72rem; background: rgba(255, 255, 255, 0.03);
+      gap: 4px; padding: 9px 4px; border-radius: 13px; text-decoration: none;
+      color: #94a3b8; font-weight: 700; font-size: 0.76rem; background: rgba(255, 255, 255, 0.03);
     }
-    .hub-link .nav-icon { font-size: 1.1rem; }
-    #zeka-profil-bar, .zeka-profil-bar, .profil-bar { width: 100% !important; max-width: 560px !important; margin: 0 auto 10px auto !important; }
+    .hub-link .nav-icon { font-size: 1.25rem; }
+    #zeka-profil-bar, .zeka-profil-bar, .profil-bar {
+      order: 2 !important; width: 100% !important; max-width: 560px !important; margin: 0 auto 12px auto !important;
+    }
+
+    .controls-bar {
+      order: 3 !important; width: 100%; max-width: 560px;
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      background: var(--panel); padding: 10px 12px; border-radius: 14px;
+      border: 1px solid #334155; margin-bottom: 12px;
+    }
+    select, button.ctrl-btn {
+      background: var(--bg); color: var(--text); border: 1px solid #475569;
+      padding: 7px 10px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; outline: none; cursor: pointer;
+    }
+    select:focus { border-color: var(--accent); }
+    button.ctrl-btn.primary { background: var(--accent); color: #0f172a; border: none; }
 
     .arena-kart {
-      width: 100%; max-width: 560px;
+      order: 4 !important; width: 100%; max-width: 560px;
       background: radial-gradient(circle at top, #1e3a8a, #0f172a);
       border: 2px solid #38bdf8; border-radius: 22px; padding: 18px;
       display: flex; flex-direction: column; align-items: center;
       box-shadow: 0 12px 30px rgba(0,0,0,0.45);
     }
     .ust-bilgi {
-      width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+      width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 6px;
     }
     .rozet {
-      background: rgba(255,255,255,0.12); padding: 6px 12px; border-radius: 10px;
-      font-weight: 800; font-size: 0.82rem;
+      background: rgba(255,255,255,0.12); padding: 6px 11px; border-radius: 10px;
+      font-weight: 800; font-size: 0.8rem;
     }
-    .jokerler { display: flex; gap: 8px; }
+    .jokerler { display: flex; gap: 6px; }
     .joker-btn {
       background: linear-gradient(135deg, #a855f7, #7e22ce);
-      border: none; color: #fff; font-weight: 800; font-size: 0.78rem;
-      padding: 7px 12px; border-radius: 10px; cursor: pointer;
+      border: none; color: #fff; font-weight: 800; font-size: 0.76rem;
+      padding: 7px 11px; border-radius: 10px; cursor: pointer;
     }
     .joker-btn:disabled { opacity: 0.35; cursor: not-allowed; }
     .joker-btn.aktif { outline: 2px solid #facc15; }
 
     .sure-bar {
       width: 100%; height: 14px; background: rgba(255,255,255,0.15);
-      border-radius: 99px; overflow: hidden; margin-bottom: 20px; position: relative;
+      border-radius: 99px; overflow: hidden; margin-bottom: 16px; position: relative;
     }
     .sure-ic { height: 100%; width: 100%; background: linear-gradient(90deg, #22c55e, #84cc16); transition: width 0.25s linear; }
     .sure-txt { position: absolute; inset: 0; text-align: center; font-size: 0.68rem; font-weight: 900; color: #0f172a; line-height: 14px; }
@@ -59,7 +74,7 @@
     .plaka-kutu {
       display: flex; background: #ffffff; color: #0f172a;
       border: 4px solid #0f172a; border-radius: 14px;
-      width: 250px; height: 92px; margin: 14px 0 24px 0; overflow: hidden;
+      min-width: 250px; max-width: 100%; height: 92px; margin: 12px 0 22px 0; overflow: hidden;
       box-shadow: 0 10px 25px rgba(0,0,0,0.4);
     }
     .plaka-tr {
@@ -69,8 +84,9 @@
     }
     .plaka-no {
       flex: 1; display: flex; align-items: center; justify-content: center;
-      font-size: 3.8rem; font-weight: 900; letter-spacing: 2px;
+      padding: 0 16px; font-size: 3.4rem; font-weight: 900; letter-spacing: 1.5px; text-align: center;
     }
+    .plaka-no.metin-mod { font-size: 1.95rem; letter-spacing: 0.4px; }
 
     .siklar { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
     .sik-btn {
@@ -93,6 +109,15 @@
     <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
   </nav>
 
+  <div class="controls-bar">
+    <select id="plaka-mod-sec" aria-label="Oyun Modu" onchange="modDegistir(this.value)">
+      <option value="plaka-il">🚘 Plaka → İl (81 İl)</option>
+      <option value="il-plaka">🔢 İl → Plaka (Ters Mod)</option>
+      <option value="ilce-il">📍 İlçe → İl (120 İlçe)</option>
+    </select>
+    <button type="button" class="ctrl-btn primary" onclick="oyunuSifirla()">🔄 Yeni Tur</button>
+  </div>
+
   <div class="arena-kart">
     <div class="ust-bilgi">
       <div class="rozet" id="soru-no">Soru 1/20</div>
@@ -108,10 +133,10 @@
       <div class="sure-txt" id="sure-txt">10</div>
     </div>
 
-    <div style="font-weight:800;font-size:1.1rem;color:#e2e8f0;">Bu plaka hangi ilin?</div>
+    <div id="soru-baslik" style="font-weight:800;font-size:1.1rem;color:#e2e8f0;text-align:center;">Bu plaka hangi ilin?</div>
 
     <div class="plaka-kutu">
-      <div class="plaka-tr">TR</div>
+      <div class="plaka-tr" id="plaka-tr">TR</div>
       <div class="plaka-no" id="plaka-no">06</div>
     </div>
 
@@ -131,6 +156,39 @@
       "Kırıkkale","Batman","Şırnak","Bartın","Ardahan","Iğdır","Yalova","Karabük","Kilis","Osmaniye","Düzce"
     );
 
+    const ilceler = new Array(
+      { ad: "Karşıyaka", il: "İzmir" }, { ad: "Bornova", il: "İzmir" }, { ad: "Çeşme", il: "İzmir" }, { ad: "Urla", il: "İzmir" },
+      { ad: "Ödemiş", il: "İzmir" }, { ad: "Bergama", il: "İzmir" }, { ad: "Aliağa", il: "İzmir" }, { ad: "Torbalı", il: "İzmir" },
+      { ad: "Kadıköy", il: "İstanbul" }, { ad: "Beşiktaş", il: "İstanbul" }, { ad: "Üsküdar", il: "İstanbul" }, { ad: "Bakırköy", il: "İstanbul" },
+      { ad: "Sarıyer", il: "İstanbul" }, { ad: "Beylikdüzü", il: "İstanbul" }, { ad: "Pendik", il: "İstanbul" }, { ad: "Silivri", il: "İstanbul" },
+      { ad: "Çankaya", il: "Ankara" }, { ad: "Keçiören", il: "Ankara" }, { ad: "Yenimahalle", il: "Ankara" }, { ad: "Polatlı", il: "Ankara" },
+      { ad: "Beypazarı", il: "Ankara" }, { ad: "Gölbaşı", il: "Ankara" }, { ad: "Etimesgut", il: "Ankara" }, { ad: "Sincan", il: "Ankara" },
+      { ad: "Alanya", il: "Antalya" }, { ad: "Manavgat", il: "Antalya" }, { ad: "Kaş", il: "Antalya" }, { ad: "Kemer", il: "Antalya" },
+      { ad: "Serik", il: "Antalya" }, { ad: "Kumluca", il: "Antalya" }, { ad: "Finike", il: "Antalya" }, { ad: "Gazipaşa", il: "Antalya" },
+      { ad: "Bodrum", il: "Muğla" }, { ad: "Fethiye", il: "Muğla" }, { ad: "Marmaris", il: "Muğla" }, { ad: "Datça", il: "Muğla" },
+      { ad: "Milas", il: "Muğla" }, { ad: "Ortaca", il: "Muğla" }, { ad: "İnegöl", il: "Bursa" }, { ad: "Gemlik", il: "Bursa" },
+      { ad: "Mudanya", il: "Bursa" }, { ad: "Mustafakemalpaşa", il: "Bursa" }, { ad: "Orhangazi", il: "Bursa" }, { ad: "Karacabey", il: "Bursa" },
+      { ad: "Ceyhan", il: "Adana" }, { ad: "Kozan", il: "Adana" }, { ad: "Seyhan", il: "Adana" }, { ad: "Çukurova", il: "Adana" },
+      { ad: "Tarsus", il: "Mersin" }, { ad: "Silifke", il: "Mersin" }, { ad: "Anamur", il: "Mersin" }, { ad: "Erdemli", il: "Mersin" },
+      { ad: "Bandırma", il: "Balıkesir" }, { ad: "Edremit", il: "Balıkesir" }, { ad: "Ayvalık", il: "Balıkesir" }, { ad: "Gönen", il: "Balıkesir" },
+      { ad: "Kuşadası", il: "Aydın" }, { ad: "Söke", il: "Aydın" }, { ad: "Nazilli", il: "Aydın" }, { ad: "Didim", il: "Aydın" },
+      { ad: "Çorlu", il: "Tekirdağ" }, { ad: "Çerkezköy", il: "Tekirdağ" }, { ad: "Şarköy", il: "Tekirdağ" }, { ad: "Lüleburgaz", il: "Kırklareli" },
+      { ad: "Babaeski", il: "Kırklareli" }, { ad: "Keşan", il: "Edirne" }, { ad: "Uzunköprü", il: "Edirne" }, { ad: "Gebze", il: "Kocaeli" },
+      { ad: "Darıca", il: "Kocaeli" }, { ad: "Gölcük", il: "Kocaeli" }, { ad: "Karamürsel", il: "Kocaeli" }, { ad: "Hendek", il: "Sakarya" },
+      { ad: "Sapanca", il: "Sakarya" }, { ad: "Akyazı", il: "Sakarya" }, { ad: "Karasu", il: "Sakarya" }, { ad: "Karadeniz Ereğli", il: "Zonguldak" },
+      { ad: "Çaycuma", il: "Zonguldak" }, { ad: "Devrek", il: "Zonguldak" }, { ad: "Safranbolu", il: "Karabük" }, { ad: "Tosya", il: "Kastamonu" },
+      { ad: "İnebolu", il: "Kastamonu" }, { ad: "Bafra", il: "Samsun" }, { ad: "Çarşamba", il: "Samsun" }, { ad: "Terme", il: "Samsun" },
+      { ad: "Vezirköprü", il: "Samsun" }, { ad: "Fatsa", il: "Ordu" }, { ad: "Ünye", il: "Ordu" }, { ad: "Bulancak", il: "Giresun" },
+      { ad: "Akçaabat", il: "Trabzon" }, { ad: "Of", il: "Trabzon" }, { ad: "Sürmene", il: "Trabzon" }, { ad: "Çayeli", il: "Rize" },
+      { ad: "Ardeşen", il: "Rize" }, { ad: "Hopa", il: "Artvin" }, { ad: "Merzifon", il: "Amasya" }, { ad: "Suluova", il: "Amasya" },
+      { ad: "Erbaa", il: "Tokat" }, { ad: "Niksar", il: "Tokat" }, { ad: "Turhal", il: "Tokat" }, { ad: "Zile", il: "Tokat" },
+      { ad: "Sungurlu", il: "Çorum" }, { ad: "Osmancık", il: "Çorum" }, { ad: "Sorgun", il: "Yozgat" }, { ad: "Akdağmadeni", il: "Yozgat" },
+      { ad: "Ürgüp", il: "Nevşehir" }, { ad: "Avanos", il: "Nevşehir" }, { ad: "Bor", il: "Niğde" }, { ad: "Ereğli", il: "Konya" },
+      { ad: "Akşehir", il: "Konya" }, { ad: "Beyşehir", il: "Konya" }, { ad: "Seydişehir", il: "Konya" }, { ad: "Cihanbeyli", il: "Konya" },
+      { ad: "Develi", il: "Kayseri" }, { ad: "Yahyalı", il: "Kayseri" }, { ad: "Talas", il: "Kayseri" }, { ad: "Elbistan", il: "Kahramanmaraş" },
+      { ad: "Afşin", il: "Kahramanmaraş" }, { ad: "İskenderun", il: "Hatay" }, { ad: "Dörtyol", il: "Hatay" }, { ad: "Samandağ", il: "Hatay" }
+    );
+    let aktifMod = "plaka-il";
     let sNo = 0;
     let puan = 0;
     let dogru = "";
@@ -139,36 +197,86 @@
     let cift = false;
     let kilit = false;
 
+    function modDegistir(yeniMod) {
+      aktifMod = yeniMod;
+      if (window.OyunEfekt) window.OyunEfekt.tikla();
+      oyunuSifirla();
+    }
+
+    function oyunuSifirla() {
+      clearInterval(timer);
+      sNo = 0;
+      puan = 0;
+      document.getElementById("puan-el").textContent = "0";
+      const j50 = document.getElementById("j50");
+      const jcift = document.getElementById("jcift");
+      j50.disabled = false;
+      jcift.disabled = false;
+      jcift.classList.remove("aktif");
+      yeniSoru();
+    }
+
     function yeniSoru() {
       if (sNo >= 20) {
         alert("🎉 Yarışma Tamamlandı! Toplam Kazancın: " + puan + " Zeka Puanı");
-        window.location.href = "index.html";
+        oyunuSifirla();
         return;
       }
       sNo++;
       kilit = false;
       cift = false;
-      const jciftBtn = document.getElementById("jcift");
-      if (jciftBtn) jciftBtn.classList.remove("aktif");
+      document.getElementById("jcift").classList.remove("aktif");
       document.getElementById("soru-no").textContent = "Soru " + sNo + "/20";
 
-      const idx = Math.floor(Math.random() * iller.length);
-      dogru = iller[idx];
-      document.getElementById("plaka-no").textContent = String(idx + 1).padStart(2, "0");
+      const baslikEl = document.getElementById("soru-baslik");
+      const trEl = document.getElementById("plaka-tr");
+      const noEl = document.getElementById("plaka-no");
+      const secenekSet = new Set();
 
-      const secenekSet = new Set([dogru]);
-      while (secenekSet.size < 4) {
-        secenekSet.add(iller[Math.floor(Math.random() * iller.length)]);
+      if (aktifMod === "plaka-il") {
+        baslikEl.textContent = "Bu plaka hangi ilin?";
+        trEl.textContent = "TR";
+        noEl.classList.remove("metin-mod");
+        const idx = Math.floor(Math.random() * iller.length);
+        dogru = iller[idx];
+        noEl.textContent = String(idx + 1).padStart(2, "0");
+        secenekSet.add(dogru);
+        while (secenekSet.size < 4) {
+          secenekSet.add(iller[Math.floor(Math.random() * iller.length)]);
+        }
+      } else if (aktifMod === "il-plaka") {
+        baslikEl.textContent = "Bu ilin plaka kodu kaçtır?";
+        trEl.textContent = "İL";
+        noEl.classList.add("metin-mod");
+        const idx = Math.floor(Math.random() * iller.length);
+        dogru = String(idx + 1).padStart(2, "0");
+        noEl.textContent = iller[idx];
+        secenekSet.add(dogru);
+        while (secenekSet.size < 4) {
+          const rNo = String(Math.floor(Math.random() * iller.length) + 1).padStart(2, "0");
+          secenekSet.add(rNo);
+        }
+      } else {
+        baslikEl.textContent = "Bu ilçe hangi ilimize bağlıdır?";
+        trEl.textContent = "İLÇE";
+        noEl.classList.add("metin-mod");
+        const sec = ilceler[Math.floor(Math.random() * ilceler.length)];
+        dogru = sec.il;
+        noEl.textContent = sec.ad;
+        secenekSet.add(dogru);
+        while (secenekSet.size < 4) {
+          secenekSet.add(iller[Math.floor(Math.random() * iller.length)]);
+        }
       }
-      const karisik = Array.from(secenekSet).sort(function() { return Math.random() - 0.5; });
 
+      const karisik = Array.from(secenekSet).sort(function() { return Math.random() - 0.5; });
       const kap = document.getElementById("siklar");
       kap.innerHTML = "";
-      karisik.forEach(function(il) {
+      karisik.forEach(function(secenek) {
         const b = document.createElement("button");
         b.className = "sik-btn";
-        b.textContent = il;
-        b.onclick = function() { kontrol(b, il); };
+        b.textContent = secenek;
+        b.onclick = function() { kontrol(b, secenek); };
         kap.appendChild(b);
       });
 
