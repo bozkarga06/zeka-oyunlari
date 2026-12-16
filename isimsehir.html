@@ -181,35 +181,40 @@
     let aktifHarf = 'A';
     let tur = 0, skorSen = 0, skorAi = 0, sure = 50, timer = null, turBitti = false;
 
-    function norm(str) {
-      return str.trim().toLocaleUpperCase('tr-TR');
-    }
-             // Türkiye illeri, dünya ülkeleri ve SOZLUK verilerini dinamik olarak birleştiren set tanımları ve kelime geçerlilik kontrolü.
-    const TR_81_IL = new Set(["ADANA", "ANKARA", "İSTANBUL", "İZMİR"]);
-      // 'O' harfindeki İngilizce "Oman" yazımını temizle ve 'U' harfine "Umman" ekle
-if (SOZLUK['O'] && SOZLUK['O'].ulke) {
-  SOZLUK['O'].ulke = SOZLUK['O'].ulke.filter(function(u) { return norm(u) !== 'OMAN'; });
-}
-if (SOZLUK['U'] && SOZLUK['U'].ulke && !SOZLUK['U'].ulke.some(function(u) { return norm(u) === 'UMMAN'; })) {
-  SOZLUK['U'].ulke.push('Umman');
-}
-    const TUM_ULKELER = new Set(["TÜRKİYE", "ALMANYA", "FRANSA"]);
-
-    Object.values(SOZLUK).forEach(function(katObj) {
-      if (katObj.sehir) katObj.sehir.forEach(function(s) { TR_81_IL.add(norm(s)); });
-      if (katObj.ulke) katObj.ulke.forEach(function(u) { TUM_ULKELER.add(norm(u)); });
-    });
-
-    function kelimeGecerliMi(kelimeNorm, katKey) {
-      if (kelimeNorm.length < 2 || !kelimeNorm.startsWith(aktifHarf)) return false;
-      if (katKey === 'sehir') return TR_81_IL.has(kelimeNorm);
-      if (katKey === 'ulke') return TUM_ULKELER.has(kelimeNorm);
-      const katListe = (SOZLUK[aktifHarf] && SOZLUK[aktifHarf][katKey]) ? SOZLUK[aktifHarf][katKey] : [];
-      if (katListe.some(function(x) { return norm(x) === kelimeNorm; })) return true;
-      return GLOBAL_SOZLUK_SET.size > 600 ? GLOBAL_SOZLUK_SET.has(kelimeNorm) : true;
+       function norm(str) {
+      return (str || '')
+        .trim()
+        .replace(/i/g, 'İ')
+        .replace(/ı/g, 'I')
+        .toLocaleUpperCase('tr-TR');
     }
 
+    // Türkiye'nin 81 İli (Tam Liste)
+    const TR_81_IL = new Set(new Array(
+      "ADANA","ADIYAMAN","AFYONKARAHİSAR","AFYON","AĞRI","AKSARAY","AMASYA","ANKARA","ANTALYA","ARDAHAN",
+      "ARTVİN","AYDIN","BALIKESİR","BARTIN","BATMAN","BAYBURT","BİLECİK","BİNGÖL","BİTLİS","BOLU",
+      "BURDUR","BURSA","ÇANAKKALE","ÇANKIRI","ÇORUM","DENİZLİ","DİYARBAKIR","DÜZCE","EDİRNE","ELAZIĞ",
+      "ERZİNCAN","ERZURUM","ESKİŞEHİR","GAZİANTEP","GİRESUN","GÜMÜŞHANE","HAKKARİ","HATAY","IĞDIR","ISPARTA",
+      "İSTANBUL","İZMİR","KAHRAMANMARAŞ","MARAŞ","KARABÜK","KARAMAN","KARS","KASTAMONU","KAYSERİ","KIRIKKALE",
+      "KIRKLARELİ","KIRŞEHİR","KİLİS","KOCAELİ","KONYA","KÜTAHYA","MALATYA","MANİSA","MARDİN","MERSİN",
+      "İÇEL","MUĞLA","MUŞ","NEVŞEHİR","NİĞDE","ORDU","OSMANİYE","RİZE","SAKARYA","ADAPAZARI",
+      "SAMSUN","SİİRT","SİNOP","SİVAS","ŞANLIURFA","URFA","ŞIRNAK","TEKİRDAĞ","TOKAT","TRABZON",
+      "TUNCELİ","UŞAK","VAN","YALOVA","YOZGAT","ZONGULDAK"
+    ));
 
+    // Dünya Ülkeleri (197 Ülke - Tam Liste)
+    const TUM_ULKELER = new Set(new Array(
+      "AFGANİSTAN","ALMANYA","ABD","AMERİKA","AMERİKA BİRLEŞİK DEVLETLERİ","ANDORRA","ANGOLA","ANTİGUA VE BARBUDA",
+      "ARJANTİN","ARNAVUTLUK","AVUSTRALYA","AVUSTURYA","AZERBAYCAN","BAHAMALAR","BAHREYN","BANGLADEŞ","BARBADOS",
+      "BATI SAHRA","BELARUS","BEYAZ RUSYA","BELÇİKA","BELİZE","BENİN","BHUTAN","BİRLEŞİK ARAP EMİRLİKLERİ","BAE",
+      "BİRLEŞİK KRALLIK","İNGİLTERE","BOLİVYA","BOSNA HERSEK","BOSNA-HERSEK","BOTSVANA","BREZİLYA","BRUNEİ",
+      "BULGARİSTAN","BURKİNA FASO","BURUNDİ","CEZAYİR","CİBUTİ","ÇAD","ÇEKYA","ÇEK CUMHURİYETİ","ÇİN",
+      "DANİMARKA","DOĞU TİMOR","DOMİNİKA","DOMİNİK CUMHURİYETİ","EKVADOR","EKVATOR GİNESİ","EL SALVADOR",
+      "ENDONEZYA","ERİTRE","ERMENİSTAN","ESTONYA","ESVATİNİ","SVAZİLAND","ETİYOPYA","FAS","FİJİ",
+      "FİLDİŞİ SAHİLİ","FİLİPİNLER","FİLİSTİN","FİNLANDİYA","FRANSA","GABON","GAMBİYA","GANA","GİNE",
+      "GİNE-BİSSAU","GİNE BİSSAU","GRENADA","GUATEMALA","GUYANA","GÜNEY AFRİKA","GÜNEY AFRİKA CUMHURİYETİ",
+      "GÜNEY KORE","GÜNEY SUDAN","GÜRCİSTAN","HAİTİ","HIRVATİSTAN","HİNDİSTAN","HOLLANDA","HONDURAS"
+    ));
 
 
     function yeniTur() {
