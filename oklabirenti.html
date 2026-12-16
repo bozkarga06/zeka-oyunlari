@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ok Labirenti (250 Bölüm) - Zeka Oyunları Merkezi</title>
+  <title>Ok Bulmacası (1000 Bölüm) - Zeka Oyunları Merkezi</title>
   <link rel="icon" href="data:," />
   <style>
     :root { --bg: #0f172a; --panel: #1e293b; --accent: #38bdf8; --text: #f8fafc; }
@@ -11,7 +11,7 @@
     body {
       background-color: var(--bg); color: var(--text); min-height: 100vh;
       display: flex !important; flex-direction: column !important; align-items: center !important;
-      padding: 12px; user-select: none; touch-action: manipulation;
+      padding: 12px 12px 85px; user-select: none; touch-action: manipulation;
     }
     .hub-nav {
       order: 1 !important; display: flex; gap: 8px; background: rgba(15, 23, 42, 0.92);
@@ -27,116 +27,250 @@
     #zeka-profil-bar, .zeka-profil-bar, .profil-bar {
       order: 2 !important; width: 100% !important; max-width: 560px !important; margin: 0 auto 12px auto !important;
     }
-    .ol-wrap {
-      order: 3 !important; width: 100%; max-width: 460px;
+    .op-wrap {
+      order: 3 !important; width: 100%; max-width: 480px;
       background: linear-gradient(145deg, #1e293b, #0f172a);
-      border: 2px solid #38bdf8; border-radius: 20px; padding: 12px;
+      border: 2px solid #0891b2; border-radius: 20px; padding: 12px;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); text-align: center;
     }
-    .ol-hud {
+    .op-hud {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
       background: rgba(15, 23, 42, 0.88); padding: 8px 12px; border-radius: 12px;
       border: 1px solid #334155; margin-bottom: 8px; font-size: 0.82rem; font-weight: 800;
     }
-    .ol-subbar {
+    .op-subbar {
       display: flex; justify-content: space-between; align-items: center;
-      font-size: 0.75rem; color: #94a3b8; margin-bottom: 8px; padding: 0 4px;
+      font-size: 0.78rem; color: #94a3b8; margin-bottom: 8px; padding: 0 4px;
     }
-    #ol-canvas {
+    #op-canvas {
       width: 100%; aspect-ratio: 1 / 1; display: block;
-      background: radial-gradient(circle at center, #111827 0%, #060913 100%);
+      background: radial-gradient(circle at center, #0b1120 0%, #030712 100%);
       border-radius: 16px; border: 1.5px solid #334155;
       cursor: pointer; touch-action: none;
     }
-    .ol-actions { display: flex; gap: 8px; margin-top: 10px; }
-    .ol-btn {
-      flex: 1; padding: 9px 6px; border-radius: 10px; border: 1px solid #475569;
-      background: #1e293b; color: #f8fafc; font-weight: 800; font-size: 0.8rem; cursor: pointer;
+    .op-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .op-btn {
+      flex: 1; padding: 10px 6px; border-radius: 10px; border: 1px solid #475569;
+      background: #1e293b; color: #f8fafc; font-weight: 800; font-size: 0.82rem; cursor: pointer;
     }
+    .op-btn:active { transform: scale(0.97); }
   </style>
 </head>
 <body>
   <nav class="hub-nav">
+    <a href="index.html" class="hub-link"><span class="nav-icon">🏠</span><span>Anasayfa</span></a>
     <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
     <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
     <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
     <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
   </nav>
 
-  <div class="ol-wrap">
-    <div class="ol-hud">
-      <span style="color:#38bdf8;">🐍 OK LABİRENTİ</span>
-      <span id="ol-level-txt" style="color:#facc15;">Bölüm: 1 / 250</span>
-      <span id="ol-lives-txt" style="color:#fb7185;">❤️❤️❤️❤️❤️</span>
+  <div class="op-wrap">
+    <div class="op-hud">
+      <span style="color:#38bdf8;">🧭 OK BULMACASI</span>
+      <span id="op-level-txt" style="color:#facc15;">Bölüm: 1 / 1000</span>
+      <span id="op-lives-txt" style="color:#fb7185;">❤️❤️❤️❤️❤️</span>
     </div>
 
-    <div class="ol-subbar">
-      <span>Şekil: <strong id="ol-shape-name" style="color:#e2e8f0;">Elmas</strong></span>
-      <span>Kalan Ok: <strong id="ol-rem-txt" style="color:#4ade80;">0</strong></span>
+    <div class="op-subbar">
+      <span>Figür: <strong id="op-shape-name" style="color:#facc15;">🌹 Gül</strong></span>
+      <span>Kalan Ok: <strong id="op-rem-txt" style="color:#4ade80;">0</strong></span>
     </div>
 
-    <canvas id="ol-canvas" width="420" height="420"></canvas>
+    <canvas id="op-canvas" width="460" height="460"></canvas>
 
-    <div class="ol-actions">
-      <button type="button" class="ol-btn" id="ol-hint-btn">💡 İpucu</button>
-      <button type="button" class="ol-btn" id="ol-restart-btn" style="background:#0284c7;color:#fff;border:none;">🔄 Yenile</button>
+    <div class="op-actions">
+      <button type="button" class="op-btn" id="op-hint-btn">💡 İpucu Göster</button>
+      <button type="button" class="op-btn" id="op-restart-btn" style="background:#0891b2;color:#fff;border:none;">🔄 Yeniden Dağıt</button>
     </div>
   </div>
+
   <script src="ortak.js?v=4"></script>
   <script src="online.js"></script>
   <script src="efektler.js"></script>
-
   <script>
-    (function initOkLabirenti() {
-      const canvas = document.getElementById('ol-canvas');
+    (function initOkBulmacasi() {
+      const canvas = document.getElementById('op-canvas');
       const ctx = canvas.getContext('2d');
-      const MAX_LEVEL = 250;
+      const MAX_LEVEL = 1000;
 
-      const PALETTE = [
+      const PALETTE = new Array(
         '#38bdf8', '#22c55e', '#facc15', '#f43f5e', '#a855f7',
         '#fb923c', '#2dd4bf', '#ec4899', '#60a5fa', '#a3e635'
-      ];
+      );
 
-      const DIRS = [
-        { dr: -1, dc: 0 }, // Yukarı
-        { dr: 1,  dc: 0 }, // Aşağı
-        { dr: 0,  dc: -1 }, // Sol
-        { dr: 0,  dc: 1 }  // Sağ
-      ];
+      const DIRS = new Array(
+        { dr: -1, dc: 0 }, // 0: Yukarı
+        { dr: 1,  dc: 0 }, // 1: Aşağı
+        { dr: 0,  dc: -1 }, // 2: Sol
+        { dr: 0,  dc: 1 }  // 3: Sağ
+      );
 
-      const SHAPES = [
-        { name: 'Elmas', fn: (r, c, N, m) => Math.abs(r - m) + Math.abs(c - m) <= m },
-        { name: 'Çapa', fn: (r, c, N, m) => c === m || r === 1 || (r >= N - 2 && Math.abs(c - m) <= 2) || (r === N - 3 && (c === 1 || c === N - 2)) },
-        { name: 'Bozkarga', fn: (r, c, N, m) => Math.abs(r - c) <= 1 || Math.abs(r + c - (N - 1)) <= 1 || (r === m && Math.abs(c - m) <= 2) },
-        { name: 'Kalp', fn: (r, c, N, m) => !(r === 0 && (c === 0 || c === m || c === N - 1)) && !(r >= N - 2 && Math.abs(c - m) > (N - 1 - r)) },
-        { name: 'Taç', fn: (r, c, N, m) => r >= N - 3 || (r >= 1 && (c === 0 || c === m || c === N - 1)) },
-        { name: 'Kum Saati', fn: (r, c, N, m) => Math.abs(c - m) <= Math.abs(r - m) },
-        { name: 'Kale', fn: (r, c, N, m) => r === 0 || r === N - 1 || c === 0 || c === N - 1 || (Math.abs(r - m) <= 1 && Math.abs(c - m) <= 1) },
-        { name: 'Yıldız', fn: (r, c, N, m) => r === m || c === m || (Math.abs(r - m) <= 1 && Math.abs(c - m) <= 1) },
-        { name: 'Çam Ağacı', fn: (r, c, N, m) => (r === N - 1 && Math.abs(c - m) <= 1) || (r < N - 1 && Math.abs(c - m) <= Math.floor(r * 0.75) + 1) },
-        { name: 'Labirent Kare', fn: (r, c, N) => !(r === 0 && c === 0) && !(r === N - 1 && c === N - 1) }
-      ];
-
-      let level = parseInt(localStorage.getItem('bozkarga_ol_level') || '1', 10);
+      const SHAPES = new Array(
+        {
+          name: '🌹 Gül',
+          fn: function(r, c, N, m) {
+            const nr = r / (N - 1), nc = Math.abs(c - m) / m;
+            if (nr <= 0.48) return (nc <= 0.65 && !(nr < 0.14 && nc > 0.25 && nc < 0.45));
+            if (nr <= 0.78) return nc <= 0.14 || (nr > 0.56 && nr < 0.70 && c > m && nc <= 0.55);
+            return nc <= 0.14;
+          }
+        },
+        {
+          name: '🌲 Çam Ağacı',
+          fn: function(r, c, N, m) {
+            const nr = r / (N - 1), nc = Math.abs(c - m) / m;
+            if (nr <= 0.32) return nc <= nr * 1.45 + 0.08;
+            if (nr <= 0.60) return nc <= (nr - 0.22) * 1.7 + 0.12;
+            if (nr <= 0.84) return nc <= (nr - 0.45) * 1.9 + 0.16;
+            return nc <= 0.22;
+          }
+        },
+        {
+          name: '🧒 Çocuk',
+          fn: function(r, c, N, m) {
+            const nr = r / (N - 1), nc = Math.abs(c - m) / m;
+            if (nr <= 0.26) return nc <= 0.34;
+            if (nr <= 0.34) return nc <= 0.16;
+            if (nr <= 0.64) return nc <= (nr < 0.44 ? 0.85 : 0.42);
+            return nc >= 0.10 && nc <= 0.42;
+          }
+        },
+        {
+          name: '💡 Lamba',
+          fn: function(r, c, N, m) {
+            const nr = r / (N - 1), nc = Math.abs(c - m) / m;
+            if (nr <= 0.56) return Math.hypot(nc * 0.95, (nr - 0.30) * 1.6) <= 0.62;
+            if (nr <= 0.76) return nc <= 0.34;
+            return nc <= 0.24;
+          }
+        },
+        {
+          name: '🐶 Köpek',
+          fn: function(r, c, N, m) {
+            const nr = r / (N - 1), nc = c / (N - 1);
+            if (nr <= 0.38 && nc <= 0.42) return !(nr < 0.14 && nc > 0.12 && nc < 0.28);
+            if (nr >= 0.32 && nr <= 0.68 && nc >= 0.18 && nc <= 0.82) return true;
+            if (nr >= 0.20 && nr <= 0.36 && nc >= 0.78) return true;
+            return nr > 0.68 && ((nc >= 0.22 && nc <= 0.36) || (nc >= 0.64 && nc <= 0.78));
+          }
+        },
+        {
+          name: '❤️ Kalp',
+          fn: function(r, c, N, m) {
+            const x = ((c / (N - 1)) - 0.5) * 2.4;
+            const y = (0.45 - (r / (N - 1))) * 2.4;
+            const eq = Math.pow(x * x + y * y - 1, 3) - x * x * y * y * y;
+            return eq <= 0.08;
+          }
+        },
+        {
+          name: '🚀 Roket',
+          fn: function(r, c, N, m) {
+            const nr = r / (N - 1), nc = Math.abs(c - m) / m;
+            if (nr <= 0.25) return nc <= nr * 1.6 + 0.08;
+            if (nr <= 0.76) return nc <= 0.44 || (nr >= 0.55 && nc <= 0.78);
+            return nc <= 0.26 || (nc >= 0.45 && nc <= 0.68);
+          }
+        },
+        {
+          name: '🦋 Kelebek',
+          fn: function(r, c, N, m) {
+            const nr = r / (N - 1), nc = Math.abs(c - m) / m;
+            if (nc <= 0.12 && nr >= 0.15 && nr <= 0.88) return true;
+            if (nr >= 0.12 && nr <= 0.48) return nc >= 0.16 && nc <= 0.92;
+            if (nr >= 0.54 && nr <= 0.86) return nc >= 0.16 && nc <= 0.75;
+            return false;
+          }
+        },
+        {
+          name: '🏠 Ev',
+          fn: function(r, c, N, m) {
+            const nr = r / (N - 1), nc = Math.abs(c - m) / m;
+            if (nr <= 0.42) return nc <= nr * 2.1 + 0.1;
+            return nc <= 0.76 && !(nr >= 0.68 && nc <= 0.22);
+          }
+        },
+        {
+          name: '💎 Elmas',
+          fn: function(r, c, N, m) {
+            return Math.abs(r - m) + Math.abs(c - m) <= m + 1;
+          }
+        },
+        {
+          name: '👑 Taç',
+          fn: function(r, c, N, m) {
+            const nr = r / (N - 1), nc = Math.abs(c - m) / m;
+            if (nr >= 0.65) return nc <= 0.88;
+            if (nr >= 0.22) return nc <= 0.16 || (nc >= 0.42 && nc <= 0.58) || nc >= 0.76;
+            return false;
+          }
+        },
+        {
+          name: '🐱 Kedi',
+          fn: function(r, c, N, m) {
+            const nr = r / (N - 1), nc = Math.abs(c - m) / m;
+            if (nr <= 0.20) return nc >= 0.25 && nc <= 0.58;
+            if (nr <= 0.55) return nc <= 0.68;
+            return nc <= 0.54;
+          }
+        },
+        {
+          name: '⚓ Çapa',
+          fn: function(r, c, N, m) {
+            const nr = r / (N - 1), nc = Math.abs(c - m) / m;
+            if (nc <= 0.14) return true;
+            if (nr >= 0.22 && nr <= 0.34 && nc <= 0.58) return true;
+            return nr >= 0.68 && nc <= 0.82 && !(nr < 0.82 && nc > 0.20 && nc < 0.64);
+          }
+        },
+        {
+          name: '⭐ Yıldız',
+          fn: function(r, c, N, m) {
+            const nr = Math.abs(r - m) / m, nc = Math.abs(c - m) / m;
+            return (nr <= 0.24 && nc <= 0.95) || (nc <= 0.24 && nr <= 0.95) || (nr + nc <= 0.88);
+          }
+        },
+        {
+          name: '🛡️ Kalkan',
+          fn: function(r, c, N, m) {
+            const nr = r / (N - 1), nc = Math.abs(c - m) / m;
+            if (nr <= 0.52) return nc <= 0.82;
+            return nc <= (1.0 - nr) * 1.75;
+          }
+        },
+        {
+          name: '🌙 Hilal',
+          fn: function(r, c, N, m) {
+            const nr = (r / (N - 1)) - 0.5, nc = (c / (N - 1)) - 0.5;
+            const dis = Math.hypot(nc, nr) <= 0.46;
+            const ic = Math.hypot(nc - 0.18, nr) <= 0.34;
+            return dis && !ic;
+          }
+        }
+      );
+      let level = parseInt(localStorage.getItem('bozkarga_op_level') || '1', 10);
       if (level < 1 || level > MAX_LEVEL) level = 1;
 
-      let gridSize = 7;
-      let arrows = []; // { id, cells: [{r,c}...], dir: {dr,dc}, color, animOffset, hitTimer, hinted }
+      let gridSize = 11;
+      let arrows = new Array();
       let lives = 5;
       let busy = false;
 
       function updateHud() {
-        document.getElementById('ol-lives-txt').textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 5 - lives));
-        document.getElementById('ol-rem-txt').textContent = arrows.length;
+        document.getElementById('op-lives-txt').textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 5 - lives));
+        document.getElementById('op-rem-txt').textContent = arrows.length;
         if (window.BozkargaBolumSistemi) {
           window.BozkargaBolumSistemi.guncelle({
-            storageKey: 'bozkarga_ol_level',
+            storageKey: 'bozkarga_op_level',
             currentLevel: level,
             maxLevel: MAX_LEVEL,
-            levelElId: 'ol-level-txt',
-            wrapSelector: '.ol-wrap',
-            onSelectLevel: (secilen) => initLevel(secilen)
+            levelElId: 'op-level-txt',
+            wrapSelector: '.op-wrap',
+            onSelectLevel: function(secilen) { initLevel(secilen); }
           });
+        } else {
+          document.getElementById('op-level-txt').textContent = 'Bölüm: ' + level + ' / ' + MAX_LEVEL;
         }
       }
 
@@ -144,7 +278,7 @@
         let cr = r + dir.dr;
         let cc = c + dir.dc;
         while (cr >= 0 && cr < N && cc >= 0 && cc < N) {
-          if (availSet.has(`${cr},${cc}`)) return false;
+          if (availSet.has(cr + ',' + cc)) return false;
           cr += dir.dr;
           cc += dir.dc;
         }
@@ -153,66 +287,80 @@
 
       function initLevel(lvl) {
         level = lvl;
-        localStorage.setItem('bozkarga_ol_level', String(level));
+        localStorage.setItem('bozkarga_op_level', String(level));
         lives = 5;
         busy = false;
 
-        gridSize = level <= 30 ? 7 : level <= 90 ? 8 : level <= 170 ? 9 : 10;
+        gridSize = level <= 20 ? 11 : level <= 80 ? 13 : level <= 250 ? 15 : 16;
         const shapeObj = SHAPES[(level - 1) % SHAPES.length];
-        document.getElementById('ol-shape-name').textContent = `${shapeObj.name} #${level}`;
+        document.getElementById('op-shape-name').textContent = shapeObj.name + ' (#' + level + ')';
 
         const mid = Math.floor(gridSize / 2);
         const avail = new Set();
         for (let r = 0; r < gridSize; r++) {
           for (let c = 0; c < gridSize; c++) {
-            if (shapeObj.fn(r, c, gridSize, mid)) avail.add(`${r},${c}`);
+            if (shapeObj.fn(r, c, gridSize, mid)) avail.add(r + ',' + c);
           }
         }
 
-        // %100 Çözüm Garantili Tersine Kıvrımlı Yılan-Ok İnşası
-        const generated = [];
+        const generated = new Array();
         let idCounter = 1;
-        const maxSnakeLen = level < 15 ? 4 : level < 60 ? 5 : 6;
+        const maxSnakeLen = level < 15 ? 8 : level < 60 ? 12 : 16;
 
         while (avail.size > 0) {
-          const candidates = Array.from(avail).map(s => {
-            const [r, c] = s.split(',').map(Number);
-            return { r, c };
-          }).sort(() => Math.random() - 0.5);
+          const candidates = Array.from(avail).map(function(s) {
+            const parts = s.split(',');
+            return { r: Number(parts[0]), c: Number(parts[1]) };
+          }).sort(function() { return Math.random() - 0.5; });
 
           let built = false;
-          for (const head of candidates) {
-            const validDirs = DIRS.filter(d => hasClearRay(head.r, head.c, d, avail, gridSize));
+          for (let i = 0; i < candidates.length; i++) {
+            const head = candidates[i];
+            const validDirs = DIRS.filter(function(d) { return hasClearRay(head.r, head.c, d, avail, gridSize); });
             if (validDirs.length === 0) continue;
 
             const dir = validDirs[Math.floor(Math.random() * validDirs.length)];
-            // Kuyruğu başın tersi yönünden başlayarak komşu boş karelere kıvırarak uzat
-            const path = [{ r: head.r, c: head.c }];
-            const usedInThis = new Set([`${head.r},${head.c}`]);
-            const targetLen = 2 + Math.floor(Math.random() * (maxSnakeLen - 1));
+            const path = new Array({ r: head.r, c: head.c });
+            const usedInThis = new Set([head.r + ',' + head.c]);
+            const targetLen = 4 + Math.floor(Math.random() * (maxSnakeLen - 3));
 
             let curr = head;
+            let prevDir = { dr: -dir.dr, dc: -dir.dc };
+
             for (let step = 1; step < targetLen; step++) {
-              // İlk adım başın arkasından gelsin ki ok başı düzgün dursun
-              let neighbors = [];
+              let neighbors = new Array();
               if (step === 1) {
                 const backR = head.r - dir.dr;
                 const backC = head.c - dir.dc;
-                if (avail.has(`${backR},${backC}`)) neighbors.push({ r: backR, c: backC });
+                if (avail.has(backR + ',' + backC)) {
+                  neighbors.push({ r: backR, c: backC, d: prevDir, weight: 1 });
+                }
               } else {
-                neighbors = DIRS.map(d => ({ r: curr.r + d.dr, c: curr.c + d.dc }))
-                  .filter(n => avail.has(`${n.r},${n.c}`) && !usedInThis.has(`${n.r},${n.c}`));
+                for (let j = 0; j < DIRS.length; j++) {
+                  const d = DIRS[j];
+                  const nr = curr.r + d.dr;
+                  const nc = curr.c + d.dc;
+                  if (avail.has(nr + ',' + nc) && !usedInThis.has(nr + ',' + nc)) {
+                    const isTurn = (d.dr !== prevDir.dr || d.dc !== prevDir.dc);
+                    neighbors.push({ r: nr, c: nc, d: d, weight: isTurn ? 3 : 1 });
+                  }
+                }
               }
               if (neighbors.length === 0) break;
-              const nextCell = neighbors[Math.floor(Math.random() * neighbors.length)];
-              path.push(nextCell);
-              usedInThis.add(`${nextCell.r},${nextCell.c}`);
+
+              const pool = new Array();
+              neighbors.forEach(function(n) {
+                for (let k = 0; k < n.weight; k++) pool.push(n);
+              });
+              const nextCell = pool[Math.floor(Math.random() * pool.length)];
+              path.push({ r: nextCell.r, c: nextCell.c });
+              usedInThis.add(nextCell.r + ',' + nextCell.c);
               curr = nextCell;
+              prevDir = nextCell.d;
             }
 
-            // Dizide kuyruktan başa doğru sırala: cells[0] = kuyruk, cells[last] = ok başı
             path.reverse();
-            path.forEach(pt => avail.delete(`${pt.r},${pt.c}`));
+            path.forEach(function(pt) { avail.delete(pt.r + ',' + pt.c); });
 
             generated.push({
               id: idCounter,
@@ -231,13 +379,12 @@
           }
 
           if (!built) {
-            // İzole tek kare kalırsa en yakın kenara bakan tekli ok yap
-            const leftover = candidates[0];
-            avail.delete(`${leftover.r},${leftover.c}`);
-            const bestDir = leftover.r <= mid ? DIRS[0] : DIRS[1];
+            const leftover = candidates.at(0);
+            avail.delete(leftover.r + ',' + leftover.c);
+            const bestDir = leftover.r <= mid ? DIRS.at(0) : DIRS.at(1);
             generated.push({
               id: idCounter++,
-              cells: [leftover],
+              cells: new Array(leftover),
               dir: bestDir,
               color: PALETTE[idCounter % PALETTE.length],
               offsetX: 0,
@@ -255,9 +402,9 @@
       }
       function getOccupiedSet(excludeId) {
         const set = new Set();
-        arrows.forEach(a => {
+        arrows.forEach(function(a) {
           if (a.id !== excludeId) {
-            a.cells.forEach(pt => set.add(`${pt.r},${pt.c}`));
+            a.cells.forEach(function(pt) { set.add(pt.r + ',' + pt.c); });
           }
         });
         return set;
@@ -265,13 +412,13 @@
 
       function checkArrowPath(arrow) {
         const occ = getOccupiedSet(arrow.id);
-        const head = arrow.cells[arrow.cells.length - 1];
+        const head = arrow.cells.at(-1);
         let steps = 0;
         let cr = head.r + arrow.dir.dr;
         let cc = head.c + arrow.dir.dc;
 
         while (cr >= 0 && cr < gridSize && cc >= 0 && cc < gridSize) {
-          if (occ.has(`${cr},${cc}`)) return { canExit: false, freeSteps: steps };
+          if (occ.has(cr + ',' + cc)) return { canExit: false, freeSteps: steps };
           steps++;
           cr += arrow.dir.dr;
           cc += arrow.dir.dc;
@@ -283,63 +430,46 @@
         const W = canvas.width, H = canvas.height;
         ctx.clearRect(0, 0, W, H);
 
-        const pad = 22;
+        const pad = 16;
         const cellSize = (W - pad * 2) / gridSize;
 
-        // Arka plan nokta ızgarası
-        ctx.fillStyle = 'rgba(148, 163, 184, 0.14)';
-        for (let r = 0; r < gridSize; r++) {
-          for (let c = 0; c < gridSize; c++) {
-            ctx.beginPath();
-            ctx.arc(pad + (c + 0.5) * cellSize, pad + (r + 0.5) * cellSize, 2.2, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-
-        // Kıvrımlı renkli yılan-okları çiz
-        arrows.forEach(ar => {
+        arrows.forEach(function(ar) {
           ctx.save();
           ctx.globalAlpha = ar.opacity;
           ctx.translate(ar.offsetX, ar.offsetY);
 
           const drawColor = ar.isRed ? '#ef4444' : ar.color;
-          const lineW = Math.max(12, cellSize * 0.44);
+          const lineW = Math.max(4.5, cellSize * 0.24);
 
-          if (ar.hinted || ar.isRed) {
-            ctx.shadowColor = ar.isRed ? '#ef4444' : '#facc15';
-            ctx.shadowBlur = 16;
-          }
+          ctx.shadowColor = ar.isRed ? '#ef4444' : (ar.hinted ? '#facc15' : drawColor);
+          ctx.shadowBlur = ar.hinted || ar.isRed ? 16 : 7;
 
           ctx.strokeStyle = drawColor;
           ctx.lineWidth = lineW;
           ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
+          ctx.lineJoin = 'miter';
+          ctx.miterLimit = 3;
 
           ctx.beginPath();
-          ar.cells.forEach((pt, idx) => {
+          ar.cells.forEach(function(pt, idx) {
             const cx = pad + (pt.c + 0.5) * cellSize;
             const cy = pad + (pt.r + 0.5) * cellSize;
             if (idx === 0) ctx.moveTo(cx, cy);
             else ctx.lineTo(cx, cy);
           });
 
-          // Ok başı ucuna doğru kısa uzantı
-          const head = ar.cells[ar.cells.length - 1];
-          const hx = pad + (head.c + 0.5) * cellSize + ar.dir.dc * (cellSize * 0.18);
-          const hy = pad + (head.r + 0.5) * cellSize + ar.dir.dr * (cellSize * 0.18);
+          const head = ar.cells.at(-1);
+          const hx = pad + (head.c + 0.5) * cellSize + ar.dir.dc * (cellSize * 0.14);
+          const hy = pad + (head.r + 0.5) * cellSize + ar.dir.dr * (cellSize * 0.14);
           ctx.lineTo(hx, hy);
           ctx.stroke();
 
-          // İç parlama çizgisi (3D boru efekti)
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
-          ctx.lineWidth = lineW * 0.28;
-          ctx.stroke();
-
-          // Üçgen Ok Başı
-          const tipX = hx + ar.dir.dc * (lineW * 0.65);
-          const tipY = hy + ar.dir.dr * (lineW * 0.65);
-          const perpX = -ar.dir.dr * (lineW * 0.78);
-          const perpY = ar.dir.dc * (lineW * 0.78);
+          const headLen = lineW * 1.45;
+          const headWing = lineW * 1.35;
+          const tipX = hx + ar.dir.dc * headLen;
+          const tipY = hy + ar.dir.dr * headLen;
+          const perpX = -ar.dir.dr * headWing;
+          const perpY = ar.dir.dc * headWing;
 
           ctx.fillStyle = drawColor;
           ctx.beginPath();
@@ -356,7 +486,7 @@
       function animateExit(arrow) {
         busy = true;
         if (window.OyunEfekt) window.OyunEfekt.zipla();
-        const cellSize = (canvas.width - 44) / gridSize;
+        const cellSize = (canvas.width - 32) / gridSize;
         const targetDist = (gridSize + 2) * cellSize;
         let progress = 0;
 
@@ -370,20 +500,26 @@
           if (progress < 1) {
             requestAnimationFrame(step);
           } else {
-            arrows = arrows.filter(a => a.id !== arrow.id);
+            arrows = arrows.filter(function(a) { return a.id !== arrow.id; });
             busy = false;
             updateHud();
             drawScene();
 
-            if (arrows.length === 0 && window.BozkargaBolumSistemi) {
-              window.BozkargaBolumSistemi.bolumBitti({
-                title: 'Ok Labirenti',
-                storageKey: 'bozkarga_ol_level',
-                currentLevel: level,
-                maxLevel: MAX_LEVEL,
-                points: 80,
-                onNextLevel: (next) => initLevel(next)
-              });
+            if (arrows.length === 0) {
+              if (window.BozkargaBolumSistemi) {
+                window.BozkargaBolumSistemi.bolumBitti({
+                  title: 'Ok Bulmacası',
+                  storageKey: 'bozkarga_op_level',
+                  currentLevel: level,
+                  maxLevel: MAX_LEVEL,
+                  points: 85,
+                  onNextLevel: function(next) { initLevel(next); }
+                });
+              } else {
+                if (window.puanEkle) window.puanEkle(85);
+                alert('🎉 Tebrikler! Bölüm ' + level + ' Tamamlandı! (+85 Zeka Puanı)');
+                initLevel(level < MAX_LEVEL ? level + 1 : 1);
+              }
             }
           }
         }
@@ -397,7 +533,7 @@
         lives--;
         updateHud();
 
-        const cellSize = (canvas.width - 44) / gridSize;
+        const cellSize = (canvas.width - 32) / gridSize;
         const bumpDist = (freeSteps + 0.25) * cellSize;
         let frame = 0;
 
@@ -418,7 +554,7 @@
             drawScene();
 
             if (lives <= 0) {
-              setTimeout(() => {
+              setTimeout(function() {
                 alert('💥 5 Hakkınız da Bitti! Bölüm yeniden başlatılıyor.');
                 initLevel(level);
               }, 150);
@@ -428,19 +564,21 @@
         requestAnimationFrame(step);
       }
 
-      canvas.addEventListener('pointerdown', (e) => {
+      canvas.addEventListener('pointerdown', function(e) {
         if (busy) return;
         const rect = canvas.getBoundingClientRect();
         const scale = canvas.width / rect.width;
         const px = (e.clientX - rect.left) * scale;
         const py = (e.clientY - rect.top) * scale;
 
-        const pad = 22;
+        const pad = 16;
         const cellSize = (canvas.width - pad * 2) / gridSize;
         const col = Math.floor((px - pad) / cellSize);
         const row = Math.floor((py - pad) / cellSize);
 
-        const clicked = arrows.find(a => a.cells.some(pt => pt.r === row && pt.c === col));
+        const clicked = arrows.find(function(a) {
+          return a.cells.some(function(pt) { return pt.r === row && pt.c === col; });
+        });
         if (!clicked) return;
 
         const res = checkArrowPath(clicked);
@@ -448,10 +586,10 @@
         else animateBump(clicked, res.freeSteps);
       });
 
-      document.getElementById('ol-hint-btn').onclick = () => {
+      document.getElementById('op-hint-btn').onclick = function() {
         if (busy) return;
-        arrows.forEach(a => a.hinted = false);
-        const solvable = arrows.find(a => checkArrowPath(a).canExit);
+        arrows.forEach(function(a) { a.hinted = false; });
+        const solvable = arrows.find(function(a) { return checkArrowPath(a).canExit; });
         if (solvable) {
           solvable.hinted = true;
           if (window.OyunEfekt) window.OyunEfekt.tikla();
@@ -459,7 +597,7 @@
         }
       };
 
-      document.getElementById('ol-restart-btn').onclick = () => initLevel(level);
+      document.getElementById('op-restart-btn').onclick = function() { initLevel(level); };
       initLevel(level);
     })();
   </script>
