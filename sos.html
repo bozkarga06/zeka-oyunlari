@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BrainBox: Geniş Ekran SOS (18x18)</title>
+  <title>BrainBox: Geniş Ekran SOS (Online 1v1 & 18x18)</title>
   <link rel="icon" href="data:," />
   <style>
     :root { --bg: #0f172a; --panel: #1e293b; --accent: #38bdf8; --text: #f8fafc; }
@@ -11,12 +11,12 @@
     body {
       background-color: var(--bg); color: var(--text); min-height: 100vh;
       display: flex; flex-direction: column; align-items: center;
-      padding: 10px 10px 80px; touch-action: manipulation;
+      padding: 10px 10px 85px; touch-action: manipulation;
     }
     .hub-nav {
       display: flex; gap: 6px; background: rgba(15, 23, 42, 0.92);
       padding: 7px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.12);
-      margin: 4px auto 10px auto; width: 100%; max-width: 720px;
+      margin: 4px auto 10px auto; width: 100%; max-width: 680px;
     }
     .hub-link {
       flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -24,342 +24,714 @@
       color: #94a3b8; font-weight: 800; font-size: 0.72rem; background: rgba(255, 255, 255, 0.03);
     }
     .hub-link .nav-icon { font-size: 1.1rem; }
-    #zeka-profil-bar, .zeka-profil-bar, .profil-bar { width: 100% !important; max-width: 720px !important; margin: 0 auto 10px auto !important; }
+    #zeka-profil-bar, .zeka-profil-bar, .profil-bar { width: 100% !important; max-width: 680px !important; margin: 0 auto 10px auto !important; }
 
-    .oyun-kapsayici {
-      width: 100%; max-width: 720px; background: #143624;
-      border-radius: 20px; padding: 14px; border: 2px solid #22c55e;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    .controls-bar {
+      width: 100%; max-width: 680px;
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between;
+      background: var(--panel); padding: 9px 11px; border-radius: 14px;
+      border: 1px solid #334155; margin-bottom: 10px;
     }
-    .ust-skorlar {
-      display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; margin-bottom: 12px;
+    .ctrl-sol, .ctrl-sag { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    select, button.ctrl-btn {
+      background: var(--bg); color: var(--text); border: 1px solid #475569;
+      padding: 7px 9px; border-radius: 8px; font-size: 0.78rem; font-weight: 800; outline: none; cursor: pointer;
     }
-    .oyuncu-kutu {
-      background: #f8fafc; color: #0f172a; padding: 10px 12px; border-radius: 14px;
-      display: flex; justify-content: space-between; align-items: center;
-      border: 3px solid transparent; transition: 0.2s;
-    }
-    .oyuncu-kutu.aktif-1 { border-color: #3b82f6; box-shadow: 0 0 14px rgba(59,130,246,0.7); }
-    .oyuncu-kutu.aktif-2 { border-color: #ef4444; box-shadow: 0 0 14px rgba(239,68,68,0.7); }
-    .skor-sayi { font-size: 1.5rem; font-weight: 900; }
+    button.ctrl-btn.primary { background: #2563eb; color: #fff; border: none; }
+    button.ctrl-btn.undo { background: #d97706; color: #fff; border: none; }
+    button.ctrl-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
-    .harf-secim { display: flex; gap: 8px; }
+    .skor-ve-harf {
+      width: 100%; max-width: 680px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      background: rgba(30, 41, 59, 0.92); padding: 9px 12px; border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, 0.35); margin-bottom: 10px;
+    }
+    .skor-kutu { display: flex; gap: 10px; align-items: center; font-weight: 900; font-size: 0.88rem; }
+    .p1-badge { color: #38bdf8; }
+    .p2-badge { color: #fb7185; }
+    .sira-txt { font-size: 0.78rem; font-weight: 800; color: #fde047; }
+
+    .harf-secici { display: flex; gap: 6px; }
     .harf-btn {
-      width: 48px; height: 48px; border-radius: 14px; border: none;
-      font-size: 1.5rem; font-weight: 900; cursor: pointer;
-      background: rgba(255,255,255,0.15); color: #fff; transition: 0.15s;
+      width: 44px; height: 38px; border-radius: 10px; border: 2px solid #475569;
+      background: #0f172a; color: #f8fafc; font-size: 1.15rem; font-weight: 900; cursor: pointer;
     }
-    .harf-btn.secili { background: #facc15; color: #0f172a; transform: scale(1.08); box-shadow: 0 4px 12px rgba(250,204,21,0.4); }
+    .harf-btn.secili {
+      background: linear-gradient(135deg, #38bdf8, #0284c7); color: #0f172a;
+      border-color: #fff; transform: scale(1.06);
+    }
 
-    .kontrol-bar {
-      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; justify-content: center;
+    .tahta-kapsayici {
+      width: 100%; max-width: 680px;
+      background: #fefce8;
+      border: 3px solid #38bdf8; border-radius: 16px;
+      overflow: hidden; position: relative; aspect-ratio: 1 / 1;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.55);
     }
-    .ctrl-btn {
-      background: rgba(255,255,255,0.92); color: #0f172a; border: none;
-      padding: 7px 11px; border-radius: 10px; font-weight: 800; font-size: 0.78rem; cursor: pointer;
-    }
-    .ctrl-btn.yeni { background: #22c55e; color: #fff; }
+    #sos-canvas { width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }
 
-    .tahta-cerceve {
-      background: #ffffff; border-radius: 14px; padding: 6px;
-      width: 100%; aspect-ratio: 1 / 1; position: relative; overflow: hidden;
+    .rekor-paneli {
+      width: 100%; max-width: 680px; margin-top: 10px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      background: rgba(30, 41, 59, 0.88); border: 1px solid #334155;
+      border-radius: 14px; padding: 10px; text-align: center;
     }
-    .izgara {
-      display: grid; width: 100%; height: 100%;
-      border-top: 1px solid #cbd5e1; border-left: 1px solid #cbd5e1;
-    }
-    .hucre {
-      border-right: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; cursor: pointer; line-height: 1;
-    }
-    .hucre:hover { background: #f1f5f9; }
-    .hucre.son { background: #fef08a; }
-    #svg-cizgiler {
-      position: absolute; top: 6px; left: 6px;
-      width: calc(100% - 12px); height: calc(100% - 12px);
-      pointer-events: none;
-    }
+    .rekor-oge-baslik { font-size: 0.7rem; color: #94a3b8; font-weight: 800; }
+    .rekor-oge-deger { font-size: 0.98rem; color: #facc15; font-weight: 900; margin-top: 2px; }
   </style>
 </head>
 <body>
   <nav class="hub-nav">
-    <a href="index.html" class="hub-link"><span class="nav-icon">🏠</span><span>Ana Sayfa</span></a>
+    <a href="index.html" class="hub-link"><span class="nav-icon">🏠</span><span>Anasayfa</span></a>
     <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
     <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
     <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
     <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
   </nav>
 
-  <div class="oyun-kapsayici">
-    <div class="ust-skorlar">
-      <div class="oyuncu-kutu aktif-1" id="kutu-1">
-        <div><strong style="font-size:0.85rem;">👤 Sen</strong><br><small id="durum-1" style="font-size:0.7rem;color:#64748b;">Sıra sende</small></div>
-        <div class="skor-sayi" style="color:#2563eb;" id="skor-1">0</div>
-      </div>
-
-      <div class="harf-secim">
-        <button type="button" class="harf-btn secili" id="btn-S" onclick="harfSec('S')">S</button>
-        <button type="button" class="harf-btn" id="btn-O" onclick="harfSec('O')">O</button>
-      </div>
-
-      <div class="oyuncu-kutu" id="kutu-2">
-        <div><strong id="rakip-ad" style="font-size:0.85rem;">🤖 Bilgisayar</strong><br><small id="durum-2" style="font-size:0.7rem;color:#64748b;">Bekliyor</small></div>
-        <div class="skor-sayi" style="color:#dc2626;" id="skor-2">0</div>
-      </div>
+  <div class="controls-bar">
+    <div class="ctrl-sol">
+      <select id="boyut-sec" onchange="oyunuBaslat()">
+        <option value="10">10×10 Hızlı</option>
+        <option value="14">14×14 Orta</option>
+        <option value="18" selected>18×18 Geniş</option>
+        <option value="22">22×22 Dev</option>
+      </select>
+      <select id="rakip-sec" onchange="oyunuBaslat()">
+        <option value="ai-kolay">🤖 Bot: Kolay</option>
+        <option value="ai-orta" selected>🤖 Bot: Orta</option>
+        <option value="ai-usta">🧠 Bot: Usta</option>
+        <option value="pvp">👥 2 Kişilik (1v1)</option>
+        <option value="online">🌐 Online 1v1</option>
+      </select>
     </div>
-
-    <div class="kontrol-bar">
-      <button type="button" class="ctrl-btn" id="boyut-btn" onclick="boyutDegistir()">田 18x18</button>
-      <button type="button" class="ctrl-btn" id="mod-btn" onclick="modDegistir()">🤖 Yapay Zeka</button>
-      <button type="button" class="ctrl-btn" id="zorluk-btn" onclick="zorlukDegistir()">📊 Orta</button>
-      <button type="button" class="ctrl-btn yeni" onclick="oyunuKur()">🔄 Yeni Oyun</button>
+    <div class="ctrl-sag">
+      <button type="button" class="ctrl-btn undo" id="undo-btn" onclick="hamleGeriAl()">↩️ Geri Al (2)</button>
+      <button type="button" class="ctrl-btn primary" onclick="oyunuBaslat()">🔄 Yeni</button>
     </div>
+  </div>
 
-    <div class="tahta-cerceve">
-      <div class="izgara" id="izgara"></div>
-      <svg id="svg-cizgiler"></svg>
+  <div id="sos-online-panel" style="display:none; width:100%; max-width:680px; background:#1e293b; border:1px solid #38bdf8; border-radius:14px; padding:10px 12px; margin-bottom:10px; gap:8px; flex-wrap:wrap; align-items:center; justify-content:center;">
+    <button type="button" class="ctrl-btn primary" style="background:#0284c7;" onclick="sosHizliEsles()">⚡ Hızlı Eşleş</button>
+    <button type="button" class="ctrl-btn" onclick="sosOdaKur(false)">🔑 Oda Kur</button>
+    <input type="text" id="sos-kod-gir" maxlength="4" placeholder="KOD" style="width:74px; text-align:center; text-transform:uppercase; font-weight:900; background:#0f172a; color:#facc15; border:1px solid #475569; padding:7px; border-radius:8px;" />
+    <button type="button" class="ctrl-btn" onclick="sosOdayaKatil()">🚪 Katıl</button>
+    <div id="sos-online-bilgi" style="width:100%; text-align:center; font-size:0.8rem; font-weight:800; color:#38bdf8; margin-top:4px;">Online 1v1 hazır! Tahta boyutunu seçip hızlı eşleş veya oda kur.</div>
+  </div>
+
+  <div class="skor-ve-harf">
+    <div class="skor-kutu">
+      <span class="p1-badge" id="p1-etiket">🔵 Sen: <span id="skor-1">0</span></span>
+      <span class="p2-badge" id="p2-etiket">🔴 Bilge: <span id="skor-2">0</span></span>
+    </div>
+    <div class="sira-txt" id="sira-txt">Sıra Sende! Harf seç ve kareye dokun.</div>
+    <div class="harf-secici">
+      <button type="button" class="harf-btn secili" id="btn-S" onclick="harfSec('S')">S</button>
+      <button type="button" class="harf-btn" id="btn-O" onclick="harfSec('O')">O</button>
+    </div>
+  </div>
+
+  <div class="tahta-kapsayici">
+    <canvas id="sos-canvas" width="720" height="720"></canvas>
+  </div>
+
+  <div class="rekor-paneli">
+    <div>
+      <div class="rekor-oge-baslik">🏅 EN YÜKSEK SOS</div>
+      <div class="rekor-oge-deger" id="rec-max-sos">0</div>
+    </div>
+    <div>
+      <div class="rekor-oge-baslik">🏆 TOPLAM GALİBİYET</div>
+      <div class="rekor-oge-deger" id="rec-wins">0</div>
+    </div>
+    <div>
+      <div class="rekor-oge-baslik">⚡ EN İYİ SERİ</div>
+      <div class="rekor-oge-deger" id="rec-streak">0</div>
     </div>
   </div>
 
   <script src="ortak.js?v=4"></script>
   <script src="efektler.js"></script>
   <script>
-    const boyutlar = new Array(18, 14, 10, 22);
-    let bIdx = 0;
-    let N = boyutlar[bIdx];
-    let tahta = [];
+    const canvas = document.getElementById('sos-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let N = 18;
+    let grid = new Array();
+    let lines = new Array();
+    let historyStack = new Array();
+    let undoLeft = 2;
+
     let seciliHarf = 'S';
     let sira = 1;
     let skor1 = 0;
     let skor2 = 0;
-    let ikiKisilik = false;
-    let zorluk = 'Orta';
-    let bitti = false;
-    let sonEl = null;
+    let rakipMod = 'ai-orta';
+    let kilit = false;
+    let sonHamle = null;
+    let anlikSeri = 0;
 
-    function ses(tip) {
-      if (!window.OyunEfekt) return;
-      if (tip === 'tik') window.OyunEfekt.tikla();
-      if (tip === 'puan') window.OyunEfekt.basari();
+    let sosOdaId = null;
+    let sosRol = 1;
+    let sosUnsub = null;
+    let sosSonHamleNo = 0;
+    const sosUid = 'sos_' + Math.random().toString(36).slice(2, 9);
+
+    const YONLER = new Array(
+      { dr: 0, dc: 1 },
+      { dr: 1, dc: 0 },
+      { dr: 1, dc: 1 },
+      { dr: 1, dc: -1 }
+    );
+
+    function rekorlariYukle() {
+      document.getElementById('rec-max-sos').textContent = Number(localStorage.getItem('bb_sos_max') || 0);
+      document.getElementById('rec-wins').textContent = Number(localStorage.getItem('bb_sos_wins') || 0);
+      document.getElementById('rec-streak').textContent = Number(localStorage.getItem('bb_sos_streak') || 0);
     }
 
     function harfSec(h) {
       seciliHarf = h;
       document.getElementById('btn-S').classList.toggle('secili', h === 'S');
       document.getElementById('btn-O').classList.toggle('secili', h === 'O');
-      ses('tik');
+      if (window.OyunEfekt) window.OyunEfekt.tikla();
     }
 
-    function boyutDegistir() {
-      bIdx = (bIdx + 1) % boyutlar.length;
-      N = boyutlar[bIdx];
-      document.getElementById('boyut-btn').textContent = '田 ' + N + 'x' + N;
-      oyunuKur();
+    function undoButonGuncelle() {
+      const btn = document.getElementById('undo-btn');
+      const onlineMi = (rakipMod === 'online');
+      btn.textContent = '↩️ Geri Al (' + undoLeft + ')';
+      btn.disabled = (onlineMi || undoLeft <= 0 || historyStack.length === 0 || kilit);
     }
 
-    function modDegistir() {
-      ikiKisilik = !ikiKisilik;
-      document.getElementById('mod-btn').textContent = ikiKisilik ? '👥 2 Kişilik' : '🤖 Yapay Zeka';
-      document.getElementById('rakip-ad').textContent = ikiKisilik ? '👤 2. Oyuncu' : '🤖 Bilgisayar';
-      oyunuKur();
-    }
-
-    function zorlukDegistir() {
-      const s = ['Kolay', 'Orta', 'Zor'];
-      zorluk = s[(s.indexOf(zorluk) + 1) % s.length];
-      document.getElementById('zorluk-btn').textContent = '📊 ' + zorluk;
-    }
-
-    function oyunuKur() {
-      tahta = [];
-      for (let i = 0; i < N; i++) {
-        tahta.push(new Array(N).fill(''));
-      }
-      sira = 1; skor1 = 0; skor2 = 0; bitti = false; sonEl = null;
-      document.getElementById('skor-1').textContent = '0';
-      document.getElementById('skor-2').textContent = '0';
-      document.getElementById('svg-cizgiler').innerHTML = '';
-
-      const izgara = document.getElementById('izgara');
-      izgara.innerHTML = '';
-      izgara.style.gridTemplateColumns = 'repeat(' + N + ', 1fr)';
-      izgara.style.gridTemplateRows = 'repeat(' + N + ', 1fr)';
-      const fSize = N >= 22 ? '0.78rem' : (N >= 18 ? '0.95rem' : (N >= 14 ? '1.25rem' : '1.6rem'));
-
+    function tahtaVerisiniSifirla() {
+      grid = new Array();
       for (let r = 0; r < N; r++) {
-        for (let c = 0; c < N; c++) {
-          const d = document.createElement('div');
-          d.className = 'hucre';
-          d.id = 'c-' + r + '-' + c;
-          d.style.fontSize = fSize;
-          d.onclick = function() { tikla(r, c); };
-          izgara.appendChild(d);
-        }
+        const row = new Array();
+        for (let c = 0; c < N; c++) row.push('');
+        grid.push(row);
       }
-      durumGuncelle();
-    }
-    function durumGuncelle() {
-      document.getElementById('kutu-1').classList.toggle('aktif-1', sira === 1);
-      document.getElementById('kutu-2').classList.toggle('aktif-2', sira === 2);
-      document.getElementById('durum-1').textContent = sira === 1 ? 'Sıra sende' : 'Bekliyor';
-      document.getElementById('durum-2').textContent = sira === 2 ? 'Düşünüyor...' : 'Bekliyor';
+      lines = new Array();
+      historyStack = new Array();
+      undoLeft = 2;
+      sira = 1;
+      skor1 = 0;
+      skor2 = 0;
+      sonHamle = null;
+      anlikSeri = 0;
+      skorGuncelle();
+      tahtaCiz();
     }
 
-    function tikla(r, c) {
-      if (bitti || tahta[r][c] !== '') return;
-      if (!ikiKisilik && sira === 2) return;
-      hamleYap(r, c, seciliHarf);
-    }
+    function oyunuBaslat() {
+      N = parseInt(document.getElementById('boyut-sec').value, 10) || 18;
+      rakipMod = document.getElementById('rakip-sec').value;
 
-    function hamleYap(r, c, h) {
-      tahta[r][c] = h;
-      if (sonEl) sonEl.classList.remove('son');
-      const el = document.getElementById('c-' + r + '-' + c);
-      el.textContent = h;
-      el.style.color = sira === 1 ? '#2563eb' : '#dc2626';
-      el.classList.add('son');
-      sonEl = el;
+      const onlinePanel = document.getElementById('sos-online-panel');
+      if (onlinePanel) onlinePanel.style.display = (rakipMod === 'online') ? 'flex' : 'none';
 
-      const list = sosBul(r, c, h);
-      if (list.length > 0) {
-        ses('puan');
-        for (let i = 0; i < list.length; i++) {
-          cizgiCek(list[i][0], list[i][1], sira);
-        }
-        if (sira === 1) {
-          skor1 += list.length;
-          document.getElementById('skor-1').textContent = skor1;
-          if (window.puanEkle) window.puanEkle(list.length * 10);
-        } else {
-          skor2 += list.length;
-          document.getElementById('skor-2').textContent = skor2;
-        }
-      } else {
-        ses('tik');
-        sira = sira === 1 ? 2 : 1;
+      if (rakipMod !== 'online' && sosUnsub) {
+        sosUnsub();
+        sosUnsub = null;
+        sosOdaId = null;
       }
 
-      let dolu = true;
-      for (let r2 = 0; r2 < N; r2++) {
-        for (let c2 = 0; c2 < N; c2++) {
-          if (tahta[r2][c2] === '') dolu = false;
-        }
-      }
+      document.getElementById('p1-etiket').innerHTML =
+        (rakipMod === 'online' ? '🔵 1. Oyuncu: ' : '🔵 Sen: ') + '<span id="skor-1">0</span>';
+      document.getElementById('p2-etiket').innerHTML =
+        (rakipMod === 'online' ? '🔴 2. Oyuncu: ' : rakipMod === 'pvp' ? '🔴 2. Oyuncu: ' : '🔴 Bilge: ') + '<span id="skor-2">0</span>';
 
-      if (dolu) {
-        bitti = true;
-        if (skor1 > skor2 && window.puanEkle) window.puanEkle(100);
-        setTimeout(function() {
-          if (skor1 > skor2) alert('🏆 Tebrikler! ' + skor1 + ' - ' + skor2 + ' Kazandın! (+100 Bonus Puan)');
-          else if (skor2 > skor1) alert('Rakip ' + skor2 + ' - ' + skor1 + ' Kazandı!');
-          else alert('🤝 Berabere! ' + skor1 + ' - ' + skor2);
-        }, 250);
+      tahtaVerisiniSifirla();
+
+      if (rakipMod === 'online') {
+        kilit = !Boolean(sosOdaId);
+        undoButonGuncelle();
+        document.getElementById('sira-txt').textContent = sosOdaId
+          ? (sira === sosRol ? 'Sıra Sende!' : 'Rakibin hamlesi bekleniyor...')
+          : 'Online eşleşme bekleniyor...';
         return;
       }
 
-      durumGuncelle();
-      if (!ikiKisilik && sira === 2 && !bitti) setTimeout(aiHamle, 280);
+      kilit = false;
+      undoButonGuncelle();
+      document.getElementById('sira-txt').textContent = 'Sıra Sende! Harf seç ve kareye dokun.';
     }
 
-    function sosBul(r, c, h) {
-      const yonler = [
-        [-1, 0], [1, 0], [0, -1], [0, 1],
-        [-1, -1], [1, 1], [-1, 1], [1, -1]
-      ];
-      const res = [];
-      const ok = function(x, y) { return x >= 0 && x < N && y >= 0 && y < N; };
+    function skorGuncelle() {
+      const s1El = document.getElementById('skor-1');
+      const s2El = document.getElementById('skor-2');
+      if (s1El) s1El.textContent = skor1;
+      if (s2El) s2El.textContent = skor2;
+    }
 
-      if (h === 'S') {
-        for (let i = 0; i < yonler.length; i++) {
-          const dr = yonler[i][0];
-          const dc = yonler[i][1];
-          if (ok(r + 2 * dr, c + 2 * dc) && tahta[r + dr][c + dc] === 'O' && tahta[r + 2 * dr][c + 2 * dc] === 'S') {
-            res.push([[r, c], [r + 2 * dr, c + 2 * dc]]);
+    function durumKaydet() {
+      const gridKopya = grid.map(function(row) { return row.slice(); });
+      const linesKopya = lines.map(function(l) { return Object.assign({}, l); });
+      historyStack.push({
+        grid: gridKopya,
+        lines: linesKopya,
+        sira: sira,
+        skor1: skor1,
+        skor2: skor2,
+        sonHamle: sonHamle ? Object.assign({}, sonHamle) : null
+      });
+      if (historyStack.length > 10) historyStack.shift();
+    }
+
+    function hamleGeriAl() {
+      if (rakipMod === 'online' || undoLeft <= 0 || historyStack.length === 0 || kilit) return;
+      const onceki = historyStack.pop();
+      grid = onceki.grid;
+      lines = onceki.lines;
+      sira = onceki.sira;
+      skor1 = onceki.skor1;
+      skor2 = onceki.skor2;
+      sonHamle = onceki.sonHamle;
+      undoLeft--;
+      anlikSeri = 0;
+
+      if (window.OyunEfekt) window.OyunEfekt.tikla();
+      skorGuncelle();
+      undoButonGuncelle();
+      document.getElementById('sira-txt').textContent = '↩️ Hamle geri alındı! Sıra Sende.';
+      tahtaCiz();
+    }
+
+    function yeniSoslariBul(r, c, harf, owner) {
+      const bulunanlar = new Array();
+
+      if (harf === 'O') {
+        YONLER.forEach(function(y) {
+          const r1 = r - y.dr, c1 = c - y.dc;
+          const r2 = r + y.dr, c2 = c + y.dc;
+          if (r1 >= 0 && r1 < N && c1 >= 0 && c1 < N && r2 >= 0 && r2 < N && c2 >= 0 && c2 < N) {
+            if (grid[r1][c1] === 'S' && grid[r2][c2] === 'S') {
+              bulunanlar.push({ r1: r1, c1: c1, r2: r2, c2: c2, owner: owner });
+            }
           }
-        }
-      } else {
-        const ciftYonler = [[-1, 0], [0, -1], [-1, -1], [-1, 1]];
-        for (let i = 0; i < ciftYonler.length; i++) {
-          const dr = ciftYonler[i][0];
-          const dc = ciftYonler[i][1];
-          if (ok(r + dr, c + dc) && ok(r - dr, c - dc) && tahta[r + dr][c + dc] === 'S' && tahta[r - dr][c - dc] === 'S') {
-            res.push([[r + dr, c + dc], [r - dr, c - dc]]);
+        });
+      } else if (harf === 'S') {
+        YONLER.forEach(function(y) {
+          const rm = r + y.dr, cm = c + y.dc;
+          const re = r + y.dr * 2, ce = c + y.dc * 2;
+          if (re >= 0 && re < N && ce >= 0 && ce < N) {
+            if (grid[rm][cm] === 'O' && grid[re][ce] === 'S') {
+              bulunanlar.push({ r1: r, c1: c, r2: re, c2: ce, owner: owner });
+            }
           }
-        }
+          const rm2 = r - y.dr, cm2 = c - y.dc;
+          const re2 = r - y.dr * 2, ce2 = c - y.dc * 2;
+          if (re2 >= 0 && re2 < N && ce2 >= 0 && ce2 < N) {
+            if (grid[rm2][cm2] === 'O' && grid[re2][ce2] === 'S') {
+              bulunanlar.push({ r1: re2, c1: ce2, r2: r, c2: c, owner: owner });
+            }
+          }
+        });
       }
-      return res;
+      return bulunanlar;
     }
 
-    function cizgiCek(p1, p2, oyuncu) {
-      const svg = document.getElementById('svg-cizgiler');
-      const line = document.createElementNS('http://w3.org', 'line');
-      const step = 100 / N;
-      line.setAttribute('x1', ((p1[1] + 0.5) * step) + '%');
-      line.setAttribute('y1', ((p1[0] + 0.5) * step) + '%');
-      line.setAttribute('x2', ((p2[1] + 0.5) * step) + '%');
-      line.setAttribute('y2', ((p2[0] + 0.5) * step) + '%');
-      line.setAttribute('stroke', oyuncu === 1 ? 'rgba(37,99,235,0.65)' : 'rgba(220,38,38,0.65)');
-      line.setAttribute('stroke-width', N >= 18 ? '4' : '7');
-      line.setAttribute('stroke-linecap', 'round');
-      svg.appendChild(line);
-    }
+    function tahtaCiz() {
+      const W = canvas.width;
+      const cell = W / N;
+      ctx.clearRect(0, 0, W, W);
 
-    function aiHamle() {
-      const bos = [];
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = N >= 18 ? 1 : 1.5;
+      for (let i = 0; i <= N; i++) {
+        const pos = i * cell;
+        ctx.beginPath(); ctx.moveTo(pos, 0); ctx.lineTo(pos, W); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, pos); ctx.lineTo(W, pos); ctx.stroke();
+      }
+
+      if (sonHamle) {
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.35)';
+        ctx.fillRect(sonHamle.c * cell + 1, sonHamle.r * cell + 1, cell - 2, cell - 2);
+      }
+
+      lines.forEach(function(ln) {
+        ctx.save();
+        ctx.strokeStyle = ln.owner === 1 ? '#0284c7' : '#e11d48';
+        ctx.lineWidth = Math.max(3, cell * 0.14);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo((ln.c1 + 0.5) * cell, (ln.r1 + 0.5) * cell);
+        ctx.lineTo((ln.c2 + 0.5) * cell, (ln.r2 + 0.5) * cell);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '900 ' + Math.floor(cell * 0.64) + 'px Segoe UI, sans-serif';
+
       for (let r = 0; r < N; r++) {
         for (let c = 0; c < N; c++) {
-          if (tahta[r][c] === '') bos.push([r, c]);
+          const val = grid[r][c];
+          if (!val) continue;
+          ctx.fillStyle = val === 'S' ? '#0f172a' : '#7c2d12';
+          ctx.fillText(val, (c + 0.5) * cell, (r + 0.54) * cell);
         }
       }
-      if (!bos.length) return;
+    }
+    function hamleUygula(r, c, harf, uzaktanGeldi) {
+      if (grid[r][c] !== '') return;
 
-      if (zorluk !== 'Kolay') {
-        for (let i = 0; i < bos.length; i++) {
-          const r = bos[i][0], c = bos[i][1];
-          const harfler = ['S', 'O'];
-          for (let j = 0; j < harfler.length; j++) {
-            if (sosBul(r, c, harfler[j]).length > 0) {
-              hamleYap(r, c, harfler[j]);
-              return;
+      if (rakipMod === 'online' && !uzaktanGeldi) {
+        if (!sosOdaId || sira !== sosRol) return;
+        sosOnlineHamleGonder(r, c, harf);
+      }
+
+      if (rakipMod !== 'online' && (sira === 1 || rakipMod === 'pvp')) {
+        durumKaydet();
+      }
+
+      grid[r][c] = harf;
+      sonHamle = { r: r, c: c };
+
+      const kazanilan = yeniSoslariBul(r, c, harf, sira);
+      if (kazanilan.length > 0) {
+        kazanilan.forEach(function(ln) { lines.push(ln); });
+        if (sira === 1) {
+          skor1 += kazanilan.length;
+        } else {
+          skor2 += kazanilan.length;
+        }
+
+        const benimHamlemMi = (rakipMod === 'online') ? (sira === sosRol) : (sira === 1);
+        if (benimHamlemMi) {
+          anlikSeri += kazanilan.length;
+          const eskiSeri = Number(localStorage.getItem('bb_sos_streak') || 0);
+          if (anlikSeri > eskiSeri) localStorage.setItem('bb_sos_streak', String(anlikSeri));
+        }
+        if (window.OyunEfekt) window.OyunEfekt.basari();
+      } else {
+        const benimHamlemMi = (rakipMod === 'online') ? (sira === sosRol) : (sira === 1);
+        if (benimHamlemMi) anlikSeri = 0;
+        if (window.OyunEfekt) window.OyunEfekt.tikla();
+        sira = sira === 1 ? 2 : 1;
+      }
+
+      skorGuncelle();
+      rekorlariYukle();
+      tahtaCiz();
+
+      if (tahtaDoluMu()) {
+        oyunBitti();
+        return;
+      }
+
+      if (rakipMod === 'online') {
+        kilit = (sira !== sosRol);
+        undoButonGuncelle();
+        if (sira === sosRol) {
+          document.getElementById('sira-txt').textContent =
+            kazanilan.length > 0 ? '🔥 +' + kazanilan.length + ' SOS! Tekrar oyna!' : 'Sıra Sende!';
+        } else {
+          document.getElementById('sira-txt').textContent =
+            kazanilan.length > 0 ? '🔥 Rakip +' + kazanilan.length + ' SOS yaptı, tekrar oynuyor...' : 'Rakibin hamlesi bekleniyor...';
+        }
+        return;
+      }
+
+      if (sira === 1) {
+        kilit = false;
+        undoButonGuncelle();
+        document.getElementById('sira-txt').textContent =
+          kazanilan.length > 0 ? '🔥 +' + kazanilan.length + ' SOS! Tekrar oyna!' : 'Sıra Sende!';
+      } else if (rakipMod === 'pvp') {
+        kilit = false;
+        undoButonGuncelle();
+        document.getElementById('sira-txt').textContent =
+          kazanilan.length > 0 ? '🔥 2. Oyuncu +' + kazanilan.length + ' SOS! Tekrar oynuyor.' : 'Sıra 2. Oyuncuda!';
+      } else {
+        kilit = true;
+        undoButonGuncelle();
+        document.getElementById('sira-txt').textContent = '🤖 Bilge düşünüyor...';
+        setTimeout(botHamlesiYap, 260);
+      }
+    }
+
+    function botHamlesiYap() {
+      const boslar = new Array();
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (grid[r][c] === '') boslar.push({ r: r, c: c });
+        }
+      }
+      if (boslar.length === 0) return;
+
+      if (rakipMod !== 'ai-kolay') {
+        let enIyiKazanc = 0;
+        let kazancHamle = null;
+        for (let i = 0; i < boslar.length; i++) {
+          const b = boslar[i];
+          const harfler = new Array('S', 'O');
+          for (let h = 0; h < 2; h++) {
+            const p = yeniSoslariBul(b.r, b.c, harfler[h], 2).length;
+            if (p > enIyiKazanc) {
+              enIyiKazanc = p;
+              kazancHamle = { r: b.r, c: b.c, harf: harfler[h] };
             }
           }
         }
-      }
-
-      if (zorluk === 'Zor') {
-        const guvenli = [];
-        for (let i = 0; i < bos.length; i++) {
-          const r = bos[i][0], c = bos[i][1];
-          const harfler = ['S', 'O'];
-          for (let j = 0; j < harfler.length; j++) {
-            const h = harfler[j];
-            tahta[r][c] = h;
-            let risk = false;
-            for (let dr = -2; dr <= 2; dr++) {
-              for (let dc = -2; dc <= 2; dc++) {
-                const nr = r + dr, nc = c + dc;
-                if (nr >= 0 && nr < N && nc >= 0 && nc < N && tahta[nr][nc] === '') {
-                  if (sosBul(nr, nc, 'S').length > 0 || sosBul(nr, nc, 'O').length > 0) risk = true;
-                }
-              }
-            }
-            tahta[r][c] = '';
-            if (!risk) guvenli.push([r, c, h]);
-          }
-        }
-        if (guvenli.length > 0) {
-          const sec = guvenli[Math.floor(Math.random() * guvenli.length)];
-          hamleYap(sec[0], sec[1], sec[2]);
+        if (kazancHamle) {
+          hamleUygula(kazancHamle.r, kazancHamle.c, kazancHamle.harf, false);
           return;
         }
       }
 
-      const rnd = bos[Math.floor(Math.random() * bos.length)];
-      hamleYap(rnd[0], rnd[1], Math.random() > 0.5 ? 'S' : 'O');
+      if (rakipMod === 'ai-usta') {
+        const guvenliAdaylar = new Array();
+        const ornekHavuz = boslar.sort(function() { return Math.random() - 0.5; }).slice(0, 60);
+
+        ornekHavuz.forEach(function(b) {
+          const harfler = new Array('S', 'O');
+          harfler.forEach(function(h) {
+            grid[b.r][b.c] = h;
+            let rakipFirsat = false;
+            for (let dr = -2; dr <= 2 && !rakipFirsat; dr++) {
+              for (let dc = -2; dc <= 2 && !rakipFirsat; dc++) {
+                const nr = b.r + dr, nc = b.c + dc;
+                if (nr >= 0 && nr < N && nc >= 0 && nc < N && grid[nr][nc] === '') {
+                  if (yeniSoslariBul(nr, nc, 'S', 1).length > 0 || yeniSoslariBul(nr, nc, 'O', 1).length > 0) {
+                    rakipFirsat = true;
+                  }
+                }
+              }
+            }
+            grid[b.r][b.c] = '';
+            if (!rakipFirsat) guvenliAdaylar.push({ r: b.r, c: b.c, harf: h });
+          });
+        });
+
+        if (guvenliAdaylar.length > 0) {
+          const sec = guvenliAdaylar[Math.floor(Math.random() * guvenliAdaylar.length)];
+          hamleUygula(sec.r, sec.c, sec.harf, false);
+          return;
+        }
+      }
+
+      const rast = boslar[Math.floor(Math.random() * boslar.length)];
+      hamleUygula(rast.r, rast.c, Math.random() < 0.5 ? 'S' : 'O', false);
     }
 
-    oyunuKur();
+    function tahtaDoluMu() {
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (grid[r][c] === '') return false;
+        }
+      }
+      return true;
+    }
+
+    function oyunBitti() {
+      kilit = true;
+      undoButonGuncelle();
+
+      const benimSkor = (rakipMod === 'online' && sosRol === 2) ? skor2 : skor1;
+      const rakipSkor = (rakipMod === 'online' && sosRol === 2) ? skor1 : skor2;
+
+      const eskiMax = Number(localStorage.getItem('bb_sos_max') || 0);
+      if (benimSkor > eskiMax) localStorage.setItem('bb_sos_max', String(benimSkor));
+
+      if (benimSkor > rakipSkor) {
+        const eskiWins = Number(localStorage.getItem('bb_sos_wins') || 0);
+        localStorage.setItem('bb_sos_wins', String(eskiWins + 1));
+        const bonus = rakipMod === 'online' ? 160 : (N >= 18 ? 140 : 90);
+        if (window.puanEkle) window.puanEkle(bonus);
+        if (window.OyunEfekt) window.OyunEfekt.basari();
+        rekorlariYukle();
+        setTimeout(function() {
+          alert('🏆 Tebrikler! SOS Maçını ' + benimSkor + ' - ' + rakipSkor + ' kazandın! (+' + bonus + ' Zeka Puanı)');
+        }, 250);
+      } else if (rakipSkor > benimSkor) {
+        if (window.OyunEfekt) window.OyunEfekt.hata();
+        rekorlariYukle();
+        setTimeout(function() {
+          alert('Maçı rakip ' + rakipSkor + ' - ' + benimSkor + ' kazandı. Yeni oyunda rövanşı alabilirsin!');
+        }, 250);
+      } else {
+        if (window.puanEkle) window.puanEkle(45);
+        rekorlariYukle();
+        setTimeout(function() {
+          alert('🤝 Maç ' + benimSkor + ' - ' + rakipSkor + ' berabere bitti! (+45 Zeka Puanı)');
+        }, 250);
+      }
+    }
+    // ==================== SOS FIREBASE ONLINE 1v1 MOTORU ====================
+    async function sosFirestoreBaglan() {
+      for (let i = 0; i < 20; i++) {
+        if (window.db) break;
+        await new Promise(function(r) { setTimeout(r, 250); });
+      }
+      const u1 = 'https://www.';
+      const u2 = 'gstatic.c' + 'om/firebasejs/10.12.2/firebase-firestore.js';
+      const fs = await import(u1 + u2);
+      return { db: window.db, fs: fs };
+    }
+
+    function sosOnlineBilgiYaz(txt) {
+      const el = document.getElementById('sos-online-bilgi');
+      if (el) el.textContent = txt;
+    }
+
+    async function sosOdaKur(herkeseAcik) {
+      const conn = await sosFirestoreBaglan();
+      if (!conn.db) { sosOnlineBilgiYaz('⚠️ Bağlantı kurulamadı.'); return; }
+
+      if (sosUnsub) sosUnsub();
+      const kod = String(Math.floor(1000 + Math.random() * 9000));
+      sosOdaId = kod;
+      sosRol = 1;
+      sosSonHamleNo = 0;
+
+      const seciliBoyut = parseInt(document.getElementById('boyut-sec').value, 10) || 18;
+      N = seciliBoyut;
+      tahtaVerisiniSifirla();
+      kilit = true;
+
+      const odaRef = conn.fs.doc(conn.db, 'sos_odalar', kod);
+      await conn.fs.setDoc(odaRef, {
+        kod: kod,
+        boyut: seciliBoyut,
+        acik: Boolean(herkeseAcik),
+        durum: 'bekliyor',
+        p1: sosUid,
+        p2: '',
+        hamleNo: 0,
+        r: -1,
+        c: -1,
+        harf: '',
+        yapan: 0,
+        zaman: Date.now()
+      });
+
+      sosOnlineBilgiYaz('🔑 Oda Kodu: ' + kod + ' (' + seciliBoyut + '×' + seciliBoyut + ') — Rakip bekleniyor...');
+      sosOdaDinle(conn.db, conn.fs, kod);
+    }
+
+    async function sosOdayaKatil(kodParam) {
+      const kod = (kodParam || document.getElementById('sos-kod-gir').value || '').trim();
+      if (kod.length !== 4) { sosOnlineBilgiYaz('⚠️ 4 haneli oda kodunu girin.'); return; }
+
+      const conn = await sosFirestoreBaglan();
+      if (!conn.db) return;
+
+      const odaRef = conn.fs.doc(conn.db, 'sos_odalar', kod);
+      const snap = await conn.fs.getDoc(odaRef);
+      if (!snap.exists()) { sosOnlineBilgiYaz('❌ Oda bulunamadı!'); return; }
+
+      const data = snap.data();
+      if (data.durum !== 'bekliyor' && data.p2 !== sosUid) {
+        sosOnlineBilgiYaz('⚠️ Bu oda dolu!');
+        return;
+      }
+
+      if (sosUnsub) sosUnsub();
+      sosOdaId = kod;
+      sosRol = 2;
+      sosSonHamleNo = 0;
+
+      // Oda sahibinin seçtiği tahta boyutunu otomatik uygula
+      N = Number(data.boyut) || 18;
+      document.getElementById('boyut-sec').value = String(N);
+      tahtaVerisiniSifirla();
+      kilit = true;
+
+      await conn.fs.updateDoc(odaRef, {
+        p2: sosUid,
+        durum: 'oynaniyor',
+        acik: false
+      });
+
+      sosOnlineBilgiYaz('✅ Odaya katıldın (' + N + '×' + N + ')! 1. Oyuncu başlıyor.');
+      sosOdaDinle(conn.db, conn.fs, kod);
+    }
+
+    async function sosHizliEsles() {
+      sosOnlineBilgiYaz('🔍 Açık SOS odası aranıyor...');
+      const conn = await sosFirestoreBaglan();
+      if (!conn.db) return;
+
+      const q = conn.fs.query(
+        conn.fs.collection(conn.db, 'sos_odalar'),
+        conn.fs.where('acik', '==', true),
+        conn.fs.where('durum', '==', 'bekliyor'),
+        conn.fs.limit(5)
+      );
+      const snaps = await conn.fs.getDocs(q);
+      let bulunanKod = null;
+
+      snaps.forEach(function(d) {
+        const info = d.data();
+        if (info.p1 !== sosUid && (Date.now() - (info.zaman || 0)) < 180000) {
+          bulunanKod = info.kod;
+        }
+      });
+
+      if (bulunanKod) {
+        await sosOdayaKatil(bulunanKod);
+      } else {
+        await sosOdaKur(true);
+      }
+    }
+
+    function sosOdaDinle(db, fs, kod) {
+      const odaRef = fs.doc(db, 'sos_odalar', kod);
+      sosUnsub = fs.onSnapshot(odaRef, function(snap) {
+        if (!snap.exists()) return;
+        const data = snap.data();
+
+        if (data.durum === 'oynaniyor' && sosSonHamleNo === 0 && data.hamleNo === 0) {
+          kilit = (sosRol !== 1);
+          sosOnlineBilgiYaz(sosRol === 1 ? '🟢 Rakip bağlandı! İlk hamle senin (Mavi).' : '🟢 Maç başladı! Sen Kırmızısın, rakip bekleniyor.');
+          document.getElementById('sira-txt').textContent = sosRol === 1 ? 'Sıra Sende! (Mavi)' : 'Rakibin hamlesi bekleniyor...';
+        }
+
+        if (data.hamleNo > sosSonHamleNo && data.yapan !== sosRol && data.r >= 0) {
+          sosSonHamleNo = data.hamleNo;
+          hamleUygula(data.r, data.c, data.harf, true);
+        }
+      });
+    }
+
+    async function sosOnlineHamleGonder(r, c, harf) {
+      if (!sosOdaId) return;
+      const conn = await sosFirestoreBaglan();
+      if (!conn.db) return;
+      sosSonHamleNo++;
+      const odaRef = conn.fs.doc(conn.db, 'sos_odalar', sosOdaId);
+      await conn.fs.updateDoc(odaRef, {
+        hamleNo: sosSonHamleNo,
+        r: r,
+        c: c,
+        harf: harf,
+        yapan: sosRol
+      });
+    }
+
+    canvas.addEventListener('pointerdown', function(e) {
+      if (kilit) return;
+      const rect = canvas.getBoundingClientRect();
+      const scale = canvas.width / rect.width;
+      const px = (e.clientX - rect.left) * scale;
+      const py = (e.clientY - rect.top) * scale;
+
+      const cell = canvas.width / N;
+      const c = Math.floor(px / cell);
+      const r = Math.floor(py / cell);
+
+      if (r >= 0 && r < N && c >= 0 && c < N && grid[r][c] === '') {
+        hamleUygula(r, c, seciliHarf, false);
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', function() {
+      rekorlariYukle();
+      oyunuBaslat();
+    });
   </script>
 </body>
 </html>
