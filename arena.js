@@ -127,6 +127,16 @@
       jBtn.textContent = '⚖️ 50:50 Jokeri (1 Hak)';
     }
   }
+  // Yeni oyun veya "Yeniden Oyna" tetiklendiğinde resetArenaJoker() fonksiyonunu otomatik çalıştır
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const txt = (btn.textContent || '').toLocaleLowerCase('tr-TR');
+    if (txt.includes('yeniden') || txt.includes('tekrar') || txt.includes('bot') || txt.includes('başla')) {
+      setTimeout(resetArenaJoker, 80);
+      setTimeout(resetArenaJoker, 350);
+    }
+  }, true);
 
 
   async function ensureFirebase() {
@@ -216,15 +226,34 @@
     `;
 
 
-    document.getElementById('arena-quick-btn').onclick = startQuickBotArena;
-    document.getElementById('arena-random-btn').onclick = findRandomArenaMatch;
-    document.getElementById('arena-create-btn').onclick = () => createOnlineArenaRoom(false);
+        document.getElementById('arena-quick-btn').onclick = () => {
+      resetArenaJoker();
+      startQuickBotArena();
+    };
+    document.getElementById('arena-random-btn').onclick = () => {
+      resetArenaJoker();
+      findRandomArenaMatch();
+    };
+    document.getElementById('arena-create-btn').onclick = () => {
+      resetArenaJoker();
+      createOnlineArenaRoom(false);
+    };
     document.getElementById('arena-join-btn').onclick = () => {
       const c = (document.getElementById('arena-code-input').value || '').trim().toUpperCase();
-      if (c.length === 4) joinOnlineArenaRoom(c);
+      if (c.length === 4) {
+        resetArenaJoker();
+        joinOnlineArenaRoom(c);
+      }
     };
-    document.getElementById('arena-start-online-btn').onclick = () => startOnlineArenaMatch(false);
-    document.getElementById('arena-force-start').onclick = () => startOnlineArenaMatch(true);
+    document.getElementById('arena-start-online-btn').onclick = () => {
+      resetArenaJoker();
+      startOnlineArenaMatch(false);
+    };
+    document.getElementById('arena-force-start').onclick = () => {
+      resetArenaJoker();
+      startOnlineArenaMatch(true);
+    };
+
 
     // ⚖️ 50:50 Jokeri Tıklama Olayı
     const jokerBtn = document.getElementById('arena-joker-5050');
