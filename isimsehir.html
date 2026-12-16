@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BrainBox: İsim Şehir Hayvan Ülke Meslek</title>
+  <title>BrainBox: İsim Şehir Hayvan Ülke Meslek (Online 1v1)</title>
   <link rel="icon" href="data:," />
   <style>
     :root { --bg: #0f172a; --panel: #1e293b; --accent: #38bdf8; --text: #f8fafc; }
@@ -105,20 +105,29 @@
   </nav>
 
   <div class="controls-bar">
-    <select id="zorluk-sec" onchange="oyunuSifirla()">
-      <option value="cirak">🌱 Çırak (75s - Yavaş Bot)</option>
-      <option value="bilgin" selected>🎓 Bilgin (55s - Normal Bot)</option>
-      <option value="dahi">🔥 Dahi (40s - Usta Bot)</option>
+    <select id="mod-zorluk-sec" onchange="modVeyaZorlukDegisti()">
+      <option value="cirak">🌱 Bot: Çırak (75s)</option>
+      <option value="bilgin" selected>🎓 Bot: Bilgin (55s)</option>
+      <option value="dahi">🔥 Bot: Dahi (40s)</option>
+      <option value="online">🌐 Online 1v1 (Rastgele / Oda)</option>
     </select>
     <span class="rekor-rozet" id="rekor-el">🏅 Rekor: 0</span>
-    <button type="button" class="ctrl-btn primary" onclick="oyunuSifirla()">🔄 Yeni Oyun</button>
+    <button type="button" class="ctrl-btn primary" onclick="oyunuSifirla()">🔄 Yeni</button>
+  </div>
+
+  <div id="is-online-panel" style="display:none; width:100%; max-width:600px; background:#1e293b; border:1px solid #38bdf8; border-radius:14px; padding:10px 12px; margin-bottom:10px; gap:8px; flex-wrap:wrap; align-items:center; justify-content:center;">
+    <button type="button" class="ctrl-btn primary" style="background:#0284c7;color:#fff;" onclick="isHizliEsles()">⚡ Hızlı Eşleş</button>
+    <button type="button" class="ctrl-btn" onclick="isOdaKur(false)">🔑 Oda Kur</button>
+    <input type="text" id="is-kod-gir" maxlength="4" placeholder="KOD" style="width:74px; text-align:center; font-weight:900; background:#0f172a; color:#facc15; border:1px solid #475569; padding:7px; border-radius:8px;" />
+    <button type="button" class="ctrl-btn" onclick="isOdayaKatil()">🚪 Katıl</button>
+    <div id="is-online-bilgi" style="width:100%; text-align:center; font-size:0.8rem; font-weight:800; color:#38bdf8; margin-top:4px;">Online 1v1 hazır! İlk bitiren turu durdurur.</div>
   </div>
 
   <div class="defter">
     <div class="ust-serit">
       <div>
         <div style="font-size:0.72rem;color:#94a3b8;">TUR <span id="tur-no">1</span>/5</div>
-        <div style="font-weight:900;font-size:0.92rem;">Sen: <span id="skor-sen">0</span> | Bilge: <span id="skor-ai">0</span></div>
+        <div style="font-weight:900;font-size:0.92rem;">Sen: <span id="skor-sen">0</span> | <span id="rakip-etiket">Bilge</span>: <span id="skor-ai">0</span></div>
       </div>
       <div class="harf-kutu" id="harf-el">A</div>
       <div class="sure-kutu">⏱️ <span id="sure-el">55</span>s</div>
@@ -126,7 +135,7 @@
 
     <div id="alanlar"></div>
 
-    <button type="button" class="bitir-btn" id="bitir-btn" onclick="turuBitir()">✅ Cevapları Kontrol Et</button>
+    <button type="button" class="bitir-btn" id="bitir-btn" onclick="turuBitir(false)">✅ Cevapları Kontrol Et</button>
 
     <div class="sonuc-panel" id="sonuc-panel">
       <div id="sonuc-mesaj" style="font-weight:800;margin-bottom:10px;"></div>
@@ -260,21 +269,48 @@
 
       return GLOBAL_SOZLUK_SET.size > 600 ? GLOBAL_SOZLUK_SET.has(kelimeNorm) : true;
     }
+
     const HARFLER = Object.keys(SOZLUK);
     let kullanilanHarfler = new Array();
     let aktifHarf = 'A';
     let tur = 0, skorSen = 0, skorAi = 0, sure = 55, timer = null, turBitti = false;
+
+    let isOdaId = null;
+    let isRol = 1;
+    let isUnsub = null;
+    let isOdaHarfler = new Array();
+    let sonPuanlananOnlineTur = 0;
+    const isUid = 'is_' + Math.random().toString(36).slice(2, 9);
 
     function rekorGoster() {
       const r = Number(localStorage.getItem('bb_isimsehir_rekor') || 0);
       document.getElementById('rekor-el').textContent = '🏅 Rekor: ' + r;
     }
 
+    function seciliMod() {
+      return document.getElementById('mod-zorluk-sec').value;
+    }
+
     function zorlukAyarlari() {
-      const z = document.getElementById('zorluk-sec').value;
+      const z = seciliMod();
       if (z === 'cirak') return { sure: 75, botOran: 0.55, bonus: 1.0 };
       if (z === 'dahi') return { sure: 40, botOran: 1.0, bonus: 1.5 };
+      if (z === 'online') return { sure: 60, botOran: 0, bonus: 1.4 };
       return { sure: 55, botOran: 0.80, bonus: 1.2 };
+    }
+
+    function modVeyaZorlukDegisti() {
+      const mod = seciliMod();
+      const onlinePanel = document.getElementById('is-online-panel');
+      if (onlinePanel) onlinePanel.style.display = (mod === 'online') ? 'flex' : 'none';
+      document.getElementById('rakip-etiket').textContent = (mod === 'online') ? 'Rakip' : 'Bilge';
+
+      if (mod !== 'online' && isUnsub) {
+        isUnsub();
+        isUnsub = null;
+        isOdaId = null;
+      }
+      oyunuSifirla();
     }
 
     function oyunuSifirla() {
@@ -285,11 +321,20 @@
       skorAi = 0;
       document.getElementById('skor-sen').textContent = '0';
       document.getElementById('skor-ai').textContent = '0';
+
+      if (seciliMod() === 'online' && !isOdaId) {
+        document.getElementById('alanlar').innerHTML =
+          '<div style="text-align:center;padding:28px 10px;font-weight:800;color:#475569;">🌐 Online 1v1 için yukarıdan <strong>Hızlı Eşleş</strong> veya <strong>Oda Kur</strong> butonuna basın.</div>';
+        document.getElementById('bitir-btn').style.display = 'none';
+        document.getElementById('sonuc-panel').style.display = 'none';
+        return;
+      }
       yeniTur();
     }
-
     function yeniTur() {
       const ayar = zorlukAyarlari();
+      const onlineMi = (seciliMod() === 'online');
+
       if (tur >= 5) {
         const finalSkor = Math.round(skorSen * ayar.bonus);
         const eskiRekor = Number(localStorage.getItem('bb_isimsehir_rekor') || 0);
@@ -298,7 +343,8 @@
           rekorGoster();
         }
         if (window.puanEkle && finalSkor > 0) window.puanEkle(finalSkor);
-        alert('🏆 5 Tur Tamamlandı!\nSenin Skorun: ' + skorSen + ' (Zorluk Çarpanlı: ' + finalSkor + ' Zeka Puanı)\nBilge AI: ' + skorAi);
+        alert('🏆 5 Tur Tamamlandı!\nSen: ' + skorSen + ' (+' + finalSkor + ' Zeka Puanı)\n' + (onlineMi ? 'Rakip: ' : 'Bilge: ') + skorAi);
+        if (onlineMi && isUnsub) { isUnsub(); isUnsub = null; isOdaId = null; }
         oyunuSifirla();
         return;
       }
@@ -309,9 +355,13 @@
       document.getElementById('sonuc-panel').style.display = 'none';
       document.getElementById('bitir-btn').style.display = 'block';
 
-      const kalan = HARFLER.filter(function(h) { return !kullanilanHarfler.includes(h); });
-      aktifHarf = kalan[Math.floor(Math.random() * kalan.length)];
-      kullanilanHarfler.push(aktifHarf);
+      if (onlineMi && isOdaHarfler.length >= tur) {
+        aktifHarf = isOdaHarfler[tur - 1];
+      } else {
+        const kalan = HARFLER.filter(function(h) { return !kullanilanHarfler.includes(h); });
+        aktifHarf = kalan[Math.floor(Math.random() * kalan.length)];
+        kullanilanHarfler.push(aktifHarf);
+      }
       document.getElementById('harf-el').textContent = aktifHarf;
 
       const alanlar = document.getElementById('alanlar');
@@ -351,15 +401,20 @@
       timer = setInterval(function() {
         sure--;
         document.getElementById('sure-el').textContent = sure;
-        if (sure <= 0) turuBitir();
+        if (sure <= 0) turuBitir(false);
       }, 1000);
     }
 
-    function turuBitir() {
+    async function turuBitir(uzaktanStop) {
       if (turBitti) return;
       turBitti = true;
       clearInterval(timer);
       document.getElementById('bitir-btn').style.display = 'none';
+
+      if (seciliMod() === 'online' && isOdaId) {
+        await onlineTurCevaplariniGonder(Boolean(uzaktanStop));
+        return;
+      }
 
       const ayar = zorlukAyarlari();
       let turPuanSen = 0;
@@ -376,7 +431,6 @@
           aiList = aiList.filter(function(s) { return TR_81_IL.has(norm(s)); });
         }
 
-        // Zorluk seviyesine göre Bilge AI'nın cevap bulma ihtimali
         const botBulduMu = aiList.length > 0 && (Math.random() <= ayar.botOran);
         const aiSecim = botBulduMu ? aiList[Math.floor(Math.random() * aiList.length)] : '-';
         const aiNorm = norm(aiSecim);
@@ -427,6 +481,215 @@
 
       document.getElementById('sonuc-mesaj').textContent = 'Bu turda ' + turPuanSen + ' puan topladın! (Bilge: ' + turPuanAi + ')';
       document.getElementById('sonuc-panel').style.display = 'block';
+    }
+    // ==================== İSİM ŞEHİR ONLINE 1v1 MOTORU ====================
+    async function isFirestoreBaglan() {
+      for (let i = 0; i < 20; i++) {
+        if (window.db) break;
+        await new Promise(function(r) { setTimeout(r, 250); });
+      }
+      const u1 = 'https://www.';
+      const u2 = 'gstatic.c' + 'om/firebasejs/10.12.2/firebase-firestore.js';
+      const fs = await import(u1 + u2);
+      return { db: window.db, fs: fs };
+    }
+
+    function isOnlineBilgi(txt) {
+      const el = document.getElementById('is-online-bilgi');
+      if (el) el.textContent = txt;
+    }
+
+    async function isOdaKur(herkeseAcik) {
+      const conn = await isFirestoreBaglan();
+      if (!conn.db) { isOnlineBilgi('⚠️ Bağlantı kurulamadı.'); return; }
+
+      if (isUnsub) isUnsub();
+      const kod = String(Math.floor(1000 + Math.random() * 9000));
+      isOdaId = kod;
+      isRol = 1;
+
+      const karisik = HARFLER.slice().sort(function() { return Math.random() - 0.5; });
+      isOdaHarfler = karisik.slice(0, 5);
+
+      const odaRef = conn.fs.doc(conn.db, 'isimsehir_odalar', kod);
+      await conn.fs.setDoc(odaRef, {
+        kod: kod,
+        acik: Boolean(herkeseAcik),
+        durum: 'bekliyor',
+        p1: isUid,
+        p2: '',
+        harfler: isOdaHarfler,
+        stopTur: 0,
+        cevaplar: {},
+        zaman: Date.now()
+      });
+
+      isOnlineBilgi('🔑 Oda Kodu: ' + kod + ' — Rakip bekleniyor...');
+      isOdaDinle(conn.db, conn.fs, kod);
+    }
+
+    async function isOdayaKatil(kodParam) {
+      const kod = (kodParam || document.getElementById('is-kod-gir').value || '').trim();
+      if (kod.length !== 4) { isOnlineBilgi('⚠️ 4 haneli oda kodunu girin.'); return; }
+
+      const conn = await isFirestoreBaglan();
+      if (!conn.db) return;
+
+      const odaRef = conn.fs.doc(conn.db, 'isimsehir_odalar', kod);
+      const snap = await conn.fs.getDoc(odaRef);
+      if (!snap.exists()) { isOnlineBilgi('❌ Oda bulunamadı!'); return; }
+
+      const data = snap.data();
+      if (data.durum !== 'bekliyor' && data.p2 !== isUid) {
+        isOnlineBilgi('⚠️ Bu oda dolu!');
+        return;
+      }
+
+      if (isUnsub) isUnsub();
+      isOdaId = kod;
+      isRol = 2;
+      isOdaHarfler = data.harfler || HARFLER.slice(0, 5);
+
+      await conn.fs.updateDoc(odaRef, {
+        p2: isUid,
+        durum: 'oynaniyor',
+        acik: false
+      });
+
+      isOnlineBilgi('✅ Odaya katıldın! Yarışma başlıyor...');
+      isOdaDinle(conn.db, conn.fs, kod);
+    }
+
+    async function isHizliEsles() {
+      isOnlineBilgi('🔍 Açık İsim Şehir odası aranıyor...');
+      const conn = await isFirestoreBaglan();
+      if (!conn.db) return;
+
+      const q = conn.fs.query(
+        conn.fs.collection(conn.db, 'isimsehir_odalar'),
+        conn.fs.where('acik', '==', true),
+        conn.fs.where('durum', '==', 'bekliyor'),
+        conn.fs.limit(5)
+      );
+      const snaps = await conn.fs.getDocs(q);
+      let bulunanKod = null;
+
+      snaps.forEach(function(d) {
+        const info = d.data();
+        if (info.p1 !== isUid && (Date.now() - (info.zaman || 0)) < 180000) {
+          bulunanKod = info.kod;
+        }
+      });
+
+      if (bulunanKod) {
+        await isOdayaKatil(bulunanKod);
+      } else {
+        await isOdaKur(true);
+      }
+    }
+
+    function isOdaDinle(db, fs, kod) {
+      const odaRef = fs.doc(db, 'isimsehir_odalar', kod);
+      isUnsub = fs.onSnapshot(odaRef, function(snap) {
+        if (!snap.exists()) return;
+        const data = snap.data();
+
+        if (data.durum === 'oynaniyor' && tur === 0) {
+          sonPuanlananOnlineTur = 0;
+          isOnlineBilgi('🟢 Rakip bağlandı! 5 Turluk düello başladı.');
+          yeniTur();
+        }
+
+        if (data.stopTur === tur && !turBitti) {
+          isOnlineBilgi('🛑 Rakip turu bitirdi! Cevaplar karşılaştırılıyor...');
+          turuBitir(true);
+        }
+
+        const turAnahtar1 = 't' + tur + '_p1';
+        const turAnahtar2 = 't' + tur + '_p2';
+        const cvp = data.cevaplar || {};
+
+        if (turBitti && sonPuanlananOnlineTur < tur && cvp[turAnahtar1] && cvp[turAnahtar2]) {
+          sonPuanlananOnlineTur = tur;
+          const benimCvp = isRol === 1 ? cvp[turAnahtar1] : cvp[turAnahtar2];
+          const rakipCvp = isRol === 1 ? cvp[turAnahtar2] : cvp[turAnahtar1];
+          onlineSonuclariHesapla(benimCvp, rakipCvp);
+        }
+      });
+    }
+
+    async function onlineTurCevaplariniGonder(uzaktanStop) {
+      const benimCevaplar = {};
+      KATEGORILER.forEach(function(k) {
+        const inp = document.getElementById('inp-' + k.key);
+        inp.disabled = true;
+        benimCevaplar[k.key] = (inp.value || '').trim();
+      });
+
+      document.getElementById('sonuc-mesaj').textContent = '⏳ Rakibin cevapları bekleniyor...';
+      document.getElementById('sonuc-panel').style.display = 'block';
+
+      const conn = await isFirestoreBaglan();
+      if (!conn.db) return;
+
+      const odaRef = conn.fs.doc(conn.db, 'isimsehir_odalar', isOdaId);
+      const alanYolu = 'cevaplar.t' + tur + '_p' + isRol;
+      const guncelleme = {};
+      guncelleme[alanYolu] = benimCevaplar;
+      if (!uzaktanStop) {
+        guncelleme.stopTur = tur;
+      }
+      await conn.fs.updateDoc(odaRef, guncelleme);
+    }
+
+    function onlineSonuclariHesapla(benimCvp, rakipCvp) {
+      let turPuanSen = 0;
+      let turPuanRakip = 0;
+
+      KATEGORILER.forEach(function(k) {
+        const bHam = benimCvp[k.key] || '';
+        const rHam = rakipCvp[k.key] || '';
+        const bNorm = norm(bHam);
+        const rNorm = norm(rHam);
+
+        const bGecerli = bNorm.length > 0 && kelimeGecerliMi(bNorm, k.key);
+        const rGecerli = rNorm.length > 0 && kelimeGecerliMi(rNorm, k.key);
+
+        let pSen = 0;
+        let pRakip = 0;
+
+        if (bGecerli && rGecerli && bNorm === rNorm) {
+          pSen = 5;
+          pRakip = 5;
+        } else {
+          if (bGecerli) pSen = 10;
+          if (rGecerli) pRakip = 10;
+        }
+
+        turPuanSen += pSen;
+        turPuanRakip += pRakip;
+
+        const puanEl = document.getElementById('puan-' + k.key);
+        puanEl.textContent = bNorm.length === 0 ? '0 Puan' : (bGecerli ? '+' + pSen + ' Puan' : '❌ Geçersiz (0)');
+        puanEl.style.color = pSen > 0 ? '#16a34a' : '#dc2626';
+
+        const aiDiv = document.getElementById('ai-' + k.key);
+        aiDiv.style.display = 'block';
+        aiDiv.textContent = '🌐 Rakip: ' + (rHam || '-') + ' (+' + pRakip + ' Puan)';
+      });
+
+      skorSen += turPuanSen;
+      skorAi += turPuanRakip;
+      document.getElementById('skor-sen').textContent = skorSen;
+      document.getElementById('skor-ai').textContent = skorAi;
+
+      if (turPuanSen >= turPuanRakip && turPuanSen > 0) {
+        if (window.OyunEfekt) window.OyunEfekt.basari();
+      } else {
+        if (window.OyunEfekt) window.OyunEfekt.hata();
+      }
+
+      document.getElementById('sonuc-mesaj').textContent = 'Tur Sonucu — Sen: +' + turPuanSen + ' | Rakip: +' + turPuanRakip;
     }
 
     window.addEventListener('DOMContentLoaded', function() {
