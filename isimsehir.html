@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BrainBox: İsim Şehir Hayvan Ülke</title>
+  <title>BrainBox: İsim Şehir Hayvan Ülke Meslek</title>
   <link rel="icon" href="data:," />
   <style>
-    :root { --bg: #0f172a; --text: #f8fafc; }
+    :root { --bg: #0f172a; --panel: #1e293b; --accent: #38bdf8; --text: #f8fafc; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body {
       background-color: var(--bg); color: var(--text); min-height: 100vh;
@@ -26,6 +26,22 @@
     .hub-link .nav-icon { font-size: 1.1rem; }
     #zeka-profil-bar, .zeka-profil-bar, .profil-bar { width: 100% !important; max-width: 600px !important; margin: 0 auto 10px auto !important; }
 
+    .controls-bar {
+      width: 100%; max-width: 600px;
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      background: var(--panel); padding: 9px 12px; border-radius: 14px;
+      border: 1px solid #334155; margin-bottom: 10px;
+    }
+    select, button.ctrl-btn {
+      background: var(--bg); color: var(--text); border: 1px solid #475569;
+      padding: 7px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; outline: none; cursor: pointer;
+    }
+    button.ctrl-btn.primary { background: #eab308; color: #0f172a; border: none; }
+    .rekor-rozet {
+      font-size: 0.78rem; font-weight: 800; color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14); padding: 5px 10px; border-radius: 8px;
+    }
+
     .defter {
       width: 100%; max-width: 600px;
       background: #fefce8;
@@ -33,13 +49,13 @@
       background-size: 100% 34px;
       color: #1e293b;
       border-radius: 18px;
-      padding: 16px 16px 20px 44px;
+      padding: 15px 15px 20px 42px;
       position: relative;
       box-shadow: 0 14px 32px rgba(0,0,0,0.5);
       border: 2px solid #eab308;
     }
     .defter::before {
-      content: ''; position: absolute; top: 0; bottom: 0; left: 30px;
+      content: ''; position: absolute; top: 0; bottom: 0; left: 28px;
       width: 2px; background: #ef4444;
     }
     .ust-serit {
@@ -54,21 +70,21 @@
     }
     .sure-kutu { font-size: 1.1rem; font-weight: 900; color: #38bdf8; }
 
-    .satir { display: flex; flex-direction: column; margin-bottom: 10px; }
+    .satir { display: flex; flex-direction: column; margin-bottom: 9px; }
     .satir label {
-      font-size: 0.82rem; font-weight: 900; color: #0f172a; margin-bottom: 3px;
+      font-size: 0.8rem; font-weight: 900; color: #0f172a; margin-bottom: 3px;
       display: flex; justify-content: space-between;
     }
     .satir input {
-      width: 100%; padding: 9px 12px; border-radius: 10px;
-      border: 2px solid #94a3b8; background: rgba(255,255,255,0.94);
-      font-size: 0.98rem; font-weight: 700; color: #0f172a; outline: none;
+      width: 100%; padding: 8px 11px; border-radius: 10px;
+      border: 2px solid #94a3b8; background: rgba(255,255,255,0.95);
+      font-size: 0.95rem; font-weight: 700; color: #0f172a; outline: none;
     }
     .satir input:focus { border-color: #2563eb; }
-    .bilge-cevap { font-size: 0.76rem; font-weight: 800; color: #1d4ed8; margin-top: 3px; display: none; }
+    .bilge-cevap { font-size: 0.75rem; font-weight: 800; color: #1d4ed8; margin-top: 2px; display: none; }
 
     .bitir-btn {
-      width: 100%; padding: 13px; border: none; border-radius: 12px;
+      width: 100%; padding: 12px; border: none; border-radius: 12px;
       background: linear-gradient(135deg, #16a34a, #15803d); color: #fff;
       font-size: 1rem; font-weight: 900; cursor: pointer; margin-top: 6px;
       box-shadow: 0 5px 15px rgba(22,163,74,0.35);
@@ -81,21 +97,31 @@
 </head>
 <body>
   <nav class="hub-nav">
-    <a href="index.html" class="hub-link"><span class="nav-icon">🏠</span><span>Ana Sayfa</span></a>
+    <a href="index.html" class="hub-link"><span class="nav-icon">🏠</span><span>Anasayfa</span></a>
     <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
     <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
     <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
     <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
   </nav>
 
+  <div class="controls-bar">
+    <select id="zorluk-sec" onchange="oyunuSifirla()">
+      <option value="cirak">🌱 Çırak (75s - Yavaş Bot)</option>
+      <option value="bilgin" selected>🎓 Bilgin (55s - Normal Bot)</option>
+      <option value="dahi">🔥 Dahi (40s - Usta Bot)</option>
+    </select>
+    <span class="rekor-rozet" id="rekor-el">🏅 Rekor: 0</span>
+    <button type="button" class="ctrl-btn primary" onclick="oyunuSifirla()">🔄 Yeni Oyun</button>
+  </div>
+
   <div class="defter">
     <div class="ust-serit">
       <div>
         <div style="font-size:0.72rem;color:#94a3b8;">TUR <span id="tur-no">1</span>/5</div>
-        <div style="font-weight:900;font-size:0.95rem;">Sen: <span id="skor-sen">0</span> | Bilge: <span id="skor-ai">0</span></div>
+        <div style="font-weight:900;font-size:0.92rem;">Sen: <span id="skor-sen">0</span> | Bilge: <span id="skor-ai">0</span></div>
       </div>
       <div class="harf-kutu" id="harf-el">A</div>
-      <div class="sure-kutu">⏱️ <span id="sure-el">50</span>s</div>
+      <div class="sure-kutu">⏱️ <span id="sure-el">55</span>s</div>
     </div>
 
     <div id="alanlar"></div>
@@ -112,76 +138,47 @@
   <script src="efektler.js"></script>
   <script src="sozluk_veri.js"></script>
   <script src="sozluk.js"></script>
-
-    <script>
+  <script>
     const KATEGORILER = new Array(
       { key: 'isim', ad: '👤 İsim' },
       { key: 'sehir', ad: '🏙️ Şehir' },
       { key: 'hayvan', ad: '🐾 Hayvan' },
       { key: 'bitki', ad: '🌿 Bitki / Meyve' },
       { key: 'esya', ad: '🎒 Eşya' },
-      { key: 'ulke', ad: '🌍 Ülke' }
+      { key: 'ulke', ad: '🌍 Ülke' },
+      { key: 'meslek', ad: '💼 Meslek' }
     );
 
     const SOZLUK = {
-      A: { isim: ['Ahmet','Ayşe','Ali','Aslı','Arda'], sehir: ['Ankara','Antalya','Adana','Aydın','Amasya'], hayvan: ['Aslan','At','Ayı','Akbaba','Arı'], bitki: ['Armut','Ayva','Avokado','Akasya'], esya: ['Ayna','Anahtar','Araba','Askı'], ulke: ['Almanya','Arjantin','Avustralya','Azerbaycan','Avusturya'] },
-      B: { isim: ['Burak','Bahar','Berk','Buse','Barış'], sehir: ['Bursa','Bolu','Balıkesir','Batman','Burdur'], hayvan: ['Balina','Baykuş','Bizon','Boğa','Balık'], bitki: ['Biber','Bezelye','Böğürtlen','Bamya'], esya: ['Bardak','Bıçak','Bavul','Battaniye'], ulke: ['Brezilya','Belçika','Bulgaristan','Bolivya','Bangladeş'] },
-      C: { isim: ['Can','Cem','Ceren','Ceyda','Cihan'], sehir: ['Ceyhan','Cizre','Cide'], hayvan: ['Ceylan','Civciv','Cırcırböceği'], bitki: ['Ceviz','Çiğdem'], esya: ['Cüzdan','Cetvel','Cam'], ulke: ['Cezayir','Cibuti'] },
-      Ç: { isim: ['Çağla','Çınar','Çiğdem','Çetin'], sehir: ['Çanakkale','Çorum','Çankırı'], hayvan: ['Çita','Çakal','Çekirge'], bitki: ['Çilek','Çınar','Çam'], esya: ['Çanta','Çekiç','Çatal','Çaydanlık'], ulke: ['Çin','Çekya','Çad'] },
-      D: { isim: ['Deniz','Derya','Doruk','Damla','Doğan'], sehir: ['Denizli','Diyarbakır','Düzce'], hayvan: ['Deve','Domuz','Denizanası'], bitki: ['Domates','Dut','Defne'], esya: ['Dolap','Defter','Dürbün'], ulke: ['Danimarka','Dominik Cumhuriyeti'] },
-      E: { isim: ['Emre','Elif','Eren','Esra','Ece'], sehir: ['Eskişehir','Edirne','Erzurum','Elazığ'], hayvan: ['Eşek','Ejderha','Engerek'], bitki: ['Elma','Erik','Enginar'], esya: ['Elbise','Eldiven','Ekran'], ulke: ['Endonezya','Ermenistan','Ekvador','Estonya','Etiyopya'] },
-      F: { isim: ['Fatih','Funda','Furkan','Filiz'], sehir: ['Fethiye','Fatsa'], hayvan: ['Fil','Fare','Flamingo','Fok'], bitki: ['Fındık','Fasulye','Fesleğen'], esya: ['Fırça','Fener','Fincan'], ulke: ['Fransa','Finlandiya','Fas','Filipinler'] },
-      G: { isim: ['Gökhan','Gizem','Gamze','Güney'], sehir: ['Gaziantep','Giresun','Gümüşhane'], hayvan: ['Geyik','Goril','Güvercin'], bitki: ['Gül','Greyfurt'], esya: ['Gözlük','Gitar'], ulke: ['Gürcistan','Güney Kore','Güney Afrika','Gana','Guatemala'] },
-      H: { isim: ['Hasan','Hande','Hakan','Hülya'], sehir: ['Hatay','Hakkari'], hayvan: ['Horoz','Hamsi','Hamster'], bitki: ['Havuç','Hurma','Ihlamur'], esya: ['Halı','Havlu','Hırka'], ulke: ['Hollanda','Hindistan','Hırvatistan','Haiti','Honduras'] },
-      I: { isim: ['Irmak','Işıl','Ilgaz','Itır'], sehir: ['Iğdır','Isparta','Ilgın'], hayvan: ['Istakoz','Iguana'], bitki: ['Ihlamur','Ispanak','Isırgan'], esya: ['Izgara','Işıldak'], ulke: ['Irak'] },
-      İ: { isim: ['İbrahim','İrem','İpek','İlker'], sehir: ['İstanbul','İzmir','Isparta','İzmit'], hayvan: ['İnek','İguana','İstiridye'], bitki: ['İncir','Ispanak'], esya: ['İğne','İp','İskemle'], ulke: ['İtalya','İspanya','İngiltere','İran','İsveç','İsviçre','İzlanda'] },
-      K: { isim: ['Kemal','Kübra','Kerem','Kaan','Kader'], sehir: ['Konya','Kayseri','Kocaeli','Kars','Kastamonu'], hayvan: ['Kedi','Köpek','Kartal','Kaplan','Kelebek'], bitki: ['Kiraz','Karpuz','Kavun','Kayısı'], esya: ['Kalem','Kitap','Koltuk','Kaşık'], ulke: ['Kanada','Kazakistan','Katar','Kenya','Kolombiya','Küba','Kuveyt'] },
-      L: { isim: ['Levent','Leyla','Lale'], sehir: ['Lüleburgaz','Ladik'], hayvan: ['Leylek','Leopar','Lama'], bitki: ['Limon','Lale','Lahana'], esya: ['Lamba','Leğen'], ulke: ['Libya','Lübnan','Litvanya','Letonya'] },
-      M: { isim: ['Murat','Merve','Mehmet','Melis','Mert'], sehir: ['Mersin','Muğla','Malatya','Manisa','Mardin'], hayvan: ['Maymun','Martı','Manda'], bitki: ['Muz','Mandalina','Marul','Mısır'], esya: ['Masa','Makas','Mendil'], ulke: ['Mısır','Meksika','Macaristan','Malezya','Moğolistan','Moldova'] },
-      N: { isim: ['Nihan','Necati','Nazlı','Nehir'], sehir: ['Nevşehir','Niğde','Niksar'], hayvan: ['Nilüfer','Nandu'], bitki: ['Nar','Nane','Nergis'], esya: ['Nargile','Ney'], ulke: ['Norveç','Nijerya','Nepal','Nijer','Nikaragua'] },
-      O: { isim: ['Okan','Onur','Özge','Oğuz','Orhan'], sehir: ['Ordu','Osmaniye','Oltu'], hayvan: ['Ornitorenk','Orangutan','Oğlak'], bitki: ['Orkide','Okaliptüs'], esya: ['Oklava','Olta','Org'], ulke: ['Oman'] },
-      Ö: { isim: ['Ömer','Özge','Özgür','Özlem','Öykü'], sehir: ['Ödemiş','Özalp'], hayvan: ['Ördek','Örümcek','Öküz'], bitki: ['Ökseotu','Ökaliptüs'], esya: ['Önlük','Örtü','Ölçek'], ulke: ['Özbekistan'] },
-      P: { isim: ['Pınar','Polat','Pelin'], sehir: ['Polatlı','Pazar'], hayvan: ['Penguen','Panda','Papağan','Pars'], bitki: ['Portakal','Patates','Patlıcan','Pırasa'], esya: ['Perde','Pencere','Piyano'], ulke: ['Polonya','Portekiz','Pakistan','Peru','Panama','Paraguay'] },
-      R: { isim: ['Ramazan','Rüya','Recep','Rana'], sehir: ['Rize','Reyhanlı'], hayvan: ['Rakun','Ren'], bitki: ['Roka','Rezene'], esya: ['Radyo','Rende'], ulke: ['Rusya','Romanya','Ruanda'] },
-      S: { isim: ['Selin','Serkan','Sema','Sinan','Sibel'], sehir: ['Samsun','Sivas','Sakarya','Sinop','Siirt'], hayvan: ['Sincap','Serçe','Salyangoz','Sazan'], bitki: ['Salatalık','Soğan','Sarımsak'], esya: ['Saat','Sandalye','Süpürge'], ulke: ['Suriye','Suudi Arabistan','Sırbistan','Sudan','Senegal','Slovakya','Slovenya'] },
-      Ş: { isim: ['Şeyma','Şahin','Şule','Şenol'], sehir: ['Şanlıurfa','Şırnak'], hayvan: ['Şahin','Şempanze'], bitki: ['Şeftali','Şalgam'], esya: ['Şemsiye','Şapka','Şişe'], ulke: ['Şili'] },
-      T: { isim: ['Tolga','Tuğba','Tarık','Tuba'], sehir: ['Trabzon','Tekirdağ','Tokat','Tunceli'], hayvan: ['Tavşan','Tilki','Tavuk','Timsah'], bitki: ['Turp','Tere','Tarçın'], esya: ['Tabak','Tencere','Telefon','Televizyon'], ulke: ['Türkiye','Türkmenistan','Tayland','Tunus','Tanzanya','Tacikistan','Tayvan'] },
-      U: { isim: ['Uğur','Umut','Ufuk','Ümit'], sehir: ['Uşak','Urfa','Ünye'], hayvan: ['Uğurböceği','Uskumru'], bitki: ['Üzüm','Unutma'], esya: ['Uçak','Ustura'], ulke: ['Ukrayna','Umman','Uganda','Uruguay'] },
-      Ü: { isim: ['Ümit','Ülkü','Ünal','Ümran'], sehir: ['Ünye','Ürgüp','Üsküdar'], hayvan: ['Üveyik'], bitki: ['Üzüm','Üvez'], esya: ['Ütü','Üçgen'], ulke: ['Ürdün'] },
-      V: { isim: ['Volkan','Vildan','Vedat'], sehir: ['Van','Vezirköprü'], hayvan: ['Vaşak','Vatoz'], bitki: ['Vişne'], esya: ['Vazo','Valiz'], ulke: ['Venezuela','Vietnam','Vatikan'] },
-      Y: { isim: ['Yusuf','Yasemin','Yavuz','Yağmur'], sehir: ['Yozgat','Yalova'], hayvan: ['Yılan','Yengeç','Yunus','Yarasa'], bitki: ['Yulaf','Yonca'], esya: ['Yastık','Yorgan','Yüzük'], ulke: ['Yunanistan','Yemen','Yeni Zelanda'] },
-      Z: { isim: ['Zeynep','Zafer','Zehra','Zeki'], sehir: ['Zonguldak','Zile'], hayvan: ['Zürafa','Zebra'], bitki: ['Zeytin','Zencefil'], esya: ['Zil','Zımba'], ulke: ['Zambiya','Zimbabve'] }
+      A: { isim: ['Ahmet','Ayşe','Ali','Aslı','Arda'], sehir: ['Ankara','Antalya','Adana','Aydın','Amasya'], hayvan: ['Aslan','At','Ayı','Akbaba','Arı'], bitki: ['Armut','Ayva','Avokado','Akasya'], esya: ['Ayna','Anahtar','Araba','Askı'], ulke: ['Almanya','Arjantin','Avustralya','Azerbaycan','Avusturya'], meslek: ['Avukat','Aşçı','Asker','Astronot','Antrenör'] },
+      B: { isim: ['Burak','Bahar','Berk','Buse','Barış'], sehir: ['Bursa','Bolu','Balıkesir','Batman','Burdur','Bilecik'], hayvan: ['Balina','Baykuş','Bizon','Boğa','Balık'], bitki: ['Biber','Bezelye','Böğürtlen','Bamya'], esya: ['Bardak','Bıçak','Bavul','Battaniye'], ulke: ['Brezilya','Belçika','Bulgaristan','Bolivya','Belarus'], meslek: ['Bankacı','Berber','Biyolog','Boyacı','Bakkal'] },
+      C: { isim: ['Can','Cem','Ceren','Ceyda','Cihan'], sehir: [], hayvan: ['Ceylan','Civciv','Cırcırböceği'], bitki: ['Ceviz'], esya: ['Cüzdan','Cetvel','Cam'], ulke: ['Cezayir','Cibuti'], meslek: ['Cerrah','Camcı','Cankurtaran'] },
+      Ç: { isim: ['Çağla','Çınar','Çiğdem','Çetin'], sehir: ['Çanakkale','Çorum','Çankırı'], hayvan: ['Çita','Çakal','Çekirge'], bitki: ['Çilek','Çınar','Çam'], esya: ['Çanta','Çekiç','Çatal','Çaydanlık'], ulke: ['Çin','Çekya','Çad'], meslek: ['Çiftçi','Çilingir','Çoban','Çevirmen'] },
+      D: { isim: ['Deniz','Derya','Doruk','Damla','Doğan'], sehir: ['Denizli','Diyarbakır','Düzce'], hayvan: ['Deve','Domuz','Denizanası'], bitki: ['Domates','Dut','Defne'], esya: ['Dolap','Defter','Dürbün'], ulke: ['Danimarka','Dominik Cumhuriyeti'], meslek: ['Doktor','Dişçi','Dalgıç','Demirci','Dansçı'] },
+      E: { isim: ['Emre','Elif','Eren','Esra','Ece'], sehir: ['Eskişehir','Edirne','Erzurum','Elazığ'], hayvan: ['Eşek','Ejderha','Engerek'], bitki: ['Elma','Erik','Enginar'], esya: ['Elbise','Eldiven','Ekran'], ulke: ['Endonezya','Ermenistan','Ekvador','Estonya','Etiyopya'], meslek: ['Eczacı','Ebe','Elektrikçi','Ekonomist','Emlakçı'] },
+      F: { isim: ['Fatih','Funda','Furkan','Filiz'], sehir: [], hayvan: ['Fil','Fare','Flamingo','Fok'], bitki: ['Fındık','Fasulye','Fesleğen'], esya: ['Fırça','Fener','Fincan'], ulke: ['Fransa','Finlandiya','Fas','Filipinler'], meslek: ['Fotoğrafçı','Fırıncı','Fizikçi','Futbolcu'] },
+      G: { isim: ['Gökhan','Gizem','Gamze','Güney'], sehir: ['Gaziantep','Giresun','Gümüşhane'], hayvan: ['Geyik','Goril','Güvercin'], bitki: ['Gül','Greyfurt'], esya: ['Gözlük','Gitar'], ulke: ['Gürcistan','Güney Kore','Güney Afrika','Gana','Guatemala'], meslek: ['Gazeteci','Garson','Gümrükçü','Grafiker'] },
+      H: { isim: ['Hasan','Hande','Hakan','Hülya'], sehir: ['Hatay','Hakkari'], hayvan: ['Horoz','Hamsi','Hamster'], bitki: ['Havuç','Hurma'], esya: ['Halı','Havlu','Hırka'], ulke: ['Hollanda','Hindistan','Hırvatistan','Haiti','Honduras'], meslek: ['Hemşire','Hakim','Hostes','Heykeltıraş','Haritacı'] },
+      I: { isim: ['Irmak','Işıl','Ilgaz','Itır'], sehir: ['Iğdır','Isparta'], hayvan: ['Istakoz','Iguana'], bitki: ['Ihlamur','Ispanak','Isırgan'], esya: ['Izgara','Işıldak'], ulke: ['Irak'], meslek: ['Irgat','Isıtmacı'] },
+      İ: { isim: ['İbrahim','İrem','İpek','İlker'], sehir: ['İstanbul','İzmir'], hayvan: ['İnek','İstiridye'], bitki: ['İncir'], esya: ['İğne','İp','İskemle'], ulke: ['İtalya','İspanya','İngiltere','İran','İsveç','İsviçre','İzlanda'], meslek: ['İtfaiyeci','İşçi','İmam','İstatistikçi'] },
+      K: { isim: ['Kemal','Kübra','Kerem','Kaan','Kader'], sehir: ['Konya','Kayseri','Kocaeli','Kars','Kastamonu'], hayvan: ['Kedi','Köpek','Kartal','Kaplan','Kelebek'], bitki: ['Kiraz','Karpuz','Kavun','Kayısı'], esya: ['Kalem','Kitap','Koltuk','Kaşık'], ulke: ['Kanada','Kazakistan','Katar','Kenya','Kolombiya','Küba','Kuveyt'], meslek: ['Kaptan','Kasap','Kuaför','Kimyager','Kuyumcu'] },
+      L: { isim: ['Levent','Leyla','Lale'], sehir: [], hayvan: ['Leylek','Leopar','Lama'], bitki: ['Limon','Lale','Lahana'], esya: ['Lamba','Leğen'], ulke: ['Libya','Lübnan','Litvanya','Letonya'], meslek: ['Lokman','Limancı','Lojistikçi'] },
+      M: { isim: ['Murat','Merve','Mehmet','Melis','Mert'], sehir: ['Mersin','Muğla','Malatya','Manisa','Mardin'], hayvan: ['Maymun','Martı','Manda'], bitki: ['Muz','Mandalina','Marul','Mısır'], esya: ['Masa','Makas','Mendil'], ulke: ['Mısır','Meksika','Macaristan','Malezya','Moğolistan','Moldova'], meslek: ['Mühendis','Mimar','Marangoz','Muhasebeci','Müdür'] },
+      N: { isim: ['Nihan','Necati','Nazlı','Nehir'], sehir: ['Nevşehir','Niğde'], hayvan: ['Nilüfer','Nandu'], bitki: ['Nar','Nane','Nergis'], esya: ['Nargile','Ney'], ulke: ['Norveç','Nijerya','Nepal','Nijer','Nikaragua'], meslek: ['Noter','Nalbant','Nakliyeci'] },
+      O: { isim: ['Okan','Onur','Oğuz','Orhan'], sehir: ['Ordu','Osmaniye'], hayvan: ['Ornitorenk','Orangutan','Oğlak'], bitki: ['Orkide','Okaliptüs'], esya: ['Oklava','Olta','Org'], ulke: [], meslek: ['Oyuncu','Operatör','Optisyen','Ormancı'] },
+      Ö: { isim: ['Ömer','Özge','Özgür','Özlem','Öykü'], sehir: [], hayvan: ['Ördek','Örümcek','Öküz'], bitki: ['Ökseotu','Ökaliptüs'], esya: ['Önlük','Örtü','Ölçek'], ulke: ['Özbekistan'], meslek: ['Öğretmen','Öğrenci','Özel Güvenlik'] },
+      P: { isim: ['Pınar','Polat','Pelin'], sehir: [], hayvan: ['Penguen','Panda','Papağan','Pars'], bitki: ['Portakal','Patates','Patlıcan','Pırasa'], esya: ['Perde','Pencere','Piyano'], ulke: ['Polonya','Portekiz','Pakistan','Peru','Panama','Paraguay'], meslek: ['Pilot','Polis','Psikolog','Pastacı','Postacı'] },
+      R: { isim: ['Ramazan','Rüya','Recep','Rana'], sehir: ['Rize'], hayvan: ['Rakun','Ren'], bitki: ['Roka','Rezene'], esya: ['Radyo','Rende'], ulke: ['Rusya','Romanya','Ruanda'], meslek: ['Ressam','Rehber','Radyolog','Reklamcı'] },
+      S: { isim: ['Selin','Serkan','Sema','Sinan','Sibel'], sehir: ['Samsun','Sivas','Sakarya','Sinop','Siirt'], hayvan: ['Sincap','Serçe','Salyangoz','Sazan'], bitki: ['Salatalık','Soğan','Sarımsak'], esya: ['Saat','Sandalye','Süpürge'], ulke: ['Suriye','Suudi Arabistan','Sırbistan','Sudan','Senegal','Slovakya'], meslek: ['Savcı','Sanatçı','Sekreter','Subay','Spiker'] },
+      Ş: { isim: ['Şeyma','Şahin','Şule','Şenol'], sehir: ['Şanlıurfa','Şırnak'], hayvan: ['Şahin','Şempanze'], bitki: ['Şeftali','Şalgam'], esya: ['Şemsiye','Şapka','Şişe'], ulke: ['Şili'], meslek: ['Şoför','Şair','Şarkıcı','Şef'] },
+      T: { isim: ['Tolga','Tuğba','Tarık','Tuba'], sehir: ['Trabzon','Tekirdağ','Tokat','Tunceli'], hayvan: ['Tavşan','Tilki','Tavuk','Timsah'], bitki: ['Turp','Tere','Tarçın'], esya: ['Tabak','Tencere','Telefon','Televizyon'], ulke: ['Türkiye','Türkmenistan','Tayland','Tunus','Tanzanya','Tacikistan'], meslek: ['Terzi','Tamirci','Tesisatçı','Tüccar','Tarihçi'] },
+      U: { isim: ['Uğur','Umut','Ufuk'], sehir: ['Uşak'], hayvan: ['Uğurböceği','Uskumru'], bitki: ['Unutma'], esya: ['Uçak','Ustura'], ulke: ['Ukrayna','Umman','Uganda','Uruguay'], meslek: ['Uzman','Usta','Uçuş Mühendisi'] },
+      Ü: { isim: ['Ümit','Ülkü','Ünal','Ümran'], sehir: [], hayvan: ['Üveyik'], bitki: ['Üzüm','Üvez'], esya: ['Ütü','Üçgen'], ulke: ['Ürdün'], meslek: ['Üretici','Ürolog'] },
+      V: { isim: ['Volkan','Vildan','Vedat'], sehir: ['Van'], hayvan: ['Vaşak','Vatoz'], bitki: ['Vişne'], esya: ['Vazo','Valiz'], ulke: ['Venezuela','Vietnam','Vatikan'], meslek: ['Veteriner','Vali','Veznedar'] },
+      Y: { isim: ['Yusuf','Yasemin','Yavuz','Yağmur'], sehir: ['Yozgat','Yalova'], hayvan: ['Yılan','Yengeç','Yunus','Yarasa'], bitki: ['Yulaf','Yonca'], esya: ['Yastık','Yorgan','Yüzük'], ulke: ['Yunanistan','Yemen','Yeni Zelanda'], meslek: ['Yazar','Yönetmen','Yazılımcı','Yargıç'] },
+      Z: { isim: ['Zeynep','Zafer','Zehra','Zeki'], sehir: ['Zonguldak'], hayvan: ['Zürafa','Zebra'], bitki: ['Zeytin','Zencefil'], esya: ['Zil','Zımba'], ulke: ['Zambiya','Zimbabve'], meslek: ['Ziraat Mühendisi','Zabıta'] }
     };
-
-          const GLOBAL_SOZLUK_SET = new Set();
-    (function sozlukYukle() {
-      Object.values(SOZLUK).forEach(function(katObj) {
-        Object.values(katObj).forEach(function(liste) {
-          liste.forEach(function(k) { GLOBAL_SOZLUK_SET.add(k.trim().toLocaleUpperCase('tr-TR')); });
-        });
-      });
-
-      const adayHavuzlar = new Array(
-        window.SOZLUK_VERI, window.TURKCE_SOZLUK, window.KELIME_HAVUZU,
-        window.sozlukVeri, window.kelimeler, window.sozluk
-      );
-      adayHavuzlar.forEach(function(havuz) {
-        if (Array.isArray(havuz)) {
-          havuz.forEach(function(w) { if (typeof w === 'string') GLOBAL_SOZLUK_SET.add(w.trim().toLocaleUpperCase('tr-TR')); });
-        } else if (havuz instanceof Set) {
-          havuz.forEach(function(w) { if (typeof w === 'string') GLOBAL_SOZLUK_SET.add(w.trim().toLocaleUpperCase('tr-TR')); });
-        } else if (havuz && typeof havuz === 'object') {
-          Object.keys(havuz).forEach(function(w) { GLOBAL_SOZLUK_SET.add(w.trim().toLocaleUpperCase('tr-TR')); });
-        }
-      });
-    })();
-
-    const HARFLER = Object.keys(SOZLUK);
-    let kullanilanHarfler = new Array();
-    let aktifHarf = 'A';
-    let tur = 0, skorSen = 0, skorAi = 0, sure = 50, timer = null, turBitti = false;
-
-       function norm(str) {
+    function norm(str) {
       return (str || '')
         .trim()
         .replace(/i/g, 'İ')
@@ -189,7 +186,6 @@
         .toLocaleUpperCase('tr-TR');
     }
 
-    // Türkiye'nin 81 İli (Tam Liste)
     const TR_81_IL = new Set(new Array(
       "ADANA","ADIYAMAN","AFYONKARAHİSAR","AFYON","AĞRI","AKSARAY","AMASYA","ANKARA","ANTALYA","ARDAHAN",
       "ARTVİN","AYDIN","BALIKESİR","BARTIN","BATMAN","BAYBURT","BİLECİK","BİNGÖL","BİTLİS","BOLU",
@@ -202,7 +198,6 @@
       "TUNCELİ","UŞAK","VAN","YALOVA","YOZGAT","ZONGULDAK"
     ));
 
-    // Dünya Ülkeleri (197 Ülke - Tam Liste)
     const TUM_ULKELER = new Set(new Array(
       "AFGANİSTAN","ALMANYA","ABD","AMERİKA","AMERİKA BİRLEŞİK DEVLETLERİ","ANDORRA","ANGOLA","ANTİGUA VE BARBUDA",
       "ARJANTİN","ARNAVUTLUK","AVUSTRALYA","AVUSTURYA","AZERBAYCAN","BAHAMALAR","BAHREYN","BANGLADEŞ","BARBADOS",
@@ -213,10 +208,7 @@
       "ENDONEZYA","ERİTRE","ERMENİSTAN","ESTONYA","ESVATİNİ","SVAZİLAND","ETİYOPYA","FAS","FİJİ",
       "FİLDİŞİ SAHİLİ","FİLİPİNLER","FİLİSTİN","FİNLANDİYA","FRANSA","GABON","GAMBİYA","GANA","GİNE",
       "GİNE-BİSSAU","GİNE BİSSAU","GRENADA","GUATEMALA","GUYANA","GÜNEY AFRİKA","GÜNEY AFRİKA CUMHURİYETİ",
-      "GÜNEY KORE","GÜNEY SUDAN","GÜRCİSTAN","HAİTİ","HIRVATİSTAN","HİNDİSTAN","HOLLANDA","HONDURAS"
-    ));
-    // Dünya Ülkeleri Devamı (I - Z)
-    const ULKE_DEVAM = new Array(
+      "GÜNEY KORE","GÜNEY SUDAN","GÜRCİSTAN","HAİTİ","HIRVATİSTAN","HİNDİSTAN","HOLLANDA","HONDURAS",
       "IRAK","İRAN","İRLANDA","İSPANYA","İSRAİL","İSVEÇ","İSVİÇRE","İTALYA","İZLANDA","JAMAİKA","JAPONYA",
       "KAMBOÇYA","KAMERUN","KANADA","KARADAĞ","KATAR","KAZAKİSTAN","KENYA","KIBRIS","KUZEY KIBRIS","KKTC",
       "KIRGIZİSTAN","KİRİBATİ","KOLOMBİYA","KOMORLAR","KONGO","KONGO DEMOKRATİK CUMHURİYETİ","KOSOVA",
@@ -233,26 +225,33 @@
       "TUVALU","TÜRKİYE","TÜRKMENİSTAN","UGANDA","UKRAYNA","UMMAN","URUGUAY","ÜRDÜN","VANUATU",
       "VATİKAN","VENEZUELA","VİETNAM","YEMEN","YENİ ZELANDA","YEŞİL BURUN ADALARI","YUNANİSTAN",
       "ZAMBİYA","ZİMBABVE"
-    );
-    ULKE_DEVAM.forEach(function(u) { TUM_ULKELER.add(u); });
+    ));
 
-    // SOZLUK içindeki "Oman" yazımını "Umman" olarak düzelt ve Bilge AI listesini güncelle
-    if (SOZLUK['O'] && SOZLUK['O'].ulke) {
-      SOZLUK['O'].ulke = SOZLUK['O'].ulke.filter(function(u) { return norm(u) !== 'OMAN'; });
-    }
-    if (SOZLUK['U'] && SOZLUK['U'].ulke && !SOZLUK['U'].ulke.some(function(u) { return norm(u) === 'UMMAN'; })) {
-      SOZLUK['U'].ulke.push('Umman');
-    }
-    if (SOZLUK['B'] && SOZLUK['B'].sehir && !SOZLUK['B'].sehir.some(function(s) { return norm(s) === 'BİLECİK'; })) {
-      SOZLUK['B'].sehir.push('Bilecik');
-    }
-    if (SOZLUK['B'] && SOZLUK['B'].ulke && !SOZLUK['B'].ulke.some(function(u) { return norm(u) === 'BELARUS'; })) {
-      SOZLUK['B'].ulke.push('Belarus');
-    }
+    const GLOBAL_SOZLUK_SET = new Set();
+    (function sozlukYukle() {
+      Object.values(SOZLUK).forEach(function(katObj) {
+        Object.values(katObj).forEach(function(liste) {
+          liste.forEach(function(k) { GLOBAL_SOZLUK_SET.add(norm(k)); });
+        });
+      });
+
+      const adayHavuzlar = new Array(
+        window.SOZLUK_VERI, window.TURKCE_SOZLUK, window.KELIME_HAVUZU,
+        window.sozlukVeri, window.kelimeler, window.sozluk
+      );
+      adayHavuzlar.forEach(function(havuz) {
+        if (Array.isArray(havuz)) {
+          havuz.forEach(function(w) { if (typeof w === 'string') GLOBAL_SOZLUK_SET.add(norm(w)); });
+        } else if (havuz instanceof Set) {
+          havuz.forEach(function(w) { if (typeof w === 'string') GLOBAL_SOZLUK_SET.add(norm(w)); });
+        } else if (havuz && typeof havuz === 'object') {
+          Object.keys(havuz).forEach(function(w) { GLOBAL_SOZLUK_SET.add(norm(w)); });
+        }
+      });
+    })();
 
     function kelimeGecerliMi(kelimeNorm, katKey) {
       if (kelimeNorm.length < 2 || !kelimeNorm.startsWith(aktifHarf)) return false;
-
       if (katKey === 'sehir') return TR_81_IL.has(kelimeNorm);
       if (katKey === 'ulke') return TUM_ULKELER.has(kelimeNorm);
 
@@ -261,14 +260,49 @@
 
       return GLOBAL_SOZLUK_SET.size > 600 ? GLOBAL_SOZLUK_SET.has(kelimeNorm) : true;
     }
+    const HARFLER = Object.keys(SOZLUK);
+    let kullanilanHarfler = new Array();
+    let aktifHarf = 'A';
+    let tur = 0, skorSen = 0, skorAi = 0, sure = 55, timer = null, turBitti = false;
 
+    function rekorGoster() {
+      const r = Number(localStorage.getItem('bb_isimsehir_rekor') || 0);
+      document.getElementById('rekor-el').textContent = '🏅 Rekor: ' + r;
+    }
+
+    function zorlukAyarlari() {
+      const z = document.getElementById('zorluk-sec').value;
+      if (z === 'cirak') return { sure: 75, botOran: 0.55, bonus: 1.0 };
+      if (z === 'dahi') return { sure: 40, botOran: 1.0, bonus: 1.5 };
+      return { sure: 55, botOran: 0.80, bonus: 1.2 };
+    }
+
+    function oyunuSifirla() {
+      clearInterval(timer);
+      kullanilanHarfler = new Array();
+      tur = 0;
+      skorSen = 0;
+      skorAi = 0;
+      document.getElementById('skor-sen').textContent = '0';
+      document.getElementById('skor-ai').textContent = '0';
+      yeniTur();
+    }
 
     function yeniTur() {
+      const ayar = zorlukAyarlari();
       if (tur >= 5) {
-        alert('🏆 Oyun Bitti! Sen: ' + skorSen + ' - Bilge: ' + skorAi);
-        window.location.href = 'index.html';
+        const finalSkor = Math.round(skorSen * ayar.bonus);
+        const eskiRekor = Number(localStorage.getItem('bb_isimsehir_rekor') || 0);
+        if (finalSkor > eskiRekor) {
+          localStorage.setItem('bb_isimsehir_rekor', String(finalSkor));
+          rekorGoster();
+        }
+        if (window.puanEkle && finalSkor > 0) window.puanEkle(finalSkor);
+        alert('🏆 5 Tur Tamamlandı!\nSenin Skorun: ' + skorSen + ' (Zorluk Çarpanlı: ' + finalSkor + ' Zeka Puanı)\nBilge AI: ' + skorAi);
+        oyunuSifirla();
         return;
       }
+
       tur++;
       turBitti = false;
       document.getElementById('tur-no').textContent = tur;
@@ -312,7 +346,7 @@
       });
 
       clearInterval(timer);
-      sure = 50;
+      sure = ayar.sure;
       document.getElementById('sure-el').textContent = sure;
       timer = setInterval(function() {
         sure--;
@@ -327,6 +361,7 @@
       clearInterval(timer);
       document.getElementById('bitir-btn').style.display = 'none';
 
+      const ayar = zorlukAyarlari();
       let turPuanSen = 0;
       let turPuanAi = 0;
       const havuz = SOZLUK[aktifHarf];
@@ -335,8 +370,15 @@
         const inp = document.getElementById('inp-' + k.key);
         inp.disabled = true;
         const girilen = norm(inp.value);
-        const aiList = havuz[k.key] ? havuz[k.key] : new Array();
-        const aiSecim = aiList.length ? aiList[Math.floor(Math.random() * aiList.length)] : '-';
+
+        let aiList = havuz[k.key] ? havuz[k.key] : new Array();
+        if (k.key === 'sehir') {
+          aiList = aiList.filter(function(s) { return TR_81_IL.has(norm(s)); });
+        }
+
+        // Zorluk seviyesine göre Bilge AI'nın cevap bulma ihtimali
+        const botBulduMu = aiList.length > 0 && (Math.random() <= ayar.botOran);
+        const aiSecim = botBulduMu ? aiList[Math.floor(Math.random() * aiList.length)] : '-';
         const aiNorm = norm(aiSecim);
 
         let pSen = 0;
@@ -353,7 +395,8 @@
             }
             durumEtiket = '+' + pSen + ' Puan';
           } else {
-            durumEtiket = '❌ Sözlükte Yok (0 Puan)';
+            durumEtiket = k.key === 'sehir' ? '❌ Sadece 81 İl (0 Puan)' :
+                          k.key === 'ulke' ? '❌ Geçersiz Ülke (0 Puan)' : '❌ Sözlükte Yok (0 Puan)';
           }
         } else {
           durumEtiket = '0 Puan';
@@ -378,7 +421,6 @@
 
       if (turPuanSen > 0) {
         if (window.OyunEfekt) window.OyunEfekt.basari();
-        if (window.puanEkle) window.puanEkle(turPuanSen);
       } else {
         if (window.OyunEfekt) window.OyunEfekt.hata();
       }
@@ -387,7 +429,10 @@
       document.getElementById('sonuc-panel').style.display = 'block';
     }
 
-    window.addEventListener('DOMContentLoaded', yeniTur);
+    window.addEventListener('DOMContentLoaded', function() {
+      rekorGoster();
+      yeniTur();
+    });
   </script>
 </body>
 </html>
