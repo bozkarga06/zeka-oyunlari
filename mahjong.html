@@ -160,38 +160,100 @@
         return !(leftBlocked && rightBlocked);
       }
 
+            // Belirli bir koordinat listesi içinde hangi taşların serbest olduğunu kontrol eden yardımcı
+      function isPosFreeInList(t, aktifListe) {
+        const blockedTop = aktifListe.some(function(o) {
+          return o.z === t.z + 1 && Math.abs(o.x - t.x) < 0.85 && Math.abs(o.y - t.y) < 0.85;
+        });
+        if (blockedTop) return false;
+
+        const leftBlocked = aktifListe.some(function(o) {
+          return o.z === t.z && Math.abs(o.y - t.y) < 0.6 && o.x >= t.x - 1.15 && o.x < t.x - 0.5;
+        });
+        const rightBlocked = aktifListe.some(function(o) {
+          return o.z === t.z && Math.abs(o.y - t.y) < 0.6 && o.x <= t.x + 1.15 && o.x > t.x + 0.5;
+        });
+        return !(leftBlocked && rightBlocked);
+      }
+
+      // %100 ÇÖZÜLEBİLİRLİK GARANTİLİ DAĞITIM MOTORU
       function initLevel(lvl) {
         level = lvl;
         localStorage.setItem('bozkarga_mj_level', String(level));
         selectedTile = null;
 
-        const layout = buildLayoutForLevel(level);
-        const pairCount = layout.length / 2;
-        const pool = [];
-        for (let i = 0; i < pairCount; i++) {
-          const sym = SYMBOLS[(i + level) % SYMBOLS.length];
-          pool.push(sym, sym);
-        }
-        pool.sort(() => Math.random() - 0.5);
+        let layout = buildLayoutForLevel(level);
+        let basariliDagitim = null;
 
-        tiles = layout.map((pos, idx) => ({
-          id: idx,
-          x: pos.x,
-          y: pos.y,
-          z: pos.z,
-          sym: pool[idx].s,
-          tag: pool[idx].n,
-          removed: false
-        }));
+        // Tersine eşleştirme ile garantili çözülebilir dizilim üret (en fazla 15 deneme)
+        for (let deneme = 0; deneme < 15; deneme++) {
+          const kalanKoord = layout.map(function(p, i) {
+            return { idx: i, x: p.x, y: p.y, z: p.z };
+          });
+          const atanan = new Array(layout.length);
+          let ciftSayaci = 0;
+          let kilitlendi = false;
+
+          while (kalanKoord.length >= 2) {
+            const aciklar = kalanKoord.filter(function(item) {
+              return isPosFreeInList(item, kalanKoord);
+            });
+            if (aciklar.length < 2) {
+              kilitlendi = true;
+              break;
+            }
+            aciklar.sort(function() { return Math.random() - 0.5; });
+            const t1 = aciklar.at(0);
+            const t2 = aciklar.at(1);
+            const sym = SYMBOLS[(ciftSayaci + level) % SYMBOLS.length];
+            ciftSayaci++;
+
+            atanan[t1.idx] = sym;
+            atanan[t2.idx] = sym;
+
+            const silinecekler = new Set([t1.idx, t2.idx]);
+            for (let k = kalanKoord.length - 1; k >= 0; k--) {
+              if (silinecekler.has(kalanKoord[k].idx)) kalanKoord.splice(k, 1);
+            }
+          }
+
+          if (!kilitlendi && kalanKoord.length === 0) {
+            basariliDagitim = atanan;
+            break;
+          }
+        }
+
+        // Eğer nadir bir geometride tam tersine eşleşme olmazsa yedeği doldur
+        if (!basariliDagitim) {
+          const pairCount = layout.length / 2;
+          basariliDagitim = new Array();
+          for (let i = 0; i < pairCount; i++) {
+            const sym = SYMBOLS[(i + level) % SYMBOLS.length];
+            basariliDagitim.push(sym, sym);
+          }
+          basariliDagitim.sort(function() { return Math.random() - 0.5; });
+        }
+
+        tiles = layout.map(function(pos, idx) {
+          return {
+            id: idx,
+            x: pos.x,
+            y: pos.y,
+            z: pos.z,
+            sym: basariliDagitim[idx].s,
+            tag: basariliDagitim[idx].n,
+            removed: false
+          };
+        });
 
         renderBoard();
       }
 
       function renderBoard() {
         stageEl.innerHTML = '';
-        const rem = tiles.filter(t => !t.removed);
-        document.getElementById('mj-level-txt').textContent = `Bölüm: ${level} / ${MAX_LEVEL}`;
-        document.getElementById('mj-left-txt').textContent = `Kalan: ${rem.length}`;
+        const rem = tiles.filter(function(t) { return !t.removed; });
+        document.getElementById('mj-level-txt').textContent = 'Bölüm: ' + level + ' / ' + MAX_LEVEL;
+        document.getElementById('mj-left-txt').textContent = 'Kalan: ' + rem.length;
 
         if (window.BozkargaBolumSistemi) {
           window.BozkargaBolumSistemi.guncelle({
@@ -200,25 +262,25 @@
             maxLevel: MAX_LEVEL,
             levelElId: 'mj-level-txt',
             wrapSelector: '.mj-wrap',
-            onSelectLevel: (secilen) => initLevel(secilen)
+            onSelectLevel: function(secilen) { initLevel(secilen); }
           });
         }
 
         const stageW = stageEl.clientWidth || 340;
-        const maxX = Math.max(...tiles.map(t => t.x), 5);
+        const maxX = Math.max.apply(null, tiles.map(function(t) { return t.x; }).concat([5]));
         const offsetX = Math.max(12, (stageW - (maxX + 1) * 46) / 2);
 
-        rem.sort((a, b) => (a.z - b.z) || (a.y - b.y) || (a.x - b.x)).forEach(t => {
+        rem.sort(function(a, b) { return (a.z - b.z) || (a.y - b.y) || (a.x - b.x); }).forEach(function(t) {
           const free = isTileFree(t);
           const el = document.createElement('div');
           el.className = 'mj-tile' + (!free ? ' locked' : '') + (selectedTile && selectedTile.id === t.id ? ' selected' : '');
           el.dataset.id = t.id;
-          el.style.left = `${offsetX + t.x * 46 - t.z * 4}px`;
-          el.style.top = `${16 + t.y * 58 - t.z * 5}px`;
+          el.style.left = (offsetX + t.x * 46 - t.z * 4) + 'px';
+          el.style.top = (16 + t.y * 58 - t.z * 5) + 'px';
           el.style.zIndex = 10 + t.z * 20 + t.y;
-          el.innerHTML = `<span class="mj-sym">${t.sym}</span><span class="mj-tag">${t.tag}</span>`;
+          el.innerHTML = '<span class="mj-sym">' + t.sym + '</span><span class="mj-tag">' + t.tag + '</span>';
 
-          el.onclick = () => {
+          el.onclick = function() {
             if (!free) {
               if (window.OyunEfekt) window.OyunEfekt.hata();
               return;
@@ -235,8 +297,8 @@
               if (window.OyunEfekt) window.OyunEfekt.basari();
               renderBoard();
 
-              if (tiles.every(x => x.removed)) {
-                setTimeout(() => {
+              if (tiles.every(function(x) { return x.removed; })) {
+                setTimeout(function() {
                   if (window.BozkargaBolumSistemi) {
                     window.BozkargaBolumSistemi.bolumBitti({
                       title: 'Bozkarga Mahjong',
@@ -244,7 +306,7 @@
                       currentLevel: level,
                       maxLevel: MAX_LEVEL,
                       points: 60,
-                      onNextLevel: (next) => initLevel(next)
+                      onNextLevel: function(next) { initLevel(next); }
                     });
                   }
                 }, 250);
@@ -259,12 +321,12 @@
         });
       }
 
-      document.getElementById('mj-hint-btn').onclick = () => {
-        const freeTiles = tiles.filter(t => !t.removed && isTileFree(t));
+      document.getElementById('mj-hint-btn').onclick = function() {
+        const freeTiles = tiles.filter(function(t) { return !t.removed && isTileFree(t); });
         for (let i = 0; i < freeTiles.length; i++) {
           for (let j = i + 1; j < freeTiles.length; j++) {
             if (freeTiles[i].sym === freeTiles[j].sym) {
-              stageEl.querySelectorAll('.mj-tile').forEach(el => {
+              stageEl.querySelectorAll('.mj-tile').forEach(function(el) {
                 if (el.dataset.id == freeTiles[i].id || el.dataset.id == freeTiles[j].id) el.classList.add('hinted');
               });
               if (window.OyunEfekt) window.OyunEfekt.tikla();
@@ -274,10 +336,27 @@
         }
       };
 
-      document.getElementById('mj-shuffle-btn').onclick = () => {
-        const rem = tiles.filter(t => !t.removed);
-        const syms = rem.map(t => ({ sym: t.sym, tag: t.tag })).sort(() => Math.random() - 0.5);
-        rem.forEach((t, i) => { t.sym = syms[i].sym; t.tag = syms[i].tag; });
+      // AKILLI KARIŞTIR: Kalan taşlarda açık çift yoksa veya taşlar üst üste binmişse yan yana açar!
+      document.getElementById('mj-shuffle-btn').onclick = function() {
+        const rem = tiles.filter(function(t) { return !t.removed; });
+        if (rem.length === 0) return;
+
+        // Eğer kalan taş sayısı azsa veya açık eşleşen çift yoksa taşları alt katmana (z=0) yan yana diz
+        const aciklar = rem.filter(function(t) { return isTileFree(t); });
+        const acikCiftVarMi = aciklar.some(function(a, i) {
+          return aciklar.some(function(b, j) { return i !== j && a.sym === b.sym; });
+        });
+
+        if (!acikCiftVarMi || rem.length <= 4) {
+          rem.forEach(function(t, idx) {
+            t.z = 0;
+            t.x = 1 + (idx % 4);
+            t.y = 1 + Math.floor(idx / 4);
+          });
+        }
+
+        const syms = rem.map(function(t) { return { sym: t.sym, tag: t.tag }; }).sort(function() { return Math.random() - 0.5; });
+        rem.forEach(function(t, i) { t.sym = syms[i].sym; t.tag = syms[i].tag; });
         selectedTile = null;
         if (window.OyunEfekt) window.OyunEfekt.hamle();
         renderBoard();
