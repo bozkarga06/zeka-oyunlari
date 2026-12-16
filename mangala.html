@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BrainBox: Türk Mangalası</title>
+  <title>BrainBox: Türk Mangalası (Turnuva & Usta AI)</title>
   <link rel="icon" href="data:," />
   <style>
-    :root { --bg: #0f172a; --text: #f8fafc; }
+    :root { --bg: #0f172a; --panel: #1e293b; --accent: #38bdf8; --text: #f8fafc; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; }
     body {
       background-color: var(--bg); color: var(--text); min-height: 100vh;
@@ -26,19 +26,27 @@
     .hub-link .nav-icon { font-size: 1.1rem; }
     #zeka-profil-bar, .zeka-profil-bar, .profil-bar { width: 100% !important; max-width: 720px !important; margin: 0 auto 10px auto !important; }
 
-    .ust-panel {
+    .controls-bar {
+      width: 100%; max-width: 720px;
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      background: var(--panel); padding: 10px 12px; border-radius: 14px;
+      border: 1px solid #334155; margin-bottom: 10px;
+    }
+    .ctrl-sol { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    select, button.ctrl-btn {
+      background: var(--bg); color: var(--text); border: 1px solid #475569;
+      padding: 7px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; outline: none; cursor: pointer;
+    }
+    button.ctrl-btn.primary { background: #16a34a; color: #fff; border: none; }
+
+    .turnuva-bar {
       width: 100%; max-width: 720px;
       display: flex; justify-content: space-between; align-items: center;
-      background: #1e293b; padding: 10px 14px; border-radius: 16px;
-      margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(30, 41, 59, 0.9); padding: 8px 14px; border-radius: 12px;
+      border: 1px solid rgba(250, 204, 21, 0.35); margin-bottom: 10px; font-size: 0.84rem; font-weight: 800;
     }
-    .durum-etiket { font-weight: 900; font-size: 0.92rem; color: #facc15; }
-    .ctrl-grup { display: flex; gap: 6px; }
-    .btn {
-      background: #334155; color: #fff; border: none; padding: 7px 11px;
-      border-radius: 10px; font-weight: 800; font-size: 0.78rem; cursor: pointer;
-    }
-    .btn.yeni { background: #16a34a; }
+    .durum-etiket { color: #facc15; }
+    .set-skor { background: #0f172a; padding: 4px 10px; border-radius: 8px; color: #38bdf8; }
 
     .tahta {
       width: 100%; max-width: 720px;
@@ -79,7 +87,7 @@
       transition: transform 0.15s, border-color 0.15s;
     }
     .kuyu.aktif:hover { transform: scale(1.06); border-color: #38bdf8; }
-    .kuyu.son-hedef { border-color: #22c55e; box-shadow: 0 0 12px rgba(34,197,94,0.7), inset 0 6px 12px rgba(0,0,0,0.8); }
+    .kuyu.son-hedef { border-color: #22c55e; box-shadow: 0 0 14px rgba(34,197,94,0.8), inset 0 6px 12px rgba(0,0,0,0.8); }
 
     .tas-sayisi {
       position: absolute; top: -8px;
@@ -107,23 +115,35 @@
 </head>
 <body>
   <nav class="hub-nav">
-    <a href="index.html" class="hub-link"><span class="nav-icon">🏠</span><span>Ana Sayfa</span></a>
+    <a href="index.html" class="hub-link"><span class="nav-icon">🏠</span><span>Anasayfa</span></a>
     <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
     <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
     <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
     <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
   </nav>
 
-  <div class="ust-panel">
-    <div class="durum-etiket" id="durum-txt">Sıra Sende! Kendi kuyunu seç.</div>
-    <div class="ctrl-grup">
-      <button type="button" class="btn" id="mod-btn" onclick="modDegistir()">🤖 Yapay Zeka</button>
-      <button type="button" class="btn yeni" onclick="oyunuBaslat()">🔄 Yeni</button>
+  <div class="controls-bar">
+    <div class="ctrl-sol">
+      <select id="rakip-sec" onchange="ayarDegisti()">
+        <option value="ai-kolay">🤖 Bot: Kolay</option>
+        <option value="ai-orta" selected>🤖 Bot: Orta</option>
+        <option value="ai-usta">🧠 Bot: Usta</option>
+        <option value="pvp">👥 2 Kişilik (1v1)</option>
+      </select>
+      <select id="mod-sec" onchange="ayarDegisti()">
+        <option value="tek">⚡ Tek Set</option>
+        <option value="turnuva">🏆 3 Setlik Turnuva</option>
+      </select>
     </div>
+    <button type="button" class="ctrl-btn primary" onclick="turnuvaSifirla()">🔄 Yeni Oyun</button>
+  </div>
+
+  <div class="turnuva-bar">
+    <div class="durum-etiket" id="durum-txt">Sıra Sende! Kendi kuyunu seç.</div>
+    <div class="set-skor" id="set-skor-txt">Tek Maç</div>
   </div>
 
   <div class="tahta">
-    <!-- İndeks 13: Rakip Hazinesi (Sol) -->
     <div class="hazine" id="kuyu-13">
       <div class="hazine-ad" id="rakip-hazine-ad">🤖<br>Rakip</div>
       <div class="tas-konteyner" id="taslar-13"></div>
@@ -131,13 +151,10 @@
     </div>
 
     <div class="kuyu-alan">
-      <!-- Üst Sıra: Rakip Kuyuları (12 -> 7) -->
       <div class="sira" id="ust-sira"></div>
-      <!-- Alt Sıra: Oyuncu Kuyuları (0 -> 5) -->
       <div class="sira" id="alt-sira"></div>
     </div>
 
-    <!-- İndeks 6: Oyuncu Hazinesi (Sağ) -->
     <div class="hazine" id="kuyu-6">
       <div class="hazine-ad">👤<br>Sen</div>
       <div class="tas-konteyner" id="taslar-6"></div>
@@ -146,34 +163,68 @@
   </div>
 
   <div class="kural-notu">
-    <strong>📜 Hızlı Kurallar:</strong> Kuyundaki taşları saat yönünün tersine dağıt. Son taş <strong>hazinene</strong> gelirse tekrar oyna; rakip kuyuyu <strong>çift</strong> yaparsa taşları al; kendi boş kuyuna gelirse karşı kuyudaki taşlarla birlikte hazinene aktar!
+    <strong>📜 Türk Mangala Kuralları:</strong> Kuyundaki taşları saat yönünün tersine tek tek dağıt. Son taş <strong>hazinene</strong> gelirse tekrar oyna; rakip kuyuyu <strong>çift</strong> yaparsa taşları al; kendi boş kuyuna gelirse karşı kuyudaki taşlarla birlikte hazinene aktar!
   </div>
+
   <script src="ortak.js?v=4"></script>
   <script src="efektler.js"></script>
   <script>
-    // Tahta dizilimi (14 eleman):
-    // 0..5: Oyuncu 1 kuyuları (soldan sağa) | 6: Oyuncu 1 Hazinesi
-    // 7..12: Oyuncu 2 / AI kuyuları (sağdan sola) | 13: Oyuncu 2 / AI Hazinesi
-    let tahta = [];
-    let sira = 1; // 1: Sen, 2: Bilgisayar / 2. Oyuncu
-    let ikiKisilik = false;
+    let tahta = new Array(4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0);
+    let sira = 1;
+    let rakipTip = 'ai-orta';
+    let oyunModu = 'tek';
+    let setNo = 1;
+    let setPuan1 = 0;
+    let setPuan2 = 0;
     let kilitli = false;
     let sonKuyu = -1;
 
-    function modDegistir() {
-      ikiKisilik = !ikiKisilik;
-      document.getElementById('mod-btn').textContent = ikiKisilik ? '👥 2 Kişilik' : '🤖 Yapay Zeka';
-      document.getElementById('rakip-hazine-ad').innerHTML = ikiKisilik ? '👤<br>2. Oyuncu' : '🤖<br>Rakip';
-      oyunuBaslat();
+    function bekle(ms) {
+      return new Promise(function(resolve) { setTimeout(resolve, ms); });
     }
 
-    function oyunuBaslat() {
+    function ayarDegisti() {
+      rakipTip = document.getElementById('rakip-sec').value;
+      oyunModu = document.getElementById('mod-sec').value;
+      const ikiKisilik = (rakipTip === 'pvp');
+      document.getElementById('rakip-hazine-ad').innerHTML = ikiKisilik ? '👤<br>2. Oyuncu' : '🤖<br>Rakip';
+      turnuvaSifirla();
+    }
+
+    function turnuvaSifirla() {
+      setNo = 1;
+      setPuan1 = 0;
+      setPuan2 = 0;
+      setBaslat();
+    }
+
+    function setBaslat() {
       tahta = new Array(4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0);
-      sira = 1;
+      // 3 setlik turnuvada 2. sete rakip başlar, 3. sete sen başlarsın
+      sira = (oyunModu === 'turnuva' && setNo === 2) ? 2 : 1;
       kilitli = false;
       sonKuyu = -1;
+      setSkorGuncelle();
       tahtayiCiz();
-      durumYaz('Sıra Sende! Alt sıradan bir kuyu seç.');
+
+      if (sira === 1) {
+        durumYaz('Sıra Sende! Alt sıradan bir kuyu seç.');
+      } else if (rakipTip === 'pvp') {
+        durumYaz('2. Set Başladı! Sıra 2. Oyuncuda.');
+      } else {
+        durumYaz('2. Set Başladı! Rakip başlıyor...');
+        kilitli = true;
+        setTimeout(aiHamle, 650);
+      }
+    }
+
+    function setSkorGuncelle() {
+      const el = document.getElementById('set-skor-txt');
+      if (oyunModu === 'turnuva') {
+        el.textContent = 'Set ' + setNo + '/3 | Sen: ' + setPuan1 + ' - Rakip: ' + setPuan2;
+      } else {
+        el.textContent = 'Tek Maç';
+      }
     }
 
     function durumYaz(metin) {
@@ -186,17 +237,17 @@
       ust.innerHTML = '';
       alt.innerHTML = '';
 
-      // Üst sıra: 12, 11, 10, 9, 8, 7
+      const ikiKisilik = (rakipTip === 'pvp');
+
       for (let i = 12; i >= 7; i--) {
         ust.appendChild(kuyuOlustur(i, sira === 2 && ikiKisilik && !kilitli && tahta[i] > 0));
       }
-      // Alt sıra: 0, 1, 2, 3, 4, 5
       for (let i = 0; i <= 5; i++) {
         alt.appendChild(kuyuOlustur(i, sira === 1 && !kilitli && tahta[i] > 0));
       }
 
-      // Hazineler
-      [6, 13].forEach(hIdx => {
+      const hazineler = new Array(6, 13);
+      hazineler.forEach(function(hIdx) {
         document.getElementById('sayi-' + hIdx).textContent = tahta[hIdx];
         const kap = document.getElementById('taslar-' + hIdx);
         kap.innerHTML = '';
@@ -212,7 +263,7 @@
     function kuyuOlustur(idx, tiklanabilir) {
       const div = document.createElement('div');
       div.className = 'kuyu' + (tiklanabilir ? ' aktif' : '') + (idx === sonKuyu ? ' son-hedef' : '');
-      div.innerHTML = `<div class="tas-sayisi">${tahta[idx]}</div><div class="tas-konteyner"></div>`;
+      div.innerHTML = '<div class="tas-sayisi">' + tahta[idx] + '</div><div class="tas-konteyner"></div>';
       const kap = div.querySelector('.tas-konteyner');
       const goster = Math.min(tahta[idx], 16);
       for (let t = 0; t < goster; t++) {
@@ -221,13 +272,9 @@
         kap.appendChild(d);
       }
       if (tiklanabilir) {
-        div.onclick = () => hamleYap(idx);
+        div.onclick = function() { hamleYap(idx); };
       }
       return div;
-    }
-
-        function bekle(ms) {
-      return new Promise(function(resolve) { setTimeout(resolve, ms); });
     }
 
     async function hamleYap(secilenIdx) {
@@ -239,13 +286,12 @@
       sonKuyu = secilenIdx;
       tahtayiCiz();
       if (window.OyunEfekt) window.OyunEfekt.tikla();
-      await bekle(150);
+      await bekle(190);
 
       let pos = secilenIdx;
       const kendiHazine = sira === 1 ? 6 : 13;
       const rakipHazine = sira === 1 ? 13 : 6;
 
-      // Kural 1: Kuyuda tek taş varsa sağdaki kuyuya kayar
       if (elde === 1) {
         pos = (pos + 1) % 14;
         if (pos === rakipHazine) pos = (pos + 1) % 14;
@@ -253,15 +299,14 @@
         sonKuyu = pos;
         tahtayiCiz();
         if (window.OyunEfekt) window.OyunEfekt.tikla();
-        await bekle(220);
+        await bekle(210);
       } else {
-        // İlk taş kendi kuyusuna bırakılır, diğerleri tek tek dağıtılır
         tahta[pos]++;
         elde--;
         sonKuyu = pos;
         tahtayiCiz();
         if (window.OyunEfekt) window.OyunEfekt.tikla();
-        await bekle(220);
+        await bekle(210);
 
         while (elde > 0) {
           pos = (pos + 1) % 14;
@@ -271,19 +316,16 @@
           sonKuyu = pos;
           tahtayiCiz();
           if (window.OyunEfekt) window.OyunEfekt.tikla();
-          await bekle(220);
+          await bekle(210);
         }
       }
 
       let tekrarOyna = false;
 
-      // Kural 2: Son taş kendi hazinesine denk gelirse tekrar oynar
       if (pos === kendiHazine) {
         tekrarOyna = true;
         if (window.OyunEfekt) window.OyunEfekt.basari();
-      }
-      // Kural 3: Son taş rakip bölgede çift sayı yaparsa taşları alır
-      else if ((sira === 1 && pos >= 7 && pos <= 12) || (sira === 2 && pos >= 0 && pos <= 5)) {
+      } else if ((sira === 1 && pos >= 7 && pos <= 12) || (sira === 2 && pos >= 0 && pos <= 5)) {
         if (tahta[pos] % 2 === 0) {
           await bekle(180);
           tahta[kendiHazine] += tahta[pos];
@@ -292,9 +334,7 @@
           tahtayiCiz();
           if (window.OyunEfekt) window.OyunEfekt.basari();
         }
-      }
-      // Kural 4: Son taş kendi boş kuyusuna denk gelirse ve karşıda taş varsa hepsini alır
-      else if (((sira === 1 && pos >= 0 && pos <= 5) || (sira === 2 && pos >= 7 && pos <= 12)) && tahta[pos] === 1) {
+      } else if (((sira === 1 && pos >= 0 && pos <= 5) || (sira === 2 && pos >= 7 && pos <= 12)) && tahta[pos] === 1) {
         const karsi = 12 - pos;
         if (tahta[karsi] > 0) {
           await bekle(180);
@@ -307,12 +347,11 @@
         }
       }
 
-      // Oyun Bitiş Kontrolü
       const p1Bos = tahta.slice(0, 6).every(function(x) { return x === 0; });
       const p2Bos = tahta.slice(7, 13).every(function(x) { return x === 0; });
 
       if (p1Bos || p2Bos) {
-        await bekle(250);
+        await bekle(240);
         if (p1Bos) {
           const kalan = tahta.slice(7, 13).reduce(function(a, b) { return a + b; }, 0);
           tahta[6] += kalan;
@@ -337,7 +376,7 @@
       if (sira === 1) {
         durumYaz(tekrarOyna ? '🎯 Son taş hazinede! Tekrar oyna.' : 'Sıra Sende!');
       } else {
-        if (ikiKisilik) {
+        if (rakipTip === 'pvp') {
           durumYaz(tekrarOyna ? '🎯 2. Oyuncu tekrar oynuyor!' : 'Sıra 2. Oyuncuda!');
         } else {
           durumYaz('🤖 Rakip düşünüyor...');
@@ -346,61 +385,166 @@
         }
       }
     }
+    // Usta ve Orta seviye yapay zeka için tahta simülasyon motoru
+    function hamleSimuleEt(mevcutTahta, idx, oyuncu) {
+      const kopya = mevcutTahta.slice();
+      let elde = kopya[idx];
+      kopya[idx] = 0;
+      let pos = idx;
+      const kendiHazine = oyuncu === 1 ? 6 : 13;
+      const rakipHazine = oyuncu === 1 ? 13 : 6;
 
+      if (elde === 1) {
+        pos = (pos + 1) % 14;
+        if (pos === rakipHazine) pos = (pos + 1) % 14;
+        kopya[pos]++;
+      } else {
+        kopya[pos]++;
+        elde--;
+        while (elde > 0) {
+          pos = (pos + 1) % 14;
+          if (pos === rakipHazine) continue;
+          kopya[pos]++;
+          elde--;
+        }
+      }
+
+      let ekstraTur = false;
+      if (pos === kendiHazine) {
+        ekstraTur = true;
+      } else if ((oyuncu === 1 && pos >= 7 && pos <= 12) || (oyuncu === 2 && pos >= 0 && pos <= 5)) {
+        if (kopya[pos] % 2 === 0) {
+          kopya[kendiHazine] += kopya[pos];
+          kopya[pos] = 0;
+        }
+      } else if (((oyuncu === 1 && pos >= 0 && pos <= 5) || (oyuncu === 2 && pos >= 7 && pos <= 12)) && kopya[pos] === 1) {
+        const karsi = 12 - pos;
+        if (kopya[karsi] > 0) {
+          kopya[kendiHazine] += kopya[karsi] + 1;
+          kopya[karsi] = 0;
+          kopya[pos] = 0;
+        }
+      }
+
+      return { tahta: kopya, ekstraTur: ekstraTur };
+    }
 
     function aiHamle() {
-      const adaylar = [];
+      const adaylar = new Array();
       for (let i = 7; i <= 12; i++) {
         if (tahta[i] > 0) adaylar.push(i);
       }
-      if (!adaylar.length) return;
+      if (adaylar.length === 0) return;
 
-      // Öncelik 1: Son taşı hazineye (13) düşüren hamle
-      for (let idx of adaylar) {
-        const hedef = idx + (tahta[idx] === 1 ? 1 : tahta[idx] - 1);
-        if (hedef === 13) {
-          kilitli = false;
-          hamleYap(idx);
-          return;
-        }
+      // 1. KOLAY SEVİYE: Tamamen rastgele oynar
+      if (rakipTip === 'ai-kolay') {
+        const rIdx = adaylar[Math.floor(Math.random() * adaylar.length)];
+        kilitli = false;
+        hamleYap(rIdx);
+        return;
       }
 
-      // Öncelik 2: Rakip kuyuyu (0..5) çift yapan hamle
-      for (let idx of adaylar) {
-        let simPos = (idx + (tahta[idx] === 1 ? 1 : tahta[idx] - 1)) % 14;
-        if (simPos >= 0 && simPos <= 5 && (tahta[simPos] + 1) % 2 === 0) {
-          kilitli = false;
-          hamleYap(idx);
-          return;
-        }
-      }
+      // 2. ORTA VE USTA SEVİYE: Tüm hamleleri simüle edip puanla
+      let enIyiHamle = adaylar.at(0);
+      let enYuksekSkor = -9999;
 
-      // Öncelik 3: Rastgele geçerli hamle
-      const secim = adaylar[Math.floor(Math.random() * adaylar.length)];
+      adaylar.forEach(function(idx) {
+        const sim = hamleSimuleEt(tahta, idx, 2);
+        const kazanilanTas = sim.tahta[13] - tahta[13];
+        let skor = kazanilanTas * 12 + (sim.ekstraTur ? 18 : 0);
+
+        // USTA SEVİYE: Rakibin bir sonraki turda toplayabileceği taşları da hesaplayıp önlem alır
+        if (rakipTip === 'ai-usta') {
+          let rakipMaxKazanc = 0;
+          for (let r = 0; r <= 5; r++) {
+            if (sim.tahta[r] > 0) {
+              const rSim = hamleSimuleEt(sim.tahta, r, 1);
+              const rKazanc = (rSim.tahta[6] - sim.tahta[6]) + (rSim.ekstraTur ? 1.5 : 0);
+              if (rKazanc > rakipMaxKazanc) rakipMaxKazanc = rKazanc;
+            }
+          }
+          skor -= rakipMaxKazanc * 10;
+        }
+
+        // Eşitlik durumunda hafif rastgelelik ekle
+        skor += Math.random() * 1.5;
+        if (skor > enYuksekSkor) {
+          enYuksekSkor = skor;
+          enIyiHamle = idx;
+        }
+      });
+
       kilitli = false;
-      hamleYap(secim);
+      hamleYap(enIyiHamle);
     }
 
     function oyunSonu() {
       const s1 = tahta[6];
       const s2 = tahta[13];
+
+      if (oyunModu === 'turnuva') {
+        if (s1 > s2) setPuan1 += 1;
+        else if (s2 > s1) setPuan2 += 1;
+        else { setPuan1 += 0.5; setPuan2 += 0.5; }
+        setSkorGuncelle();
+
+        if (setNo < 3) {
+          const sonucTxt = s1 > s2 ? 'Bu seti kazandın!' : (s2 > s1 ? 'Bu seti rakip aldı.' : 'Set berabere bitti.');
+          if (window.OyunEfekt) (s1 >= s2 ? window.OyunEfekt.basari() : window.OyunEfekt.hata());
+          setTimeout(function() {
+            alert('🏁 Set ' + setNo + ' Sonucu: Sen ' + s1 + ' - ' + s2 + ' Rakip\n' + sonucTxt + '\nSet ' + (setNo + 1) + ' başlıyor!');
+            setNo++;
+            setBaslat();
+          }, 300);
+          return;
+        }
+
+        // 3. Set Sonunda Turnuva Şampiyonu
+        const bonus = rakipTip === 'ai-usta' ? 250 : rakipTip === 'ai-orta' ? 160 : 100;
+        setTimeout(function() {
+          if (setPuan1 > setPuan2) {
+            durumYaz('🏆 TURNUVA ŞAMPİYONU SENSİN! (' + setPuan1 + ' - ' + setPuan2 + ')');
+            if (window.OyunEfekt) window.OyunEfekt.basari();
+            if (window.puanEkle) window.puanEkle(bonus);
+            alert('🏆 Tebrikler! 3 Setlik Mangala Turnuvasını ' + setPuan1 + ' - ' + setPuan2 + ' kazandın! (+' + bonus + ' Zeka Puanı)');
+          } else if (setPuan2 > setPuan1) {
+            durumYaz('Turnuvayı Rakip Kazandı (' + setPuan2 + ' - ' + setPuan1 + ')');
+            if (window.OyunEfekt) window.OyunEfekt.hata();
+            alert('Turnuvayı rakip ' + setPuan2 + ' - ' + setPuan1 + ' kazandı. Yeni turnuva başlatabilirsin!');
+          } else {
+            durumYaz('🤝 Turnuva Berabere Bitti! (' + setPuan1 + ' - ' + setPuan2 + ')');
+            if (window.puanEkle) window.puanEkle(80);
+            alert('🤝 3 Setlik Turnuva ' + setPuan1 + ' - ' + setPuan2 + ' berabere bitti! (+80 Zeka Puanı)');
+          }
+        }, 300);
+        return;
+      }
+
+      // Tek Maç Sonucu
+      const tekBonus = rakipTip === 'ai-usta' ? 140 : rakipTip === 'ai-orta' ? 100 : 60;
       if (s1 > s2) {
-        durumYaz(`🏆 Tebrikler! ${s1} - ${s2} Kazandın!`);
+        durumYaz('🏆 Tebrikler! ' + s1 + ' - ' + s2 + ' Kazandın!');
         if (window.OyunEfekt) window.OyunEfekt.basari();
-        if (window.puanEkle) window.puanEkle(120);
-        setTimeout(() => alert(`🏆 Tebrikler! Türk Mangalası'nı ${s1} - ${s2} kazandın! (+120 Zeka Puanı)`), 300);
+        if (window.puanEkle) window.puanEkle(tekBonus);
+        setTimeout(function() {
+          alert('🏆 Tebrikler! Türk Mangalası\'nı ' + s1 + ' - ' + s2 + ' kazandın! (+' + tekBonus + ' Zeka Puanı)');
+        }, 300);
       } else if (s2 > s1) {
-        durumYaz(`Rakip ${s2} - ${s1} Kazandı!`);
+        durumYaz('Rakip ' + s2 + ' - ' + s1 + ' Kazandı!');
         if (window.OyunEfekt) window.OyunEfekt.hata();
-        setTimeout(() => alert(`Rakip ${s2} - ${s1} kazandı. Tekrar dene!`), 300);
+        setTimeout(function() {
+          alert('Rakip ' + s2 + ' - ' + s1 + ' kazandı. Tekrar dene!');
+        }, 300);
       } else {
-        durumYaz(`🤝 Berabere! ${s1} - ${s2}`);
-        if (window.puanEkle) window.puanEkle(50);
-        setTimeout(() => alert(`🤝 Oyun 24 - 24 berabere bitti! (+50 Zeka Puanı)`), 300);
+        durumYaz('🤝 Berabere! ' + s1 + ' - ' + s2);
+        if (window.puanEkle) window.puanEkle(40);
+        setTimeout(function() {
+          alert('🤝 Oyun 24 - 24 berabere bitti! (+40 Zeka Puanı)');
+        }, 300);
       }
     }
 
-    oyunuBaslat();
+    turnuvaSifirla();
   </script>
 </body>
 </html>
