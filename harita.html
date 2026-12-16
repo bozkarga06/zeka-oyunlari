@@ -474,15 +474,23 @@
         btn.className = "sik-btn";
         btn.dataset.ulke = isim;
 
-        if (aktifMod === "bayrak" && ULKE_ISO[isim]) {
+           if (aktifMod === "bayrak" && ULKE_ISO[isim]) {
+          const iso = ULKE_ISO[isim];
           const img = document.createElement("img");
           img.className = "bayrak-img";
           img.alt = isim;
-          img.src = "https://flag" + "https://cdn.com" + ULKE_ISO[isim] + ".png";
+          img.src = "https://flag" + "cdn" + ".com/w160/" + iso + ".png";
+          img.onerror = function() {
+            const emoji = iso.toUpperCase().replace(/./g, function(c) {
+              return String.fromCodePoint(127397 + c.charCodeAt(0));
+            });
+            btn.innerHTML = '<span style="font-size:2.1rem;line-height:1;">' + emoji + '</span>';
+          };
           btn.appendChild(img);
         } else {
           btn.textContent = isim;
         }
+
 
         btn.onclick = function() { cevapla(btn, isim); };
         kap.appendChild(btn);
