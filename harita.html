@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BrainBox: Gerçek Siyasi Harita Oyunu</title>
+  <title>BrainBox: Gerçek Siyasi Harita, Başkent & Bayrak</title>
   <link rel="icon" href="data:," />
   <style>
     :root { --bg: #0f172a; --text: #f8fafc; }
@@ -34,17 +34,17 @@
     }
     .ust-bar {
       display: flex; justify-content: space-between; align-items: center;
-      gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+      gap: 6px; margin-bottom: 10px; flex-wrap: wrap;
     }
-    .mod-grup { display: flex; gap: 6px; }
+    .mod-grup { display: flex; gap: 5px; flex-wrap: wrap; }
     .mod-btn {
       background: #334155; color: #cbd5e1; border: none;
-      padding: 7px 12px; border-radius: 10px; font-weight: 800; font-size: 0.8rem; cursor: pointer;
+      padding: 7px 9px; border-radius: 10px; font-weight: 800; font-size: 0.74rem; cursor: pointer;
     }
     .mod-btn.aktif { background: #0d9488; color: #fff; }
     .skor-rozet {
-      background: rgba(15, 23, 42, 0.85); padding: 6px 12px; border-radius: 10px;
-      font-weight: 900; font-size: 0.82rem; color: #fde047;
+      background: rgba(15, 23, 42, 0.85); padding: 6px 10px; border-radius: 10px;
+      font-weight: 900; font-size: 0.78rem; color: #fde047;
     }
 
     .sure-bar {
@@ -58,7 +58,7 @@
       width: 100%; aspect-ratio: 16 / 9;
       background: radial-gradient(circle at center, #0c4a6e, #082f49);
       border: 2px solid #38bdf8; border-radius: 16px;
-      overflow: hidden; position: relative; margin-bottom: 12px;
+      overflow: hidden; position: relative; margin-bottom: 10px;
     }
     svg { width: 100%; height: 100%; display: block; transition: viewBox 0.35s ease; }
 
@@ -76,37 +76,40 @@
     .zoom-btn:active { transform: scale(0.92); background: #0d9488; }
 
     .bolge-path {
-      fill: #1e3a5f;
-      stroke: #64748b;
-      stroke-width: 0.8;
-      stroke-linejoin: round;
-      transition: fill 0.25s;
+      fill: #1e3a5f; stroke: #64748b; stroke-width: 0.8; stroke-linejoin: round; transition: fill 0.25s;
     }
-    .bolge-path.hedef {
-      fill: #f59e0b !important;
-      stroke: #ffffff !important;
-      stroke-width: 1.5 !important;
-    }
+    .bolge-path.hedef { fill: #f59e0b !important; stroke: #ffffff !important; stroke-width: 1.5 !important; }
+    .bolge-path.secilen-yanlis { fill: #38bdf8 !important; stroke: #ffffff !important; stroke-width: 1.4 !important; }
+
     .yukleniyor {
       position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
       background: rgba(8, 47, 73, 0.9); font-weight: 800; color: #38bdf8; font-size: 0.95rem;
     }
 
-    .soru-bant { text-align: center; font-weight: 900; font-size: 1.05rem; color: #f8fafc; margin-bottom: 10px; }
+    .soru-bant { text-align: center; font-weight: 900; font-size: 1.02rem; color: #f8fafc; margin-bottom: 6px; }
+    .geri-bildirim {
+      min-height: 22px; text-align: center; font-size: 0.8rem; font-weight: 800;
+      color: #fde047; margin-bottom: 8px;
+    }
     .siklar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .sik-btn {
       background: #f8fafc; color: #0f172a; border: none; border-radius: 12px;
-      padding: 14px 8px; font-size: 0.98rem; font-weight: 800; cursor: pointer;
+      padding: 12px 8px; font-size: 0.95rem; font-weight: 800; cursor: pointer;
       box-shadow: 0 4px 0 #cbd5e1; transition: 0.12s;
+      display: flex; align-items: center; justify-content: center; min-height: 54px;
     }
     .sik-btn:active { transform: translateY(2px); }
     .sik-btn.dogru { background: #22c55e; color: #fff; box-shadow: 0 4px 0 #15803d; }
     .sik-btn.yanlis { background: #ef4444; color: #fff; box-shadow: 0 4px 0 #b91c1c; }
+    .bayrak-img {
+      height: 38px; width: auto; border-radius: 5px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35); border: 1px solid rgba(0,0,0,0.15); pointer-events: none;
+    }
   </style>
 </head>
 <body>
   <nav class="hub-nav">
-    <a href="index.html" class="hub-link"><span class="nav-icon">🏠</span><span>Ana Sayfa</span></a>
+    <a href="index.html" class="hub-link"><span class="nav-icon">🏠</span><span>Anasayfa</span></a>
     <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
     <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
     <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
@@ -116,8 +119,10 @@
   <div class="oyun-kart">
     <div class="ust-bar">
       <div class="mod-grup">
-        <button type="button" class="mod-btn aktif" id="btn-tr" onclick="modSec('tr')">🇹🇷 Türkiye Siyasi</button>
-        <button type="button" class="mod-btn" id="btn-dunya" onclick="modSec('dunya')">🌍 Dünya Siyasi</button>
+        <button type="button" class="mod-btn aktif" id="btn-tr" onclick="modSec('tr')">🇹🇷 Türkiye</button>
+        <button type="button" class="mod-btn" id="btn-dunya" onclick="modSec('dunya')">🌍 Ülkeler</button>
+        <button type="button" class="mod-btn" id="btn-baskent" onclick="modSec('baskent')">🏛️ Başkentler</button>
+        <button type="button" class="mod-btn" id="btn-bayrak" onclick="modSec('bayrak')">🏳️ Bayraklar</button>
       </div>
       <div class="skor-rozet" id="durum-rozet">Soru 1/15 | 🏆 0</div>
     </div>
@@ -141,8 +146,10 @@
     </div>
 
     <div class="soru-bant" id="soru-metin">Turuncu sınırlarla gösterilen yer neresidir?</div>
+    <div class="geri-bildirim" id="geri-bildirim"></div>
     <div class="siklar" id="siklar"></div>
   </div>
+
   <script src="ortak.js?v=4"></script>
   <script src="efektler.js"></script>
   <script>
@@ -150,54 +157,106 @@
     const URL_TR = GH + "cihadturhan/tr-geojson/master/geo/tr-cities-utf8.json";
     const URL_DUNYA = GH + "johan/world.geo.json/master/countries.geo.json";
 
-
-
-        const ULKE_TR_AD = {
-      // Avrupa
-      "Turkey": "Türkiye", "Germany": "Almanya", "France": "Fransa", "Spain": "İspanya", "Italy": "İtalya",
-      "United Kingdom": "İngiltere", "Norway": "Norveç", "Sweden": "İsveç", "Finland": "Finlandiya",
-      "Denmark": "Danimarka", "Iceland": "İzlanda", "Ireland": "İrlanda", "Portugal": "Portekiz",
-      "Netherlands": "Hollanda", "Belgium": "Belçika", "Switzerland": "İsviçre", "Austria": "Avusturya",
-      "Poland": "Polonya", "Czech Republic": "Çekya", "Slovakia": "Slovakya", "Hungary": "Macaristan",
-      "Romania": "Romanya", "Bulgaria": "Bulgaristan", "Greece": "Yunanistan", "Ukraine": "Ukrayna",
-      "Belarus": "Belarus", "Lithuania": "Litvanya", "Latvia": "Letonya", "Estonia": "Estonya",
-      "Serbia": "Sırbistan", "Croatia": "Hırvatistan", "Bosnia and Herzegovina": "Bosna-Hersek",
-      "Albania": "Arnavutluk", "North Macedonia": "Kuzey Makedonya", "Slovenia": "Slovenya",
-      "Montenegro": "Karadağ", "Moldova": "Moldova", "Russia": "Rusya",
-
-      // Asya & Orta Doğu
-      "Azerbaijan": "Azerbaycan", "Georgia": "Gürcistan", "Armenia": "Ermenistan",
-      "Kazakhstan": "Kazakistan", "Uzbekistan": "Özbekistan", "Turkmenistan": "Türkmenistan",
-      "Kyrgyzstan": "Kırgızistan", "Tajikistan": "Tacikistan", "Mongolia": "Moğolistan",
-      "Iran": "İran", "Iraq": "Irak", "Syria": "Suriye", "Lebanon": "Lübnan", "Jordan": "Ürdün",
-      "Israel": "İsrail", "Saudi Arabia": "Suudi Arabistan", "Yemen": "Yemen", "Oman": "Umman",
-      "United Arab Emirates": "Birleşik Arap Emirlikleri", "Kuwait": "Kuveyt", "Qatar": "Katar",
-      "Afghanistan": "Afganistan", "Pakistan": "Pakistan", "India": "Hindistan", "Nepal": "Nepal",
-      "Bangladesh": "Bangladeş", "Sri Lanka": "Sri Lanka", "China": "Çin", "Japan": "Japonya",
-      "South Korea": "Güney Kore", "North Korea": "Kuzey Kore", "Taiwan": "Tayvan",
-      "Vietnam": "Vietnam", "Thailand": "Tayland", "Myanmar": "Myanmar", "Cambodia": "Kamboçya",
-      "Malaysia": "Malezya", "Indonesia": "Endonezya", "Philippines": "Filipinler",
-
-      // Afrika
-      "Egypt": "Mısır", "Libya": "Libya", "Tunisia": "Tunus", "Algeria": "Cezayir", "Morocco": "Fas",
-      "Mauritania": "Moritanya", "Mali": "Mali", "Niger": "Nijer", "Chad": "Çad", "Sudan": "Sudan",
-      "South Sudan": "Güney Sudan", "Ethiopia": "Etiyopya", "Somalia": "Somali", "Eritrea": "Eritre",
-      "Kenya": "Kenya", "Tanzania": "Tanzanya", "Uganda": "Uganda", "Nigeria": "Nijerya",
-      "Ghana": "Gana", "Ivory Coast": "Fildişi Sahili", "Senegal": "Senegal", "Cameroon": "Kamerun",
-      "Democratic Republic of the Congo": "Kongo Demokratik Cumhuriyeti", "Republic of the Congo": "Kongo",
-      "Angola": "Angola", "Zambia": "Zambiya", "Zimbabwe": "Zimbabve", "Mozambique": "Mozambik",
-      "Namibia": "Namibya", "Botswana": "Botsvana", "South Africa": "Güney Afrika", "Madagascar": "Madagaskar",
-
-      // Amerika & Okyanusya
-      "United States of America": "ABD", "Canada": "Kanada", "Mexico": "Meksika",
-      "Guatemala": "Guatemala", "Honduras": "Honduras", "Nicaragua": "Nikaragua", "Costa Rica": "Kosta Rika",
-      "Panama": "Panama", "Cuba": "Küba", "Dominican Republic": "Dominik Cumhuriyeti", "Haiti": "Haiti",
-      "Colombia": "Kolombiya", "Venezuela": "Venezuela", "Ecuador": "Ekvador", "Peru": "Peru",
-      "Brazil": "Brezilya", "Bolivia": "Bolivya", "Paraguay": "Paraguay", "Uruguay": "Uruguay",
-      "Argentina": "Arjantin", "Chile": "Şili", "Australia": "Avustralya", "New Zealand": "Yeni Zelanda",
-      "Papua New Guinea": "Papua Yeni Gine"
+    const ULKE_BILGI = {
+      "Turkey": { ad: "Türkiye", b: "Ankara" }, "Germany": { ad: "Almanya", b: "Berlin" },
+      "France": { ad: "Fransa", b: "Paris" }, "Spain": { ad: "İspanya", b: "Madrid" },
+      "Italy": { ad: "İtalya", b: "Roma" }, "United Kingdom": { ad: "İngiltere", b: "Londra" },
+      "Norway": { ad: "Norveç", b: "Oslo" }, "Sweden": { ad: "İsveç", b: "Stockholm" },
+      "Finland": { ad: "Finlandiya", b: "Helsinki" }, "Denmark": { ad: "Danimarka", b: "Kopenhag" },
+      "Iceland": { ad: "İzlanda", b: "Reykjavik" }, "Ireland": { ad: "İrlanda", b: "Dublin" },
+      "Portugal": { ad: "Portekiz", b: "Lizbon" }, "Netherlands": { ad: "Hollanda", b: "Amsterdam" },
+      "Belgium": { ad: "Belçika", b: "Brüksel" }, "Switzerland": { ad: "İsviçre", b: "Bern" },
+      "Austria": { ad: "Avusturya", b: "Viyana" }, "Poland": { ad: "Polonya", b: "Varşova" },
+      "Czech Republic": { ad: "Çekya", b: "Prag" }, "Slovakia": { ad: "Slovakya", b: "Bratislava" },
+      "Hungary": { ad: "Macaristan", b: "Budapeşte" }, "Romania": { ad: "Romanya", b: "Bükreş" },
+      "Bulgaria": { ad: "Bulgaristan", b: "Sofya" }, "Greece": { ad: "Yunanistan", b: "Atina" },
+      "Ukraine": { ad: "Ukrayna", b: "Kiev" }, "Belarus": { ad: "Belarus", b: "Minsk" },
+      "Lithuania": { ad: "Litvanya", b: "Vilnius" }, "Latvia": { ad: "Letonya", b: "Riga" },
+      "Estonia": { ad: "Estonya", b: "Tallinn" }, "Serbia": { ad: "Sırbistan", b: "Belgrad" },
+      "Croatia": { ad: "Hırvatistan", b: "Zagreb" }, "Bosnia and Herzegovina": { ad: "Bosna-Hersek", b: "Saraybosna" },
+      "Albania": { ad: "Arnavutluk", b: "Tiran" }, "North Macedonia": { ad: "Kuzey Makedonya", b: "Üsküp" },
+      "Slovenia": { ad: "Slovenya", b: "Ljubljana" }, "Montenegro": { ad: "Karadağ", b: "Podgorica" },
+      "Moldova": { ad: "Moldova", b: "Kişinev" }, "Russia": { ad: "Rusya", b: "Moskova" },
+      "Azerbaijan": { ad: "Azerbaycan", b: "Bakü" }, "Georgia": { ad: "Gürcistan", b: "Tiflis" },
+      "Armenia": { ad: "Ermenistan", b: "Erivan" }, "Kazakhstan": { ad: "Kazakistan", b: "Astana" },
+      "Uzbekistan": { ad: "Özbekistan", b: "Taşkent" }, "Turkmenistan": { ad: "Türkmenistan", b: "Aşkabat" },
+      "Kyrgyzstan": { ad: "Kırgızistan", b: "Bişkek" }, "Tajikistan": { ad: "Tacikistan", b: "Duşanbe" },
+      "Mongolia": { ad: "Moğolistan", b: "Ulan Batur" }, "Iran": { ad: "İran", b: "Tahran" },
+      "Iraq": { ad: "Irak", b: "Bağdat" }, "Syria": { ad: "Suriye", b: "Şam" },
+      "Lebanon": { ad: "Lübnan", b: "Beyrut" }, "Jordan": { ad: "Ürdün", b: "Amman" },
+      "Israel": { ad: "İsrail", b: "Kudüs" }, "Saudi Arabia": { ad: "Suudi Arabistan", b: "Riyad" },
+      "Yemen": { ad: "Yemen", b: "Sana" }, "Oman": { ad: "Umman", b: "Maskat" },
+      "United Arab Emirates": { ad: "Birleşik Arap Emirlikleri", b: "Abu Dabi" },
+      "Kuwait": { ad: "Kuveyt", b: "Kuveyt" }, "Qatar": { ad: "Katar", b: "Doha" },
+      "Afghanistan": { ad: "Afganistan", b: "Kabil" }, "Pakistan": { ad: "Pakistan", b: "İslamabad" },
+      "India": { ad: "Hindistan", b: "Yeni Delhi" }, "Nepal": { ad: "Nepal", b: "Katmandu" },
+      "Bangladesh": { ad: "Bangladeş", b: "Dakka" }, "Sri Lanka": { ad: "Sri Lanka", b: "Kolombo" },
+      "China": { ad: "Çin", b: "Pekin" }, "Japan": { ad: "Japonya", b: "Tokyo" },
+      "South Korea": { ad: "Güney Kore", b: "Seul" }, "North Korea": { ad: "Kuzey Kore", b: "Pyongyang" },
+      "Taiwan": { ad: "Tayvan", b: "Taipei" }, "Vietnam": { ad: "Vietnam", b: "Hanoi" },
+      "Thailand": { ad: "Tayland", b: "Bangkok" }, "Myanmar": { ad: "Myanmar", b: "Nepido" },
+      "Cambodia": { ad: "Kamboçya", b: "Phnom Penh" }, "Malaysia": { ad: "Malezya", b: "Kuala Lumpur" },
+      "Indonesia": { ad: "Endonezya", b: "Cakarta" }, "Philippines": { ad: "Filipinler", b: "Manila" },
+      "Egypt": { ad: "Mısır", b: "Kahire" }, "Libya": { ad: "Libya", b: "Trablus" },
+      "Tunisia": { ad: "Tunus", b: "Tunus" }, "Algeria": { ad: "Cezayir", b: "Cezayir" },
+      "Morocco": { ad: "Fas", b: "Rabat" }, "Mauritania": { ad: "Moritanya", b: "Nuakşot" },
+      "Mali": { ad: "Mali", b: "Bamako" }, "Niger": { ad: "Nijer", b: "Niamey" },
+      "Chad": { ad: "Çad", b: "Encemine" }, "Sudan": { ad: "Sudan", b: "Hartum" },
+      "South Sudan": { ad: "Güney Sudan", b: "Cuba" }, "Ethiopia": { ad: "Etiyopya", b: "Addis Ababa" },
+      "Somalia": { ad: "Somali", b: "Mogadişu" }, "Eritrea": { ad: "Eritre", b: "Asmara" },
+      "Kenya": { ad: "Kenya", b: "Nairobi" }, "Tanzania": { ad: "Tanzanya", b: "Dodoma" },
+      "Uganda": { ad: "Uganda", b: "Kampala" }, "Nigeria": { ad: "Nijerya", b: "Abuja" },
+      "Ghana": { ad: "Gana", b: "Akra" }, "Ivory Coast": { ad: "Fildişi Sahili", b: "Yamoussoukro" },
+      "Senegal": { ad: "Senegal", b: "Dakar" }, "Cameroon": { ad: "Kamerun", b: "Yaounde" },
+      "Democratic Republic of the Congo": { ad: "Kongo D.C.", b: "Kinşasa" },
+      "Republic of the Congo": { ad: "Kongo", b: "Brazzavil" }, "Angola": { ad: "Angola", b: "Luanda" },
+      "Zambia": { ad: "Zambiya", b: "Lusaka" }, "Zimbabwe": { ad: "Zimbabve", b: "Harare" },
+      "Mozambique": { ad: "Mozambik", b: "Maputo" }, "Namibia": { ad: "Namibya", b: "Windhoek" },
+      "Botswana": { ad: "Botsvana", b: "Gaborone" }, "South Africa": { ad: "Güney Afrika", b: "Pretorya" },
+      "Madagascar": { ad: "Madagaskar", b: "Antananarivo" }, "United States of America": { ad: "ABD", b: "Washington" },
+      "Canada": { ad: "Kanada", b: "Ottawa" }, "Mexico": { ad: "Meksika", b: "Meksiko" },
+      "Guatemala": { ad: "Guatemala", b: "Guatemala" }, "Honduras": { ad: "Honduras", b: "Tegucigalpa" },
+      "Nicaragua": { ad: "Nikaragua", b: "Managua" }, "Costa Rica": { ad: "Kosta Rika", b: "San Jose" },
+      "Panama": { ad: "Panama", b: "Panama" }, "Cuba": { ad: "Küba", b: "Havana" },
+      "Dominican Republic": { ad: "Dominik Cum.", b: "Santo Domingo" }, "Haiti": { ad: "Haiti", b: "Port-au-Prince" },
+      "Colombia": { ad: "Kolombiya", b: "Bogota" }, "Venezuela": { ad: "Venezuela", b: "Karakas" },
+      "Ecuador": { ad: "Ekvador", b: "Kito" }, "Peru": { ad: "Peru", b: "Lima" },
+      "Brazil": { ad: "Brezilya", b: "Brasilia" }, "Bolivia": { ad: "Bolivya", b: "Sucre" },
+      "Paraguay": { ad: "Paraguay", b: "Asuncion" }, "Uruguay": { ad: "Uruguay", b: "Montevideo" },
+      "Argentina": { ad: "Arjantin", b: "Buenos Aires" }, "Chile": { ad: "Şili", b: "Santiago" },
+      "Australia": { ad: "Avustralya", b: "Canberra" }, "New Zealand": { ad: "Yeni Zelanda", b: "Wellington" },
+      "Papua New Guinea": { ad: "Papua Yeni Gine", b: "Port Moresby" }
     };
-
+    const ULKE_ISO = {
+      "Türkiye": "tr", "Almanya": "de", "Fransa": "fr", "İspanya": "es", "İtalya": "it",
+      "İngiltere": "gb", "Norveç": "no", "İsveç": "se", "Finlandiya": "fi", "Danimarka": "dk",
+      "İzlanda": "is", "İrlanda": "ie", "Portekiz": "pt", "Hollanda": "nl", "Belçika": "be",
+      "İsviçre": "ch", "Avusturya": "at", "Polonya": "pl", "Çekya": "cz", "Slovakya": "sk",
+      "Macaristan": "hu", "Romanya": "ro", "Bulgaristan": "bg", "Yunanistan": "gr", "Ukrayna": "ua",
+      "Belarus": "by", "Litvanya": "lt", "Letonya": "lv", "Estonya": "ee", "Sırbistan": "rs",
+      "Hırvatistan": "hr", "Bosna-Hersek": "ba", "Arnavutluk": "al", "Kuzey Makedonya": "mk",
+      "Slovenya": "si", "Karadağ": "me", "Moldova": "md", "Rusya": "ru", "Azerbaycan": "az",
+      "Gürcistan": "ge", "Ermenistan": "am", "Kazakistan": "kz", "Özbekistan": "uz",
+      "Türkmenistan": "tm", "Kırgızistan": "kg", "Tacikistan": "tj", "Moğolistan": "mn",
+      "İran": "ir", "Irak": "iq", "Suriye": "sy", "Lübnan": "lb", "Ürdün": "jo", "İsrail": "il",
+      "Suudi Arabistan": "sa", "Yemen": "ye", "Umman": "om", "Birleşik Arap Emirlikleri": "ae",
+      "Kuveyt": "kw", "Katar": "qa", "Afganistan": "af", "Pakistan": "pk", "Hindistan": "in",
+      "Nepal": "np", "Bangladeş": "bd", "Sri Lanka": "lk", "Çin": "cn", "Japonya": "jp",
+      "Güney Kore": "kr", "Kuzey Kore": "kp", "Tayvan": "tw", "Vietnam": "vn", "Tayland": "th",
+      "Myanmar": "mm", "Kamboçya": "kh", "Malezya": "my", "Endonezya": "id", "Filipinler": "ph",
+      "Mısır": "eg", "Libya": "ly", "Tunus": "tn", "Cezayir": "dz", "Fas": "ma",
+      "Moritanya": "mr", "Mali": "ml", "Nijer": "ne", "Çad": "td", "Sudan": "sd",
+      "Güney Sudan": "ss", "Etiyopya": "et", "Somali": "so", "Eritre": "er", "Kenya": "ke",
+      "Tanzanya": "tz", "Uganda": "ug", "Nijerya": "ng", "Gana": "gh", "Fildişi Sahili": "ci",
+      "Senegal": "sn", "Kamerun": "cm", "Kongo D.C.": "cd", "Kongo": "cg", "Angola": "ao",
+      "Zambiya": "zm", "Zimbabve": "zw", "Mozambik": "mz", "Namibya": "na", "Botsvana": "bw",
+      "Güney Afrika": "za", "Madagaskar": "mg", "ABD": "us", "Kanada": "ca", "Meksika": "mx",
+      "Guatemala": "gt", "Honduras": "hn", "Nikaragua": "ni", "Kosta Rika": "cr", "Panama": "pa",
+      "Küba": "cu", "Dominik Cum.": "do", "Haiti": "ht", "Kolombiya": "co", "Venezuela": "ve",
+      "Ekvador": "ec", "Peru": "pe", "Brezilya": "br", "Bolivya": "bo", "Paraguay": "py",
+      "Uruguay": "uy", "Arjantin": "ar", "Şili": "cl", "Avustralya": "au", "Yeni Zelanda": "nz",
+      "Papua Yeni Gine": "pg"
+    };
 
     let aktifMod = "tr";
     let veriHavuzu = new Array();
@@ -208,7 +267,6 @@
     let sure = 12;
     let timer = null;
 
-    // Kamera (viewBox) Koordinatları
     let vbX = 0, vbY = 0, vbW = 800, vbH = 450;
     let hedefMerkezX = 400, hedefMerkezY = 225;
 
@@ -221,7 +279,7 @@
       if (window.OyunEfekt) window.OyunEfekt.tikla();
       let yeniW = vbW * oran;
       let yeniH = vbH * oran;
-      if (yeniW < 140) { yeniW = 140; yeniH = 78.75; }
+      if (yeniW < 130) { yeniW = 130; yeniH = 73.125; }
       if (yeniW >= 800) { zoomSifirla(); return; }
 
       vbW = yeniW;
@@ -237,20 +295,29 @@
     }
 
     async function modSec(mod) {
+      const oncekiHaritaTipi = aktifMod === "tr" ? "tr" : "dunya";
       aktifMod = mod;
+      const yeniHaritaTipi = aktifMod === "tr" ? "tr" : "dunya";
+
       document.getElementById("btn-tr").classList.toggle("aktif", mod === "tr");
       document.getElementById("btn-dunya").classList.toggle("aktif", mod === "dunya");
+      document.getElementById("btn-baskent").classList.toggle("aktif", mod === "baskent");
+      document.getElementById("btn-bayrak").classList.toggle("aktif", mod === "bayrak");
+
       soruNo = 0;
       puan = 0;
       zoomSifirla();
-      await haritaYukle();
+      if (veriHavuzu.length === 0 || oncekiHaritaTipi !== yeniHaritaTipi) {
+        await haritaYukle();
+      }
       yeniSoru();
     }
 
     async function haritaYukle() {
       const yukEl = document.getElementById("yukleniyor");
       yukEl.style.display = "flex";
-      const cacheKey = "bb_geojson_v2_" + aktifMod;
+      const haritaTipi = aktifMod === "tr" ? "tr" : "dunya";
+      const cacheKey = "bb_geojson_v2_" + haritaTipi;
       let geo = null;
 
       try {
@@ -259,7 +326,7 @@
       } catch (e) {}
 
       if (!geo) {
-        const res = await fetch(aktifMod === "tr" ? URL_TR : URL_DUNYA);
+        const res = await fetch(haritaTipi === "tr" ? URL_TR : URL_DUNYA);
         geo = await res.json();
         try { localStorage.setItem(cacheKey, JSON.stringify(geo)); } catch (e) {}
       }
@@ -268,18 +335,19 @@
       yukEl.style.display = "none";
     }
 
-        function haritayiCiz(geo) {
+    function haritayiCiz(geo) {
       const katman = document.getElementById("harita-katman");
       katman.innerHTML = "";
       veriHavuzu = new Array();
 
-      const minLon = aktifMod === "tr" ? 25.5 : -170;
-      const maxLon = aktifMod === "tr" ? 45.0 : 185;
-      const minLat = aktifMod === "tr" ? 35.5 : -58;
-      const maxLat = aktifMod === "tr" ? 42.5 : 82;
+      const isTr = aktifMod === "tr";
+      const minLon = isTr ? 25.5 : -170;
+      const maxLon = isTr ? 45.0 : 185;
+      const minLat = isTr ? 35.5 : -58;
+      const maxLat = isTr ? 42.5 : 82;
 
       function proj(lon, lat) {
-        if (aktifMod === "dunya" && lon < -170) lon = 180;
+        if (!isTr && lon < -170) lon = 180;
         const x = ((lon - minLon) / (maxLon - minLon)) * 780 + 10;
         const y = ((maxLat - lat) / (maxLat - minLat)) * 430 + 10;
         return x.toFixed(1) + "," + y.toFixed(1);
@@ -290,11 +358,13 @@
         if (hamAd === "Antarctica") return;
 
         let gorunenAd = hamAd;
+        let baskentAd = "";
         let sorulabilir = true;
 
-        if (aktifMod === "dunya") {
-          if (ULKE_TR_AD[hamAd]) {
-            gorunenAd = ULKE_TR_AD[hamAd];
+        if (!isTr) {
+          if (ULKE_BILGI[hamAd]) {
+            gorunenAd = ULKE_BILGI[hamAd].ad;
+            baskentAd = ULKE_BILGI[hamAd].b;
           } else {
             sorulabilir = false;
           }
@@ -334,14 +404,14 @@
           veriHavuzu.push({
             id: "b-" + idx,
             ad: gorunenAd,
+            baskent: baskentAd,
+            iso: ULKE_ISO[gorunenAd] || "",
             cx: sumX / count,
             cy: sumY / count
           });
         }
       });
     }
-
-
     function sureGuncelleUI() {
       document.getElementById("sure-txt").textContent = sure + "s";
       document.getElementById("sure-ic").style.width = ((sure / 12) * 100) + "%";
@@ -350,24 +420,39 @@
     function yeniSoru() {
       if (soruNo >= 15) {
         clearInterval(timer);
-        alert("🗺️ Siyasi Harita Turu Tamamlandı! Toplam Kazancın: " + puan + " Zeka Puanı");
-        window.location.href = "index.html";
+        alert("🗺️ Harita Turu Tamamlandı! Toplam Kazancın: " + puan + " Zeka Puanı");
+        soruNo = 0;
+        puan = 0;
+        yeniSoru();
         return;
       }
       soruNo++;
       kilit = false;
       zoomSifirla();
       document.getElementById("durum-rozet").textContent = "Soru " + soruNo + "/15 | 🏆 " + puan;
+      document.getElementById("geri-bildirim").textContent = "";
 
-      document.querySelectorAll(".bolge-path").forEach(function(p) { p.classList.remove("hedef"); });
+      document.querySelectorAll(".bolge-path").forEach(function(p) {
+        p.classList.remove("hedef", "secilen-yanlis");
+      });
 
-      dogruOge = veriHavuzu[Math.floor(Math.random() * veriHavuzu.length)];
+      const aktifHavuz = aktifMod === "bayrak"
+        ? veriHavuzu.filter(function(x) { return x.iso !== ""; })
+        : veriHavuzu;
+
+      dogruOge = aktifHavuz[Math.floor(Math.random() * aktifHavuz.length)];
       const hedefEl = document.getElementById(dogruOge.id);
       if (hedefEl) hedefEl.classList.add("hedef");
 
-      document.getElementById("soru-metin").textContent = aktifMod === "tr"
-        ? "Turuncu sınırlarla gösterilen ilimiz hangisidir?"
-        : "Turuncu sınırlarla gösterilen ülke hangisidir?";
+      if (aktifMod === "tr") {
+        document.getElementById("soru-metin").textContent = "Turuncu sınırlarla gösterilen ilimiz hangisidir?";
+      } else if (aktifMod === "dunya") {
+        document.getElementById("soru-metin").textContent = "Turuncu sınırlarla gösterilen ülke hangisidir?";
+      } else if (aktifMod === "baskent") {
+        document.getElementById("soru-metin").textContent = "Başkenti " + dogruOge.baskent + " olan ve turuncu gösterilen ülke hangisidir?";
+      } else {
+        document.getElementById("soru-metin").textContent = "Haritada işaretlenen ülkenin bayrağı hangisidir?";
+      }
 
       const bbox = hedefEl ? hedefEl.getBBox() : { x: dogruOge.cx, y: dogruOge.cy, width: 0, height: 0 };
       hedefMerkezX = bbox.x + bbox.width / 2;
@@ -378,7 +463,7 @@
 
       const secenekSet = new Set([dogruOge.ad]);
       while (secenekSet.size < 4) {
-        secenekSet.add(veriHavuzu[Math.floor(Math.random() * veriHavuzu.length)].ad);
+        secenekSet.add(aktifHavuz[Math.floor(Math.random() * aktifHavuz.length)].ad);
       }
 
       const karisik = Array.from(secenekSet).sort(function() { return Math.random() - 0.5; });
@@ -387,7 +472,18 @@
       karisik.forEach(function(isim) {
         const btn = document.createElement("button");
         btn.className = "sik-btn";
-        btn.textContent = isim;
+        btn.dataset.ulke = isim;
+
+        if (aktifMod === "bayrak" && ULKE_ISO[isim]) {
+          const img = document.createElement("img");
+          img.className = "bayrak-img";
+          img.alt = isim;
+          img.src = "https://flag" + "https://cdn.com" + ULKE_ISO[isim] + ".png";
+          btn.appendChild(img);
+        } else {
+          btn.textContent = isim;
+        }
+
         btn.onclick = function() { cevapla(btn, isim); };
         kap.appendChild(btn);
       });
@@ -402,10 +498,11 @@
           clearInterval(timer);
           kilit = true;
           if (window.OyunEfekt) window.OyunEfekt.hata();
+          document.getElementById("geri-bildirim").textContent = "⏱️ Süre doldu! Doğru cevap: " + dogruOge.ad;
           document.querySelectorAll(".sik-btn").forEach(function(b) {
-            if (b.textContent === dogruOge.ad) b.classList.add("dogru");
+            if (b.dataset.ulke === dogruOge.ad) b.classList.add("dogru");
           });
-          setTimeout(yeniSoru, 1200);
+          setTimeout(yeniSoru, 1500);
         }
       }, 1000);
     }
@@ -421,15 +518,25 @@
         const ek = 30 + sure * 2;
         puan += ek;
         document.getElementById("durum-rozet").textContent = "Soru " + soruNo + "/15 | 🏆 " + puan;
+        document.getElementById("geri-bildirim").textContent = "✅ Doğru! (" + dogruOge.ad + ") +" + ek + " Puan";
         if (window.puanEkle) window.puanEkle(ek);
+        setTimeout(yeniSoru, 1200);
       } else {
         btn.classList.add("yanlis");
         if (window.OyunEfekt) window.OyunEfekt.hata();
         document.querySelectorAll(".sik-btn").forEach(function(b) {
-          if (b.textContent === dogruOge.ad) b.classList.add("dogru");
+          if (b.dataset.ulke === dogruOge.ad) b.classList.add("dogru");
         });
+
+        const yanlisOge = veriHavuzu.find(function(x) { return x.ad === secilen; });
+        if (yanlisOge) {
+          const yanlisEl = document.getElementById(yanlisOge.id);
+          if (yanlisEl) yanlisEl.classList.add("secilen-yanlis");
+        }
+        document.getElementById("geri-bildirim").textContent =
+          "❌ Seçtiğin " + secilen + " mavi ile gösterildi. Doğru yer: " + dogruOge.ad + "!";
+        setTimeout(yeniSoru, 1950);
       }
-      setTimeout(yeniSoru, 1150);
     }
 
     window.addEventListener("DOMContentLoaded", function() { modSec("tr"); });
