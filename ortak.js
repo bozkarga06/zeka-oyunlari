@@ -3289,4 +3289,58 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
     bootWidgets();
   }
 })();
+// ==================== GÜNLÜK DUYURU PENCERESİ (GÜNDE 1 DEFA) ====================
+(function initDailyAnnouncement() {
+  async function checkDailyAnnouncement() {
+    try {
+      const bugun = new Date().toLocaleDateString('en-CA'); // Örn: 2026-12-16
+      const sonGorulenGun = localStorage.getItem('bb_duyuru_gun');
+      if (sonGorulenGun === bugun) return;
+
+      const u1 = 'https://www.';
+      const u2 = 'gstatic.c' + 'om/firebasejs/10.12.2/';
+      const { getApps } = await import(u1 + u2 + 'firebase-app.js');
+      const fs = await import(u1 + u2 + 'firebase-firestore.js');
+      if (!getApps().length) return;
+
+      const db = fs.getFirestore(getApps()[0]);
+      const snap = await fs.getDoc(fs.doc(db, 'ayarlar', 'yayindaki_oyunlar'));
+      if (!snap.exists()) return;
+
+      const data = snap.data() || {};
+      if (data.duyuru_aktif !== true) return;
+
+      const baslik = data.duyuru_baslik || '📢 Günün Duyurusu';
+      const mesaj = data.duyuru_metin || '';
+      if (!mesaj) return;
+
+      // Eğer aynı anda güncelleme penceresi açıksa çakışmasın
+      if (document.getElementById('zeka-update-modal') || document.getElementById('bb-daily-modal')) return;
+
+      const modal = document.createElement('div');
+      modal.id = 'bb-daily-modal';
+      modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.86);z-index:2147483645;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);';
+      modal.innerHTML =
+        '<div style="background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid #facc15;border-radius:22px;padding:22px 18px;max-width:360px;width:100%;text-align:center;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,0.85);position:relative;">' +
+          '<button id="bb-duyuru-x" type="button" aria-label="Kapat" style="position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,0.2);background:#334155;color:#f8fafc;font-weight:900;font-size:0.95rem;cursor:pointer;">✖</button>' +
+          '<div style="font-size:2.6rem;margin-bottom:6px;">📣</div>' +
+          '<h3 style="color:#facc15;font-size:1.18rem;font-weight:900;margin-bottom:10px;padding:0 20px;">' + baslik + '</h3>' +
+          '<p style="color:#e2e8f0;font-size:0.88rem;line-height:1.5;margin-bottom:18px;white-space:pre-line;">' + mesaj + '</p>' +
+          '<button id="bb-duyuru-ok" type="button" style="width:100%;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#facc15,#eab308);color:#0f172a;font-weight:900;font-size:0.95rem;cursor:pointer;">✅ Anladım, Kapat</button>' +
+        '</div>';
+
+      document.body.appendChild(modal);
+
+      const kapatVeKaydet = function () {
+        localStorage.setItem('bb_duyuru_gun', bugun);
+        modal.remove();
+      };
+
+      document.getElementById('bb-duyuru-x').onclick = kapatVeKaydet;
+      document.getElementById('bb-duyuru-ok').onclick = kapatVeKaydet;
+    } catch (e) {}
+  }
+
+  setTimeout(checkDailyAnnouncement, 2200);
+})();
 
