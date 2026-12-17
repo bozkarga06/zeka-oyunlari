@@ -92,7 +92,7 @@
     (function initOkBulmacasi() {
       const canvas = document.getElementById('op-canvas');
       const ctx = canvas.getContext('2d');
-      const MAX_LEVEL = 1000;
+           const MAX_LEVEL = 1000;
 
       const PALETTE = new Array(
         '#38bdf8', '#22c55e', '#facc15', '#f43f5e', '#a855f7',
@@ -100,159 +100,25 @@
       );
 
       const DIRS = new Array(
-        { dr: -1, dc: 0 }, // 0: Yukarı
-        { dr: 1,  dc: 0 }, // 1: Aşağı
-        { dr: 0,  dc: -1 }, // 2: Sol
-        { dr: 0,  dc: 1 }  // 3: Sağ
+        { dr: -1, dc: 0 }, // Yukarı
+        { dr: 1,  dc: 0 }, // Aşağı
+        { dr: 0,  dc: -1 }, // Sol
+        { dr: 0,  dc: 1 }  // Sağ
       );
 
+      // 2. Resimdeki gibi tam dolu kare ve sıkı kilitli labirent formları
       const SHAPES = new Array(
-        {
-          name: '🌹 Gül',
-          fn: function(r, c, N, m) {
-            const nr = r / (N - 1), nc = Math.abs(c - m) / m;
-            if (nr <= 0.48) return (nc <= 0.65 && !(nr < 0.14 && nc > 0.25 && nc < 0.45));
-            if (nr <= 0.78) return nc <= 0.14 || (nr > 0.56 && nr < 0.70 && c > m && nc <= 0.55);
-            return nc <= 0.14;
-          }
-        },
-        {
-          name: '🌲 Çam Ağacı',
-          fn: function(r, c, N, m) {
-            const nr = r / (N - 1), nc = Math.abs(c - m) / m;
-            if (nr <= 0.32) return nc <= nr * 1.45 + 0.08;
-            if (nr <= 0.60) return nc <= (nr - 0.22) * 1.7 + 0.12;
-            if (nr <= 0.84) return nc <= (nr - 0.45) * 1.9 + 0.16;
-            return nc <= 0.22;
-          }
-        },
-        {
-          name: '🧒 Çocuk',
-          fn: function(r, c, N, m) {
-            const nr = r / (N - 1), nc = Math.abs(c - m) / m;
-            if (nr <= 0.26) return nc <= 0.34;
-            if (nr <= 0.34) return nc <= 0.16;
-            if (nr <= 0.64) return nc <= (nr < 0.44 ? 0.85 : 0.42);
-            return nc >= 0.10 && nc <= 0.42;
-          }
-        },
-        {
-          name: '💡 Lamba',
-          fn: function(r, c, N, m) {
-            const nr = r / (N - 1), nc = Math.abs(c - m) / m;
-            if (nr <= 0.56) return Math.hypot(nc * 0.95, (nr - 0.30) * 1.6) <= 0.62;
-            if (nr <= 0.76) return nc <= 0.34;
-            return nc <= 0.24;
-          }
-        },
-        {
-          name: '🐶 Köpek',
-          fn: function(r, c, N, m) {
-            const nr = r / (N - 1), nc = c / (N - 1);
-            if (nr <= 0.38 && nc <= 0.42) return !(nr < 0.14 && nc > 0.12 && nc < 0.28);
-            if (nr >= 0.32 && nr <= 0.68 && nc >= 0.18 && nc <= 0.82) return true;
-            if (nr >= 0.20 && nr <= 0.36 && nc >= 0.78) return true;
-            return nr > 0.68 && ((nc >= 0.22 && nc <= 0.36) || (nc >= 0.64 && nc <= 0.78));
-          }
-        },
-        {
-          name: '❤️ Kalp',
-          fn: function(r, c, N, m) {
-            const x = ((c / (N - 1)) - 0.5) * 2.4;
-            const y = (0.45 - (r / (N - 1))) * 2.4;
-            const eq = Math.pow(x * x + y * y - 1, 3) - x * x * y * y * y;
-            return eq <= 0.08;
-          }
-        },
-        {
-          name: '🚀 Roket',
-          fn: function(r, c, N, m) {
-            const nr = r / (N - 1), nc = Math.abs(c - m) / m;
-            if (nr <= 0.25) return nc <= nr * 1.6 + 0.08;
-            if (nr <= 0.76) return nc <= 0.44 || (nr >= 0.55 && nc <= 0.78);
-            return nc <= 0.26 || (nc >= 0.45 && nc <= 0.68);
-          }
-        },
-        {
-          name: '🦋 Kelebek',
-          fn: function(r, c, N, m) {
-            const nr = r / (N - 1), nc = Math.abs(c - m) / m;
-            if (nc <= 0.12 && nr >= 0.15 && nr <= 0.88) return true;
-            if (nr >= 0.12 && nr <= 0.48) return nc >= 0.16 && nc <= 0.92;
-            if (nr >= 0.54 && nr <= 0.86) return nc >= 0.16 && nc <= 0.75;
-            return false;
-          }
-        },
-        {
-          name: '🏠 Ev',
-          fn: function(r, c, N, m) {
-            const nr = r / (N - 1), nc = Math.abs(c - m) / m;
-            if (nr <= 0.42) return nc <= nr * 2.1 + 0.1;
-            return nc <= 0.76 && !(nr >= 0.68 && nc <= 0.22);
-          }
-        },
-        {
-          name: '💎 Elmas',
-          fn: function(r, c, N, m) {
-            return Math.abs(r - m) + Math.abs(c - m) <= m + 1;
-          }
-        },
-        {
-          name: '👑 Taç',
-          fn: function(r, c, N, m) {
-            const nr = r / (N - 1), nc = Math.abs(c - m) / m;
-            if (nr >= 0.65) return nc <= 0.88;
-            if (nr >= 0.22) return nc <= 0.16 || (nc >= 0.42 && nc <= 0.58) || nc >= 0.76;
-            return false;
-          }
-        },
-        {
-          name: '🐱 Kedi',
-          fn: function(r, c, N, m) {
-            const nr = r / (N - 1), nc = Math.abs(c - m) / m;
-            if (nr <= 0.20) return nc >= 0.25 && nc <= 0.58;
-            if (nr <= 0.55) return nc <= 0.68;
-            return nc <= 0.54;
-          }
-        },
-        {
-          name: '⚓ Çapa',
-          fn: function(r, c, N, m) {
-            const nr = r / (N - 1), nc = Math.abs(c - m) / m;
-            if (nc <= 0.14) return true;
-            if (nr >= 0.22 && nr <= 0.34 && nc <= 0.58) return true;
-            return nr >= 0.68 && nc <= 0.82 && !(nr < 0.82 && nc > 0.20 && nc < 0.64);
-          }
-        },
-        {
-          name: '⭐ Yıldız',
-          fn: function(r, c, N, m) {
-            const nr = Math.abs(r - m) / m, nc = Math.abs(c - m) / m;
-            return (nr <= 0.24 && nc <= 0.95) || (nc <= 0.24 && nr <= 0.95) || (nr + nc <= 0.88);
-          }
-        },
-        {
-          name: '🛡️ Kalkan',
-          fn: function(r, c, N, m) {
-            const nr = r / (N - 1), nc = Math.abs(c - m) / m;
-            if (nr <= 0.52) return nc <= 0.82;
-            return nc <= (1.0 - nr) * 1.75;
-          }
-        },
-        {
-          name: '🌙 Hilal',
-          fn: function(r, c, N, m) {
-            const nr = (r / (N - 1)) - 0.5, nc = (c / (N - 1)) - 0.5;
-            const dis = Math.hypot(nc, nr) <= 0.46;
-            const ic = Math.hypot(nc - 0.18, nr) <= 0.34;
-            return dis && !ic;
-          }
-        }
+        { name: 'Sıkı Labirent', fn: function() { return true; } },
+        { name: 'Tam Kare Düğüm', fn: function() { return true; } },
+        { name: 'Çerçeve Kilit', fn: function(r, c, N) { return !(r === 0 && c === 0) && !(r === N - 1 && c === N - 1); } },
+        { name: 'Elmas Labirent', fn: function(r, c, N, m) { return Math.abs(r - m) + Math.abs(c - m) <= m + 2; } },
+        { name: 'Kale Düğümü', fn: function(r, c, N, m) { return !(Math.abs(r - m) === 0 && Math.abs(c - m) === 0); } }
       );
+
       let level = parseInt(localStorage.getItem('bozkarga_op_level') || '1', 10);
       if (level < 1 || level > MAX_LEVEL) level = 1;
 
-      let gridSize = 11;
+      let gridSize = 9;
       let arrows = new Array();
       let lives = 5;
       let busy = false;
@@ -291,7 +157,7 @@
         lives = 5;
         busy = false;
 
-        gridSize = level <= 20 ? 11 : level <= 80 ? 13 : level <= 250 ? 15 : 16;
+        gridSize = level <= 15 ? 9 : level <= 60 ? 11 : level <= 200 ? 13 : 14;
         const shapeObj = SHAPES[(level - 1) % SHAPES.length];
         document.getElementById('op-shape-name').textContent = shapeObj.name + ' (#' + level + ')';
 
@@ -305,7 +171,7 @@
 
         const generated = new Array();
         let idCounter = 1;
-        const maxSnakeLen = level < 15 ? 8 : level < 60 ? 12 : 16;
+        const maxSnakeLen = level < 10 ? 14 : level < 40 ? 20 : 26;
 
         while (avail.size > 0) {
           const candidates = Array.from(avail).map(function(s) {
@@ -314,85 +180,103 @@
           }).sort(function() { return Math.random() - 0.5; });
 
           let built = false;
-          for (let i = 0; i < candidates.length; i++) {
-            const head = candidates[i];
-            const validDirs = DIRS.filter(function(d) { return hasClearRay(head.r, head.c, d, avail, gridSize); });
-            if (validDirs.length === 0) continue;
+          for (let pass = 0; pass < 2 && !built; pass++) {
+            const minReqLen = pass === 0 ? 4 : 2;
 
-            const dir = validDirs[Math.floor(Math.random() * validDirs.length)];
-            const path = new Array({ r: head.r, c: head.c });
-            const usedInThis = new Set([head.r + ',' + head.c]);
-            const targetLen = 4 + Math.floor(Math.random() * (maxSnakeLen - 3));
+            for (let i = 0; i < candidates.length; i++) {
+              const head = candidates[i];
+              const validDirs = DIRS.filter(function(d) { return hasClearRay(head.r, head.c, d, avail, gridSize); });
+              if (validDirs.length === 0) continue;
 
-            let curr = head;
-            let prevDir = { dr: -dir.dr, dc: -dir.dc };
+              const dir = validDirs[Math.floor(Math.random() * validDirs.length)];
+              const path = new Array({ r: head.r, c: head.c });
+              const usedInThis = new Set([head.r + ',' + head.c]);
+              const targetLen = 7 + Math.floor(Math.random() * (maxSnakeLen - 6));
 
-            for (let step = 1; step < targetLen; step++) {
-              let neighbors = new Array();
-              if (step === 1) {
-                const backR = head.r - dir.dr;
-                const backC = head.c - dir.dc;
-                if (avail.has(backR + ',' + backC)) {
-                  neighbors.push({ r: backR, c: backC, d: prevDir, weight: 1 });
-                }
-              } else {
-                for (let j = 0; j < DIRS.length; j++) {
-                  const d = DIRS[j];
-                  const nr = curr.r + d.dr;
-                  const nc = curr.c + d.dc;
-                  if (avail.has(nr + ',' + nc) && !usedInThis.has(nr + ',' + nc)) {
-                    const isTurn = (d.dr !== prevDir.dr || d.dc !== prevDir.dc);
-                    neighbors.push({ r: nr, c: nc, d: d, weight: isTurn ? 3 : 1 });
+              let curr = head;
+              let prevDir = { dr: -dir.dr, dc: -dir.dc };
+
+              for (let step = 1; step < targetLen; step++) {
+                let neighbors = new Array();
+                if (step === 1) {
+                  const backR = head.r - dir.dr;
+                  const backC = head.c - dir.dc;
+                  if (avail.has(backR + ',' + backC)) {
+                    neighbors.push({ r: backR, c: backC, d: prevDir, weight: 1 });
+                  }
+                } else {
+                  for (let j = 0; j < DIRS.length; j++) {
+                    const d = DIRS[j];
+                    const nr = curr.r + d.dr;
+                    const nc = curr.c + d.dc;
+                    if (avail.has(nr + ',' + nc) && !usedInThis.has(nr + ',' + nc)) {
+                      const isTurn = (d.dr !== prevDir.dr || d.dc !== prevDir.dc);
+                      neighbors.push({ r: nr, c: nc, d: d, weight: isTurn ? 4 : 1 });
+                    }
                   }
                 }
+                if (neighbors.length === 0) break;
+
+                const pool = new Array();
+                neighbors.forEach(function(n) {
+                  for (let k = 0; k < n.weight; k++) pool.push(n);
+                });
+                const nextCell = pool[Math.floor(Math.random() * pool.length)];
+                path.push({ r: nextCell.r, c: nextCell.c });
+                usedInThis.add(nextCell.r + ',' + nextCell.c);
+                curr = nextCell;
+                prevDir = nextCell.d;
               }
-              if (neighbors.length === 0) break;
 
-              const pool = new Array();
-              neighbors.forEach(function(n) {
-                for (let k = 0; k < n.weight; k++) pool.push(n);
+              if (path.length < minReqLen) continue;
+
+              path.reverse();
+              path.forEach(function(pt) { avail.delete(pt.r + ',' + pt.c); });
+
+              generated.push({
+                id: idCounter,
+                cells: path,
+                dir: dir,
+                color: PALETTE[(idCounter + level) % PALETTE.length],
+                offsetX: 0,
+                offsetY: 0,
+                opacity: 1,
+                isRed: false,
+                hinted: false
               });
-              const nextCell = pool[Math.floor(Math.random() * pool.length)];
-              path.push({ r: nextCell.r, c: nextCell.c });
-              usedInThis.add(nextCell.r + ',' + nextCell.c);
-              curr = nextCell;
-              prevDir = nextCell.d;
+              idCounter++;
+              built = true;
+              break;
             }
-
-            path.reverse();
-            path.forEach(function(pt) { avail.delete(pt.r + ',' + pt.c); });
-
-            generated.push({
-              id: idCounter,
-              cells: path,
-              dir: dir,
-              color: PALETTE[(idCounter + level) % PALETTE.length],
-              offsetX: 0,
-              offsetY: 0,
-              opacity: 1,
-              isRed: false,
-              hinted: false
-            });
-            idCounter++;
-            built = true;
-            break;
           }
 
           if (!built) {
             const leftover = candidates.at(0);
             avail.delete(leftover.r + ',' + leftover.c);
-            const bestDir = leftover.r <= mid ? DIRS.at(0) : DIRS.at(1);
-            generated.push({
-              id: idCounter++,
-              cells: new Array(leftover),
-              dir: bestDir,
-              color: PALETTE[idCounter % PALETTE.length],
-              offsetX: 0,
-              offsetY: 0,
-              opacity: 1,
-              isRed: false,
-              hinted: false
+
+            // Tek kalan kareyi mümkünse komşu bir okun kuyruğuna ekle (tekli ok sayısını minimumda tut)
+            const komsuOk = generated.find(function(ar) {
+              const tail = ar.cells.at(0);
+              return Math.abs(tail.r - leftover.r) + Math.abs(tail.c - leftover.c) === 1;
             });
+
+            if (komsuOk) {
+              komsuOk.cells.unshift(leftover);
+            } else {
+              const acikYonler = DIRS.filter(function(d) { return hasClearRay(leftover.r, leftover.c, d, avail, gridSize); });
+              const bestDir = acikYonler.length > 0 ? acikYonler.at(0) : (leftover.r <= mid ? DIRS.at(0) : DIRS.at(1));
+              generated.push({
+                id: idCounter++,
+                cells: new Array(leftover),
+                dir: bestDir,
+                color: PALETTE[idCounter % PALETTE.length],
+                offsetX: 0,
+                offsetY: 0,
+                opacity: 1,
+                isRed: false,
+                hinted: false
+              });
+            }
           }
         }
 
@@ -430,7 +314,7 @@
         const W = canvas.width, H = canvas.height;
         ctx.clearRect(0, 0, W, H);
 
-        const pad = 16;
+        const pad = 18;
         const cellSize = (W - pad * 2) / gridSize;
 
         arrows.forEach(function(ar) {
@@ -439,16 +323,16 @@
           ctx.translate(ar.offsetX, ar.offsetY);
 
           const drawColor = ar.isRed ? '#ef4444' : ar.color;
-          const lineW = Math.max(4.5, cellSize * 0.24);
+          const lineW = Math.max(7, cellSize * 0.34);
 
-          ctx.shadowColor = ar.isRed ? '#ef4444' : (ar.hinted ? '#facc15' : drawColor);
-          ctx.shadowBlur = ar.hinted || ar.isRed ? 16 : 7;
+          ctx.shadowColor = ar.isRed ? '#ef4444' : (ar.hinted ? '#facc15' : 'rgba(0,0,0,0.65)');
+          ctx.shadowBlur = ar.hinted || ar.isRed ? 16 : 6;
+          ctx.shadowOffsetY = 2;
 
           ctx.strokeStyle = drawColor;
           ctx.lineWidth = lineW;
           ctx.lineCap = 'round';
-          ctx.lineJoin = 'miter';
-          ctx.miterLimit = 3;
+          ctx.lineJoin = 'round';
 
           ctx.beginPath();
           ar.cells.forEach(function(pt, idx) {
@@ -464,8 +348,14 @@
           ctx.lineTo(hx, hy);
           ctx.stroke();
 
-          const headLen = lineW * 1.45;
-          const headWing = lineW * 1.35;
+          ctx.shadowBlur = 0;
+          ctx.shadowOffsetY = 0;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+          ctx.lineWidth = lineW * 0.28;
+          ctx.stroke();
+
+          const headLen = lineW * 1.15;
+          const headWing = lineW * 1.05;
           const tipX = hx + ar.dir.dc * headLen;
           const tipY = hy + ar.dir.dr * headLen;
           const perpX = -ar.dir.dr * headWing;
@@ -486,7 +376,7 @@
       function animateExit(arrow) {
         busy = true;
         if (window.OyunEfekt) window.OyunEfekt.zipla();
-        const cellSize = (canvas.width - 32) / gridSize;
+        const cellSize = (canvas.width - 36) / gridSize;
         const targetDist = (gridSize + 2) * cellSize;
         let progress = 0;
 
@@ -508,7 +398,7 @@
             if (arrows.length === 0) {
               if (window.BozkargaBolumSistemi) {
                 window.BozkargaBolumSistemi.bolumBitti({
-                  title: 'Ok Bulmacası',
+                  title: 'Ok Labirenti',
                   storageKey: 'bozkarga_op_level',
                   currentLevel: level,
                   maxLevel: MAX_LEVEL,
@@ -533,7 +423,7 @@
         lives--;
         updateHud();
 
-        const cellSize = (canvas.width - 32) / gridSize;
+        const cellSize = (canvas.width - 36) / gridSize;
         const bumpDist = (freeSteps + 0.25) * cellSize;
         let frame = 0;
 
@@ -571,7 +461,7 @@
         const px = (e.clientX - rect.left) * scale;
         const py = (e.clientY - rect.top) * scale;
 
-        const pad = 16;
+        const pad = 18;
         const cellSize = (canvas.width - pad * 2) / gridSize;
         const col = Math.floor((px - pad) / cellSize);
         const row = Math.floor((py - pad) / cellSize);
