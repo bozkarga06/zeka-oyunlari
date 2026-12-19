@@ -3343,4 +3343,43 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
 
   setTimeout(checkDailyAnnouncement, 2200);
 })();
+(function keepHubWidgetsOnHomeOnly() {
+  function isHomePage() {
+    const p = (window.location.pathname || '').toLowerCase();
+    return p === '' || p === '/' || p.endsWith('/index.html') || p === 'index.html';
+  }
+
+  function hideInGamePanels() {
+    if (isHomePage()) return;
+
+    const selectors = [
+      '#tema-secici', '#tema-panel', '.tema-panel', '[id*="tema"]',
+      '#haftalik-hedef', '.haftalik-hedef', '[id*="haftalik"]',
+      '#haftalik-lig', '.haftalik-lig', '[id*="lig-tablo"]'
+    ];
+    selectors.forEach(function (sel) {
+      document.querySelectorAll(sel).forEach(function (el) {
+        if (el.id === 'zeka-profil-bar' || el.classList.contains('hub-nav')) return;
+        el.style.display = 'none';
+      });
+    });
+
+    const keywords = ['haftalık hedef', 'haftalık lig', 'tema seç'];
+    document.querySelectorAll('section, div').forEach(function (el) {
+      if (el.children.length > 14 || el.id === 'zeka-profil-bar' || el.classList.contains('hub-nav')) return;
+      const txt = (el.textContent || '').trim().toLocaleLowerCase('tr-TR');
+      if (txt.length > 0 && txt.length < 260 && keywords.some(function (k) { return txt.includes(k); })) {
+        if (!el.closest('#all-guides-modal') && !el.closest('#game-guide-footer')) {
+          el.style.display = 'none';
+        }
+      }
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', function () {
+    hideInGamePanels();
+    setTimeout(hideInGamePanels, 350);
+    setTimeout(hideInGamePanels, 900);
+  });
+})();
 
