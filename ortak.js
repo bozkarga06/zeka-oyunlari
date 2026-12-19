@@ -3382,4 +3382,32 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
     setTimeout(hideInGamePanels, 900);
   });
 })();
+(function fixTapHighlightAndFloatingWidgets() {
+  const style = document.createElement('style');
+  style.textContent =
+    '*, *::before, *::after, canvas, button, a, div {' +
+      '-webkit-tap-highlight-color: transparent !important;' +
+      '-webkit-touch-callout: none !important;' +
+      'outline: none !important;' +
+    '}';
+  document.head.appendChild(style);
+
+  const p = (window.location.pathname || '').toLowerCase();
+  const isHome = p === '' || p === '/' || p.endsWith('/index.html') || p === 'index.html';
+  if (isHome) return;
+
+  const hideLabels = new Array('gece', 'gündüz', 'haftalık hedef', 'haftanın efsanesi');
+  function cleanFloating() {
+    document.querySelectorAll('button, a, div, span').forEach(function (el) {
+      if (el.children.length > 2) return;
+      const t = (el.textContent || '').trim().toLocaleLowerCase('tr-TR');
+      if (hideLabels.some(function (lbl) { return t === lbl || t.startsWith(lbl + ' ('); })) {
+        el.style.setProperty('display', 'none', 'important');
+      }
+    });
+  }
+  window.addEventListener('DOMContentLoaded', cleanFloating);
+  setTimeout(cleanFloating, 300);
+  setTimeout(cleanFloating, 900);
+})();
 
