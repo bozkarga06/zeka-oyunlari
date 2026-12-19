@@ -290,5 +290,121 @@
       } catch (e) {}
     })();
   </script>
+  <script>
+  (function initSevenDayStreak() {
+    const BASE_REWARDS = new Array(50, 75, 100, 125, 150, 175, 200);
+    const DAY7_BONUS = 250;
+    const KEY = 'bb_streak_state_v1';
+
+    function getDayReward(dayNo) {
+      const base = BASE_REWARDS[dayNo - 1] || 50;
+      return dayNo === 7 ? base + DAY7_BONUS : base;
+    }
+
+    function dateKey(offsetDays) {
+      const d = new Date();
+      d.setDate(d.getDate() + (offsetDays || 0));
+      return d.toLocaleDateString('en-CA');
+    }
+
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(KEY) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function ensureBox() {
+      let box = document.getElementById('bb-streak-box');
+      if (box) return box;
+
+      box = document.createElement('div');
+      box.id = 'bb-streak-box';
+      box.style.cssText = 'width:100%;max-width:560px;margin:0 auto 12px auto;background:linear-gradient(145deg,#1e293b,#0f172a);border:1.5px solid #f59e0b;border-radius:16px;padding:12px;color:#f8fafc;';
+      box.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">' +
+          '<strong style="font-size:0.9rem;color:#facc15;">🎁 7 Günlük Giriş Serisi</strong>' +
+          '<span id="bb-streak-info" style="font-size:0.75rem;color:#cbd5e1;font-weight:700;">Gün 1 / 7</span>' +
+        '</div>' +
+        '<div id="bb-streak-days" style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:10px;"></div>' +
+        '<button id="bb-streak-claim" type="button" style="width:100%;padding:10px;border:none;border-radius:10px;font-weight:900;font-size:0.86rem;cursor:pointer;background:linear-gradient(135deg,#facc15,#f59e0b);color:#0f172a;">Ödülü Al</button>';
+
+      const anchor = document.querySelector('.hub-grid, .games-grid, #hub-grid, #games-grid, main');
+      if (anchor && anchor.parentNode) {
+        anchor.parentNode.insertBefore(box, anchor);
+      } else {
+        document.body.appendChild(box);
+      }
+      return box;
+    }
+
+    function renderStreak() {
+      ensureBox();
+      const today = dateKey(0);
+      const yesterday = dateKey(-1);
+      const st = loadState();
+
+      let count = Number(st.count || 0);
+      const lastDate = st.lastDate || '';
+      const claimedToday = lastDate === today;
+
+      if (!claimedToday && lastDate && lastDate !== yesterday) {
+        count = 0;
+      }
+
+      const activeDay = claimedToday ? count : (count >= 7 ? 1 : count + 1);
+      document.getElementById('bb-streak-info').textContent = 'Gün ' + activeDay + ' / 7';
+
+      const daysEl = document.getElementById('bb-streak-days');
+      daysEl.innerHTML = BASE_REWARDS.map(function (basePts, idx) {
+        const dayNo = idx + 1;
+        const done = claimedToday ? dayNo <= count : dayNo < activeDay;
+        const current = !claimedToday && dayNo === activeDay;
+        const bg = done ? '#14532d' : current ? '#78350f' : '#0f172a';
+        const border = done ? '#22c55e' : current ? '#facc15' : '#334155';
+        const labelHtml = dayNo === 7
+          ? '<div style="font-size:0.7rem;color:#fde047;font-weight:900;line-height:1.15;">+' + basePts + '<br>+250</div>'
+          : '<div style="font-size:0.74rem;color:#fde047;font-weight:900;">+' + basePts + '</div>';
+
+        return (
+          '<div style="background:' + bg + ';border:1.5px solid ' + border + ';border-radius:10px;padding:6px 2px;text-align:center;">' +
+            '<div style="font-size:0.65rem;color:#cbd5e1;font-weight:800;">G' + dayNo + '</div>' +
+            labelHtml +
+          '</div>'
+        );
+      }).join('');
+
+      const btn = document.getElementById('bb-streak-claim');
+      if (claimedToday) {
+        btn.disabled = true;
+        btn.style.opacity = '0.55';
+        btn.style.cursor = 'default';
+        btn.textContent = '✅ Bugünün Ödülü Alındı';
+      } else {
+        const totalReward = getDayReward(activeDay);
+        btn.disabled = false;
+        btn.style.opacity = '1';
+        btn.style.cursor = 'pointer';
+        btn.textContent = activeDay === 7
+          ? '🎁 7. Gün Ödülünü Al (+200 + 250 = +' + totalReward + ' Puan)'
+          : '🎁 ' + activeDay + '. Gün Ödülünü Al (+'+ totalReward + ' Puan)';
+        btn.onclick = function () {
+          const nextCount = count >= 7 ? 1 : count + 1;
+          localStorage.setItem(KEY, JSON.stringify({ count: nextCount, lastDate: today }));
+          if (window.puanEkle) window.puanEkle(totalReward);
+          if (window.OyunEfekt) window.OyunEfekt.basari();
+          renderStreak();
+        };
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', renderStreak);
+    } else {
+      renderStreak();
+    }
+  })();
+</script>
 </body>
 </html>
