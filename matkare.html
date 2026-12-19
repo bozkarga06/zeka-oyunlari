@@ -3,353 +3,288 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Matematik Kare Bulmaca (120 Bölüm) - Zeka Oyunları Merkezi</title>
+  <title>Matkare - Zeka Oyunları Merkezi</title>
   <link rel="icon" href="data:," />
   <style>
     :root { --bg: #0f172a; --panel: #1e293b; --accent: #38bdf8; --text: #f8fafc; }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body {
-      background-color: var(--bg); color: var(--text); min-height: 100vh;
-      display: flex !important; flex-direction: column !important; align-items: center !important;
-      padding: 12px; user-select: none; touch-action: manipulation;
-    }
-    .hub-nav {
-      order: 1 !important; display: flex; gap: 8px; background: rgba(15, 23, 42, 0.92);
-      padding: 8px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12);
-      margin: 6px auto 12px auto !important; width: 100%; max-width: 560px;
-    }
-    .hub-link {
-      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 4px; padding: 9px 4px; border-radius: 13px; text-decoration: none;
-      color: #94a3b8; font-weight: 700; font-size: 0.76rem; background: rgba(255, 255, 255, 0.03);
-    }
-    .hub-link .nav-icon { font-size: 1.25rem; }
-    #zeka-profil-bar, .zeka-profil-bar, .profil-bar {
-      order: 2 !important; width: 100% !important; max-width: 560px !important; margin: 0 auto 12px auto !important;
-    }
-    .mc-wrap {
-      order: 3 !important; width: 100%; max-width: 460px;
-      background: linear-gradient(145deg, #1e293b, #0f172a);
-      border: 2px solid #22c55e; border-radius: 20px; padding: 12px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); text-align: center;
-    }
-    .mc-hud {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
-      background: rgba(15, 23, 42, 0.88); padding: 8px 12px; border-radius: 12px;
-      border: 1px solid #334155; margin-bottom: 10px; font-size: 0.83rem; font-weight: 800;
-    }
-    .mc-board {
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
-      background: #090d16; padding: 10px; border-radius: 14px; border: 1.5px solid #334155;
-      width: 100%;
-    }
-    .mc-cell {
-      aspect-ratio: 1 / 1; border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.25rem; font-weight: 900; transition: 0.15s;
-    }
-    .mc-block { background: transparent; }
-    .mc-op {
-      background: rgba(30, 41, 59, 0.65); color: #38bdf8; border: 1px solid #334155; font-size: 1.15rem;
-    }
-    .mc-fixed {
-      background: #1e293b; color: #cbd5e1; border: 1.5px solid #475569;
-    }
-    .mc-slot {
-      background: rgba(15, 23, 42, 0.95); border: 2px dashed #64748b; color: #facc15; cursor: pointer;
-    }
-    .mc-slot.selected {
-      border: 2.5px solid #38bdf8; background: rgba(56, 189, 248, 0.18); transform: scale(1.06);
-    }
-    .mc-slot.filled {
-      border: 2px solid #22c55e; background: rgba(34, 197, 94, 0.18); color: #4ade80;
-    }
-    .mc-slot.wrong {
-      border: 2px solid #f43f5e; background: rgba(244, 63, 94, 0.22); color: #fda4af;
-    }
-    .mc-pool {
-      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
-      margin-top: 12px; min-height: 48px; padding: 8px;
-      background: rgba(15, 23, 42, 0.85); border-radius: 12px; border: 1px solid #334155;
-    }
-    .mc-num-btn {
-      min-width: 44px; height: 42px; padding: 0 10px; border-radius: 10px;
-      border: 1.5px solid #22c55e; background: linear-gradient(145deg, #16a34a, #15803d);
-      color: #fff; font-size: 1.15rem; font-weight: 900; cursor: pointer;
-    }
-    .mc-actions { display: flex; gap: 8px; margin-top: 10px; }
-    .mc-btn {
-      flex: 1; padding: 9px 6px; border-radius: 10px; border: 1px solid #475569;
-      background: #1e293b; color: #f8fafc; font-weight: 800; font-size: 0.8rem; cursor: pointer;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 12px 12px 85px; }
+    .hub-nav { display: flex; gap: 6px; background: rgba(15,23,42,0.92); padding: 7px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.12); width: 100%; max-width: 520px; margin-bottom: 10px; }
+    .hub-link { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 2px; border-radius: 12px; text-decoration: none; color: #94a3b8; font-weight: 800; font-size: 0.72rem; background: rgba(255,255,255,0.03); }
+    .mk-wrap { width: 100%; max-width: 480px; background: linear-gradient(145deg,#1e293b,#0f172a); border: 2px solid #38bdf8; border-radius: 20px; padding: 14px; }
+    .mk-hud { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: rgba(15,23,42,0.9); padding: 9px 12px; border-radius: 12px; border: 1px solid #334155; font-size: 0.82rem; font-weight: 800; margin-bottom: 10px; }
+    .mk-note { font-size: 0.76rem; color: #cbd5e1; text-align: center; margin-bottom: 10px; min-height: 32px; line-height: 1.35; }
+    .mk-board { display: grid; gap: 6px; margin-bottom: 12px; }
+    .mk-cell { aspect-ratio: 1 / 1; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.05rem; border: 1.5px solid #334155; background: #0f172a; color: #f8fafc; cursor: pointer; }
+    .mk-cell.target { background: #172554; border-color: #38bdf8; color: #fde047; font-size: 0.8rem; cursor: default; flex-direction: column; line-height: 1.1; }
+    .mk-cell.hint-cell { border-color: #facc15; box-shadow: 0 0 0 2px rgba(250,204,21,0.5); }
+    .mk-cell.wrong { background: #450a0a; border-color: #ef4444; color: #fecaca; }
+    .mk-cell.ok { background: #14532d; border-color: #22c55e; color: #bbf7d0; }
+    .mk-bank { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 12px; }
+    .mk-num { min-width: 42px; height: 38px; padding: 0 8px; border-radius: 10px; border: 1px solid #475569; background: #1e293b; color: #f8fafc; font-weight: 900; cursor: pointer; }
+    .mk-num.used { opacity: 0.28; pointer-events: none; }
+    .mk-num.active { background: #facc15; color: #0f172a; border-color: #fff; }
+    .mk-actions { display: flex; gap: 8px; }
+    .mk-btn { flex: 1; padding: 10px 8px; border-radius: 10px; border: none; font-weight: 900; font-size: 0.8rem; cursor: pointer; background: #334155; color: #f8fafc; }
+    .mk-btn:disabled { opacity: 0.4; cursor: not-allowed; }
   </style>
 </head>
 <body>
   <nav class="hub-nav">
-    <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
-    <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
-    <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
-    <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
+    <a href="index.html" class="hub-link"><span>🏠</span><span>Anasayfa</span></a>
+    <a href="hafiza.html" class="hub-link"><span>🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span>🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span>🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span>♟️</span><span>Satranç</span></a>
   </nav>
 
-  <div class="mc-wrap">
-    <div class="mc-hud">
-      <span style="color:#4ade80;">🧮 MATEMATİK KARE</span>
-      <span id="mc-level-txt" style="color:#facc15;">Bölüm: 1 / 120</span>
-      <span id="mc-mode-txt" style="color:#38bdf8;">+ / ×</span>
+  <div class="mk-wrap">
+    <div class="mk-hud">
+      <span style="color:#38bdf8;">🧮 MATKARE</span>
+      <span id="mk-lvl" style="color:#facc15;">Bölüm 1</span>
+      <span id="mk-hint-left" style="color:#4ade80;">İpucu: 2</span>
     </div>
-
-    <div style="font-size:0.74rem;color:#94a3b8;margin-bottom:8px;">
-      Boş kutuyu seç ve alttaki sayılardan yerleştir; hem <strong>yatay</strong> hem <strong>dikey</strong> denklemler tutsun!
-    </div>
-
-    <div id="mc-board" class="mc-board"></div>
-    <div id="mc-pool" class="mc-pool"></div>
-
-    <div class="mc-actions">
-      <button type="button" class="mc-btn" id="mc-hint-btn">💡 İpucu</button>
-      <button type="button" class="mc-btn" id="mc-clear-btn">🧹 Temizle</button>
-      <button type="button" class="mc-btn" id="mc-restart-btn" style="background:#22c55e;color:#0f172a;border:none;">🔄 Yeni Soru</button>
+    <div id="mk-note" class="mk-note">Rastgele dizilmiş havuzdan sayıları seçip satır ve sütun hedeflerini tuttur.</div>
+    <div id="mk-board" class="mk-board"></div>
+    <div id="mk-bank" class="mk-bank"></div>
+    <div class="mk-actions">
+      <button id="mk-hint-btn" type="button" class="mk-btn">💡 İpucu (2)</button>
+      <button id="mk-check-btn" type="button" class="mk-btn" style="background:#16a34a;">✅ Kontrol</button>
+      <button id="mk-reset-btn" type="button" class="mk-btn" style="background:#0284c7;">🔄 Yenile</button>
     </div>
   </div>
 
-  <script src="ortak.js?v=4"></script>
-  <script src="online.js"></script>
+  <script src="ortak.js?v=7"></script>
   <script src="efektler.js"></script>
-
   <script>
-    (function initMathCrossword() {
-      const MAX_LEVEL = 120;
-      let level = parseInt(localStorage.getItem('bozkarga_mc_level') || '1', 10);
-      if (level < 1 || level > MAX_LEVEL) level = 1;
+    (function initMatkare() {
+      let level = Number(localStorage.getItem('bozkarga_mk_level') || 1);
+      let N = 3;
+      let solution = new Array();
+      let placed = new Array();
+      let rowOps = new Array();
+      let colOps = new Array();
+      let bank = new Array();
+      let selectedBankIdx = null;
+      let hintsLeft = 2;
+      let movesSinceHint = 2;
+      let hintedCell = null;
 
-      let gridData = [];
-      let numberPool = [];
-      let selectedSlot = null;
-
-      const boardEl = document.getElementById('mc-board');
-      const poolEl = document.getElementById('mc-pool');
-
-      function generateValidPuzzle(lvl) {
-        for (let attempt = 0; attempt < 300; attempt++) {
-          const useMult = lvl >= 8 && (lvl % 2 === 0);
-          const opR0 = useMult ? '×' : '+';
-          const opR2 = '+';
-          const opR4 = useMult ? '×' : '+';
-
-          const maxN = lvl < 15 ? 6 : 9;
-          const a = 1 + Math.floor(Math.random() * maxN);
-          const b = 1 + Math.floor(Math.random() * maxN);
-          const c = opR0 === '×' ? a * b : a + b;
-
-          const d = 1 + Math.floor(Math.random() * maxN);
-          const e = 1 + Math.floor(Math.random() * maxN);
-          const f = d + e;
-
-          const g = a + d;
-          const h = b + e;
-          const i = opR4 === '×' ? g * h : g + h;
-
-          if (c + f === i && i <= 99) {
-            return {
-              nums: [a, b, c, d, e, f, g, h, i],
-              ops: { r0: opR0, r2: opR2, r4: opR4, c0: '+', c2: '+', c4: '+' }
-            };
-          }
-        }
-        const a = 2 + (lvl % 5), b = 3 + (lvl % 4), c = a + b;
-        const d = 1 + (lvl % 6), e = 2 + (lvl % 5), f = d + e;
-        return {
-          nums: [a, b, c, d, e, f, a + d, b + e, c + f],
-          ops: { r0: '+', r2: '+', r4: '+', c0: '+', c2: '+', c4: '+' }
-        };
+      function applyOp(values, op) {
+        if (op === '×') return values.reduce(function (a, b) { return a * b; }, 1);
+        if (op === '−') return values.slice(1).reduce(function (a, b) { return a - b; }, values.at(0));
+        return values.reduce(function (a, b) { return a + b; }, 0);
       }
 
-         function initLevel(lvl) {
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function buildLevel(lvl) {
         level = lvl;
-        localStorage.setItem('bozkarga_mc_level', String(level));
-        document.getElementById('mc-level-txt').textContent = `Bölüm: ${level} / ${MAX_LEVEL}`;
+        localStorage.setItem('bozkarga_mk_level', String(level));
+        N = level <= 4 ? 3 : level <= 15 ? 4 : 5;
+        hintsLeft = 2;
+        movesSinceHint = 2;
+        selectedBankIdx = null;
+        hintedCell = null;
 
-        const puz = generateValidPuzzle(level);
-        const N = puz.nums;
-        const O = puz.ops;
-
-        const hideCount = Math.min(7, 4 + Math.floor(level / 25));
-        const indices = [0, 1, 2, 3, 4, 5, 6, 7, 8].sort(() => Math.random() - 0.5);
-        const hiddenSet = new Set(indices.slice(0, hideCount));
-
-        numberPool = [];
-        const makeNumCell = (idx) => {
-          const isHidden = hiddenSet.has(idx);
-          if (isHidden) numberPool.push(N[idx]);
-          return { type: isHidden ? 'slot' : 'fixed', answer: N[idx], userVal: null };
-        };
-
-        numberPool.sort(() => Math.random() - 0.5);
-
-        gridData = [
-          [makeNumCell(0), { type: 'op', text: O.r0 }, makeNumCell(1), { type: 'op', text: '=' }, makeNumCell(2)],
-          [{ type: 'op', text: O.c0 }, { type: 'block' }, { type: 'op', text: O.c2 }, { type: 'block' }, { type: 'op', text: O.c4 }],
-          [makeNumCell(3), { type: 'op', text: O.r2 }, makeNumCell(4), { type: 'op', text: '=' }, makeNumCell(5)],
-          [{ type: 'op', text: '=' }, { type: 'block' }, { type: 'op', text: '=' }, { type: 'block' }, { type: 'op', text: '=' }],
-          [makeNumCell(6), { type: 'op', text: O.r4 }, makeNumCell(7), { type: 'op', text: '=' }, makeNumCell(8)]
-        ];
-
-        selectedSlot = null;
-        for (let r = 0; r < 5; r++) {
-          for (let c = 0; c < 5; c++) {
-            if (gridData[r][c].type === 'slot' && !selectedSlot) selectedSlot = { r, c };
+        const maxVal = Math.min(18, 6 + Math.floor(level * 1.4));
+        solution = new Array();
+        const rawPool = new Array();
+        for (let r = 0; r < N; r++) {
+          const row = new Array();
+          for (let c = 0; c < N; c++) {
+            const v = 1 + Math.floor(Math.random() * maxVal);
+            row.push(v);
+            rawPool.push(v);
           }
-        }
-        renderAll();
-      }
-
-      function renderAll() {
-        boardEl.innerHTML = '';
-
-        if (window.BozkargaBolumSistemi) {
-          window.BozkargaBolumSistemi.guncelle({
-            storageKey: 'bozkarga_mc_level',
-            currentLevel: level,
-            maxLevel: MAX_LEVEL,
-            levelElId: 'mc-level-txt',
-            wrapSelector: '.mc-wrap',
-            onSelectLevel: (secilen) => initLevel(secilen)
-          });
+          solution.push(row);
         }
 
-        for (let r = 0; r < 5; r++) {
-          for (let c = 0; c < 5; c++) {
-            const cell = gridData[r][c];
-            const el = document.createElement('div');
-            if (cell.type === 'block') {
-              el.className = 'mc-cell mc-block';
-            } else if (cell.type === 'op') {
-              el.className = 'mc-cell mc-op';
-              el.textContent = cell.text;
-            } else if (cell.type === 'fixed') {
-              el.className = 'mc-cell mc-fixed';
-              el.textContent = cell.answer;
-            } else {
-              const isSel = selectedSlot && selectedSlot.r === r && selectedSlot.c === c;
-              el.className = 'mc-cell mc-slot' + (isSel ? ' selected' : '') + (cell.userVal !== null ? ' filled' : '');
-              el.textContent = cell.userVal !== null ? cell.userVal : '?';
-              el.onclick = () => {
-                if (cell.userVal !== null) {
-                  numberPool.push(cell.userVal);
-                  cell.userVal = null;
-                }
-                selectedSlot = { r, c };
-                if (window.OyunEfekt) window.OyunEfekt.tikla();
-                renderAll();
-              };
-            }
-            boardEl.appendChild(el);
-          }
-        }
-
-        poolEl.innerHTML = '';
-        numberPool.forEach((num, idx) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'mc-num-btn';
-          btn.textContent = num;
-          btn.onclick = () => {
-            if (!selectedSlot) return;
-            const target = gridData[selectedSlot.r][selectedSlot.c];
-            if (target.userVal !== null) numberPool.push(target.userVal);
-            target.userVal = num;
-            numberPool.splice(idx, 1);
-            if (window.OyunEfekt) window.OyunEfekt.hamle();
-
-            selectedSlot = null;
-            for (let rr = 0; rr < 5; rr++) {
-              for (let cc = 0; cc < 5; cc++) {
-                if (gridData[rr][cc].type === 'slot' && gridData[rr][cc].userVal === null && !selectedSlot) {
-                  selectedSlot = { r: rr, c: cc };
-                }
-              }
-            }
-            renderAll();
-            checkWin();
-          };
-          poolEl.appendChild(btn);
+        const ops = level <= 2 ? new Array('+', '−') : new Array('+', '−', '×');
+        rowOps = Array.from({ length: N }, function (_, i) {
+          return ops[(i + level) % ops.length];
         });
+        colOps = Array.from({ length: N }, function (_, i) {
+          return ops[(i + level + 1) % ops.length];
+        });
+
+        placed = Array.from({ length: N }, function () {
+          return Array(N).fill(null);
+        });
+        bank = shuffle(rawPool).map(function (val, idx) {
+          return { id: idx, val: val, used: false };
+        });
+
+        document.getElementById('mk-lvl').textContent = 'Bölüm ' + level + ' (' + N + '×' + N + ')';
+        document.getElementById('mk-note').textContent = 'Sayılar karıştırıldı. İpucu sadece 2 kez ve araya 2 hamle koyarak kullanılabilir.';
+        render();
       }
 
-      function checkWin() {
-        for (let r = 0; r < 5; r++) {
-          for (let c = 0; c < 5; c++) {
-            const cell = gridData[r][c];
-            if (cell.type === 'slot' && cell.userVal === null) return;
+      function updateHintUi() {
+        const hBtn = document.getElementById('mk-hint-btn');
+        document.getElementById('mk-hint-left').textContent = 'İpucu: ' + hintsLeft;
+        if (hintsLeft <= 0) {
+          hBtn.disabled = true;
+          hBtn.textContent = '💡 İpucu Bitti';
+        } else if (movesSinceHint < 2) {
+          hBtn.disabled = true;
+          hBtn.textContent = '💡 ' + (2 - movesSinceHint) + ' hamle yap';
+        } else {
+          hBtn.disabled = false;
+          hBtn.textContent = '💡 İpucu (' + hintsLeft + ')';
+        }
+      }
+
+      function render(statusGrid) {
+        const board = document.getElementById('mk-board');
+        board.style.gridTemplateColumns = 'repeat(' + (N + 1) + ', 1fr)';
+        board.innerHTML = '';
+
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            const cell = document.createElement('button');
+            cell.type = 'button';
+            cell.className = 'mk-cell';
+            const entry = placed[r][c];
+            cell.textContent = entry ? String(entry.val) : '';
+            if (hintedCell && hintedCell.r === r && hintedCell.c === c) {
+              cell.classList.add('hint-cell');
+            }
+            if (statusGrid) {
+              cell.classList.add(statusGrid[r][c] ? 'ok' : 'wrong');
+            }
+            cell.onclick = function () {
+              if (placed[r][c]) {
+                bank[placed[r][c].id].used = false;
+                placed[r][c] = null;
+                render();
+                return;
+              }
+              if (selectedBankIdx === null) return;
+              const chosen = bank[selectedBankIdx];
+              if (!chosen || chosen.used) return;
+              chosen.used = true;
+              placed[r][c] = chosen;
+              selectedBankIdx = null;
+              if (hintedCell && hintedCell.r === r && hintedCell.c === c) hintedCell = null;
+              movesSinceHint++;
+              if (window.OyunEfekt) window.OyunEfekt.tikla();
+              render();
+            };
+            board.appendChild(cell);
+          }
+          const rTarget = document.createElement('div');
+          rTarget.className = 'mk-cell target';
+          rTarget.innerHTML = '<span>' + rowOps[r] + '</span><span>' + applyOp(solution[r], rowOps[r]) + '</span>';
+          board.appendChild(rTarget);
+        }
+
+        for (let c = 0; c < N; c++) {
+          const colVals = solution.map(function (row) { return row[c]; });
+          const cTarget = document.createElement('div');
+          cTarget.className = 'mk-cell target';
+          cTarget.innerHTML = '<span>' + colOps[c] + '</span><span>' + applyOp(colVals, colOps[c]) + '</span>';
+          board.appendChild(cTarget);
+        }
+
+        const corner = document.createElement('div');
+        corner.className = 'mk-cell target';
+        corner.textContent = '=';
+        board.appendChild(corner);
+
+        const bankEl = document.getElementById('mk-bank');
+        bankEl.innerHTML = '';
+        bank.forEach(function (item, idx) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'mk-num' + (item.used ? ' used' : '') + (selectedBankIdx === idx ? ' active' : '');
+          b.textContent = String(item.val);
+          b.onclick = function () {
+            selectedBankIdx = idx;
+            render();
+          };
+          bankEl.appendChild(b);
+        });
+
+        updateHintUi();
+      }
+
+      document.getElementById('mk-hint-btn').onclick = function () {
+        if (hintsLeft <= 0 || movesSinceHint < 2) return;
+        const empties = new Array();
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            if (!placed[r][c] || placed[r][c].val !== solution[r][c]) {
+              empties.push({ r: r, c: c });
+            }
           }
         }
+        if (empties.length === 0) return;
+        const pick = empties[Math.floor(Math.random() * empties.length)];
+        const exact = solution[pick.r][pick.c];
+        const decoy = Math.max(1, exact + (Math.random() < 0.5 ? 1 : -1));
+        const pair = shuffle(new Array(exact, decoy));
 
-        const getV = (r, c) => gridData[r][c].type === 'fixed' ? gridData[r][c].answer : gridData[r][c].userVal;
-        const evalOp = (x, op, y) => op === '×' ? x * y : x + y;
+        hintedCell = pick;
+        hintsLeft--;
+        movesSinceHint = 0;
+        document.getElementById('mk-note').textContent =
+          'İpucu: (' + (pick.r + 1) + '. satır, ' + (pick.c + 1) + '. sütun) için adaylar ' + pair.at(0) + ' veya ' + pair.at(1) + '.';
+        if (window.OyunEfekt) window.OyunEfekt.tikla();
+        render();
+      };
 
-        const r0Ok = evalOp(getV(0, 0), gridData[0][1].text, getV(0, 2)) === getV(0, 4);
-        const r2Ok = evalOp(getV(2, 0), gridData[2][1].text, getV(2, 2)) === getV(2, 4);
-        const r4Ok = evalOp(getV(4, 0), gridData[4][1].text, getV(4, 2)) === getV(4, 4);
-        const c0Ok = evalOp(getV(0, 0), gridData[1][0].text, getV(2, 0)) === getV(4, 0);
-        const c2Ok = evalOp(getV(0, 2), gridData[1][2].text, getV(2, 2)) === getV(4, 2);
-        const c4Ok = evalOp(getV(0, 4), gridData[1][4].text, getV(2, 4)) === getV(4, 4);
-
-        if (r0Ok && r2Ok && r4Ok && c0Ok && c2Ok && c4Ok) {
-          setTimeout(() => {
-            if (window.BozkargaBolumSistemi) {
-              window.BozkargaBolumSistemi.bolumBitti({
-                title: 'Matematik Kare Bulmaca',
-                storageKey: 'bozkarga_mc_level',
-                currentLevel: level,
-                maxLevel: MAX_LEVEL,
-                points: 75,
-                onNextLevel: (next) => initLevel(next)
-              });
-            }
-          }, 250);
-        } else {
-          if (window.OyunEfekt) window.OyunEfekt.hata();
-          boardEl.querySelectorAll('.mc-slot').forEach(el => el.classList.add('wrong'));
-        }
-      }
-
-      document.getElementById('mc-hint-btn').onclick = () => {
-        for (let r = 0; r < 5; r++) {
-          for (let c = 0; c < 5; c++) {
-            const cell = gridData[r][c];
-            if (cell.type === 'slot' && cell.userVal !== cell.answer) {
-              if (cell.userVal !== null) numberPool.push(cell.userVal);
-              const idxInPool = numberPool.indexOf(cell.answer);
-              if (idxInPool !== -1) numberPool.splice(idxInPool, 1);
-              cell.userVal = cell.answer;
-              if (window.OyunEfekt) window.OyunEfekt.hamle();
-              renderAll();
-              checkWin();
+      document.getElementById('mk-check-btn').onclick = function () {
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            if (!placed[r][c]) {
+              document.getElementById('mk-note').textContent = 'Önce tüm boş kareleri doldur.';
               return;
             }
           }
         }
-      };
 
-      document.getElementById('mc-clear-btn').onclick = () => {
-        for (let r = 0; r < 5; r++) {
-          for (let c = 0; c < 5; c++) {
-            const cell = gridData[r][c];
-            if (cell.type === 'slot' && cell.userVal !== null) {
-              numberPool.push(cell.userVal);
-              cell.userVal = null;
-            }
-          }
+        const rowOk = new Array();
+        const colOk = new Array();
+        for (let r = 0; r < N; r++) {
+          const vals = placed[r].map(function (x) { return x.val; });
+          rowOk.push(applyOp(vals, rowOps[r]) === applyOp(solution[r], rowOps[r]));
         }
-        if (window.OyunEfekt) window.OyunEfekt.tikla();
-        renderAll();
+        for (let c = 0; c < N; c++) {
+          const vals = placed.map(function (row) { return row[c].val; });
+          const solVals = solution.map(function (row) { return row[c]; });
+          colOk.push(applyOp(vals, colOps[c]) === applyOp(solVals, colOps[c]));
+        }
+
+        const status = Array.from({ length: N }, function (_, r) {
+          return Array.from({ length: N }, function (_, c) {
+            return rowOk[r] && colOk[c];
+          });
+        });
+        render(status);
+
+        if (rowOk.every(Boolean) && colOk.every(Boolean)) {
+          if (window.OyunEfekt) window.OyunEfekt.basari();
+          if (window.puanEkle) window.puanEkle(70 + N * 10);
+          setTimeout(function () { buildLevel(level + 1); }, 650);
+        } else {
+          if (window.OyunEfekt) window.OyunEfekt.hata();
+          document.getElementById('mk-note').textContent = 'Kırmızı işaretli satır veya sütun hedefleri tutmadı.';
+        }
       };
 
-      document.getElementById('mc-restart-btn').onclick = () => initLevel(level);
-      initLevel(level);
+      document.getElementById('mk-reset-btn').onclick = function () { buildLevel(level); };
+      buildLevel(level);
     })();
   </script>
 </body>
 </html>
-
