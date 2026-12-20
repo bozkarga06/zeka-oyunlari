@@ -1848,3 +1848,33 @@ window.BozkargaBolumSistemi = (function () {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountHomeWeekly);
   else mountHomeWeekly();
 })();
+(function dockWeeklyUnderTheme() {
+  const path = (location.pathname || '').toLowerCase();
+  const isHome = path === '' || path === '/' || path.endsWith('/index.html') || path === 'index.html';
+  if (!isHome) return;
+
+  function place() {
+    const stack = document.getElementById('bb-left-weekly-stack');
+    const themeBtn = document.getElementById('zeka-theme-btn');
+    if (!stack || !themeBtn) return;
+
+    const rect = themeBtn.getBoundingClientRect();
+    if (!rect.width && !rect.height) return;
+
+    const bottomGap = Math.max(12, Math.round(window.innerHeight - rect.top + 8));
+    stack.style.position = 'fixed';
+    stack.style.left = Math.max(10, Math.round(rect.left)) + 'px';
+    stack.style.bottom = bottomGap + 'px';
+    stack.style.width = 'auto';
+    stack.style.maxWidth = 'none';
+    stack.style.margin = '0';
+    stack.style.zIndex = '9995';
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(place, 80));
+  } else {
+    setTimeout(place, 80);
+  }
+  window.addEventListener('resize', place);
+})();
