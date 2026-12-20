@@ -934,6 +934,9 @@ function getRankBadgeText(pts) {
   'nonogram.html': 'Satır ve sütun başlarındaki sayılara göre kareleri doldur; boş kareleri ✕ ile işaretle.',
   'othello.html': 'Rakip taşlarını kendi siyah taşlarının arasına sıkıştırarak çevir ve oyunu önde bitir.',
   'tekcizgi.html': 'Başlangıç noktasından tek çizgiyle tüm açık karelerden birer kez geçerek bölümü tamamla.',
+  'labirent.html': 'Kaydırarak veya yön tuşlarıyla sarı topu duvarlara takılmadan yeşil çıkışa ulaştır.',
+  'tangram.html': 'Geometrik parçaları seçip döndürerek hedef silüetin tamamını boşluksuz doldur.',
+
 ]
      },
   };
