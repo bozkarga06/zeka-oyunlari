@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tangram (120 Bölüm) - Zeka Oyunları Merkezi</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root { --bg: #0f172a; --panel: #1e293b; --accent: #ec4899; --text: #f8fafc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex !important; flex-direction: column !important; align-items: center !important;
+      padding: 12px; user-select: none; touch-action: manipulation;
+    }
+    .hub-nav {
+      order: 1 !important; display: flex; gap: 6px; background: rgba(15, 23, 42, 0.92);
+      padding: 8px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 6px auto 12px auto !important; width: 100%; max-width: 560px;
+    }
+    .hub-link {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; padding: 8px 2px; border-radius: 13px; text-decoration: none;
+      color: #94a3b8; font-weight: 700; font-size: 0.72rem; background: rgba(255, 255, 255, 0.03);
+    }
+    .hub-link .nav-icon { font-size: 1.15rem; }
+    #zeka-profil-bar, .zeka-profil-bar, .profil-bar {
+      order: 2 !important; width: 100% !important; max-width: 560px !important; margin: 0 auto 12px auto !important;
+    }
+    .tg-wrap {
+      order: 3 !important; width: 100%; max-width: 460px;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 2px solid #ec4899; border-radius: 20px; padding: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); text-align: center;
+    }
+    .tg-hud {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      background: rgba(15, 23, 42, 0.88); padding: 8px 12px; border-radius: 12px;
+      border: 1px solid #334155; margin-bottom: 8px; font-size: 0.82rem; font-weight: 800;
+    }
+    #tg-canvas {
+      width: 100%; aspect-ratio: 1 / 1; display: block;
+      background: #090d16; border-radius: 16px; border: 1.5px solid #334155;
+      cursor: pointer; touch-action: none;
+    }
+    #tg-tray {
+      display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+      margin-top: 10px; min-height: 44px;
+    }
+    .tg-piece-btn {
+      padding: 6px 10px; border-radius: 10px; border: 2px solid #334155;
+      background: #0f172a; color: #f8fafc; font-weight: 800; font-size: 0.76rem;
+      display: flex; align-items: center; gap: 6px; cursor: pointer;
+    }
+    .tg-piece-btn.active { border-color: #facc15; background: #1e293b; }
+    .tg-piece-btn.used { opacity: 0.35; }
+    .tg-dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+    .tg-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .tg-btn {
+      flex: 1; padding: 9px 6px; border-radius: 10px; border: 1px solid #475569;
+      background: #1e293b; color: #f8fafc; font-weight: 800; font-size: 0.8rem; cursor: pointer;
+    }
+    .kisa-rehber {
+      margin-top: 10px; background: rgba(15, 23, 42, 0.72); border: 1px solid #334155;
+      border-radius: 12px; padding: 8px 11px; font-size: 0.76rem; color: #cbd5e1; text-align: left; line-height: 1.45;
+    }
+    .kisa-rehber summary { font-weight: 800; color: #ec4899; cursor: pointer; list-style: none; }
+    .kisa-rehber p { margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="index.html" class="hub-link"><span class="nav-icon">🏠</span><span>Anasayfa</span></a>
+    <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div class="tg-wrap">
+    <div class="tg-hud">
+      <span style="color:#ec4899;">🔺 TANGRAM</span>
+      <span id="tg-level-txt" style="color:#facc15;">Bölüm: 1 / 120</span>
+      <span id="tg-fill-txt" style="color:#4ade80;">Doluluk: %0</span>
+    </div>
+
+    <canvas id="tg-canvas" width="420" height="420"></canvas>
+    <div id="tg-tray"></div>
+
+    <div class="tg-actions">
+      <button type="button" class="tg-btn" id="tg-rotate-btn">↻ Döndür</button>
+      <button type="button" class="tg-btn" id="tg-hint-btn">💡 İpucu</button>
+      <button type="button" class="tg-btn" id="tg-restart-btn" style="background:#ec4899;color:#0f172a;border:none;">🔄 Yenile</button>
+    </div>
+
+    <details class="kisa-rehber">
+      <summary>❓ Tangram Nasıl Oynanır?</summary>
+      <p>Alttaki tepsiden bir parça seç, gerekiyorsa <b>Döndür</b> düğmesiyle 90 derece çevir ve aydınlık hedef silüetin içindeki kareye dokunarak yerleştir. Yerleşmiş bir parçaya tekrar dokunursan tepsiye geri döner.</p>
+    </details>
+  </div>
+  <script src="ortak.js?v=4"></script>
+  <script src="online.js"></script>
+  <script src="efektler.js"></script>
+  <script>
+    (function initTangram() {
+      const canvas = document.getElementById('tg-canvas');
+      const ctx = canvas.getContext('2d');
+      const MAX_LEVEL = 120;
+      const STORAGE_KEY = 'bozkarga_tg_level';
+      const COLORS = ['#ec4899', '#38bdf8', '#22c55e', '#facc15', '#a855f7', '#fb923c', '#14b8a6', '#f43f5e'];
+
+      let level = parseInt(localStorage.getItem(STORAGE_KEY) || '1', 10);
+      if (level < 1 || level > MAX_LEVEL) level = 1;
+
+      let N = 5;
+      let targetSet = new Set();
+      let pieces = [];
+      let selectedId = null;
+      let hoverCell = null;
+
+      function createRng(seed) {
+        let s = (seed * 2654435761) >>> 0;
+        return function () {
+          s = (s * 1664525 + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
+      }
+
+      function normalize(cells) {
+        const minR = Math.min(...cells.map(p => p.r));
+        const minC = Math.min(...cells.map(p => p.c));
+        return cells
+          .map(p => ({ r: p.r - minR, c: p.c - minC }))
+          .sort((a, b) => a.r - b.r || a.c - b.c);
+      }
+
+      function rotateCells(cells, times) {
+        let cur = cells.map(p => ({ r: p.r, c: p.c }));
+        for (let t = 0; t < (times % 4); t++) {
+          cur = cur.map(p => ({ r: p.c, c: -p.r }));
+        }
+        return normalize(cur);
+      }
+
+      function buildLevel(lvl) {
+        level = Math.min(MAX_LEVEL, Math.max(1, lvl));
+        localStorage.setItem(STORAGE_KEY, String(level));
+        N = level <= 40 ? 5 : 6;
+
+        const rng = createRng(level * 211 + 53);
+        const totalCells = level <= 20 ? 12 : level <= 50 ? 16 : level <= 85 ? 20 : 24;
+        const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+        const shape = [{ r: Math.floor(N / 2), c: Math.floor(N / 2) }];
+        const usedKeys = new Set([shape[0].r + ',' + shape[0].c]);
+
+        while (shape.length < totalCells) {
+          const base = shape[Math.floor(rng() * shape.length)];
+          const d = dirs[Math.floor(rng() * dirs.length)];
+          const nr = base.r + d[0], nc = base.c + d[1];
+          const key = nr + ',' + nc;
+          if (nr >= 0 && nr < N && nc >= 0 && nc < N && !usedKeys.has(key)) {
+            usedKeys.add(key);
+            shape.push({ r: nr, c: nc });
+          }
+        }
+
+        targetSet = usedKeys;
+        const remaining = new Set(usedKeys);
+        pieces = [];
+        let pIdx = 0;
+
+        while (remaining.size > 0) {
+          const firstKey = Array.from(remaining)[0];
+          const parts = firstKey.split(',').map(Number);
+          const group = [{ r: parts[0], c: parts[1] }];
+          remaining.delete(firstKey);
+
+          const want = remaining.size <= 3 ? remaining.size + 1 : (3 + Math.floor(rng() * 2));
+          while (group.length < want) {
+            const cands = [];
+            group.forEach(g => {
+              dirs.forEach(([dr, dc]) => {
+                const k = (g.r + dr) + ',' + (g.c + dc);
+                if (remaining.has(k)) cands.push({ r: g.r + dr, c: g.c + dc, k });
+              });
+            });
+            if (cands.length === 0) break;
+            const pick = cands[Math.floor(rng() * cands.length)];
+            remaining.delete(pick.k);
+            group.push({ r: pick.r, c: pick.c });
+          }
+
+          pieces.push({
+            id: pIdx,
+            color: COLORS[pIdx % COLORS.length],
+            baseShape: normalize(group),
+            solutionCells: group,
+            rot: Math.floor(rng() * 4),
+            placedCells: null
+          });
+          pIdx++;
+        }
+
+        selectedId = pieces.length > 0 ? pieces[0].id : null;
+        hoverCell = null;
+        updateHud();
+        renderTray();
+        draw();
+      }
+      function getOccupiedMap(ignoreId) {
+        const map = new Map();
+        pieces.forEach(p => {
+          if (p.id === ignoreId || !p.placedCells) return;
+          p.placedCells.forEach(c => map.set(c.r + ',' + c.c, p.id));
+        });
+        return map;
+      }
+
+      function getCandidateCells(piece, anchor) {
+        if (!piece || !anchor) return null;
+        const rel = rotateCells(piece.baseShape, piece.rot);
+        const occ = getOccupiedMap(piece.id);
+        const out = [];
+        for (const off of rel) {
+          const r = anchor.r + off.r;
+          const c = anchor.c + off.c;
+          const key = r + ',' + c;
+          if (!targetSet.has(key) || occ.has(key)) return null;
+          out.push({ r, c });
+        }
+        return out;
+      }
+
+      function updateHud() {
+        if (window.BozkargaBolumSistemi) {
+          window.BozkargaBolumSistemi.guncelle({
+            storageKey: STORAGE_KEY,
+            currentLevel: level,
+            maxLevel: MAX_LEVEL,
+            levelElId: 'tg-level-txt',
+            wrapSelector: '.tg-wrap',
+            onSelectLevel: (secilen) => buildLevel(secilen)
+          });
+        }
+        let filled = 0;
+        pieces.forEach(p => { if (p.placedCells) filled += p.placedCells.length; });
+        const pct = Math.round((filled / Math.max(1, targetSet.size)) * 100);
+        document.getElementById('tg-fill-txt').textContent = 'Doluluk: %' + pct;
+      }
+
+      function renderTray() {
+        const tray = document.getElementById('tg-tray');
+        tray.innerHTML = '';
+        pieces.forEach(p => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tg-piece-btn' + (p.id === selectedId ? ' active' : '') + (p.placedCells ? ' used' : '');
+          btn.innerHTML = '<span class="tg-dot" style="background:' + p.color + ';"></span><span>Parça ' + (p.id + 1) + ' (' + p.baseShape.length + ')</span>';
+          btn.onclick = () => {
+            selectedId = p.id;
+            if (window.OyunEfekt) window.OyunEfekt.tikla();
+            renderTray();
+            draw();
+          };
+          tray.appendChild(btn);
+        });
+      }
+
+      function draw() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const pad = 16;
+        const cell = (W - pad * 2) / N;
+
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            if (!targetSet.has(r + ',' + c)) continue;
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(pad + c * cell + 3, pad + r * cell + 3, cell - 6, cell - 6, 9);
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+
+        pieces.forEach(p => {
+          if (!p.placedCells) return;
+          ctx.fillStyle = p.color;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          p.placedCells.forEach(pt => {
+            ctx.beginPath();
+            ctx.roundRect(pad + pt.c * cell + 4, pad + pt.r * cell + 4, cell - 8, cell - 8, 8);
+            ctx.fill();
+            ctx.stroke();
+          });
+        });
+
+        const sel = pieces.find(p => p.id === selectedId);
+        if (sel && !sel.placedCells && hoverCell) {
+          const cand = getCandidateCells(sel, hoverCell);
+          if (cand) {
+            ctx.fillStyle = sel.color + '88';
+            cand.forEach(pt => {
+              ctx.beginPath();
+              ctx.roundRect(pad + pt.c * cell + 5, pad + pt.r * cell + 5, cell - 10, cell - 10, 8);
+              ctx.fill();
+            });
+          }
+        }
+      }
+
+      function getCellFromEvent(e) {
+        const rect = canvas.getBoundingClientRect();
+        const scale = canvas.width / rect.width;
+        const cell = (canvas.width - 32) / N;
+        const c = Math.floor(((e.clientX - rect.left) * scale - 16) / cell);
+        const r = Math.floor(((e.clientY - rect.top) * scale - 16) / cell);
+        return (r < 0 || r >= N || c < 0 || c >= N) ? null : { r, c };
+      }
+
+      function checkWin() {
+        if (!pieces.every(p => p.placedCells && p.placedCells.length > 0)) return;
+        if (window.OyunEfekt) window.OyunEfekt.basari();
+        setTimeout(() => {
+          if (window.BozkargaBolumSistemi) {
+            window.BozkargaBolumSistemi.bolumBitti({
+              title: 'Tangram',
+              storageKey: STORAGE_KEY,
+              currentLevel: level,
+              maxLevel: MAX_LEVEL,
+              points: 80,
+              onNextLevel: (next) => buildLevel(next)
+            });
+          } else {
+            buildLevel(level < MAX_LEVEL ? level + 1 : 1);
+          }
+        }, 220);
+      }
+
+      canvas.addEventListener('pointermove', (e) => {
+        hoverCell = getCellFromEvent(e);
+        draw();
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        const pos = getCellFromEvent(e);
+        if (!pos) return;
+        const existingId = getOccupiedMap(-1).get(pos.r + ',' + pos.c);
+        if (existingId !== undefined) {
+          const ex = pieces.find(p => p.id === existingId);
+          if (ex) {
+            ex.placedCells = null;
+            selectedId = ex.id;
+            if (window.OyunEfekt) window.OyunEfekt.tikla();
+            updateHud();
+            renderTray();
+            draw();
+          }
+          return;
+        }
+        const sel = pieces.find(p => p.id === selectedId);
+        if (!sel || sel.placedCells) return;
+        const placed = getCandidateCells(sel, pos);
+        if (!placed) {
+          if (window.OyunEfekt) window.OyunEfekt.hata();
+          return;
+        }
+        sel.placedCells = placed;
+        const nextUnplaced = pieces.find(p => !p.placedCells);
+        if (nextUnplaced) selectedId = nextUnplaced.id;
+        if (window.OyunEfekt) window.OyunEfekt.basari();
+        updateHud();
+        renderTray();
+        draw();
+        checkWin();
+      });
+
+      document.getElementById('tg-rotate-btn').onclick = () => {
+        const sel = pieces.find(p => p.id === selectedId);
+        if (!sel) return;
+        sel.rot = (sel.rot + 1) % 4;
+        if (window.OyunEfekt) window.OyunEfekt.tikla();
+        draw();
+      };
+
+      document.getElementById('tg-hint-btn').onclick = () => {
+        const target = pieces.find(p => !p.placedCells);
+        if (!target) return;
+        target.placedCells = target.solutionCells.map(c => ({ r: c.r, c: c.c }));
+        const next = pieces.find(p => !p.placedCells);
+        if (next) selectedId = next.id;
+        if (window.OyunEfekt) window.OyunEfekt.basari();
+        updateHud();
+        renderTray();
+        draw();
+        checkWin();
+      };
+
+      document.getElementById('tg-restart-btn').onclick = () => buildLevel(level);
+      buildLevel(level);
+    })();
+  </script>
+</body>
+</html>
