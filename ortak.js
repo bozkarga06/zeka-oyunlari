@@ -1788,7 +1788,7 @@ window.BozkargaBolumSistemi = (function () {
   document.head.appendChild(st);
 
   if (typeof LEAGUES !== 'undefined' && Array.isArray(LEAGUES)) {
-    const yeniEsikler =;
+    const yeniEsikler = Array.of(0, 1000, 6000, 15000, 30000);
     LEAGUES.forEach((lig, i) => {
       if (yeniEsikler[i] !== undefined) lig.min = yeniEsikler[i];
     });
