@@ -68,7 +68,7 @@
   <div class="tc-wrap">
     <div class="tc-hud">
       <span style="color:#38bdf8;">➰ TEK ÇİZGİ YOLU</span>
-      <span id="tc-level-txt" style="color:#facc15;">Bölüm: 1 / 120</span>
+      <span id="tc-level-txt" style="color:#facc15;cursor:pointer;">Bölüm: 1 / 120 ▾</span>
       <span id="tc-fill-txt" style="color:#4ade80;">Doluluk: %0</span>
     </div>
 
@@ -94,6 +94,7 @@
       const ctx = canvas.getContext('2d');
       const MAX_LEVEL = 120;
       const STORAGE_KEY = 'bozkarga_tc_level';
+      const MAX_KEY = STORAGE_KEY + '_max';
 
       let level = parseInt(localStorage.getItem(STORAGE_KEY) || '1', 10);
       if (level < 1 || level > MAX_LEVEL) level = 1;
@@ -103,6 +104,7 @@
       let openSet = new Set();
       let userPath = [];
       let dragging = false;
+      let won = false;
 
       function createSeededRng(seed) {
         let s = (seed * 2654435761) >>> 0;
@@ -146,8 +148,10 @@
       function initLevel(lvl) {
         level = Math.min(MAX_LEVEL, Math.max(1, lvl));
         localStorage.setItem(STORAGE_KEY, String(level));
-        gridSize = level <= 35 ? 5 : level <= 80 ? 6 : 7;
+        const prevMax = parseInt(localStorage.getItem(MAX_KEY) || '1', 10);
+        localStorage.setItem(MAX_KEY, String(Math.max(prevMax, level)));
 
+        gridSize = level <= 35 ? 5 : level <= 80 ? 6 : 7;
         const rng = createSeededRng(level * 173 + 29);
         const total = gridSize * gridSize;
         const blocked = Math.min(gridSize + 2, 2 + (level % (gridSize + 1)));
@@ -157,12 +161,29 @@
         openSet = new Set(solutionPath.map(p => p.r + ',' + p.c));
         userPath = [{ r: solutionPath[0].r, c: solutionPath[0].c }];
         dragging = false;
+        won = false;
 
         updateHud();
         drawBoard();
       }
 
       function updateHud() {
+        const lvlEl = document.getElementById('tc-level-txt');
+        const maxReached = Math.max(level, parseInt(localStorage.getItem(MAX_KEY) || '1', 10));
+        localStorage.setItem(MAX_KEY, String(maxReached));
+
+        if (lvlEl) {
+          lvlEl.textContent = 'Bölüm: ' + level + ' / ' + MAX_LEVEL + ' ▾';
+          lvlEl.style.cursor = 'pointer';
+          lvlEl.onclick = () => {
+            const giris = prompt('Bölüm seç (1 - ' + maxReached + '):', String(level));
+            const secilen = parseInt(giris || '', 10);
+            if (!Number.isNaN(secilen) && secilen >= 1 && secilen <= maxReached) {
+              initLevel(secilen);
+            }
+          };
+        }
+
         if (window.BozkargaBolumSistemi) {
           window.BozkargaBolumSistemi.guncelle({
             storageKey: STORAGE_KEY,
@@ -176,7 +197,6 @@
         const pct = Math.round((userPath.length / openSet.size) * 100);
         document.getElementById('tc-fill-txt').textContent = 'Doluluk: %' + pct;
       }
-
       function drawBoard() {
         const W = canvas.width, H = canvas.height;
         ctx.clearRect(0, 0, W, H);
@@ -251,8 +271,44 @@
         return { r, c };
       }
 
+      function checkWin() {
+        if (won || userPath.length !== openSet.size) return;
+        won = true;
+        dragging = false;
+        const nextLevel = level < MAX_LEVEL ? level + 1 : 1;
+        const prevMax = parseInt(localStorage.getItem(MAX_KEY) || '1', 10);
+        localStorage.setItem(STORAGE_KEY, String(nextLevel));
+        localStorage.setItem(MAX_KEY, String(Math.max(prevMax, nextLevel)));
+        if (window.OyunEfekt) window.OyunEfekt.basari();
+
+        setTimeout(() => {
+          let gecildi = false;
+          const ilerle = (hedef) => {
+            if (gecildi) return;
+            gecildi = true;
+            initLevel(hedef || nextLevel);
+          };
+          if (window.BozkargaBolumSistemi && typeof window.BozkargaBolumSistemi.bolumBitti === 'function') {
+            try {
+              window.BozkargaBolumSistemi.bolumBitti({
+                title: 'Tek Çizgi Yolu',
+                storageKey: STORAGE_KEY,
+                currentLevel: level,
+                maxLevel: MAX_LEVEL,
+                points: 80,
+                onNextLevel: (next) => ilerle(next)
+              });
+            } catch (err) {
+              ilerle(nextLevel);
+            }
+          } else {
+            ilerle(nextLevel);
+          }
+        }, 220);
+      }
+
       function tryStepTo(pos) {
-        if (!pos || !openSet.has(pos.r + ',' + pos.c)) return;
+        if (won || !pos || !openSet.has(pos.r + ',' + pos.c)) return;
         const existingIdx = userPath.findIndex(p => p.r === pos.r && p.c === pos.c);
         if (existingIdx !== -1 && existingIdx < userPath.length - 1) {
           userPath = userPath.slice(0, existingIdx + 1);
@@ -267,25 +323,7 @@
         if (window.OyunEfekt) window.OyunEfekt.tikla();
         updateHud();
         drawBoard();
-
-        if (userPath.length === openSet.size) {
-          dragging = false;
-          if (window.OyunEfekt) window.OyunEfekt.basari();
-          setTimeout(() => {
-            if (window.BozkargaBolumSistemi) {
-              window.BozkargaBolumSistemi.bolumBitti({
-                title: 'Tek Çizgi Yolu',
-                storageKey: STORAGE_KEY,
-                currentLevel: level,
-                maxLevel: MAX_LEVEL,
-                points: 80,
-                onNextLevel: (next) => initLevel(next)
-              });
-            } else {
-              initLevel(level < MAX_LEVEL ? level + 1 : 1);
-            }
-          }, 220);
-        }
+        checkWin();
       }
 
       canvas.addEventListener('pointerdown', (e) => {
@@ -304,18 +342,17 @@
       window.addEventListener('pointerup', () => { dragging = false; });
 
       document.getElementById('tc-hint-btn').onclick = () => {
+        if (won) return;
         const nextIdx = Math.min(solutionPath.length, userPath.length + 2);
         userPath = solutionPath.slice(0, nextIdx).map(p => ({ r: p.r, c: p.c }));
         if (window.OyunEfekt) window.OyunEfekt.basari();
         updateHud();
         drawBoard();
-        if (userPath.length === openSet.size) {
-          tryStepTo(userPath[userPath.length - 1]);
-        }
+        checkWin();
       };
 
       document.getElementById('tc-undo-btn').onclick = () => {
-        if (userPath.length > 1) {
+        if (!won && userPath.length > 1) {
           userPath.pop();
           if (window.OyunEfekt) window.OyunEfekt.tikla();
           updateHud();
