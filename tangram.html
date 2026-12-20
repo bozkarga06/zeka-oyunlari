@@ -255,6 +255,22 @@
         document.getElementById('tg-fill-txt').textContent = 'Doluluk: %' + pct;
       }
 
+            function pieceSvg(piece) {
+        const rel = rotateCells(piece.baseShape, piece.rot);
+        const maxR = Math.max(...rel.map(p => p.r));
+        const maxC = Math.max(...rel.map(p => p.c));
+        const cell = 11;
+        const gap = 2;
+        const w = (maxC + 1) * cell + maxC * gap;
+        const h = (maxR + 1) * cell + maxR * gap;
+        const rects = rel.map(p =>
+          '<rect x="' + (p.c * (cell + gap)) + '" y="' + (p.r * (cell + gap)) +
+          '" width="' + cell + '" height="' + cell + '" rx="2.5" fill="' + piece.color +
+          '" stroke="#ffffff" stroke-width="0.9"/>'
+        ).join('');
+        return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" style="display:block;">' + rects + '</svg>';
+      }
+
       function renderTray() {
         const tray = document.getElementById('tg-tray');
         tray.innerHTML = '';
@@ -262,7 +278,9 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'tg-piece-btn' + (p.id === selectedId ? ' active' : '') + (p.placedCells ? ' used' : '');
-          btn.innerHTML = '<span class="tg-dot" style="background:' + p.color + ';"></span><span>Parça ' + (p.id + 1) + ' (' + p.baseShape.length + ')</span>';
+          btn.style.padding = '8px 10px';
+          btn.title = 'Parça ' + (p.id + 1);
+          btn.innerHTML = pieceSvg(p);
           btn.onclick = () => {
             selectedId = p.id;
             if (window.OyunEfekt) window.OyunEfekt.tikla();
@@ -272,6 +290,7 @@
           tray.appendChild(btn);
         });
       }
+
 
       function draw() {
         const W = canvas.width, H = canvas.height;
@@ -391,13 +410,15 @@
         checkWin();
       });
 
-      document.getElementById('tg-rotate-btn').onclick = () => {
+            document.getElementById('tg-rotate-btn').onclick = () => {
         const sel = pieces.find(p => p.id === selectedId);
         if (!sel) return;
         sel.rot = (sel.rot + 1) % 4;
         if (window.OyunEfekt) window.OyunEfekt.tikla();
+        renderTray();
         draw();
       };
+
 
       document.getElementById('tg-hint-btn').onclick = () => {
         const target = pieces.find(p => !p.placedCells);
