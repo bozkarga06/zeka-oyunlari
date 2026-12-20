@@ -467,8 +467,13 @@ function getRankBadgeText(pts) {
       '.zrh-claim.ready{background:#16a34a;color:#fff;}' +
       '.zrh-claim.done{background:rgba(34,197,94,0.2);color:#86efac;cursor:default;}' +
       '#hub-target-quest-btn,#hub-rank-pill{display:inline-flex !important;visibility:visible !important;opacity:1 !important;}' +
-      'body.bb-game-page #zeka-rank-hub{order:99 !important;margin:14px auto 8px !important;max-width:460px;}' +
-      'body.bb-game-page #zeka-theme-btn,body.bb-game-page #zeka-theme-menu{display:none !important;}';
+      'html body:not(.bb-home-page) #zeka-rank-hub,' +
+      'html body:not(.bb-home-page) #bb-left-weekly-stack,' +
+      'html body:not(.bb-home-page) #hub-target-quest-btn,' +
+      'html body:not(.bb-home-page) #hub-rank-pill,' +
+      'html body:not(.bb-home-page) #zeka-theme-btn,' +
+      'html body:not(.bb-home-page) #zeka-theme-menu{display:none !important;visibility:hidden !important;}';
+
     document.head.appendChild(st);
   }
 
@@ -478,12 +483,18 @@ function getRankBadgeText(pts) {
     return p === '' || p === '/' || p.endsWith('/index.html') || p === 'index.html';
   }
 
-  function renderRankBar() {
+    function renderRankBar() {
+    if (!isHomePage()) {
+      const mevcut = document.getElementById('zeka-rank-hub');
+      if (mevcut) mevcut.remove();
+      return;
+    }
     injectStyles();
     let hub = document.getElementById('zeka-rank-hub');
     const wasOpen = hub && hub.querySelector('.zrh-quests')?.classList.contains('open');
     const home = isHomePage();
     document.body.classList.toggle('bb-game-page', !home);
+    document.body.classList.toggle('bb-home-page', home);
     if (!hub) {
       hub = document.createElement('div');
       hub.id = 'zeka-rank-hub';
