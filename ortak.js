@@ -1774,3 +1774,23 @@ window.BozkargaBolumSistemi = (function () {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountButtons);
   else mountButtons();
 })();
+(function enforceHomeOnlyWidgets() {
+  const path = (location.pathname || '').toLowerCase();
+  const isHome = path === '' || path === '/' || path.endsWith('/index.html') || path === 'index.html';
+
+  const st = document.createElement('style');
+  st.id = 'bb-home-only-rules';
+  if (!isHome) {
+    st.textContent =
+      '#zeka-rank-hub,#bb-left-weekly-stack,#hub-target-quest-btn,' +
+      '#hub-rank-pill,#zeka-theme-btn,#zeka-theme-menu{display:none !important;}';
+  }
+  document.head.appendChild(st);
+
+  if (typeof LEAGUES !== 'undefined' && Array.isArray(LEAGUES)) {
+    const yeniEsikler =;
+    LEAGUES.forEach((lig, i) => {
+      if (yeniEsikler[i] !== undefined) lig.min = yeniEsikler[i];
+    });
+  }
+})();
