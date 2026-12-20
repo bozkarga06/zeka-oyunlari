@@ -2226,51 +2226,18 @@ window.addEventListener('DOMContentLoaded', () => {
     document.body.appendChild(pill);
   }
 
-  function checkDailyReward() {
-    const todayStr = new Date().toISOString().slice(0, 10);
-    const lastClaim = localStorage.getItem('hub_daily_reward_date');
-    if (lastClaim === todayStr) return;
-
-    let streak = parseInt(localStorage.getItem('hub_daily_streak') || '0', 10) + 1;
-    const bonus = Math.min(250, 50 + (streak - 1) * 25);
-
-    setTimeout(() => {
-      if (document.getElementById('hub-daily-modal')) return;
-      const modal = document.createElement('div');
-      modal.id = 'hub-daily-modal';
-      modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.86);z-index:100005;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(5px);';
-      modal.innerHTML = `
-        <div style="background:linear-gradient(145deg,#31102f,#0f172a);border:2px solid #facc15;border-radius:22px;padding:24px 18px;max-width:340px;width:100%;text-align:center;box-shadow:0 0 35px rgba(250,204,21,0.4);">
-          <div style="font-size:3.5rem;margin-bottom:6px;">🎁</div>
-          <h3 style="color:#facc15;font-size:1.25rem;font-weight:900;margin-bottom:4px;">Günlük Giriş Ödülü!</h3>
-          <p style="color:#cbd5e1;font-size:0.86rem;margin-bottom:10px;">Giriş Serisi: <strong style="color:#4ade80;">${streak}. Gün</strong></p>
-          <div style="background:rgba(250,204,21,0.16);border:1px solid #facc15;border-radius:12px;padding:10px;margin-bottom:16px;font-size:1.1rem;font-weight:900;color:#fde047;">
-            +${bonus} Zeka Puanı
-          </div>
-          <button id="claim-daily-btn" type="button" style="width:100%;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#facc15,#f59e0b);color:#0f172a;font-weight:900;font-size:0.95rem;cursor:pointer;">🎉 Ödülü Al</button>
-        </div>
-      `;
-      document.body.appendChild(modal);
-
-      document.getElementById('claim-daily-btn').onclick = () => {
-        localStorage.setItem('hub_daily_reward_date', todayStr);
-        localStorage.setItem('hub_daily_streak', String(streak));
-        if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(bonus);
-        if (window.OyunEfekt) window.OyunEfekt.basari();
-        modal.remove();
-        refreshLeagueBadge();
-      };
-    }, 900);
+    function checkDailyReward() {
+    return;
   }
 
   window.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
       hookWeeklyPoints();
       refreshLeagueBadge();
-      checkDailyReward();
     }, 450);
   });
 })();
+
 // ==========================================
 // 🎯 HAFTALIK HEDEF GÖREVLER (PAZAR 00:00 YENİLENİR)
 // ==========================================
