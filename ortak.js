@@ -924,21 +924,18 @@ function getRankBadgeText(pts) {
       rules: [
         'Turuncu sınırlarla işaretlenen il veya ülkeyi 12 saniyede tahmin edin; +, − ve ⟲ ile yakınlaşın.'
       ]
-    },
+     },
     yeniBulmacalar: {
       title: '🧩 Yeni Zeka & Bulmaca Oyunları',
       rules: [
-        'Çarpan Toplam, Matkare, Bozkarga Mahjong, Sayı Eşleştir, Ok Labirenti, Ok Bulmacası, Su Sıralama, Renk Köprüsü, Kelime Arama, Harf Çarkı, Bozkarga Uçuşu ve Kim Daha Hızlı?'
+        'Çarpan Toplam, Matkare, Bozkarga Mahjong, Sayı Eşleştir, Ok Labirenti, Ok Bulmacası, Su Sıralama, Renk Köprüsü, Kelime Arama, Harf Çarkı, Bozkarga Uçuşu ve Kim Daha Hızlı?',
+        'Nonogram: Satır ve sütun başlarındaki sayılara göre kareleri doldur; boş kareleri ✕ ile işaretle.',
+        'Reversi (Othello): Rakip taşlarını kendi siyah taşlarının arasına sıkıştırarak çevir ve oyunu önde bitir.',
+        'Tek Çizgi Yolu: Başlangıç noktasından tek çizgiyle tüm açık karelerden birer kez geçerek bölümü tamamla.',
+        'Labirentten Kaçış: Kaydırarak veya yön tuşlarıyla sarı topu duvarlara takılmadan yeşil çıkışa ulaştır.',
+        'Tangram: Geometrik parçaları seçip döndürerek hedef silüetin tamamını boşluksuz doldur.'
       ]
-    },
-  'nonogram.html': 'Satır ve sütun başlarındaki sayılara göre kareleri doldur; boş kareleri ✕ ile işaretle.',
-  'othello.html': 'Rakip taşlarını kendi siyah taşlarının arasına sıkıştırarak çevir ve oyunu önde bitir.',
-  'tekcizgi.html': 'Başlangıç noktasından tek çizgiyle tüm açık karelerden birer kez geçerek bölümü tamamla.',
-  'labirent.html': 'Kaydırarak veya yön tuşlarıyla sarı topu duvarlara takılmadan yeşil çıkışa ulaştır.',
-  'tangram.html': 'Geometrik parçaları seçip döndürerek hedef silüetin tamamını boşluksuz doldur.',
-
-]
-     },
+    }
   };
 
   function getGuideKey() {
