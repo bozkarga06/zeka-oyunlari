@@ -71,16 +71,17 @@
       return { dayKey, weekKey, monthKey };
     }
 
-    function getRankBadgeText(pts) {
-      if (pts >= 25000) return '🏆 Efsane';
-      if (pts >= 15000) return '👑 Büyük Usta';
-      if (pts >= 9000) return '💎 Dahi';
-      if (pts >= 5500) return '🎓 Usta';
-      if (pts >= 3000) return '🧠 Bilgin';
-      if (pts >= 1500) return '⚔️ Stratejist';
-      if (pts >= 500) return '🧭 Kaşif';
+        function getRankBadgeText(pts) {
+      if (pts >= 100000) return '🏆 Efsane';
+      if (pts >= 60000) return '👑 Büyük Usta';
+      if (pts >= 35000) return '💎 Dahi';
+      if (pts >= 20000) return '🎓 Usta';
+      if (pts >= 10000) return '🧠 Bilgin';
+      if (pts >= 4500) return '⚔️ Stratejist';
+      if (pts >= 1500) return '🧭 Kaşif';
       return '🌱 Çırak';
     }
+
 
     window.BrainBoxCloud = {
       uid: uid,
