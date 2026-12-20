@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Labirentten Kaçış (120 Bölüm) - Zeka Oyunları Merkezi</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root { --bg: #0f172a; --panel: #1e293b; --accent: #f59e0b; --text: #f8fafc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex !important; flex-direction: column !important; align-items: center !important;
+      padding: 12px; user-select: none; touch-action: manipulation;
+    }
+    .hub-nav {
+      order: 1 !important; display: flex; gap: 6px; background: rgba(15, 23, 42, 0.92);
+      padding: 8px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 6px auto 12px auto !important; width: 100%; max-width: 560px;
+    }
+    .hub-link {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; padding: 8px 2px; border-radius: 13px; text-decoration: none;
+      color: #94a3b8; font-weight: 700; font-size: 0.72rem; background: rgba(255, 255, 255, 0.03);
+    }
+    .hub-link .nav-icon { font-size: 1.15rem; }
+    #zeka-profil-bar, .zeka-profil-bar, .profil-bar {
+      order: 2 !important; width: 100% !important; max-width: 560px !important; margin: 0 auto 12px auto !important;
+    }
+    .lb-wrap {
+      order: 3 !important; width: 100%; max-width: 460px;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 2px solid #f59e0b; border-radius: 20px; padding: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); text-align: center;
+    }
+    .lb-hud {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      background: rgba(15, 23, 42, 0.88); padding: 8px 12px; border-radius: 12px;
+      border: 1px solid #334155; margin-bottom: 8px; font-size: 0.82rem; font-weight: 800;
+    }
+    #lb-canvas {
+      width: 100%; aspect-ratio: 1 / 1; display: block;
+      background: #090d16; border-radius: 16px; border: 1.5px solid #334155;
+      cursor: pointer; touch-action: none;
+    }
+    .lb-pad {
+      display: grid; grid-template-columns: repeat(3, 56px); gap: 6px;
+      justify-content: center; margin-top: 10px;
+    }
+    .lb-dir {
+      height: 44px; border-radius: 10px; border: 1px solid #475569;
+      background: #0f172a; color: #f8fafc; font-size: 1.1rem; font-weight: 900; cursor: pointer;
+    }
+    .lb-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .lb-btn {
+      flex: 1; padding: 9px 6px; border-radius: 10px; border: 1px solid #475569;
+      background: #1e293b; color: #f8fafc; font-weight: 800; font-size: 0.8rem; cursor: pointer;
+    }
+    .kisa-rehber {
+      margin-top: 10px; background: rgba(15, 23, 42, 0.72); border: 1px solid #334155;
+      border-radius: 12px; padding: 8px 11px; font-size: 0.76rem; color: #cbd5e1; text-align: left; line-height: 1.45;
+    }
+    .kisa-rehber summary { font-weight: 800; color: #f59e0b; cursor: pointer; list-style: none; }
+    .kisa-rehber p { margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="index.html" class="hub-link"><span class="nav-icon">🏠</span><span>Anasayfa</span></a>
+    <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div class="lb-wrap">
+    <div class="lb-hud">
+      <span style="color:#f59e0b;">🧩 LABİRENTTEN KAÇIŞ</span>
+      <span id="lb-level-txt" style="color:#facc15;">Bölüm: 1 / 120</span>
+      <span id="lb-step-txt" style="color:#38bdf8;">Adım: 0</span>
+    </div>
+
+    <canvas id="lb-canvas" width="420" height="420"></canvas>
+
+    <div class="lb-pad">
+      <div></div>
+      <button type="button" class="lb-dir" data-dr="-1" data-dc="0">▲</button>
+      <div></div>
+      <button type="button" class="lb-dir" data-dr="0" data-dc="-1">◀</button>
+      <button type="button" class="lb-dir" data-dr="1" data-dc="0">▼</button>
+      <button type="button" class="lb-dir" data-dr="0" data-dc="1">▶</button>
+    </div>
+
+    <div class="lb-actions">
+      <button type="button" class="lb-btn" id="lb-hint-btn">💡 Yol İpucu</button>
+      <button type="button" class="lb-btn" id="lb-restart-btn" style="background:#f59e0b;color:#0f172a;border:none;">🔄 Yenile</button>
+    </div>
+
+    <details class="kisa-rehber">
+      <summary>❓ Labirentten Kaçış Nasıl Oynanır?</summary>
+      <p>Tahtada parmağını istediğin yöne kaydırarak veya alttaki yön tuşlarıyla sarı topu yeşil çıkış kapısına ulaştır. Takılırsan <b>Yol İpucu</b> düğmesi çıkışa giden rotayı kısa süreliğine gösterir.</p>
+    </details>
+  </div>
+  <script src="ortak.js?v=4"></script>
+  <script src="online.js"></script>
+  <script src="efektler.js"></script>
+  <script>
+    (function initLabirent() {
+      const canvas = document.getElementById('lb-canvas');
+      const ctx = canvas.getContext('2d');
+      const MAX_LEVEL = 120;
+      const STORAGE_KEY = 'bozkarga_lb_level';
+
+      let level = parseInt(localStorage.getItem(STORAGE_KEY) || '1', 10);
+      if (level < 1 || level > MAX_LEVEL) level = 1;
+
+      let N = 7;
+      let cells = [];
+      let player = { r: 0, c: 0 };
+      let goal = { r: 6, c: 6 };
+      let steps = 0;
+      let hintPath = [];
+      let swipeStart = null;
+      let won = false;
+
+      function createRng(seed) {
+        let s = (seed * 2246822519) >>> 0;
+        return function () {
+          s = (s * 1664525 + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
+      }
+
+      function generateMaze(size, rng) {
+        const grid = Array.from({ length: size }, () =>
+          Array.from({ length: size }, () => ({ t: true, r: true, b: true, l: true, v: false }))
+        );
+        const stack = [{ r: 0, c: 0 }];
+        grid[0][0].v = true;
+
+        while (stack.length > 0) {
+          const cur = stack[stack.length - 1];
+          const dirs = [
+            { dr: -1, dc: 0, a: 't', b: 'b' },
+            { dr: 0, dc: 1, a: 'r', b: 'l' },
+            { dr: 1, dc: 0, a: 'b', b: 't' },
+            { dr: 0, dc: -1, a: 'l', b: 'r' }
+          ].filter(d => {
+            const nr = cur.r + d.dr, nc = cur.c + d.dc;
+            return nr >= 0 && nr < size && nc >= 0 && nc < size && !grid[nr][nc].v;
+          });
+
+          if (dirs.length === 0) {
+            stack.pop();
+            continue;
+          }
+          const d = dirs[Math.floor(rng() * dirs.length)];
+          const nr = cur.r + d.dr, nc = cur.c + d.dc;
+          grid[cur.r][cur.c][d.a] = false;
+          grid[nr][nc][d.b] = false;
+          grid[nr][nc].v = true;
+          stack.push({ r: nr, c: nc });
+        }
+        return grid;
+      }
+
+      function solvePath(start, end) {
+        const q = [[start]];
+        const seen = new Set([start.r + ',' + start.c]);
+        const dirs = [
+          { dr: -1, dc: 0, w: 't' },
+          { dr: 0, dc: 1, w: 'r' },
+          { dr: 1, dc: 0, w: 'b' },
+          { dr: 0, dc: -1, w: 'l' }
+        ];
+        while (q.length > 0) {
+          const path = q.shift();
+          const cur = path[path.length - 1];
+          if (cur.r === end.r && cur.c === end.c) return path;
+          for (const d of dirs) {
+            if (cells[cur.r][cur.c][d.w]) continue;
+            const nr = cur.r + d.dr, nc = cur.c + d.dc;
+            const key = nr + ',' + nc;
+            if (!seen.has(key)) {
+              seen.add(key);
+              q.push(path.concat({ r: nr, c: nc }));
+            }
+          }
+        }
+        return [];
+      }
+
+      function initLevel(lvl) {
+        level = Math.min(MAX_LEVEL, Math.max(1, lvl));
+        localStorage.setItem(STORAGE_KEY, String(level));
+        N = level <= 25 ? 7 : level <= 60 ? 9 : level <= 95 ? 11 : 13;
+        cells = generateMaze(N, createRng(level * 199 + 41));
+        player = { r: 0, c: 0 };
+        goal = { r: N - 1, c: N - 1 };
+        steps = 0;
+        hintPath = [];
+        won = false;
+        updateHud();
+        draw();
+      }
+
+      function updateHud() {
+        if (window.BozkargaBolumSistemi) {
+          window.BozkargaBolumSistemi.guncelle({
+            storageKey: STORAGE_KEY,
+            currentLevel: level,
+            maxLevel: MAX_LEVEL,
+            levelElId: 'lb-level-txt',
+            wrapSelector: '.lb-wrap',
+            onSelectLevel: (secilen) => initLevel(secilen)
+          });
+        }
+        document.getElementById('lb-step-txt').textContent = 'Adım: ' + steps;
+      }
+
+      function draw() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const pad = 12;
+        const cell = (W - pad * 2) / N;
+
+        if (hintPath.length > 1) {
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+          ctx.lineWidth = Math.max(3, cell * 0.22);
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          hintPath.forEach((p, idx) => {
+            const x = pad + (p.c + 0.5) * cell;
+            const y = pad + (p.r + 0.5) * cell;
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = 'rgba(34, 197, 94, 0.28)';
+        ctx.fillRect(pad + goal.c * cell + 3, pad + goal.r * cell + 3, cell - 6, cell - 6);
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath();
+        ctx.arc(pad + (goal.c + 0.5) * cell, pad + (goal.r + 0.5) * cell, cell * 0.26, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = Math.max(2, cell * 0.09);
+        ctx.lineCap = 'round';
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            const x = pad + c * cell, y = pad + r * cell;
+            const w = cells[r][c];
+            ctx.beginPath();
+            if (w.t) { ctx.moveTo(x, y); ctx.lineTo(x + cell, y); }
+            if (w.r) { ctx.moveTo(x + cell, y); ctx.lineTo(x + cell, y + cell); }
+            if (w.b) { ctx.moveTo(x, y + cell); ctx.lineTo(x + cell, y + cell); }
+            if (w.l) { ctx.moveTo(x, y); ctx.lineTo(x, y + cell); }
+            ctx.stroke();
+          }
+        }
+
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(pad + (player.c + 0.5) * cell, pad + (player.r + 0.5) * cell, cell * 0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      function move(dr, dc) {
+        if (won) return;
+        const w = cells[player.r][player.c];
+        if (dr === -1 && w.t) return;
+        if (dc === 1 && w.r) return;
+        if (dr === 1 && w.b) return;
+        if (dc === -1 && w.l) return;
+
+        player.r += dr;
+        player.c += dc;
+        steps++;
+        if (window.OyunEfekt) window.OyunEfekt.tikla();
+        updateHud();
+        draw();
+
+        if (player.r === goal.r && player.c === goal.c) {
+          won = true;
+          if (window.OyunEfekt) window.OyunEfekt.basari();
+          setTimeout(() => {
+            if (window.BozkargaBolumSistemi) {
+              window.BozkargaBolumSistemi.bolumBitti({
+                title: 'Labirentten Kaçış',
+                storageKey: STORAGE_KEY,
+                currentLevel: level,
+                maxLevel: MAX_LEVEL,
+                points: 80,
+                onNextLevel: (next) => initLevel(next)
+              });
+            } else {
+              initLevel(level < MAX_LEVEL ? level + 1 : 1);
+            }
+          }, 220);
+        }
+      }
+
+      document.querySelectorAll('.lb-dir').forEach(btn => {
+        btn.onclick = () => move(Number(btn.dataset.dr), Number(btn.dataset.dc));
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        swipeStart = { x: e.clientX, y: e.clientY };
+      });
+      canvas.addEventListener('pointerup', (e) => {
+        if (!swipeStart) return;
+        const dx = e.clientX - swipeStart.x;
+        const dy = e.clientY - swipeStart.y;
+        swipeStart = null;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
+        if (Math.abs(dx) > Math.abs(dy)) move(0, dx > 0 ? 1 : -1);
+        else move(dy > 0 ? 1 : -1, 0);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowUp') move(-1, 0);
+        if (e.key === 'ArrowRight') move(0, 1);
+        if (e.key === 'ArrowDown') move(1, 0);
+        if (e.key === 'ArrowLeft') move(0, -1);
+      });
+
+      document.getElementById('lb-hint-btn').onclick = () => {
+        hintPath = solvePath(player, goal);
+        if (window.OyunEfekt) window.OyunEfekt.basari();
+        draw();
+        setTimeout(() => { hintPath = []; draw(); }, 2400);
+      };
+
+      document.getElementById('lb-restart-btn').onclick = () => initLevel(level);
+      initLevel(level);
+    })();
+  </script>
+</body>
+</html>
