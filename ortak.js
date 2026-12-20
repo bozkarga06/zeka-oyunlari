@@ -3366,4 +3366,18 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
   setTimeout(cleanFloating, 300);
   setTimeout(cleanFloating, 900);
 })();
+(function hideRankHubInGames() {
+  const path = (window.location.pathname || '').toLowerCase();
+  const isHome =
+    path === '' ||
+    path === '/' ||
+    path.endsWith('/index.html') ||
+    path === 'index.html';
+
+  if (isHome) return;
+
+  const style = document.createElement('style');
+  style.textContent = '#zeka-rank-hub { display: none !important; }';
+  (document.head || document.documentElement).appendChild(style);
+})();
 
