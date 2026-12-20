@@ -1878,3 +1878,29 @@ window.BozkargaBolumSistemi = (function () {
   }
   window.addEventListener('resize', place);
 })();
+(function fixThemeButtonLabel() {
+  const SABIT_ETIKET = '☀️🌙 Tema Seçimi';
+
+  function uygula() {
+    const btn = document.getElementById('zeka-theme-btn');
+    if (!btn) return;
+    if (btn.textContent.trim() !== SABIT_ETIKET) {
+      btn.textContent = SABIT_ETIKET;
+    }
+    if (!btn.dataset.bbLabelLocked) {
+      btn.dataset.bbLabelLocked = '1';
+      const obs = new MutationObserver(() => {
+        if (btn.textContent.trim() !== SABIT_ETIKET) {
+          btn.textContent = SABIT_ETIKET;
+        }
+      });
+      obs.observe(btn, { childList: true, characterData: true, subtree: true });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(uygula, 60));
+  } else {
+    setTimeout(uygula, 60);
+  }
+})();
