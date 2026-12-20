@@ -1778,19 +1778,62 @@ window.BozkargaBolumSistemi = (function () {
   const path = (location.pathname || '').toLowerCase();
   const isHome = path === '' || path === '/' || path.endsWith('/index.html') || path === 'index.html';
 
+  const oldStyle = document.getElementById('bb-home-only-rules');
+  if (oldStyle) oldStyle.remove();
+
   const st = document.createElement('style');
   st.id = 'bb-home-only-rules';
   if (!isHome) {
     st.textContent =
       '#zeka-rank-hub,#bb-left-weekly-stack,#hub-target-quest-btn,' +
-      '#hub-rank-pill,#zeka-theme-btn,#zeka-theme-menu{display:none !important;}';
+      '#hub-rank-pill,#zeka-theme-btn,#zeka-theme-menu{display:none !important;visibility:hidden !important;}';
+    document.head.appendChild(st);
+    return;
   }
   document.head.appendChild(st);
 
-  if (typeof LEAGUES !== 'undefined' && Array.isArray(LEAGUES)) {
-    const yeniEsikler = Array.of(0, 1000, 6000, 15000, 30000);
-    LEAGUES.forEach((lig, i) => {
-      if (yeniEsikler[i] !== undefined) lig.min = yeniEsikler[i];
-    });
+  function mountHomeWeekly() {
+    if (document.getElementById('hub-target-quest-btn') && document.getElementById('hub-rank-pill')) return;
+    const pts = parseInt(localStorage.getItem('zekaToplamPuan') || localStorage.getItem('zeka_toplam_puan') || '0', 10) || 0;
+    const ligler = Array.of(
+      { name: 'Bronz Lig', icon: '🥉', min: 0 },
+      { name: 'Gümüş Lig', icon: '🥈', min: 1000 },
+      { name: 'Altın Lig', icon: '🥇', min: 6000 },
+      { name: 'Elmas Lig', icon: '💠', min: 15000 },
+      { name: 'Haftanın Efsanesi', icon: '👑', min: 30000 }
+    );
+    let cur = ligler[0];
+    ligler.forEach(function (l) { if (pts >= l.min) cur = l; });
+
+    const wrap = document.createElement('div');
+    wrap.id = 'bb-left-weekly-stack';
+    wrap.style.cssText = 'width:100%;max-width:560px;margin:8px auto 12px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;order:98;';
+
+    const qBtn = document.createElement('button');
+    qBtn.id = 'hub-target-quest-btn';
+    qBtn.type = 'button';
+    qBtn.textContent = '🎯 Haftalık Hedef';
+    qBtn.style.cssText = 'display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:999px;border:1.5px solid #f59e0b;background:rgba(15,23,42,0.94);color:#facc15;font-weight:800;font-size:0.78rem;cursor:pointer;';
+    qBtn.onclick = function () {
+      if (typeof window.bbOpenWeeklyQuestsModal === 'function') window.bbOpenWeeklyQuestsModal();
+    };
+
+    const rBtn = document.createElement('button');
+    rBtn.id = 'hub-rank-pill';
+    rBtn.type = 'button';
+    rBtn.textContent = cur.icon + ' ' + cur.name + ' (' + pts + ' P)';
+    rBtn.style.cssText = 'display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:999px;border:1.5px solid #38bdf8;background:rgba(15,23,42,0.94);color:#38bdf8;font-weight:800;font-size:0.78rem;cursor:pointer;';
+    rBtn.onclick = function () {
+      if (typeof window.bbOpenLeagueModal === 'function') window.bbOpenLeagueModal();
+    };
+
+    wrap.appendChild(qBtn);
+    wrap.appendChild(rBtn);
+    const themeBtn = document.getElementById('zeka-theme-btn');
+    if (themeBtn && themeBtn.parentNode) themeBtn.parentNode.insertBefore(wrap, themeBtn.nextSibling);
+    else if (document.body) document.body.appendChild(wrap);
   }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountHomeWeekly);
+  else mountHomeWeekly();
 })();
