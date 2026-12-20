@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tek Çizgi Yolu (120 Bölüm) - Zeka Oyunları Merkezi</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root { --bg: #0f172a; --panel: #1e293b; --accent: #38bdf8; --text: #f8fafc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex !important; flex-direction: column !important; align-items: center !important;
+      padding: 12px; user-select: none; touch-action: manipulation;
+    }
+    .hub-nav {
+      order: 1 !important; display: flex; gap: 6px; background: rgba(15, 23, 42, 0.92);
+      padding: 8px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 6px auto 12px auto !important; width: 100%; max-width: 560px;
+    }
+    .hub-link {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; padding: 8px 2px; border-radius: 13px; text-decoration: none;
+      color: #94a3b8; font-weight: 700; font-size: 0.72rem; background: rgba(255, 255, 255, 0.03);
+    }
+    .hub-link .nav-icon { font-size: 1.15rem; }
+    #zeka-profil-bar, .zeka-profil-bar, .profil-bar {
+      order: 2 !important; width: 100% !important; max-width: 560px !important; margin: 0 auto 12px auto !important;
+    }
+    .tc-wrap {
+      order: 3 !important; width: 100%; max-width: 460px;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 2px solid #38bdf8; border-radius: 20px; padding: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); text-align: center;
+    }
+    .tc-hud {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      background: rgba(15, 23, 42, 0.88); padding: 8px 12px; border-radius: 12px;
+      border: 1px solid #334155; margin-bottom: 8px; font-size: 0.82rem; font-weight: 800;
+    }
+    #tc-canvas {
+      width: 100%; aspect-ratio: 1 / 1; display: block;
+      background: #090d16; border-radius: 16px; border: 1.5px solid #334155;
+      cursor: pointer; touch-action: none;
+    }
+    .tc-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .tc-btn {
+      flex: 1; padding: 9px 6px; border-radius: 10px; border: 1px solid #475569;
+      background: #1e293b; color: #f8fafc; font-weight: 800; font-size: 0.8rem; cursor: pointer;
+    }
+    .kisa-rehber {
+      margin-top: 10px; background: rgba(15, 23, 42, 0.72); border: 1px solid #334155;
+      border-radius: 12px; padding: 8px 11px; font-size: 0.76rem; color: #cbd5e1; text-align: left; line-height: 1.45;
+    }
+    .kisa-rehber summary { font-weight: 800; color: #38bdf8; cursor: pointer; list-style: none; }
+    .kisa-rehber p { margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="index.html" class="hub-link"><span class="nav-icon">🏠</span><span>Anasayfa</span></a>
+    <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div class="tc-wrap">
+    <div class="tc-hud">
+      <span style="color:#38bdf8;">➰ TEK ÇİZGİ YOLU</span>
+      <span id="tc-level-txt" style="color:#facc15;">Bölüm: 1 / 120</span>
+      <span id="tc-fill-txt" style="color:#4ade80;">Doluluk: %0</span>
+    </div>
+
+    <canvas id="tc-canvas" width="420" height="420"></canvas>
+
+    <div class="tc-actions">
+      <button type="button" class="tc-btn" id="tc-hint-btn">💡 İpucu</button>
+      <button type="button" class="tc-btn" id="tc-undo-btn">↩️ Geri Al</button>
+      <button type="button" class="tc-btn" id="tc-restart-btn" style="background:#38bdf8;color:#0f172a;border:none;">🔄 Yenile</button>
+    </div>
+
+    <details class="kisa-rehber">
+      <summary>❓ Tek Çizgi Yolu Nasıl Oynanır?</summary>
+      <p>Sarı başlangıç noktasından parmağını sürükleyerek veya komşu karelere dokunarak koyu engeller dışındaki tüm karelerden tek bir çizgiyle birer kez geç. Geri dönmek için önceki bir kareye sürükleyebilir ya da <b>Geri Al</b> düğmesini kullanabilirsin.</p>
+    </details>
+  </div>
+  <script src="ortak.js?v=4"></script>
+  <script src="online.js"></script>
+  <script src="efektler.js"></script>
+  <script>
+    (function initTekCizgi() {
+      const canvas = document.getElementById('tc-canvas');
+      const ctx = canvas.getContext('2d');
+      const MAX_LEVEL = 120;
+      const STORAGE_KEY = 'bozkarga_tc_level';
+
+      let level = parseInt(localStorage.getItem(STORAGE_KEY) || '1', 10);
+      if (level < 1 || level > MAX_LEVEL) level = 1;
+
+      let gridSize = 5;
+      let solutionPath = [];
+      let openSet = new Set();
+      let userPath = [];
+      let dragging = false;
+
+      function createSeededRng(seed) {
+        let s = (seed * 2654435761) >>> 0;
+        return function () {
+          s = (s * 1664525 + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
+      }
+
+      function buildSolvableWalk(N, targetLen, rng) {
+        const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        for (let attempt = 0; attempt < 80; attempt++) {
+          const sr = Math.floor(rng() * N);
+          const sc = Math.floor(rng() * N);
+          const visited = new Set([sr + ',' + sc]);
+          const path = [{ r: sr, c: sc }];
+
+          while (path.length < targetLen) {
+            const cur = path[path.length - 1];
+            const nexts = dirs
+              .map(([dr, dc]) => ({ r: cur.r + dr, c: cur.c + dc }))
+              .filter(p => p.r >= 0 && p.r < N && p.c >= 0 && p.c < N && !visited.has(p.r + ',' + p.c));
+            if (nexts.length === 0) break;
+            const pick = nexts[Math.floor(rng() * nexts.length)];
+            visited.add(pick.r + ',' + pick.c);
+            path.push(pick);
+          }
+
+          if (path.length === targetLen) return path;
+        }
+        const fallback = [];
+        for (let r = 0; r < N; r++) {
+          for (let step = 0; step < N; step++) {
+            const c = r % 2 === 0 ? step : (N - 1 - step);
+            fallback.push({ r, c });
+          }
+        }
+        return fallback;
+      }
+
+      function initLevel(lvl) {
+        level = Math.min(MAX_LEVEL, Math.max(1, lvl));
+        localStorage.setItem(STORAGE_KEY, String(level));
+        gridSize = level <= 35 ? 5 : level <= 80 ? 6 : 7;
+
+        const rng = createSeededRng(level * 173 + 29);
+        const total = gridSize * gridSize;
+        const blocked = Math.min(gridSize + 2, 2 + (level % (gridSize + 1)));
+        const targetLen = Math.max(10, total - blocked);
+
+        solutionPath = buildSolvableWalk(gridSize, targetLen, rng);
+        openSet = new Set(solutionPath.map(p => p.r + ',' + p.c));
+        userPath = [{ r: solutionPath[0].r, c: solutionPath[0].c }];
+        dragging = false;
+
+        updateHud();
+        drawBoard();
+      }
+
+      function updateHud() {
+        if (window.BozkargaBolumSistemi) {
+          window.BozkargaBolumSistemi.guncelle({
+            storageKey: STORAGE_KEY,
+            currentLevel: level,
+            maxLevel: MAX_LEVEL,
+            levelElId: 'tc-level-txt',
+            wrapSelector: '.tc-wrap',
+            onSelectLevel: (secilen) => initLevel(secilen)
+          });
+        }
+        const pct = Math.round((userPath.length / openSet.size) * 100);
+        document.getElementById('tc-fill-txt').textContent = 'Doluluk: %' + pct;
+      }
+
+      function drawBoard() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const pad = 12;
+        const cell = (W - pad * 2) / gridSize;
+
+        for (let r = 0; r < gridSize; r++) {
+          for (let c = 0; c < gridSize; c++) {
+            const key = r + ',' + c;
+            const x = pad + c * cell + 3;
+            const y = pad + r * cell + 3;
+            const sz = cell - 6;
+            ctx.fillStyle = openSet.has(key) ? '#172033' : '#090d16';
+            ctx.strokeStyle = openSet.has(key) ? '#334155' : '#111827';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(x, y, sz, sz, 10);
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+
+        if (userPath.length > 0) {
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+          userPath.forEach(pt => {
+            ctx.beginPath();
+            ctx.roundRect(pad + pt.c * cell + 4, pad + pt.r * cell + 4, cell - 8, cell - 8, 9);
+            ctx.fill();
+          });
+        }
+
+        if (userPath.length >= 2) {
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = cell * 0.34;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          userPath.forEach((pt, i) => {
+            const cx = pad + (pt.c + 0.5) * cell;
+            const cy = pad + (pt.r + 0.5) * cell;
+            if (i === 0) ctx.moveTo(cx, cy);
+            else ctx.lineTo(cx, cy);
+          });
+          ctx.stroke();
+        }
+
+        const start = solutionPath[0];
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(pad + (start.c + 0.5) * cell, pad + (start.r + 0.5) * cell, cell * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+
+        const head = userPath[userPath.length - 1];
+        ctx.fillStyle = '#4ade80';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(pad + (head.c + 0.5) * cell, pad + (head.r + 0.5) * cell, cell * 0.24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      function getCellFromEvent(e) {
+        const rect = canvas.getBoundingClientRect();
+        const scale = canvas.width / rect.width;
+        const px = (e.clientX - rect.left) * scale - 12;
+        const py = (e.clientY - rect.top) * scale - 12;
+        const cell = (canvas.width - 24) / gridSize;
+        const c = Math.floor(px / cell);
+        const r = Math.floor(py / cell);
+        if (r < 0 || r >= gridSize || c < 0 || c >= gridSize) return null;
+        return { r, c };
+      }
+
+      function tryStepTo(pos) {
+        if (!pos || !openSet.has(pos.r + ',' + pos.c)) return;
+        const existingIdx = userPath.findIndex(p => p.r === pos.r && p.c === pos.c);
+        if (existingIdx !== -1 && existingIdx < userPath.length - 1) {
+          userPath = userPath.slice(0, existingIdx + 1);
+          updateHud();
+          drawBoard();
+          return;
+        }
+        const head = userPath[userPath.length - 1];
+        if (Math.abs(head.r - pos.r) + Math.abs(head.c - pos.c) !== 1 || existingIdx !== -1) return;
+
+        userPath.push({ r: pos.r, c: pos.c });
+        if (window.OyunEfekt) window.OyunEfekt.tikla();
+        updateHud();
+        drawBoard();
+
+        if (userPath.length === openSet.size) {
+          dragging = false;
+          if (window.OyunEfekt) window.OyunEfekt.basari();
+          setTimeout(() => {
+            if (window.BozkargaBolumSistemi) {
+              window.BozkargaBolumSistemi.bolumBitti({
+                title: 'Tek Çizgi Yolu',
+                storageKey: STORAGE_KEY,
+                currentLevel: level,
+                maxLevel: MAX_LEVEL,
+                points: 80,
+                onNextLevel: (next) => initLevel(next)
+              });
+            } else {
+              initLevel(level < MAX_LEVEL ? level + 1 : 1);
+            }
+          }, 220);
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        const pos = getCellFromEvent(e);
+        if (!pos) return;
+        dragging = true;
+        tryStepTo(pos);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        tryStepTo(getCellFromEvent(e));
+      });
+
+      window.addEventListener('pointerup', () => { dragging = false; });
+
+      document.getElementById('tc-hint-btn').onclick = () => {
+        const nextIdx = Math.min(solutionPath.length, userPath.length + 2);
+        userPath = solutionPath.slice(0, nextIdx).map(p => ({ r: p.r, c: p.c }));
+        if (window.OyunEfekt) window.OyunEfekt.basari();
+        updateHud();
+        drawBoard();
+        if (userPath.length === openSet.size) {
+          tryStepTo(userPath[userPath.length - 1]);
+        }
+      };
+
+      document.getElementById('tc-undo-btn').onclick = () => {
+        if (userPath.length > 1) {
+          userPath.pop();
+          if (window.OyunEfekt) window.OyunEfekt.tikla();
+          updateHud();
+          drawBoard();
+        }
+      };
+
+      document.getElementById('tc-restart-btn').onclick = () => initLevel(level);
+      initLevel(level);
+    })();
+  </script>
+</body>
+</html>
