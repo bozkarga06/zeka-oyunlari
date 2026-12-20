@@ -451,7 +451,7 @@ function getRankBadgeText(pts) {
     const st = document.createElement('style');
     st.id = 'zeka-rank-style';
     st.textContent =
-      '#zeka-rank-hub{width:100%;max-width:680px;margin:0 auto 10px;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.28);border-radius:14px;padding:10px 14px;color:#f8fafc;box-sizing:border-box;}' +
+      '#zeka-rank-hub{width:100%;max-width:680px;margin:0 auto 10px;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.28);border-radius:14px;padding:10px 14px;color:#f8fafc;box-sizing:border-box;display:block !important;visibility:visible !important;opacity:1 !important;}' +
       '#zeka-rank-hub *{box-sizing:border-box;}' +
       '.zrh-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}' +
       '.zrh-rank{display:flex;align-items:center;gap:8px;font-weight:800;font-size:0.92rem;}' +
@@ -465,21 +465,33 @@ function getRankBadgeText(pts) {
       '.zrh-q-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(30,41,59,0.8);padding:7px 10px;border-radius:10px;font-size:0.82rem;}' +
       '.zrh-claim{border:none;border-radius:8px;padding:5px 10px;font-weight:700;font-size:0.78rem;cursor:pointer;background:#334155;color:#94a3b8;}' +
       '.zrh-claim.ready{background:#16a34a;color:#fff;}' +
-      '.zrh-claim.done{background:rgba(34,197,94,0.2);color:#86efac;cursor:default;}';
+      '.zrh-claim.done{background:rgba(34,197,94,0.2);color:#86efac;cursor:default;}' +
+      '#hub-target-quest-btn,#hub-rank-pill{display:inline-flex !important;visibility:visible !important;opacity:1 !important;}' +
+      'body.bb-game-page #zeka-rank-hub{order:99 !important;margin:14px auto 8px !important;max-width:460px;}' +
+      'body.bb-game-page #zeka-theme-btn,body.bb-game-page #zeka-theme-menu{display:none !important;}';
     document.head.appendChild(st);
+  }
+
+
+    function isHomePage() {
+    const p = (location.pathname || '').toLowerCase();
+    return p === '' || p === '/' || p.endsWith('/index.html') || p === 'index.html';
   }
 
   function renderRankBar() {
     injectStyles();
     let hub = document.getElementById('zeka-rank-hub');
     const wasOpen = hub && hub.querySelector('.zrh-quests')?.classList.contains('open');
+    const home = isHomePage();
+    document.body.classList.toggle('bb-game-page', !home);
     if (!hub) {
       hub = document.createElement('div');
       hub.id = 'zeka-rank-hub';
       const nav = document.querySelector('.hub-nav');
-      if (nav && nav.parentNode) nav.parentNode.insertBefore(hub, nav.nextSibling);
-      else if (document.body) document.body.prepend(hub);
+      if (home && nav && nav.parentNode) nav.parentNode.insertBefore(hub, nav.nextSibling);
+      else if (document.body) document.body.appendChild(hub);
     }
+
 
     const pts = getPoints();
     const { current, next, pct } = getRankInfo(pts);
