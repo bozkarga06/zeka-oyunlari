@@ -1904,3 +1904,125 @@ window.BozkargaBolumSistemi = (function () {
     setTimeout(uygula, 60);
   }
 })();
+(function initHomeLeftPanelToggle() {
+  const path = (location.pathname || '').toLowerCase();
+  const isHome = path === '' || path === '/' || path.endsWith('/index.html') || path === 'index.html';
+  if (!isHome) return;
+
+  const KEY = 'bb_home_left_hidden_v1';
+  const st = document.createElement('style');
+  st.textContent =
+    'body.bb-left-hidden #zeka-theme-btn,' +
+    'body.bb-left-hidden #zeka-theme-menu,' +
+    'body.bb-left-hidden #bb-left-weekly-stack{display:none !important;}';
+  document.head.appendChild(st);
+
+  function mount() {
+    if (document.getElementById('bb-left-toggle-btn')) return;
+    const hidden = localStorage.getItem(KEY) === '1';
+    document.body.classList.toggle('bb-left-hidden', hidden);
+
+    const btn = document.createElement('button');
+    btn.id = 'bb-left-toggle-btn';
+    btn.type = 'button';
+    btn.style.cssText =
+      'position:fixed;left:10px;bottom:10px;z-index:9998;padding:6px 10px;' +
+      'border-radius:999px;border:1px solid #475569;background:rgba(15,23,42,0.92);' +
+      'color:#e2e8f0;font-size:0.72rem;font-weight:800;cursor:pointer;';
+
+    function syncLabel() {
+      const isHidden = document.body.classList.contains('bb-left-hidden');
+      btn.textContent = isHidden ? '☰ Panel' : '✕ Gizle';
+    }
+
+    btn.onclick = function () {
+      const next = !document.body.classList.contains('bb-left-hidden');
+      document.body.classList.toggle('bb-left-hidden', next);
+      localStorage.setItem(KEY, next ? '1' : '0');
+      syncLabel();
+    };
+
+    syncLabel();
+    document.body.appendChild(btn);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+  else mount();
+})();
+(function initGameHighScoreBar() {
+  const full = (location.pathname + location.search).toLowerCase();
+  const keys = Array.of('bozkarga', 'dino', 'blok', 'balon', 'top', 'yilan', 'tetris', 'galaksi', '2048');
+  const gameKey = keys.find(function (k) { return full.indexOf(k) !== -1; });
+  if (!gameKey) return;
+
+  const LOCAL_KEY = 'bb_best_score_' + gameKey;
+
+  function readBest() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LOCAL_KEY) || 'null');
+      if (raw && typeof raw.score === 'number') return raw;
+    } catch (e) {}
+    return { name: localStorage.getItem('zeka_oyuncu_adi') || 'Oyuncu', score: 0 };
+  }
+
+  function renderBest(data) {
+    let bar = document.getElementById('bb-best-score-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'bb-best-score-bar';
+      bar.style.cssText =
+        'width:100%;max-width:460px;margin:10px auto 6px;padding:8px 12px;' +
+        'border-radius:12px;border:1px solid rgba(250,204,21,0.45);' +
+        'background:rgba(15,23,42,0.9);color:#fde047;font-size:0.8rem;' +
+        'font-weight:800;text-align:center;';
+      const footer = document.getElementById('game-guide-footer');
+      if (footer && footer.parentNode) footer.parentNode.insertBefore(bar, footer);
+      else document.body.appendChild(bar);
+    }
+    bar.textContent = '🏆 En Yüksek: ' + data.name + ': ' + data.score.toLocaleString('tr-TR');
+  }
+
+  async function syncCloud(candidateScore) {
+    let best = readBest();
+    const myName = localStorage.getItem('zeka_oyuncu_adi') || 'Oyuncu';
+    if (typeof candidateScore === 'number' && candidateScore > best.score) {
+      best = { name: myName, score: candidateScore };
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(best));
+    }
+    renderBest(best);
+
+    try {
+      if (!window.db) return;
+      const proto = 'https' + '://';
+      const host = Array.of('www', 'gstatic', 'com').join('.');
+      const fs = await import(proto + host + '/firebasejs/10.12.2/firebase-firestore.js');
+      const ref = fs.doc(window.db, 'game_highscores', gameKey);
+      const snap = await fs.getDoc(ref);
+      const cloud = snap.exists() ? snap.data() : null;
+      if (cloud && typeof cloud.score === 'number' && cloud.score > best.score) {
+        best = { name: cloud.name || 'Oyuncu', score: cloud.score };
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(best));
+        renderBest(best);
+      } else if (best.score > (cloud && cloud.score ? cloud.score : 0)) {
+        await fs.setDoc(ref, { name: best.name, score: best.score, updatedAt: Date.now() }, { merge: true });
+      }
+    } catch (e) {}
+  }
+
+  function hookScore() {
+    syncCloud();
+    if (window.ZekaSistemi && typeof window.ZekaSistemi.puanEkle === 'function' && !window.ZekaSistemi.puanEkle.bbHooked) {
+      const orig = window.ZekaSistemi.puanEkle.bind(window.ZekaSistemi);
+      const wrapped = function (pts) {
+        const res = orig(pts);
+        syncCloud(Number(pts) || 0);
+        return res;
+      };
+      wrapped.bbHooked = true;
+      window.ZekaSistemi.puanEkle = wrapped;
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(hookScore, 400); });
+  else setTimeout(hookScore, 400);
+})();
