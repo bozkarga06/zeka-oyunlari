@@ -931,8 +931,10 @@ function getRankBadgeText(pts) {
         'Çarpan Toplam, Matkare, Bozkarga Mahjong, Sayı Eşleştir, Ok Labirenti, Ok Bulmacası, Su Sıralama, Renk Köprüsü, Kelime Arama, Harf Çarkı, Bozkarga Uçuşu ve Kim Daha Hızlı?'
       ]
     },
-      'nonogram.html': 'Satır ve sütun başlarındaki sayılara göre kareleri doldur; boş kareleri ✕ ile işaretle.',
+  'nonogram.html': 'Satır ve sütun başlarındaki sayılara göre kareleri doldur; boş kareleri ✕ ile işaretle.',
   'othello.html': 'Rakip taşlarını kendi siyah taşlarının arasına sıkıştırarak çevir ve oyunu önde bitir.',
+  'tekcizgi.html': 'Başlangıç noktasından tek çizgiyle tüm açık karelerden birer kez geçerek bölümü tamamla.',
+
 ]
   };
 
