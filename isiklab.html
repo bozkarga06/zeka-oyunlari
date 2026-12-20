@@ -19,6 +19,9 @@
   .hucre.hedef{color:#ef4444}
   .hucre.hedef.yandi{color:#4ade80;background:rgba(74,222,128,0.2);border-color:#4ade80}
   #mesaj{margin-top:10px;font-size:14px;font-weight:800;color:#4ade80;min-height:20px;text-align:center}
+   .kisa-rehber{width:100%;max-width:400px;margin-top:10px;background:#1e293b;border:1px solid #334155;border-radius:12px;padding:9px 12px;font-size:13px;color:#cbd5e1;line-height:1.45}
+  .kisa-rehber summary{font-weight:700;color:#38bdf8;cursor:pointer;list-style:none}
+  .kisa-rehber p{margin:7px 0 0}
 </style>
 </head>
 <body>
@@ -31,6 +34,10 @@
   <div id="tahta"></div>
   <button class="btn" style="margin-top:12px" onclick="bolumYukle(bolum)">↻ Bölümü Sıfırla</button>
   <div id="mesaj"></div>
+   <details class="kisa-rehber">
+    <summary>❓ Ayna &amp; Lazer Nasıl Oynanır?</summary>
+    <p>Işın <b>➤</b> kaynağından çıkar. Tahtadaki <b>/</b> ve <b>\</b> aynalarına dokunarak yönlerini 90 derece çevir ve ışığı <b>◎</b> hedefine ulaştır. Hedef yeşile döndüğünde bölüm tamamlanır.</p>
+  </details>
 <script src="ortak.js"></script>
 <script>
 const TOPLAM_BOLUM = 120;
