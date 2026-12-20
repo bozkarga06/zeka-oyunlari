@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Reversi (Othello) - 120 Bölüm</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  body{margin:0;background:#0f172a;color:#f8fafc;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:12px 10px 85px}
+  .ust{width:100%;max-width:400px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+  .ust h1{font-size:16px;margin:0}
+  .btn{background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:7px 11px;font-size:13px;font-weight:700}
+  .skor{font-size:13px;color:#cbd5e1;margin-bottom:8px;font-weight:700}
+  #tahta{display:grid;grid-template-columns:repeat(6,52px);gap:4px;background:#064e3b;padding:8px;border-radius:14px;border:2px solid #10b981}
+  .hucre{width:52px;height:52px;background:#047857;border-radius:8px;display:flex;align-items:center;justify-content:center;position:relative}
+  .hucre.hamle::after{content:"";width:12px;height:12px;border-radius:50%;background:rgba(250,204,21,0.65)}
+  .tas{width:40px;height:40px;border-radius:50%;box-shadow:0 3px 6px rgba(0,0,0,0.45)}
+  .tas.siyah{background:radial-gradient(circle at 30% 30%,#475569,#020617)}
+  .tas.beyaz{background:radial-gradient(circle at 30% 30%,#ffffff,#cbd5e1)}
+  #mesaj{margin-top:10px;font-size:14px;font-weight:800;color:#4ade80;min-height:20px;text-align:center}
+</style>
+</head>
+<body>
+  <div class="ust">
+    <button class="btn" onclick="bolumYukle(bolum - 1)">◀</button>
+    <h1 id="baslik">Reversi • 1 / 120</h1>
+    <button class="btn" onclick="bolumYukle(bolum + 1)">▶</button>
+  </div>
+  <div class="skor" id="skor">Sen (Siyah): 2 • Rakip (Beyaz): 2</div>
+  <div id="tahta"></div>
+  <button class="btn" style="margin-top:12px" onclick="bolumYukle(bolum)">↻ Bölümü Sıfırla</button>
+  <div id="mesaj"></div>
+<script src="ortak.js"></script>
+<script>
+const TOPLAM_BOLUM = 120;
+const KAYIT_KEY = "bb_othello_bolum_v1";
+const N = 6;
+const YONLER = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+let bolum = Math.min(TOPLAM_BOLUM, Math.max(1, Number(localStorage.getItem(KAYIT_KEY)) || 1));
+let tahta = [], kilit = false;
+
+function cevrilecekler(r, c, oyuncu){
+  if (tahta[r][c] !== 0) return [];
+  const rakip = oyuncu === 1 ? 2 : 1;
+  const sonuc = [];
+  for (const [dr, dc] of YONLER){
+    let nr = r + dr, nc = c + dc;
+    const gecici = [];
+    while (nr >= 0 && nr < N && nc >= 0 && nc < N && tahta[nr][nc] === rakip){
+      gecici.push([nr, nc]);
+      nr += dr; nc += dc;
+    }
+    if (gecici.length && nr >= 0 && nr < N && nc >= 0 && nc < N && tahta[nr][nc] === oyuncu){
+      sonuc.push(...gecici);
+    }
+  }
+  return sonuc;
+}
+function hamleListesi(oyuncu){
+  const list = [];
+  for (let r = 0; r < N; r++)
+    for (let c = 0; c < N; c++){
+      const flip = cevrilecekler(r, c, oyuncu);
+      if (flip.length) list.push({ r, c, flip });
+    }
+  return list;
+}
+function bolumYukle(no){
+  bolum = Math.min(TOPLAM_BOLUM, Math.max(1, no));
+  localStorage.setItem(KAYIT_KEY, String(bolum));
+  tahta = Array.from({length: N}, () => Array(N).fill(0));
+  tahta[2][2] = 2; tahta[2][3] = 1;
+  tahta[3][2] = 1; tahta[3][3] = 2;
+  if (bolum % 3 === 0) tahta[1][2] = 2;
+  if (bolum % 5 === 0) tahta[4][3] = 2;
+  if (bolum > 60 && bolum % 4 === 0) tahta[1][3] = 2;
+  kilit = false;
+  document.getElementById("baslik").textContent = `Reversi • ${bolum} / ${TOPLAM_BOLUM}`;
+  document.getElementById("mesaj").textContent = "";
+  ciz();
+}
+function ciz(){
+  const t = document.getElementById("tahta");
+  t.innerHTML = "";
+  const gecerli = new Set(hamleListesi(1).map(h => h.r + "," + h.c));
+  let s1 = 0, s2 = 0;
+  for (let r = 0; r < N; r++)
+    for (let c = 0; c < N; c++){
+      if (tahta[r][c] === 1) s1++;
+      if (tahta[r][c] === 2) s2++;
+      const d = document.createElement("div");
+      d.className = "hucre" + (!kilit && gecerli.has(r + "," + c) ? " hamle" : "");
+      if (tahta[r][c]){
+        const tas = document.createElement("div");
+        tas.className = "tas " + (tahta[r][c] === 1 ? "siyah" : "beyaz");
+        d.appendChild(tas);
+      }
+      d.onclick = () => oyuncuHamle(r, c);
+      t.appendChild(d);
+    }
+  document.getElementById("skor").textContent = `Sen (Siyah): ${s1} • Rakip (Beyaz): ${s2}`;
+}
+function oyuncuHamle(r, c){
+  if (kilit) return;
+  const flip = cevrilecekler(r, c, 1);
+  if (!flip.length) return;
+  tahta[r][c] = 1;
+  flip.forEach(([fr, fc]) => tahta[fr][fc] = 1);
+  kilit = true;
+  ciz();
+  setTimeout(rakipTur, 350);
+}
+function rakipTur(){
+  const hamleler = hamleListesi(2);
+  if (hamleler.length){
+    hamleler.sort((a, b) => {
+      const koseA = ((a.r === 0 || a.r === N - 1) && (a.c === 0 || a.c === N - 1)) ? 10 : 0;
+      const koseB = ((b.r === 0 || b.r === N - 1) && (b.c === 0 || b.c === N - 1)) ? 10 : 0;
+      return (b.flip.length + koseB) - (a.flip.length + koseA);
+    });
+    const secim = bolum > 30 ? hamleler[0] : hamleler[Math.min(1, hamleler.length - 1)];
+    tahta[secim.r][secim.c] = 2;
+    secim.flip.forEach(([fr, fc]) => tahta[fr][fc] = 2);
+  }
+  kilit = false;
+  ciz();
+  const h1 = hamleListesi(1).length, h2 = hamleListesi(2).length;
+  if (!h1 && h2){ kilit = true; setTimeout(rakipTur, 350); return; }
+  if (!h1 && !h2){
+    const duz = tahta.flat();
+    const s1 = duz.filter(x => x === 1).length;
+    const s2 = duz.filter(x => x === 2).length;
+    const m = document.getElementById("mesaj");
+    if (s1 >= s2){
+      m.textContent = "Bölümü kazandın! Sonraki bölüme geçiliyor...";
+      setTimeout(() => bolumYukle(bolum < TOPLAM_BOLUM ? bolum + 1 : 1), 1100);
+    } else {
+      m.textContent = "Rakip önde bitirdi. Tekrar dene!";
+    }
+  }
+}
+bolumYukle(bolum);
+</script>
+</body>
+</html>
