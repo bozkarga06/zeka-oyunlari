@@ -8,8 +8,8 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
   body{margin:0;background:#0f172a;color:#f8fafc;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:12px 10px 85px}
   .ust{width:100%;max-width:400px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
-  .ust h1{font-size:16px;margin:0}
-  .btn{background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:7px 11px;font-size:13px;font-weight:700}
+  .ust h1{font-size:15px;margin:0;color:#facc15;cursor:pointer}
+  .btn{background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:7px 11px;font-size:13px;font-weight:700;cursor:pointer}
   .skor{font-size:13px;color:#cbd5e1;margin-bottom:8px;font-weight:700}
   #tahta{display:grid;grid-template-columns:repeat(6,52px);gap:4px;background:#064e3b;padding:8px;border-radius:14px;border:2px solid #10b981}
   .hucre{width:52px;height:52px;background:#047857;border-radius:8px;display:flex;align-items:center;justify-content:center;position:relative}
@@ -18,17 +18,16 @@
   .tas.siyah{background:radial-gradient(circle at 30% 30%,#475569,#020617)}
   .tas.beyaz{background:radial-gradient(circle at 30% 30%,#ffffff,#cbd5e1)}
   #mesaj{margin-top:10px;font-size:14px;font-weight:800;color:#4ade80;min-height:20px;text-align:center}
-   .kisa-rehber{width:100%;max-width:400px;margin-top:10px;background:#1e293b;border:1px solid #334155;border-radius:12px;padding:9px 12px;font-size:13px;color:#cbd5e1;line-height:1.45}
+  .kisa-rehber{width:100%;max-width:400px;margin-top:10px;background:#1e293b;border:1px solid #334155;border-radius:12px;padding:9px 12px;font-size:13px;color:#cbd5e1;line-height:1.45}
   .kisa-rehber summary{font-weight:700;color:#38bdf8;cursor:pointer;list-style:none}
   .kisa-rehber p{margin:7px 0 0}
-   .hub-nav{display:flex;gap:6px;background:rgba(15,23,42,0.92);padding:7px;border-radius:16px;border:1px solid rgba(255,255,255,0.12);margin:0 auto 12px;width:100%;max-width:420px}
+  .hub-nav{display:flex;gap:6px;background:rgba(15,23,42,0.92);padding:7px;border-radius:16px;border:1px solid rgba(255,255,255,0.12);margin:0 auto 12px;width:100%;max-width:420px}
   .hub-link{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 2px;border-radius:12px;text-decoration:none;color:#94a3b8;font-weight:800;font-size:11px;background:rgba(255,255,255,0.03)}
   .hub-link .nav-icon{font-size:16px}
-
 </style>
 </head>
 <body>
-   <nav class="hub-nav">
+  <nav class="hub-nav">
     <a href="index.html" class="hub-link"><span class="nav-icon">🏠</span><span>Anasayfa</span></a>
     <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
     <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
@@ -37,25 +36,30 @@
   </nav>
 
   <div class="ust">
-    <button class="btn" onclick="bolumYukle(bolum - 1)">◀</button>
-    <h1 id="baslik">Reversi • 1 / 120</h1>
-    <button class="btn" onclick="bolumYukle(bolum + 1)">▶</button>
+    <button class="btn" onclick="bolumDegis(-1)">◀</button>
+    <h1 id="baslik">Bölüm: 1 / 120 ▾</h1>
+    <button class="btn" onclick="bolumDegis(1)">▶</button>
   </div>
   <div class="skor" id="skor">Sen (Siyah): 2 • Rakip (Beyaz): 2</div>
   <div id="tahta"></div>
   <button class="btn" style="margin-top:12px" onclick="bolumYukle(bolum)">↻ Bölümü Sıfırla</button>
   <div id="mesaj"></div>
-   <details class="kisa-rehber">
+  <details class="kisa-rehber">
     <summary>❓ Reversi (Othello) Nasıl Oynanır?</summary>
     <p>Siyah taşlarla oynarsın. Sarı noktalı karelerden birine dokunarak yatay, dikey veya çaprazda rakibin beyaz taşlarını iki siyah taş arasına sıkıştırıp kendi rengine çevir. Köşe kareleri kaptırmamaya çalış; hamleler bittiğinde daha fazla taşı olan kazanır.</p>
   </details>
-<script src="ortak.js"></script>
+  <script src="ortak.js?v=4"></script>
+  <script src="online.js"></script>
+  <script src="efektler.js"></script>
 <script>
 const TOPLAM_BOLUM = 120;
 const KAYIT_KEY = "bb_othello_bolum_v1";
+const MAX_KEY = KAYIT_KEY + "_max";
 const N = 6;
 const YONLER = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
-let bolum = Math.min(TOPLAM_BOLUM, Math.max(1, Number(localStorage.getItem(KAYIT_KEY)) || 1));
+const kayitli = Number(localStorage.getItem(KAYIT_KEY)) || 1;
+const acikEnUst = Number(localStorage.getItem(MAX_KEY)) || 1;
+let bolum = Math.min(TOPLAM_BOLUM, Math.max(1, kayitli, acikEnUst));
 let tahta = [], kilit = false;
 
 function cevrilecekler(r, c, oyuncu){
@@ -87,6 +91,8 @@ function hamleListesi(oyuncu){
 function bolumYukle(no){
   bolum = Math.min(TOPLAM_BOLUM, Math.max(1, no));
   localStorage.setItem(KAYIT_KEY, String(bolum));
+  const oncekiMax = Number(localStorage.getItem(MAX_KEY)) || 1;
+  if (bolum > oncekiMax) localStorage.setItem(MAX_KEY, String(bolum));
   tahta = Array.from({length: N}, () => Array(N).fill(0));
   tahta[2][2] = 2; tahta[2][3] = 1;
   tahta[3][2] = 1; tahta[3][3] = 2;
@@ -94,9 +100,23 @@ function bolumYukle(no){
   if (bolum % 5 === 0) tahta[4][3] = 2;
   if (bolum > 60 && bolum % 4 === 0) tahta[1][3] = 2;
   kilit = false;
-  document.getElementById("baslik").textContent = `Reversi • ${bolum} / ${TOPLAM_BOLUM}`;
   document.getElementById("mesaj").textContent = "";
+  if (window.BozkargaBolumSistemi){
+    window.BozkargaBolumSistemi.guncelle({
+      storageKey: KAYIT_KEY,
+      currentLevel: bolum,
+      maxLevel: TOPLAM_BOLUM,
+      levelElId: "baslik",
+      onSelectLevel: (secilen) => bolumYukle(secilen)
+    });
+  } else {
+    document.getElementById("baslik").textContent = `Bölüm: ${bolum} / ${TOPLAM_BOLUM}`;
+  }
   ciz();
+}
+function bolumDegis(fark){
+  const maxAcik = Math.max(bolum, Number(localStorage.getItem(MAX_KEY)) || 1);
+  bolumYukle(Math.min(maxAcik, Math.max(1, bolum + fark)));
 }
 function ciz(){
   const t = document.getElementById("tahta");
@@ -125,6 +145,7 @@ function oyuncuHamle(r, c){
   if (!flip.length) return;
   tahta[r][c] = 1;
   flip.forEach(([fr, fc]) => tahta[fr][fc] = 1);
+  if (window.OyunEfekt) window.OyunEfekt.tikla();
   kilit = true;
   ciz();
   setTimeout(rakipTur, 350);
@@ -151,8 +172,26 @@ function rakipTur(){
     const s2 = duz.filter(x => x === 2).length;
     const m = document.getElementById("mesaj");
     if (s1 >= s2){
-      m.textContent = "Bölümü kazandın! Sonraki bölüme geçiliyor...";
-      setTimeout(() => bolumYukle(bolum < TOPLAM_BOLUM ? bolum + 1 : 1), 1100);
+      kilit = true;
+      const sonraki = bolum < TOPLAM_BOLUM ? bolum + 1 : 1;
+      localStorage.setItem(KAYIT_KEY, String(sonraki));
+      m.textContent = "Bölümü kazandın!";
+      setTimeout(() => {
+        if (window.BozkargaBolumSistemi){
+          window.BozkargaBolumSistemi.bolumBitti({
+            title: "Reversi (Othello)",
+            storageKey: KAYIT_KEY,
+            currentLevel: bolum,
+            maxLevel: TOPLAM_BOLUM,
+            points: 80,
+            onNextLevel: (next) => bolumYukle(next)
+          });
+        } else {
+          if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(80);
+          if (window.OyunEfekt) window.OyunEfekt.basari();
+          bolumYukle(sonraki);
+        }
+      }, 220);
     } else {
       m.textContent = "Rakip önde bitirdi. Tekrar dene!";
     }
