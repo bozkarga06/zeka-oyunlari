@@ -110,8 +110,9 @@
       const MAX_KEY = STORAGE_KEY + '_max';
       const COLORS = ['#ec4899', '#38bdf8', '#22c55e', '#facc15', '#a855f7', '#fb923c', '#14b8a6', '#f43f5e'];
 
-      let level = parseInt(localStorage.getItem(STORAGE_KEY) || '1', 10);
-      if (level < 1 || level > MAX_LEVEL) level = 1;
+      const savedCur = parseInt(localStorage.getItem(STORAGE_KEY) || '1', 10) || 1;
+      const savedMax = parseInt(localStorage.getItem(MAX_KEY) || '1', 10) || 1;
+      let level = Math.min(MAX_LEVEL, Math.max(1, savedCur, savedMax));
 
       let N = 5;
       let targetSet = new Set();
@@ -147,8 +148,8 @@
       function buildLevel(lvl) {
         level = Math.min(MAX_LEVEL, Math.max(1, lvl));
         localStorage.setItem(STORAGE_KEY, String(level));
-        const prevMax = parseInt(localStorage.getItem(MAX_KEY) || '1', 10);
-        localStorage.setItem(MAX_KEY, String(Math.max(prevMax, level)));
+        const prevMax = parseInt(localStorage.getItem(MAX_KEY) || '1', 10) || 1;
+        if (level > prevMax) localStorage.setItem(MAX_KEY, String(level));
 
         N = level <= 40 ? 5 : 6;
         const rng = createRng(level * 211 + 53);
@@ -238,22 +239,6 @@
       }
 
       function updateHud() {
-        const lvlEl = document.getElementById('tg-level-txt');
-        const maxReached = Math.max(level, parseInt(localStorage.getItem(MAX_KEY) || '1', 10));
-        localStorage.setItem(MAX_KEY, String(maxReached));
-
-        if (lvlEl) {
-          lvlEl.textContent = 'Bölüm: ' + level + ' / ' + MAX_LEVEL + ' ▾';
-          lvlEl.style.cursor = 'pointer';
-          lvlEl.onclick = () => {
-            const giris = prompt('Bölüm seç (1 - ' + maxReached + '):', String(level));
-            const secilen = parseInt(giris || '', 10);
-            if (!Number.isNaN(secilen) && secilen >= 1 && secilen <= maxReached) {
-              buildLevel(secilen);
-            }
-          };
-        }
-
         if (window.BozkargaBolumSistemi) {
           window.BozkargaBolumSistemi.guncelle({
             storageKey: STORAGE_KEY,
@@ -347,33 +332,22 @@
         if (won || !pieces.every(p => p.placedCells && p.placedCells.length > 0)) return;
         won = true;
         const nextLevel = level < MAX_LEVEL ? level + 1 : 1;
-        const prevMax = parseInt(localStorage.getItem(MAX_KEY) || '1', 10);
         localStorage.setItem(STORAGE_KEY, String(nextLevel));
-        localStorage.setItem(MAX_KEY, String(Math.max(prevMax, nextLevel)));
-        if (window.OyunEfekt) window.OyunEfekt.basari();
 
         setTimeout(() => {
-          let gecildi = false;
-          const ilerle = (hedef) => {
-            if (gecildi) return;
-            gecildi = true;
-            buildLevel(hedef || nextLevel);
-          };
-          if (window.BozkargaBolumSistemi && typeof window.BozkargaBolumSistemi.bolumBitti === 'function') {
-            try {
-              window.BozkargaBolumSistemi.bolumBitti({
-                title: 'Tangram',
-                storageKey: STORAGE_KEY,
-                currentLevel: level,
-                maxLevel: MAX_LEVEL,
-                points: 80,
-                onNextLevel: (next) => ilerle(next)
-              });
-            } catch (err) {
-              ilerle(nextLevel);
-            }
+          if (window.BozkargaBolumSistemi) {
+            window.BozkargaBolumSistemi.bolumBitti({
+              title: 'Tangram',
+              storageKey: STORAGE_KEY,
+              currentLevel: level,
+              maxLevel: MAX_LEVEL,
+              points: 80,
+              onNextLevel: (next) => buildLevel(next)
+            });
           } else {
-            ilerle(nextLevel);
+            if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(80);
+            if (window.OyunEfekt) window.OyunEfekt.basari();
+            buildLevel(nextLevel);
           }
         }, 220);
       }
