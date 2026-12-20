@@ -80,7 +80,7 @@
   <div class="tg-wrap">
     <div class="tg-hud">
       <span style="color:#ec4899;">🔺 TANGRAM</span>
-      <span id="tg-level-txt" style="color:#facc15;">Bölüm: 1 / 120</span>
+      <span id="tg-level-txt" style="color:#facc15;cursor:pointer;">Bölüm: 1 / 120 ▾</span>
       <span id="tg-fill-txt" style="color:#4ade80;">Doluluk: %0</span>
     </div>
 
@@ -107,6 +107,7 @@
       const ctx = canvas.getContext('2d');
       const MAX_LEVEL = 120;
       const STORAGE_KEY = 'bozkarga_tg_level';
+      const MAX_KEY = STORAGE_KEY + '_max';
       const COLORS = ['#ec4899', '#38bdf8', '#22c55e', '#facc15', '#a855f7', '#fb923c', '#14b8a6', '#f43f5e'];
 
       let level = parseInt(localStorage.getItem(STORAGE_KEY) || '1', 10);
@@ -117,6 +118,7 @@
       let pieces = [];
       let selectedId = null;
       let hoverCell = null;
+      let won = false;
 
       function createRng(seed) {
         let s = (seed * 2654435761) >>> 0;
@@ -145,8 +147,10 @@
       function buildLevel(lvl) {
         level = Math.min(MAX_LEVEL, Math.max(1, lvl));
         localStorage.setItem(STORAGE_KEY, String(level));
-        N = level <= 40 ? 5 : 6;
+        const prevMax = parseInt(localStorage.getItem(MAX_KEY) || '1', 10);
+        localStorage.setItem(MAX_KEY, String(Math.max(prevMax, level)));
 
+        N = level <= 40 ? 5 : 6;
         const rng = createRng(level * 211 + 53);
         const totalCells = level <= 20 ? 12 : level <= 50 ? 16 : level <= 85 ? 20 : 24;
         const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
@@ -204,6 +208,7 @@
 
         selectedId = pieces.length > 0 ? pieces[0].id : null;
         hoverCell = null;
+        won = false;
         updateHud();
         renderTray();
         draw();
@@ -233,6 +238,22 @@
       }
 
       function updateHud() {
+        const lvlEl = document.getElementById('tg-level-txt');
+        const maxReached = Math.max(level, parseInt(localStorage.getItem(MAX_KEY) || '1', 10));
+        localStorage.setItem(MAX_KEY, String(maxReached));
+
+        if (lvlEl) {
+          lvlEl.textContent = 'Bölüm: ' + level + ' / ' + MAX_LEVEL + ' ▾';
+          lvlEl.style.cursor = 'pointer';
+          lvlEl.onclick = () => {
+            const giris = prompt('Bölüm seç (1 - ' + maxReached + '):', String(level));
+            const secilen = parseInt(giris || '', 10);
+            if (!Number.isNaN(secilen) && secilen >= 1 && secilen <= maxReached) {
+              buildLevel(secilen);
+            }
+          };
+        }
+
         if (window.BozkargaBolumSistemi) {
           window.BozkargaBolumSistemi.guncelle({
             storageKey: STORAGE_KEY,
@@ -323,20 +344,36 @@
       }
 
       function checkWin() {
-        if (!pieces.every(p => p.placedCells && p.placedCells.length > 0)) return;
+        if (won || !pieces.every(p => p.placedCells && p.placedCells.length > 0)) return;
+        won = true;
+        const nextLevel = level < MAX_LEVEL ? level + 1 : 1;
+        const prevMax = parseInt(localStorage.getItem(MAX_KEY) || '1', 10);
+        localStorage.setItem(STORAGE_KEY, String(nextLevel));
+        localStorage.setItem(MAX_KEY, String(Math.max(prevMax, nextLevel)));
         if (window.OyunEfekt) window.OyunEfekt.basari();
+
         setTimeout(() => {
-          if (window.BozkargaBolumSistemi) {
-            window.BozkargaBolumSistemi.bolumBitti({
-              title: 'Tangram',
-              storageKey: STORAGE_KEY,
-              currentLevel: level,
-              maxLevel: MAX_LEVEL,
-              points: 80,
-              onNextLevel: (next) => buildLevel(next)
-            });
+          let gecildi = false;
+          const ilerle = (hedef) => {
+            if (gecildi) return;
+            gecildi = true;
+            buildLevel(hedef || nextLevel);
+          };
+          if (window.BozkargaBolumSistemi && typeof window.BozkargaBolumSistemi.bolumBitti === 'function') {
+            try {
+              window.BozkargaBolumSistemi.bolumBitti({
+                title: 'Tangram',
+                storageKey: STORAGE_KEY,
+                currentLevel: level,
+                maxLevel: MAX_LEVEL,
+                points: 80,
+                onNextLevel: (next) => ilerle(next)
+              });
+            } catch (err) {
+              ilerle(nextLevel);
+            }
           } else {
-            buildLevel(level < MAX_LEVEL ? level + 1 : 1);
+            ilerle(nextLevel);
           }
         }, 220);
       }
