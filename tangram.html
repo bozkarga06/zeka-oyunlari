@@ -45,16 +45,14 @@
     }
     #tg-tray {
       display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
-      margin-top: 10px; min-height: 44px;
+      margin-top: 10px; min-height: 52px; align-items: center;
     }
     .tg-piece-btn {
-      padding: 6px 10px; border-radius: 10px; border: 2px solid #334155;
-      background: #0f172a; color: #f8fafc; font-weight: 800; font-size: 0.76rem;
-      display: flex; align-items: center; gap: 6px; cursor: pointer;
+      padding: 8px 10px; border-radius: 10px; border: 2px solid #334155;
+      background: #0f172a; color: #f8fafc; display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
     .tg-piece-btn.active { border-color: #facc15; background: #1e293b; }
-    .tg-piece-btn.used { opacity: 0.35; }
-    .tg-dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+    .tg-piece-btn.used { opacity: 0.3; }
     .tg-actions { display: flex; gap: 8px; margin-top: 10px; }
     .tg-btn {
       flex: 1; padding: 9px 6px; border-radius: 10px; border: 1px solid #475569;
@@ -95,7 +93,7 @@
 
     <details class="kisa-rehber">
       <summary>❓ Tangram Nasıl Oynanır?</summary>
-      <p>Alttaki tepsiden bir parça seç, gerekiyorsa <b>Döndür</b> düğmesiyle 90 derece çevir ve aydınlık hedef silüetin içindeki kareye dokunarak yerleştir. Yerleşmiş bir parçaya tekrar dokunursan tepsiye geri döner.</p>
+      <p>Alttaki tepsiden üçgen, kare veya paralelkenar parçayı seç, gerekiyorsa <b>Döndür</b> düğmesiyle 90 derece çevir ve hedef silüet içinde uygun üçgen yarısına dokunarak yerleştir. Yerleşmiş parçaya tekrar dokunursan tepsiye geri döner.</p>
     </details>
   </div>
   <script src="ortak.js?v=4"></script>
@@ -109,17 +107,21 @@
       const STORAGE_KEY = 'bozkarga_tg_level';
       const MAX_KEY = STORAGE_KEY + '_max';
       const COLORS = ['#ec4899', '#38bdf8', '#22c55e', '#facc15', '#a855f7', '#fb923c', '#14b8a6', '#f43f5e'];
+      const PAD = 18;
 
       const savedCur = parseInt(localStorage.getItem(STORAGE_KEY) || '1', 10) || 1;
       const savedMax = parseInt(localStorage.getItem(MAX_KEY) || '1', 10) || 1;
       let level = Math.min(MAX_LEVEL, Math.max(1, savedCur, savedMax));
 
-      let N = 5;
+      let N = 4;
       let targetSet = new Set();
       let pieces = [];
       let selectedId = null;
-      let hoverCell = null;
+      let hoverTri = null;
       let won = false;
+
+      // Her hücre 2 dik üçgene bölünür: t=0 sol-üst (◤), t=1 sağ-alt (◢)
+      const KEY = (u) => u.r + ',' + u.c + ',' + u.t;
 
       function createRng(seed) {
         let s = (seed * 2654435761) >>> 0;
@@ -129,21 +131,42 @@
         };
       }
 
-      function normalize(cells) {
-        const minR = Math.min(...cells.map(p => p.r));
-        const minC = Math.min(...cells.map(p => p.c));
-        return cells
-          .map(p => ({ r: p.r - minR, c: p.c - minC }))
-          .sort((a, b) => a.r - b.r || a.c - b.c);
+      function triPoly(r, c, t, ox, oy, size) {
+        const x0 = ox + c * size, y0 = oy + r * size;
+        const x1 = x0 + size, y1 = y0 + size;
+        return t === 0
+          ? [[x0, y0], [x1, y0], [x0, y1]]
+          : [[x1, y0], [x1, y1], [x0, y1]];
       }
 
-      function rotateCells(cells, times) {
-        let cur = cells.map(p => ({ r: p.r, c: p.c }));
-        for (let t = 0; t < (times % 4); t++) {
-          cur = cur.map(p => ({ r: p.c, c: -p.r }));
-        }
+      // Saat yönünde 90 derece döndürme
+      function rotUnit90(u) {
+        return { r: u.c, c: -u.r, t: 1 - u.t };
+      }
+
+      function normalize(units) {
+        const minR = Math.min(...units.map(u => u.r));
+        const minC = Math.min(...units.map(u => u.c));
+        return units
+          .map(u => ({ r: u.r - minR, c: u.c - minC, t: u.t }))
+          .sort((a, b) => a.r - b.r || a.c - b.c || a.t - b.t);
+      }
+
+      function rotateUnits(units, times) {
+        let cur = units.map(u => ({ r: u.r, c: u.c, t: u.t }));
+        for (let i = 0; i < (times % 4); i++) cur = cur.map(rotUnit90);
         return normalize(cur);
       }
+
+      // Klasik Tangram parça şablonları (üçgen, kare, paralelkenar, büyük üçgen)
+      const TEMPLATES = [
+        [{ r: 0, c: 0, t: 0 }, { r: 0, c: 0, t: 1 }], // Kare
+        [{ r: 0, c: 0, t: 0 }, { r: 0, c: 1, t: 1 }], // Paralelkenar
+        [{ r: 0, c: 0, t: 1 }, { r: 0, c: 1, t: 0 }], // Büyük üçgen
+        [{ r: 0, c: 0, t: 0 }, { r: 1, c: 0, t: 1 }], // Eğik şerit / paralelkenar
+        [{ r: 0, c: 0, t: 0 }],                       // Küçük üçgen
+        [{ r: 0, c: 0, t: 1 }]                        // Küçük üçgen
+      ];
 
       function buildLevel(lvl) {
         level = Math.min(MAX_LEVEL, Math.max(1, lvl));
@@ -151,64 +174,49 @@
         const prevMax = parseInt(localStorage.getItem(MAX_KEY) || '1', 10) || 1;
         if (level > prevMax) localStorage.setItem(MAX_KEY, String(level));
 
-        N = level <= 40 ? 5 : 6;
-        const rng = createRng(level * 211 + 53);
-        const totalCells = level <= 20 ? 12 : level <= 50 ? 16 : level <= 85 ? 20 : 24;
-        const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        N = level <= 45 ? 4 : 5;
+        const rng = createRng(level * 227 + 59);
+        const wantPieces = Math.min(7, 5 + Math.floor(level / 30));
 
-        const shape = [{ r: Math.floor(N / 2), c: Math.floor(N / 2) }];
-        const usedKeys = new Set([shape[0].r + ',' + shape[0].c]);
-
-        while (shape.length < totalCells) {
-          const base = shape[Math.floor(rng() * shape.length)];
-          const d = dirs[Math.floor(rng() * dirs.length)];
-          const nr = base.r + d[0], nc = base.c + d[1];
-          const key = nr + ',' + nc;
-          if (nr >= 0 && nr < N && nc >= 0 && nc < N && !usedKeys.has(key)) {
-            usedKeys.add(key);
-            shape.push({ r: nr, c: nc });
-          }
-        }
-
-        targetSet = usedKeys;
-        const remaining = new Set(usedKeys);
+        const occ = new Set();
         pieces = [];
-        let pIdx = 0;
 
-        while (remaining.size > 0) {
-          const firstKey = Array.from(remaining)[0];
-          const parts = firstKey.split(',').map(Number);
-          const group = [{ r: parts[0], c: parts[1] }];
-          remaining.delete(firstKey);
+        for (let guard = 0; guard < 120 && pieces.length < wantPieces; guard++) {
+          const tpl = TEMPLATES[Math.floor(rng() * TEMPLATES.length)];
+          const rot = Math.floor(rng() * 4);
+          const rel = rotateUnits(tpl, rot);
+          const ar = Math.floor(rng() * N);
+          const ac = Math.floor(rng() * N);
+          const placed = rel.map(u => ({ r: ar + u.r, c: ac + u.c, t: u.t }));
 
-          const want = remaining.size <= 3 ? remaining.size + 1 : (3 + Math.floor(rng() * 2));
-          while (group.length < want) {
-            const cands = [];
-            group.forEach(g => {
-              dirs.forEach(([dr, dc]) => {
-                const k = (g.r + dr) + ',' + (g.c + dc);
-                if (remaining.has(k)) cands.push({ r: g.r + dr, c: g.c + dc, k });
-              });
-            });
-            if (cands.length === 0) break;
-            const pick = cands[Math.floor(rng() * cands.length)];
-            remaining.delete(pick.k);
-            group.push({ r: pick.r, c: pick.c });
+          const valid = placed.every(u => u.r >= 0 && u.r < N && u.c >= 0 && u.c < N && !occ.has(KEY(u)));
+          if (!valid) continue;
+
+          if (occ.size > 0) {
+            const touches = placed.some(u =>
+              occ.has(u.r + ',' + u.c + ',' + (1 - u.t)) ||
+              occ.has((u.r - 1) + ',' + u.c + ',1') ||
+              occ.has((u.r + 1) + ',' + u.c + ',0') ||
+              occ.has(u.r + ',' + (u.c - 1) + ',1') ||
+              occ.has(u.r + ',' + (u.c + 1) + ',0')
+            );
+            if (!touches) continue;
           }
 
+          placed.forEach(u => occ.add(KEY(u)));
           pieces.push({
-            id: pIdx,
-            color: COLORS[pIdx % COLORS.length],
-            baseShape: normalize(group),
-            solutionCells: group,
+            id: pieces.length,
+            color: COLORS[pieces.length % COLORS.length],
+            baseShape: normalize(placed),
+            solutionUnits: placed,
             rot: Math.floor(rng() * 4),
-            placedCells: null
+            placedUnits: null
           });
-          pIdx++;
         }
 
+        targetSet = occ;
         selectedId = pieces.length > 0 ? pieces[0].id : null;
-        hoverCell = null;
+        hoverTri = null;
         won = false;
         updateHud();
         renderTray();
@@ -217,25 +225,43 @@
       function getOccupiedMap(ignoreId) {
         const map = new Map();
         pieces.forEach(p => {
-          if (p.id === ignoreId || !p.placedCells) return;
-          p.placedCells.forEach(c => map.set(c.r + ',' + c.c, p.id));
+          if (p.id === ignoreId || !p.placedUnits) return;
+          p.placedUnits.forEach(u => map.set(KEY(u), p.id));
         });
         return map;
       }
 
-      function getCandidateCells(piece, anchor) {
+      function getCandidateUnits(piece, anchor) {
         if (!piece || !anchor) return null;
-        const rel = rotateCells(piece.baseShape, piece.rot);
+        const rel = rotateUnits(piece.baseShape, piece.rot);
         const occ = getOccupiedMap(piece.id);
+        const baseT = rel[0].t;
+        const dr = anchor.r - rel[0].r;
+        const dc = anchor.c - rel[0].c;
+        if (anchor.t !== baseT) return null;
+
         const out = [];
-        for (const off of rel) {
-          const r = anchor.r + off.r;
-          const c = anchor.c + off.c;
-          const key = r + ',' + c;
-          if (!targetSet.has(key) || occ.has(key)) return null;
-          out.push({ r, c });
+        for (const u of rel) {
+          const placed = { r: dr + u.r, c: dc + u.c, t: u.t };
+          const k = KEY(placed);
+          if (!targetSet.has(k) || occ.has(k)) return null;
+          out.push(placed);
         }
         return out;
+      }
+
+      function pieceSvg(piece) {
+        const rel = rotateUnits(piece.baseShape, piece.rot);
+        const maxR = Math.max(...rel.map(u => u.r));
+        const maxC = Math.max(...rel.map(u => u.c));
+        const sz = 22;
+        const w = (maxC + 1) * sz + 4;
+        const h = (maxR + 1) * sz + 4;
+        const polys = rel.map(u => {
+          const pts = triPoly(u.r, u.c, u.t, 2, 2, sz).map(pt => pt.join(',')).join(' ');
+          return '<polygon points="' + pts + '" fill="' + piece.color + '" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/>';
+        }).join('');
+        return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" style="display:block;">' + polys + '</svg>';
       }
 
       function updateHud() {
@@ -250,25 +276,9 @@
           });
         }
         let filled = 0;
-        pieces.forEach(p => { if (p.placedCells) filled += p.placedCells.length; });
+        pieces.forEach(p => { if (p.placedUnits) filled += p.placedUnits.length; });
         const pct = Math.round((filled / Math.max(1, targetSet.size)) * 100);
         document.getElementById('tg-fill-txt').textContent = 'Doluluk: %' + pct;
-      }
-
-            function pieceSvg(piece) {
-        const rel = rotateCells(piece.baseShape, piece.rot);
-        const maxR = Math.max(...rel.map(p => p.r));
-        const maxC = Math.max(...rel.map(p => p.c));
-        const cell = 11;
-        const gap = 2;
-        const w = (maxC + 1) * cell + maxC * gap;
-        const h = (maxR + 1) * cell + maxR * gap;
-        const rects = rel.map(p =>
-          '<rect x="' + (p.c * (cell + gap)) + '" y="' + (p.r * (cell + gap)) +
-          '" width="' + cell + '" height="' + cell + '" rx="2.5" fill="' + piece.color +
-          '" stroke="#ffffff" stroke-width="0.9"/>'
-        ).join('');
-        return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" style="display:block;">' + rects + '</svg>';
       }
 
       function renderTray() {
@@ -277,9 +287,7 @@
         pieces.forEach(p => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'tg-piece-btn' + (p.id === selectedId ? ' active' : '') + (p.placedCells ? ' used' : '');
-          btn.style.padding = '8px 10px';
-          btn.title = 'Parça ' + (p.id + 1);
+          btn.className = 'tg-piece-btn' + (p.id === selectedId ? ' active' : '') + (p.placedUnits ? ' used' : '');
           btn.innerHTML = pieceSvg(p);
           btn.onclick = () => {
             selectedId = p.id;
@@ -291,64 +299,67 @@
         });
       }
 
+      function fillTri(pts, fill, stroke, lw) {
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        ctx.lineTo(pts[1][0], pts[1][1]);
+        ctx.lineTo(pts[2][0], pts[2][1]);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = lw || 1.5;
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+        }
+      }
 
       function draw() {
-        const W = canvas.width, H = canvas.height;
-        ctx.clearRect(0, 0, W, H);
-        const pad = 16;
-        const cell = (W - pad * 2) / N;
+        const W = canvas.width;
+        ctx.clearRect(0, 0, W, W);
+        const cell = (W - PAD * 2) / N;
 
-        for (let r = 0; r < N; r++) {
-          for (let c = 0; c < N; c++) {
-            if (!targetSet.has(r + ',' + c)) continue;
-            ctx.fillStyle = '#1e293b';
-            ctx.strokeStyle = '#64748b';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.roundRect(pad + c * cell + 3, pad + r * cell + 3, cell - 6, cell - 6, 9);
-            ctx.fill();
-            ctx.stroke();
-          }
-        }
+        targetSet.forEach(k => {
+          const parts = k.split(',').map(Number);
+          fillTri(triPoly(parts[0], parts[1], parts[2], PAD, PAD, cell), '#1e293b', '#475569', 1.4);
+        });
 
         pieces.forEach(p => {
-          if (!p.placedCells) return;
-          ctx.fillStyle = p.color;
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 2;
-          p.placedCells.forEach(pt => {
-            ctx.beginPath();
-            ctx.roundRect(pad + pt.c * cell + 4, pad + pt.r * cell + 4, cell - 8, cell - 8, 8);
-            ctx.fill();
-            ctx.stroke();
+          if (!p.placedUnits) return;
+          p.placedUnits.forEach(u => {
+            fillTri(triPoly(u.r, u.c, u.t, PAD, PAD, cell), p.color, '#ffffff', 1.6);
           });
         });
 
         const sel = pieces.find(p => p.id === selectedId);
-        if (sel && !sel.placedCells && hoverCell) {
-          const cand = getCandidateCells(sel, hoverCell);
+        if (sel && !sel.placedUnits && hoverTri) {
+          const cand = getCandidateUnits(sel, hoverTri);
           if (cand) {
-            ctx.fillStyle = sel.color + '88';
-            cand.forEach(pt => {
-              ctx.beginPath();
-              ctx.roundRect(pad + pt.c * cell + 5, pad + pt.r * cell + 5, cell - 10, cell - 10, 8);
-              ctx.fill();
+            cand.forEach(u => {
+              fillTri(triPoly(u.r, u.c, u.t, PAD, PAD, cell), sel.color + '88', '#facc15', 1.6);
             });
           }
         }
       }
 
-      function getCellFromEvent(e) {
+      function getTriFromEvent(e) {
         const rect = canvas.getBoundingClientRect();
         const scale = canvas.width / rect.width;
-        const cell = (canvas.width - 32) / N;
-        const c = Math.floor(((e.clientX - rect.left) * scale - 16) / cell);
-        const r = Math.floor(((e.clientY - rect.top) * scale - 16) / cell);
-        return (r < 0 || r >= N || c < 0 || c >= N) ? null : { r, c };
+        const cell = (canvas.width - PAD * 2) / N;
+        const px = (e.clientX - rect.left) * scale - PAD;
+        const py = (e.clientY - rect.top) * scale - PAD;
+        const c = Math.floor(px / cell);
+        const r = Math.floor(py / cell);
+        if (r < 0 || r >= N || c < 0 || c >= N) return null;
+        const fx = (px - c * cell) / cell;
+        const fy = (py - r * cell) / cell;
+        // Köşegen (fx + fy = 1): üst-sol (0) veya alt-sağ (1) üçgen
+        return { r, c, t: (fx + fy <= 1) ? 0 : 1 };
       }
 
       function checkWin() {
-        if (won || !pieces.every(p => p.placedCells && p.placedCells.length > 0)) return;
+        if (won || !pieces.every(p => p.placedUnits && p.placedUnits.length > 0)) return;
         won = true;
         const nextLevel = level < MAX_LEVEL ? level + 1 : 1;
         localStorage.setItem(STORAGE_KEY, String(nextLevel));
@@ -372,19 +383,19 @@
       }
 
       canvas.addEventListener('pointermove', (e) => {
-        hoverCell = getCellFromEvent(e);
+        hoverTri = getTriFromEvent(e);
         draw();
       });
 
       canvas.addEventListener('pointerdown', (e) => {
         e.preventDefault();
-        const pos = getCellFromEvent(e);
+        const pos = getTriFromEvent(e);
         if (!pos) return;
-        const existingId = getOccupiedMap(-1).get(pos.r + ',' + pos.c);
+        const existingId = getOccupiedMap(-1).get(KEY(pos));
         if (existingId !== undefined) {
           const ex = pieces.find(p => p.id === existingId);
           if (ex) {
-            ex.placedCells = null;
+            ex.placedUnits = null;
             selectedId = ex.id;
             if (window.OyunEfekt) window.OyunEfekt.tikla();
             updateHud();
@@ -394,14 +405,14 @@
           return;
         }
         const sel = pieces.find(p => p.id === selectedId);
-        if (!sel || sel.placedCells) return;
-        const placed = getCandidateCells(sel, pos);
+        if (!sel || sel.placedUnits) return;
+        const placed = getCandidateUnits(sel, pos);
         if (!placed) {
           if (window.OyunEfekt) window.OyunEfekt.hata();
           return;
         }
-        sel.placedCells = placed;
-        const nextUnplaced = pieces.find(p => !p.placedCells);
+        sel.placedUnits = placed;
+        const nextUnplaced = pieces.find(p => !p.placedUnits);
         if (nextUnplaced) selectedId = nextUnplaced.id;
         if (window.OyunEfekt) window.OyunEfekt.basari();
         updateHud();
@@ -410,7 +421,7 @@
         checkWin();
       });
 
-            document.getElementById('tg-rotate-btn').onclick = () => {
+      document.getElementById('tg-rotate-btn').onclick = () => {
         const sel = pieces.find(p => p.id === selectedId);
         if (!sel) return;
         sel.rot = (sel.rot + 1) % 4;
@@ -419,12 +430,11 @@
         draw();
       };
 
-
       document.getElementById('tg-hint-btn').onclick = () => {
-        const target = pieces.find(p => !p.placedCells);
+        const target = pieces.find(p => !p.placedUnits);
         if (!target) return;
-        target.placedCells = target.solutionCells.map(c => ({ r: c.r, c: c.c }));
-        const next = pieces.find(p => !p.placedCells);
+        target.placedUnits = target.solutionUnits.map(u => ({ r: u.r, c: u.c, t: u.t }));
+        const next = pieces.find(p => !p.placedUnits);
         if (next) selectedId = next.id;
         if (window.OyunEfekt) window.OyunEfekt.basari();
         updateHud();
