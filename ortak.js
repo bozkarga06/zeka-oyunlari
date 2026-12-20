@@ -358,16 +358,25 @@
   };
 
 
-  const RANKS = [
-    { min: 0, title: 'Çırak', icon: '🌱' },
-    { min: 500, title: 'Kaşif', icon: '🧭' },
-    { min: 1500, title: 'Stratejist', icon: '⚔️' },
-    { min: 3000, title: 'Bilgin', icon: '🧠' },
-    { min: 5500, title: 'Usta', icon: '🎓' },
-    { min: 9000, title: 'Dahi', icon: '💎' },
-    { min: 15000, title: 'Büyük Usta', icon: '👑' },
-    { min: 25000, title: 'Efsane', icon: '🏆' }
-  ];
+ const RANKS = [
+  { min: 0,      title: 'Çırak',      icon: '🌱' },
+  { min: 1500,   title: 'Kaşif',      icon: '🧭' },
+  { min: 4500,   title: 'Stratejist', icon: '⚔️' },
+  { min: 10000,  title: 'Bilgin',     icon: '🧠' },
+  { min: 20000,  title: 'Usta',       icon: '🎓' },
+  { min: 35000,  title: 'Dahi',       icon: '💎' },
+  { min: 60000,  title: 'Büyük Usta', icon: '👑' },
+  { min: 100000, title: 'Efsane',     icon: '🏆' }
+];
+
+function getRankBadgeText(pts) {
+  let current = RANKS[0];
+  for (let i = 0; i < RANKS.length; i++) {
+    if (pts >= RANKS[i].min) current = RANKS[i];
+  }
+  return current.icon + ' ' + current.title;
+}
+
 
   function getTodayKey() {
     const d = new Date();
