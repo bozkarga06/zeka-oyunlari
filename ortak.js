@@ -3380,4 +3380,22 @@ if (window.ZekaSistemi && typeof window.ZekaSistemi.sesCal !== 'function') {
   style.textContent = '#zeka-rank-hub { display: none !important; }';
   (document.head || document.documentElement).appendChild(style);
 })();
+(function cleanupHubOverlays() {
+  const path = (window.location.pathname || '').toLowerCase();
+  const isHome =
+    path === '' ||
+    path === '/' ||
+    path.endsWith('/index.html') ||
+    path === 'index.html';
+
+  const style = document.createElement('style');
+  let css = '#hub-daily-modal { display: none !important; visibility: hidden !important; pointer-events: none !important; }\n';
+
+  if (!isHome) {
+    css += '#zeka-theme-btn, #zeka-theme-menu, #hub-target-quest-btn, #hub-rank-pill { display: none !important; }\n';
+  }
+
+  style.textContent = css;
+  (document.head || document.documentElement).appendChild(style);
+})();
 
