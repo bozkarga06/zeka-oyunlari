@@ -57,234 +57,198 @@
   <script src="ortak.js?v=7"></script>
   <script src="efektler.js"></script>
   <script>
-    (function initMatkare() {
-      let level = Number(localStorage.getItem('bozkarga_mk_level') || 1);
-      let N = 3;
-      let solution = new Array();
-      let placed = new Array();
-      let rowOps = new Array();
-      let colOps = new Array();
-      let bank = new Array();
-      let selectedBankIdx = null;
-      let hintsLeft = 2;
-      let movesSinceHint = 2;
-      let hintedCell = null;
+  (function initMatkare() {
+    let level = Number(localStorage.getItem('bozkarga_mk_level') || 1);
+    let N = 3;
+    let solution = new Array();
+    let placed = new Array();
+    let rowOps = new Array();
+    let colOps = new Array();
+    let bank = new Array();
+    let selectedBankIdx = null;
 
-      function applyOp(values, op) {
-        if (op === '×') return values.reduce(function (a, b) { return a * b; }, 1);
-        if (op === '−') return values.slice(1).reduce(function (a, b) { return a - b; }, values.at(0));
-        return values.reduce(function (a, b) { return a + b; }, 0);
+    function applyOp(values, op) {
+      if (op === '×') {
+        return values.reduce(function (a, b) { return a * b; }, 1);
       }
-
-      function shuffle(arr) {
-        const copy = arr.slice();
-        for (let i = copy.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          const tmp = copy[i];
-          copy[i] = copy[j];
-          copy[j] = tmp;
-        }
-        return copy;
+      if (op === '−') {
+        const sorted = values.slice().sort(function (a, b) { return b - a; });
+        return sorted.slice(1).reduce(function (a, b) { return a - b; }, sorted.at(0));
       }
+      return values.reduce(function (a, b) { return a + b; }, 0);
+    }
 
-      function buildLevel(lvl) {
-        level = lvl;
-        localStorage.setItem('bozkarga_mk_level', String(level));
-        N = level <= 4 ? 3 : level <= 15 ? 4 : 5;
-        hintsLeft = 2;
-        movesSinceHint = 2;
-        selectedBankIdx = null;
-        hintedCell = null;
-
-        const maxVal = Math.min(18, 6 + Math.floor(level * 1.4));
-        solution = new Array();
-        const rawPool = new Array();
-        for (let r = 0; r < N; r++) {
-          const row = new Array();
-          for (let c = 0; c < N; c++) {
-            const v = 1 + Math.floor(Math.random() * maxVal);
-            row.push(v);
-            rawPool.push(v);
-          }
-          solution.push(row);
-        }
-
-        const ops = level <= 2 ? new Array('+', '−') : new Array('+', '−', '×');
-        rowOps = Array.from({ length: N }, function (_, i) {
-          return ops[(i + level) % ops.length];
-        });
-        colOps = Array.from({ length: N }, function (_, i) {
-          return ops[(i + level + 1) % ops.length];
-        });
-
-        placed = Array.from({ length: N }, function () {
-          return Array(N).fill(null);
-        });
-        bank = shuffle(rawPool).map(function (val, idx) {
-          return { id: idx, val: val, used: false };
-        });
-
-        document.getElementById('mk-lvl').textContent = 'Bölüm ' + level + ' (' + N + '×' + N + ')';
-        document.getElementById('mk-note').textContent = 'Sayılar karıştırıldı. İpucu sadece 2 kez ve araya 2 hamle koyarak kullanılabilir.';
-        render();
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
       }
+      return copy;
+    }
 
-      function updateHintUi() {
-        const hBtn = document.getElementById('mk-hint-btn');
-        document.getElementById('mk-hint-left').textContent = 'İpucu: ' + hintsLeft;
-        if (hintsLeft <= 0) {
-          hBtn.disabled = true;
-          hBtn.textContent = '💡 İpucu Bitti';
-        } else if (movesSinceHint < 2) {
-          hBtn.disabled = true;
-          hBtn.textContent = '💡 ' + (2 - movesSinceHint) + ' hamle yap';
-        } else {
-          hBtn.disabled = false;
-          hBtn.textContent = '💡 İpucu (' + hintsLeft + ')';
-        }
-      }
+    function hideHintElements() {
+      const hBtn = document.getElementById('mk-hint-btn');
+      const hLeft = document.getElementById('mk-hint-left');
+      if (hBtn) hBtn.style.display = 'none';
+      if (hLeft) hLeft.style.display = 'none';
+    }
 
-      function render(statusGrid) {
-        const board = document.getElementById('mk-board');
-        board.style.gridTemplateColumns = 'repeat(' + (N + 1) + ', 1fr)';
-        board.innerHTML = '';
+    function buildLevel(lvl) {
+      level = lvl;
+      localStorage.setItem('bozkarga_mk_level', String(level));
+      N = level <= 10 ? 3 : level <= 30 ? 4 : 5;
+      selectedBankIdx = null;
 
-        for (let r = 0; r < N; r++) {
-          for (let c = 0; c < N; c++) {
-            const cell = document.createElement('button');
-            cell.type = 'button';
-            cell.className = 'mk-cell';
-            const entry = placed[r][c];
-            cell.textContent = entry ? String(entry.val) : '';
-            if (hintedCell && hintedCell.r === r && hintedCell.c === c) {
-              cell.classList.add('hint-cell');
-            }
-            if (statusGrid) {
-              cell.classList.add(statusGrid[r][c] ? 'ok' : 'wrong');
-            }
-            cell.onclick = function () {
-              if (placed[r][c]) {
-                bank[placed[r][c].id].used = false;
-                placed[r][c] = null;
-                render();
-                return;
-              }
-              if (selectedBankIdx === null) return;
-              const chosen = bank[selectedBankIdx];
-              if (!chosen || chosen.used) return;
-              chosen.used = true;
-              placed[r][c] = chosen;
-              selectedBankIdx = null;
-              if (hintedCell && hintedCell.r === r && hintedCell.c === c) hintedCell = null;
-              movesSinceHint++;
-              if (window.OyunEfekt) window.OyunEfekt.tikla();
-              render();
-            };
-            board.appendChild(cell);
-          }
-          const rTarget = document.createElement('div');
-          rTarget.className = 'mk-cell target';
-          rTarget.innerHTML = '<span>' + rowOps[r] + '</span><span>' + applyOp(solution[r], rowOps[r]) + '</span>';
-          board.appendChild(rTarget);
-        }
+      const minVal = level <= 3 ? 2 : 3;
+      const maxVal = Math.min(16, 8 + Math.floor(level * 0.6));
+      solution = new Array();
+      const rawPool = new Array();
 
+      for (let r = 0; r < N; r++) {
+        const row = new Array();
         for (let c = 0; c < N; c++) {
-          const colVals = solution.map(function (row) { return row[c]; });
-          const cTarget = document.createElement('div');
-          cTarget.className = 'mk-cell target';
-          cTarget.innerHTML = '<span>' + colOps[c] + '</span><span>' + applyOp(colVals, colOps[c]) + '</span>';
-          board.appendChild(cTarget);
+          const v = minVal + Math.floor(Math.random() * (maxVal - minVal + 1));
+          row.push(v);
+          rawPool.push(v);
         }
-
-        const corner = document.createElement('div');
-        corner.className = 'mk-cell target';
-        corner.textContent = '=';
-        board.appendChild(corner);
-
-        const bankEl = document.getElementById('mk-bank');
-        bankEl.innerHTML = '';
-        bank.forEach(function (item, idx) {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'mk-num' + (item.used ? ' used' : '') + (selectedBankIdx === idx ? ' active' : '');
-          b.textContent = String(item.val);
-          b.onclick = function () {
-            selectedBankIdx = idx;
-            render();
-          };
-          bankEl.appendChild(b);
-        });
-
-        updateHintUi();
+        solution.push(row);
       }
 
-      document.getElementById('mk-hint-btn').onclick = function () {
-        if (hintsLeft <= 0 || movesSinceHint < 2) return;
-        const empties = new Array();
-        for (let r = 0; r < N; r++) {
-          for (let c = 0; c < N; c++) {
-            if (!placed[r][c] || placed[r][c].val !== solution[r][c]) {
-              empties.push({ r: r, c: c });
-            }
+      const ops = level <= 2 ? new Array('+', '−') : new Array('+', '−', '×');
+      rowOps = Array.from({ length: N }, function (_, i) {
+        return ops[(i + level) % ops.length];
+      });
+      colOps = Array.from({ length: N }, function (_, i) {
+        return ops[(i + level + 1) % ops.length];
+      });
+
+      placed = Array.from({ length: N }, function () {
+        return Array(N).fill(null);
+      });
+      bank = shuffle(rawPool).map(function (val, idx) {
+        return { id: idx, val: val, used: false };
+      });
+
+      hideHintElements();
+      document.getElementById('mk-lvl').textContent = 'Bölüm ' + level + ' (' + N + '×' + N + ')';
+      document.getElementById('mk-note').textContent = 'Alttaki havuzdan sayı seçip kareye yerleştir. (− işleminde en büyük sayıdan diğerleri çıkarılır.)';
+      render();
+    }
+
+    function render(statusGrid) {
+      const board = document.getElementById('mk-board');
+      board.style.gridTemplateColumns = 'repeat(' + (N + 1) + ', 1fr)';
+      board.innerHTML = '';
+
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = 'mk-cell';
+          const entry = placed[r][c];
+          cell.textContent = entry ? String(entry.val) : '';
+          if (statusGrid) {
+            cell.classList.add(statusGrid[r][c] ? 'ok' : 'wrong');
           }
-        }
-        if (empties.length === 0) return;
-        const pick = empties[Math.floor(Math.random() * empties.length)];
-        const exact = solution[pick.r][pick.c];
-        const decoy = Math.max(1, exact + (Math.random() < 0.5 ? 1 : -1));
-        const pair = shuffle(new Array(exact, decoy));
-
-        hintedCell = pick;
-        hintsLeft--;
-        movesSinceHint = 0;
-        document.getElementById('mk-note').textContent =
-          'İpucu: (' + (pick.r + 1) + '. satır, ' + (pick.c + 1) + '. sütun) için adaylar ' + pair.at(0) + ' veya ' + pair.at(1) + '.';
-        if (window.OyunEfekt) window.OyunEfekt.tikla();
-        render();
-      };
-
-      document.getElementById('mk-check-btn').onclick = function () {
-        for (let r = 0; r < N; r++) {
-          for (let c = 0; c < N; c++) {
-            if (!placed[r][c]) {
-              document.getElementById('mk-note').textContent = 'Önce tüm boş kareleri doldur.';
+          cell.onclick = function () {
+            if (placed[r][c]) {
+              bank[placed[r][c].id].used = false;
+              placed[r][c] = null;
+              render();
               return;
             }
+            if (selectedBankIdx === null) return;
+            const chosen = bank[selectedBankIdx];
+            if (!chosen || chosen.used) return;
+            chosen.used = true;
+            placed[r][c] = chosen;
+            selectedBankIdx = null;
+            if (window.OyunEfekt) window.OyunEfekt.tikla();
+            render();
+          };
+          board.appendChild(cell);
+        }
+        const rTarget = document.createElement('div');
+        rTarget.className = 'mk-cell target';
+        rTarget.innerHTML = '<span>' + rowOps[r] + '</span><span>' + applyOp(solution[r], rowOps[r]) + '</span>';
+        board.appendChild(rTarget);
+      }
+
+      for (let c = 0; c < N; c++) {
+        const colVals = solution.map(function (row) { return row[c]; });
+        const cTarget = document.createElement('div');
+        cTarget.className = 'mk-cell target';
+        cTarget.innerHTML = '<span>' + colOps[c] + '</span><span>' + applyOp(colVals, colOps[c]) + '</span>';
+        board.appendChild(cTarget);
+      }
+
+      const corner = document.createElement('div');
+      corner.className = 'mk-cell target';
+      corner.textContent = '=';
+      board.appendChild(corner);
+
+      const bankEl = document.getElementById('mk-bank');
+      bankEl.innerHTML = '';
+      bank.forEach(function (item, idx) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'mk-num' + (item.used ? ' used' : '') + (selectedBankIdx === idx ? ' active' : '');
+        b.textContent = String(item.val);
+        b.onclick = function () {
+          if (item.used) return;
+          selectedBankIdx = selectedBankIdx === idx ? null : idx;
+          render();
+        };
+        bankEl.appendChild(b);
+      });
+    }
+
+    document.getElementById('mk-check-btn').onclick = function () {
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (!placed[r][c]) {
+            document.getElementById('mk-note').textContent = 'Önce tüm boş kareleri doldur.';
+            return;
           }
         }
+      }
 
-        const rowOk = new Array();
-        const colOk = new Array();
-        for (let r = 0; r < N; r++) {
-          const vals = placed[r].map(function (x) { return x.val; });
-          rowOk.push(applyOp(vals, rowOps[r]) === applyOp(solution[r], rowOps[r]));
-        }
-        for (let c = 0; c < N; c++) {
-          const vals = placed.map(function (row) { return row[c].val; });
-          const solVals = solution.map(function (row) { return row[c]; });
-          colOk.push(applyOp(vals, colOps[c]) === applyOp(solVals, colOps[c]));
-        }
+      const rowOk = new Array();
+      const colOk = new Array();
+      for (let r = 0; r < N; r++) {
+        const vals = placed[r].map(function (x) { return x.val; });
+        rowOk.push(applyOp(vals, rowOps[r]) === applyOp(solution[r], rowOps[r]));
+      }
+      for (let c = 0; c < N; c++) {
+        const vals = placed.map(function (row) { return row[c].val; });
+        const solVals = solution.map(function (row) { return row[c]; });
+        colOk.push(applyOp(vals, colOps[c]) === applyOp(solVals, colOps[c]));
+      }
 
-        const status = Array.from({ length: N }, function (_, r) {
-          return Array.from({ length: N }, function (_, c) {
-            return rowOk[r] && colOk[c];
-          });
+      const status = Array.from({ length: N }, function (_, r) {
+        return Array.from({ length: N }, function (_, c) {
+          return rowOk[r] && colOk[c];
         });
-        render(status);
+      });
+      render(status);
 
-        if (rowOk.every(Boolean) && colOk.every(Boolean)) {
-          if (window.OyunEfekt) window.OyunEfekt.basari();
-          if (window.puanEkle) window.puanEkle(70 + N * 10);
-          setTimeout(function () { buildLevel(level + 1); }, 650);
-        } else {
-          if (window.OyunEfekt) window.OyunEfekt.hata();
-          document.getElementById('mk-note').textContent = 'Kırmızı işaretli satır veya sütun hedefleri tutmadı.';
-        }
-      };
+      if (rowOk.every(Boolean) && colOk.every(Boolean)) {
+        if (window.OyunEfekt) window.OyunEfekt.basari();
+        if (window.puanEkle) window.puanEkle(70 + N * 10);
+        setTimeout(function () { buildLevel(level + 1); }, 650);
+      } else {
+        if (window.OyunEfekt) window.OyunEfekt.hata();
+        document.getElementById('mk-note').textContent = 'Kırmızı işaretli satır veya sütun hedefleri tutmadı.';
+      }
+    };
 
-      document.getElementById('mk-reset-btn').onclick = function () { buildLevel(level); };
-      buildLevel(level);
-    })();
-  </script>
+    document.getElementById('mk-reset-btn').onclick = function () { buildLevel(level); };
+    buildLevel(level);
+  })();
+</script>
+
 </body>
 </html>
