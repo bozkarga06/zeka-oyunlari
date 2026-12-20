@@ -42,6 +42,9 @@ const OFFLINE_ASSETS = [
   './hizliduel.html',
   './xox.js',
   './renkkoprusu.html',
+    './nonogram.html',
+  './othello.html',
+  './isiklab.html',
   './zip.js'
 ];
 
