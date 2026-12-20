@@ -933,7 +933,6 @@ function getRankBadgeText(pts) {
     },
       'nonogram.html': 'Satır ve sütun başlarındaki sayılara göre kareleri doldur; boş kareleri ✕ ile işaretle.',
   'othello.html': 'Rakip taşlarını kendi siyah taşlarının arasına sıkıştırarak çevir ve oyunu önde bitir.',
-  'isiklab.html': 'Aynalara dokunup / ve \\ yönleri arasında döndürerek lazer ışınını hedefe ulaştır.',
 ]
   };
 
