@@ -934,8 +934,8 @@ function getRankBadgeText(pts) {
   'nonogram.html': 'Satır ve sütun başlarındaki sayılara göre kareleri doldur; boş kareleri ✕ ile işaretle.',
   'othello.html': 'Rakip taşlarını kendi siyah taşlarının arasına sıkıştırarak çevir ve oyunu önde bitir.',
   'tekcizgi.html': 'Başlangıç noktasından tek çizgiyle tüm açık karelerden birer kez geçerek bölümü tamamla.',
-
 ]
+     },
   };
 
   function getGuideKey() {
