@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Yankı Odası (Sonsuz Bölüm) - Zeka Oyunları Merkezi</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root { --bg: #0f172a; --panel: #1e293b; --accent: #a855f7; --text: #f8fafc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex !important; flex-direction: column !important; align-items: center !important;
+      padding: 12px; user-select: none; touch-action: manipulation;
+    }
+    .hub-nav {
+      order: 1 !important; display: flex; gap: 6px; background: rgba(15, 23, 42, 0.92);
+      padding: 8px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 6px auto 12px auto !important; width: 100%; max-width: 560px;
+    }
+    .hub-link {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; padding: 8px 2px; border-radius: 13px; text-decoration: none;
+      color: #94a3b8; font-weight: 700; font-size: 0.72rem; background: rgba(255, 255, 255, 0.03);
+    }
+    .hub-link .nav-icon { font-size: 1.15rem; }
+    #zeka-profil-bar, .zeka-profil-bar, .profil-bar {
+      order: 2 !important; width: 100% !important; max-width: 560px !important; margin: 0 auto 12px auto !important;
+    }
+    .yo-wrap {
+      order: 3 !important; width: 100%; max-width: 460px;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 2px solid #a855f7; border-radius: 20px; padding: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); text-align: center;
+    }
+    .yo-hud {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      background: rgba(15, 23, 42, 0.88); padding: 8px 12px; border-radius: 12px;
+      border: 1px solid #334155; margin-bottom: 8px; font-size: 0.8rem; font-weight: 800;
+    }
+    #yo-canvas {
+      width: 100%; aspect-ratio: 1 / 1; display: block;
+      background: #050814; border-radius: 16px; border: 1.5px solid #334155;
+      cursor: pointer; touch-action: none;
+    }
+    .yo-actions { display: flex; gap: 6px; margin-top: 10px; }
+    .yo-btn {
+      flex: 1; padding: 9px 5px; border-radius: 10px; border: 1px solid #475569;
+      background: #1e293b; color: #f8fafc; font-weight: 800; font-size: 0.76rem; cursor: pointer;
+    }
+    .kisa-rehber {
+      margin-top: 10px; background: rgba(15, 23, 42, 0.72); border: 1px solid #334155;
+      border-radius: 12px; padding: 8px 11px; font-size: 0.76rem; color: #cbd5e1; text-align: left; line-height: 1.45;
+    }
+    .kisa-rehber summary { font-weight: 800; color: #c084fc; cursor: pointer; list-style: none; }
+    .kisa-rehber p { margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="index.html" class="hub-link"><span class="nav-icon">🏠</span><span>Anasayfa</span></a>
+    <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div class="yo-wrap">
+    <div class="yo-hud">
+      <span style="color:#c084fc;">〰️ YANKI ODASI</span>
+      <span id="yo-level-txt" style="color:#facc15;cursor:pointer;">Bölüm: 1 / ∞ ▾</span>
+      <span id="yo-ping-txt" style="color:#4ade80;">Yankı: 3</span>
+    </div>
+
+    <canvas id="yo-canvas" width="420" height="420"></canvas>
+
+    <div class="yo-actions">
+      <button type="button" class="yo-btn" id="yo-ping-btn" style="background:#a855f7;color:#fff;border:none;">〰️ Taş Bırak</button>
+      <button type="button" class="yo-btn" id="yo-hint-btn">💡 İpucu</button>
+      <button type="button" class="yo-btn" id="yo-bot-btn">🤖 Bot Çöz</button>
+      <button type="button" class="yo-btn" id="yo-restart-btn">🔄</button>
+    </div>
+
+    <details class="kisa-rehber">
+      <summary>❓ Yankı Odası Nasıl Oynanır?</summary>
+      <p><b>Taş Bırak</b> düğmesine bastığında genişleyen yankı halkası karanlıktaki duvarları kısa süreliğine aydınlatır. Halka sönünce başlangıç karesinden yeşil çıkış kapısına kadar komşu karelere dokunarak veya sürükleyerek güvenli yolu çiz.</p>
+    </details>
+  </div>
+  <script src="ortak.js?v=5"></script>
+  <script src="online.js"></script>
+  <script src="efektler.js"></script>
+  <script>
+    (function initYankiOdasi() {
+      const canvas = document.getElementById('yo-canvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const PAD = 18;
+      const STORAGE_KEY = 'bozkarga_yo_level';
+      const MAX_KEY = STORAGE_KEY + '_max';
+
+      const savedCur = parseInt(localStorage.getItem(STORAGE_KEY) || '1', 10) || 1;
+      const savedMax = parseInt(localStorage.getItem(MAX_KEY) || '1', 10) || 1;
+      let level = Math.max(1, savedCur, savedMax);
+
+      let N = 6;
+      let walls = new Set();
+      let safePath = Array.of();
+      let playerPath = Array.of();
+      let pingsLeft = 3;
+      let pulseRadius = 0;
+      let pulseActive = false;
+      let drawing = false;
+      let won = false;
+      let botTimer = null;
+
+      function createRng(seed) {
+        let s = (seed * 2654435761) >>> 0;
+        return function () {
+          s = (s * 1664525 + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
+      }
+
+      function keyOf(r, c) {
+        return r + ',' + c;
+      }
+
+      function triggerEcho() {
+        pulseRadius = 10;
+        pulseActive = true;
+      }
+
+      function buildLevel(lvl) {
+        if (botTimer) { clearInterval(botTimer); botTimer = null; }
+        level = Math.max(1, lvl);
+        localStorage.setItem(STORAGE_KEY, String(level));
+        const prevMax = parseInt(localStorage.getItem(MAX_KEY) || '1', 10) || 1;
+        if (level > prevMax) localStorage.setItem(MAX_KEY, String(level));
+
+        const rng = createRng(level * 467 + 83);
+        N = level <= 10 ? 6 : level <= 35 ? 7 : 8;
+
+        // (0, 0) başlangıçtan (N - 1, N - 1) çıkışa garanti güvenli rota oluştur
+        safePath = Array.of({ r: 0, c: 0 });
+        const safeSet = new Set(Array.of(keyOf(0, 0)));
+        let r = 0;
+        let c = 0;
+        while (r < N - 1 || c < N - 1) {
+          const canDown = r < N - 1;
+          const canRight = c < N - 1;
+          if (canDown && canRight) {
+            if (rng() < 0.5) r++;
+            else c++;
+          } else if (canDown) {
+            r++;
+          } else {
+            c++;
+          }
+          safePath.push({ r: r, c: c });
+          safeSet.add(keyOf(r, c));
+        }
+
+        walls = new Set();
+        const wallChance = Math.min(0.46, 0.24 + level * 0.008);
+        for (let rr = 0; rr < N; rr++) {
+          for (let cc = 0; cc < N; cc++) {
+            const k = keyOf(rr, cc);
+            if (!safeSet.has(k) && rng() < wallChance) {
+              walls.add(k);
+            }
+          }
+        }
+
+        playerPath = Array.of({ r: 0, c: 0 });
+        pingsLeft = N >= 8 ? 4 : 3;
+        won = false;
+        drawing = false;
+        triggerEcho();
+        updateHud();
+      }
+
+      function updateHud() {
+        if (window.BozkargaBolumSistemi) {
+          window.BozkargaBolumSistemi.guncelle({
+            storageKey: STORAGE_KEY,
+            currentLevel: level,
+            maxLevel: Math.max(200, level + 50),
+            levelElId: 'yo-level-txt',
+            wrapSelector: '.yo-wrap',
+            onSelectLevel: function (secilen) { buildLevel(secilen); }
+          });
+        }
+        const lvlEl = document.getElementById('yo-level-txt');
+        if (lvlEl) lvlEl.textContent = 'Bölüm: ' + level + ' / ∞ ▾';
+        document.getElementById('yo-ping-txt').textContent = 'Yankı: ' + pingsLeft;
+      }
+      function stepPulse() {
+        if (!pulseActive) return;
+        pulseRadius += 8.5;
+        if (pulseRadius > W * 1.45) {
+          pulseActive = false;
+          pulseRadius = 0;
+        }
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, W, W);
+        const cell = (W - PAD * 2) / N;
+        const head = playerPath[playerPath.length - 1] || { r: 0, c: 0 };
+        const originX = PAD + (head.c + 0.5) * cell;
+        const originY = PAD + (head.r + 0.5) * cell;
+
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            const x = PAD + c * cell;
+            const y = PAD + r * cell;
+            const cx = x + cell / 2;
+            const cy = y + cell / 2;
+            const dist = Math.hypot(cx - originX, cy - originY);
+            const litByEcho = pulseActive && Math.abs(dist - pulseRadius) < 58;
+            const isWall = walls.has(keyOf(r, c));
+
+            ctx.fillStyle = litByEcho
+              ? (isWall ? '#ef4444' : 'rgba(168, 85, 247, 0.28)')
+              : '#0b1021';
+            ctx.fillRect(x + 2, y + 2, cell - 4, cell - 4);
+            ctx.strokeStyle = litByEcho ? '#c084fc' : 'rgba(148, 163, 184, 0.14)';
+            ctx.lineWidth = 1.2;
+            ctx.strokeRect(x + 2, y + 2, cell - 4, cell - 4);
+          }
+        }
+
+        if (pulseActive) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(192, 132, 252, 0.72)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(originX, originY, pulseRadius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Oyuncunun çizdiği güvenli iz
+        if (playerPath.length > 0) {
+          ctx.save();
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 6;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          playerPath.forEach(function (pt, idx) {
+            const px = PAD + (pt.c + 0.5) * cell;
+            const py = PAD + (pt.r + 0.5) * cell;
+            if (idx === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Başlangıç ve çıkış kapısı
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(PAD + 0.5 * cell, PAD + 0.5 * cell, Math.max(8, cell * 0.22), 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.arc(PAD + (N - 0.5) * cell, PAD + (N - 0.5) * cell, Math.max(9, cell * 0.24), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function tryStepTo(r, c) {
+        if (won || r < 0 || r >= N || c < 0 || c >= N) return;
+        const last = playerPath[playerPath.length - 1];
+        if (last.r === r && last.c === c) return;
+        if (Math.abs(last.r - r) + Math.abs(last.c - c) !== 1) return;
+
+        if (walls.has(keyOf(r, c))) {
+          playerPath = Array.of({ r: 0, c: 0 });
+          triggerEcho();
+          if (window.OyunEfekt) window.OyunEfekt.hata();
+          return;
+        }
+
+        const existingIdx = playerPath.findIndex(function (p) { return p.r === r && p.c === c; });
+        if (existingIdx !== -1) {
+          playerPath = playerPath.slice(0, existingIdx + 1);
+          return;
+        }
+
+        playerPath.push({ r: r, c: c });
+        if (window.OyunEfekt) window.OyunEfekt.tikla();
+
+        if (r === N - 1 && c === N - 1) {
+          won = true;
+          if (botTimer) { clearInterval(botTimer); botTimer = null; }
+          const nextLevel = level + 1;
+          localStorage.setItem(STORAGE_KEY, String(nextLevel));
+
+          setTimeout(function () {
+            if (window.BozkargaBolumSistemi) {
+              window.BozkargaBolumSistemi.bolumBitti({
+                title: 'Yankı Odası',
+                storageKey: STORAGE_KEY,
+                currentLevel: level,
+                maxLevel: Math.max(200, nextLevel + 50),
+                points: 90,
+                onNextLevel: function (next) { buildLevel(next); }
+              });
+            } else {
+              if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(90);
+              if (window.OyunEfekt) window.OyunEfekt.basari();
+              buildLevel(nextLevel);
+            }
+          }, 220);
+        }
+      }
+
+      function cellFromPointer(e) {
+        const rect = canvas.getBoundingClientRect();
+        const cell = (W - PAD * 2) / N;
+        const px = (e.clientX - rect.left) * (W / rect.width) - PAD;
+        const py = (e.clientY - rect.top) * (W / rect.height) - PAD;
+        return { r: Math.floor(py / cell), c: Math.floor(px / cell) };
+      }
+
+      canvas.addEventListener('pointerdown', function (e) {
+        if (won || botTimer) return;
+        drawing = true;
+        const pt = cellFromPointer(e);
+        tryStepTo(pt.r, pt.c);
+      });
+      canvas.addEventListener('pointermove', function (e) {
+        if (!drawing || won || botTimer) return;
+        const pt = cellFromPointer(e);
+        tryStepTo(pt.r, pt.c);
+      });
+      window.addEventListener('pointerup', function () { drawing = false; });
+
+      document.getElementById('yo-ping-btn').onclick = function () {
+        if (won || pingsLeft <= 0) return;
+        pingsLeft--;
+        triggerEcho();
+        if (window.OyunEfekt) window.OyunEfekt.tikla();
+        updateHud();
+      };
+
+      document.getElementById('yo-hint-btn').onclick = function () {
+        if (won || safePath.length <= playerPath.length) return;
+        const nextPt = safePath[playerPath.length];
+        playerPath = safePath.slice(0, playerPath.length + 1);
+        if (window.OyunEfekt) window.OyunEfekt.tikla();
+        if (nextPt.r === N - 1 && nextPt.c === N - 1) {
+          playerPath.pop();
+          tryStepTo(nextPt.r, nextPt.c);
+        }
+      };
+
+      document.getElementById('yo-bot-btn').onclick = function () {
+        if (won || botTimer) return;
+        playerPath = Array.of({ r: 0, c: 0 });
+        let stepIdx = 1;
+        botTimer = setInterval(function () {
+          if (won || stepIdx >= safePath.length) {
+            clearInterval(botTimer);
+            botTimer = null;
+            return;
+          }
+          const pt = safePath[stepIdx++];
+          tryStepTo(pt.r, pt.c);
+        }, 240);
+      };
+
+      document.getElementById('yo-restart-btn').onclick = function () { buildLevel(level); };
+
+      buildLevel(level);
+      (function loop() {
+        stepPulse();
+        render();
+        requestAnimationFrame(loop);
+      })();
+    })();
+  </script>
+</body>
+</html>
