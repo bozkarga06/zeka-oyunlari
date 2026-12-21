@@ -610,7 +610,7 @@
       }
     }
 
-        function isOdaDinle(db, fs, docId) {
+            function isOdaDinle(db, fs, docId) {
       const odaRef = fs.doc(db, IS_COLLECTION, docId);
       let onlineMacBasladi = false;
 
@@ -639,14 +639,14 @@
 
         if (!onlineMacBasladi || tur < 1) return;
 
-        if (Number(data.stopTur) > 0 && Number(data.stopTur) === tur && !turBitti) {
-          isOnlineBilgi('🛑 Rakip turu bitirdi! Cevaplar karşılaştırılıyor...');
-          turuBitir(true);
-        }
-
         const turAnahtar1 = 't' + tur + '_p1';
         const turAnahtar2 = 't' + tur + '_p2';
+        const rakipAnahtar = isRol === 1 ? turAnahtar2 : turAnahtar1;
         const cvp = data.cevaplar || {};
+
+        if (!turBitti && cvp[rakipAnahtar]) {
+          isOnlineBilgi('✅ Rakip cevaplarını gönderdi! Süren bitene kadar devam edebilirsin.');
+        }
 
         if (turBitti && sonPuanlananOnlineTur < tur && cvp[turAnahtar1] && cvp[turAnahtar2]) {
           sonPuanlananOnlineTur = tur;
@@ -657,8 +657,7 @@
       });
     }
 
-
-    async function onlineTurCevaplariniGonder(uzaktanStop) {
+    async function onlineTurCevaplariniGonder() {
       const benimCevaplar = {};
       KATEGORILER.forEach(function(k) {
         const inp = document.getElementById('inp-' + k.key);
@@ -676,11 +675,9 @@
       const alanYolu = 'cevaplar.t' + tur + '_p' + isRol;
       const guncelleme = {};
       guncelleme[alanYolu] = benimCevaplar;
-      if (!uzaktanStop) {
-        guncelleme.stopTur = tur;
-      }
       await conn.fs.updateDoc(odaRef, guncelleme);
     }
+
 
     function onlineSonuclariHesapla(benimCvp, rakipCvp) {
       let turPuanSen = 0;
