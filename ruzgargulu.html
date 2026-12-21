@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rüzgâr Gülü (Sonsuz Bölüm) - Zeka Oyunları Merkezi</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root { --bg: #0f172a; --panel: #1e293b; --accent: #38bdf8; --text: #f8fafc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex !important; flex-direction: column !important; align-items: center !important;
+      padding: 12px; user-select: none; touch-action: manipulation;
+    }
+    .hub-nav {
+      order: 1 !important; display: flex; gap: 6px; background: rgba(15, 23, 42, 0.92);
+      padding: 8px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 6px auto 12px auto !important; width: 100%; max-width: 560px;
+    }
+    .hub-link {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; padding: 8px 2px; border-radius: 13px; text-decoration: none;
+      color: #94a3b8; font-weight: 700; font-size: 0.72rem; background: rgba(255, 255, 255, 0.03);
+    }
+    .hub-link .nav-icon { font-size: 1.15rem; }
+    #zeka-profil-bar, .zeka-profil-bar, .profil-bar {
+      order: 2 !important; width: 100% !important; max-width: 560px !important; margin: 0 auto 12px auto !important;
+    }
+    .rg-wrap {
+      order: 3 !important; width: 100%; max-width: 460px;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 2px solid #38bdf8; border-radius: 20px; padding: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); text-align: center;
+    }
+    .rg-hud {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      background: rgba(15, 23, 42, 0.88); padding: 8px 12px; border-radius: 12px;
+      border: 1px solid #334155; margin-bottom: 8px; font-size: 0.8rem; font-weight: 800;
+    }
+    #rg-canvas {
+      width: 100%; aspect-ratio: 1 / 1; display: block;
+      background: #082f49; border-radius: 16px; border: 1.5px solid #334155;
+      touch-action: none;
+    }
+    .rg-fans {
+      display: flex; justify-content: center; gap: 8px; margin-top: 9px; flex-wrap: wrap;
+    }
+    .rg-fan-btn {
+      flex: 1; min-width: 96px; padding: 8px 6px; border-radius: 11px;
+      border: 1.5px solid #38bdf8; background: rgba(56, 189, 248, 0.14);
+      color: #e0f2fe; font-weight: 800; font-size: 0.78rem; cursor: pointer;
+    }
+    .rg-actions { display: flex; gap: 6px; margin-top: 9px; }
+    .rg-btn {
+      flex: 1; padding: 9px 5px; border-radius: 10px; border: 1px solid #475569;
+      background: #1e293b; color: #f8fafc; font-weight: 800; font-size: 0.76rem; cursor: pointer;
+    }
+    .kisa-rehber {
+      margin-top: 10px; background: rgba(15, 23, 42, 0.72); border: 1px solid #334155;
+      border-radius: 12px; padding: 8px 11px; font-size: 0.76rem; color: #cbd5e1; text-align: left; line-height: 1.45;
+    }
+    .kisa-rehber summary { font-weight: 800; color: #38bdf8; cursor: pointer; list-style: none; }
+    .kisa-rehber p { margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="index.html" class="hub-link"><span class="nav-icon">🏠</span><span>Anasayfa</span></a>
+    <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div class="rg-wrap">
+    <div class="rg-hud">
+      <span style="color:#38bdf8;">⛵ RÜZGÂR GÜLÜ</span>
+      <span id="rg-level-txt" style="color:#facc15;cursor:pointer;">Bölüm: 1 / ∞ ▾</span>
+      <span id="rg-wind-txt" style="color:#4ade80;">Rüzgâr: (0, 0)</span>
+    </div>
+
+    <canvas id="rg-canvas" width="420" height="420"></canvas>
+    <div class="rg-fans" id="rg-fans"></div>
+
+    <div class="rg-actions">
+      <button type="button" class="rg-btn" id="rg-sail-btn" style="background:#22c55e;color:#0f172a;border:none;">⛵ Yelken Aç</button>
+      <button type="button" class="rg-btn" id="rg-hint-btn">💡 İpucu</button>
+      <button type="button" class="rg-btn" id="rg-bot-btn">🤖 Bot Çöz</button>
+      <button type="button" class="rg-btn" id="rg-restart-btn">🔄</button>
+    </div>
+
+    <details class="kisa-rehber">
+      <summary>❓ Rüzgâr Gülü Nasıl Oynanır?</summary>
+      <p>Körük düğmelerine dokunarak her birinin üflediği yönü değiştir. Kâğıt tekne tüm körüklerin <b>toplam rüzgâr yönünde</b> ilerler; kesikli rota çizgisini kayalara değdirmeden yeşil iskeleye hizalayıp <b>Yelken Aç</b> düğmesine bas.</p>
+    </details>
+  </div>
+  <script src="ortak.js?v=5"></script>
+  <script src="online.js"></script>
+  <script src="efektler.js"></script>
+  <script>
+    (function initRuzgarGulu() {
+      const canvas = document.getElementById('rg-canvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const STORAGE_KEY = 'bozkarga_rg_level';
+      const MAX_KEY = STORAGE_KEY + '_max';
+
+      const DIRS = Array.of(
+        { label: '↑ Kuzey', dx: 0, dy: -1 },
+        { label: '↗ KD', dx: 1, dy: -1 },
+        { label: '→ Doğu', dx: 1, dy: 0 },
+        { label: '↘ GD', dx: 1, dy: 1 },
+        { label: '↓ Güney', dx: 0, dy: 1 },
+        { label: '↙ GB', dx: -1, dy: 1 },
+        { label: '← Batı', dx: -1, dy: 0 },
+        { label: '↖ KB', dx: -1, dy: -1 }
+      );
+
+      const savedCur = parseInt(localStorage.getItem(STORAGE_KEY) || '1', 10) || 1;
+      const savedMax = parseInt(localStorage.getItem(MAX_KEY) || '1', 10) || 1;
+      let level = Math.max(1, savedCur, savedMax);
+
+      let fans = Array.of();
+      let rocks = Array.of();
+      let startPt = { x: 80, y: 340 };
+      let boat = { x: 80, y: 340 };
+      let goal = { x: 330, y: 90, r: 28 };
+      let sailing = false;
+      let won = false;
+      let botTimer = null;
+
+      function createRng(seed) {
+        let s = (seed * 2654435761) >>> 0;
+        return function () {
+          s = (s * 1664525 + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
+      }
+
+      function getNetWind() {
+        let sx = 0;
+        let sy = 0;
+        fans.forEach(function (f) {
+          sx += DIRS[f.dirIdx].dx;
+          sy += DIRS[f.dirIdx].dy;
+        });
+        return { dx: sx, dy: sy };
+      }
+
+      function buildLevel(lvl) {
+        if (botTimer) { clearInterval(botTimer); botTimer = null; }
+        level = Math.max(1, lvl);
+        localStorage.setItem(STORAGE_KEY, String(level));
+        const prevMax = parseInt(localStorage.getItem(MAX_KEY) || '1', 10) || 1;
+        if (level > prevMax) localStorage.setItem(MAX_KEY, String(level));
+
+        const rng = createRng(level * 433 + 29);
+        const fanCount = level <= 10 ? 2 : 3;
+
+        startPt = { x: 70 + Math.floor(rng() * 70), y: 320 + Math.floor(rng() * 45) };
+        boat = { x: startPt.x, y: startPt.y };
+
+        fans = Array.of();
+        let gx = 0;
+        let gy = 0;
+        for (let attempt = 0; attempt < 20; attempt++) {
+          fans = Array.of();
+          gx = 0;
+          gy = 0;
+          for (let i = 0; i < fanCount; i++) {
+            const goalIdx = Math.floor(rng() * DIRS.length);
+            gx += DIRS[goalIdx].dx;
+            gy += DIRS[goalIdx].dy;
+            const offset = 1 + Math.floor(rng() * (DIRS.length - 1));
+            fans.push({
+              id: i,
+              dirIdx: (goalIdx + offset) % DIRS.length,
+              goalIdx: goalIdx
+            });
+          }
+          if (gx !== 0 || gy !== 0) break;
+        }
+
+        const len = Math.hypot(gx, gy) || 1;
+        const travel = 190 + Math.floor(rng() * 70);
+        goal = {
+          x: Math.max(58, Math.min(W - 58, startPt.x + (gx / len) * travel)),
+          y: Math.max(58, Math.min(W - 58, startPt.y + (gy / len) * travel)),
+          r: 28
+        };
+
+        // Çözüm doğrusunun dışına kayalar yerleştir
+        rocks = Array.of();
+        const rockCount = Math.min(6, 2 + Math.floor(level / 8));
+        for (let k = 0; k < rockCount * 6 && rocks.length < rockCount; k++) {
+          const rx = 56 + rng() * (W - 112);
+          const ry = 56 + rng() * (W - 112);
+          if (Math.hypot(rx - startPt.x, ry - startPt.y) < 58) continue;
+          if (Math.hypot(rx - goal.x, ry - goal.y) < 58) continue;
+
+          // Başlangıç -> hedef doğru parçasına uzaklık kontrolü
+          const vx = goal.x - startPt.x;
+          const vy = goal.y - startPt.y;
+          const t = Math.max(0, Math.min(1, ((rx - startPt.x) * vx + (ry - startPt.y) * vy) / (vx * vx + vy * vy || 1)));
+          const px = startPt.x + t * vx;
+          const py = startPt.y + t * vy;
+          if (Math.hypot(rx - px, ry - py) < 42) continue;
+
+          rocks.push({ x: rx, y: ry, r: 17 });
+        }
+
+        sailing = false;
+        won = false;
+        renderFans();
+        updateHud();
+      }
+
+      function renderFans() {
+        const wrap = document.getElementById('rg-fans');
+        wrap.innerHTML = '';
+        fans.forEach(function (f, idx) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'rg-fan-btn';
+          b.innerHTML = '🌬️ Körük ' + (idx + 1) + '<br><span style="color:#facc15;">' + DIRS[f.dirIdx].label + '</span>';
+          b.onclick = function () {
+            if (sailing || won || botTimer) return;
+            f.dirIdx = (f.dirIdx + 1) % DIRS.length;
+            if (window.OyunEfekt) window.OyunEfekt.tikla();
+            renderFans();
+            updateHud();
+          };
+          wrap.appendChild(b);
+        });
+      }
+      function updateHud() {
+        if (window.BozkargaBolumSistemi) {
+          window.BozkargaBolumSistemi.guncelle({
+            storageKey: STORAGE_KEY,
+            currentLevel: level,
+            maxLevel: Math.max(200, level + 50),
+            levelElId: 'rg-level-txt',
+            wrapSelector: '.rg-wrap',
+            onSelectLevel: function (secilen) { buildLevel(secilen); }
+          });
+        }
+        const lvlEl = document.getElementById('rg-level-txt');
+        if (lvlEl) lvlEl.textContent = 'Bölüm: ' + level + ' / ∞ ▾';
+        const w = getNetWind();
+        document.getElementById('rg-wind-txt').textContent = 'Rüzgâr: (' + w.dx + ', ' + w.dy + ')';
+      }
+
+      function stepBoat() {
+        if (!sailing || won) return;
+        const w = getNetWind();
+        const len = Math.hypot(w.dx, w.dy);
+        if (len < 0.01) {
+          sailing = false;
+          if (window.OyunEfekt) window.OyunEfekt.hata();
+          return;
+        }
+        boat.x += (w.dx / len) * 5.2;
+        boat.y += (w.dy / len) * 5.2;
+
+        if (Math.hypot(boat.x - goal.x, boat.y - goal.y) <= goal.r) {
+          sailing = false;
+          won = true;
+          if (botTimer) { clearInterval(botTimer); botTimer = null; }
+          const nextLevel = level + 1;
+          localStorage.setItem(STORAGE_KEY, String(nextLevel));
+
+          setTimeout(function () {
+            if (window.BozkargaBolumSistemi) {
+              window.BozkargaBolumSistemi.bolumBitti({
+                title: 'Rüzgâr Gülü',
+                storageKey: STORAGE_KEY,
+                currentLevel: level,
+                maxLevel: Math.max(200, nextLevel + 50),
+                points: 90,
+                onNextLevel: function (next) { buildLevel(next); }
+              });
+            } else {
+              if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(90);
+              if (window.OyunEfekt) window.OyunEfekt.basari();
+              buildLevel(nextLevel);
+            }
+          }, 200);
+          return;
+        }
+
+        const hitRock = rocks.some(function (rk) {
+          return Math.hypot(boat.x - rk.x, boat.y - rk.y) < rk.r + 12;
+        });
+        const outOfBounds = boat.x < 14 || boat.x > W - 14 || boat.y < 14 || boat.y > W - 14;
+        if (hitRock || outOfBounds) {
+          sailing = false;
+          boat.x = startPt.x;
+          boat.y = startPt.y;
+          if (window.OyunEfekt) window.OyunEfekt.hata();
+        }
+      }
+
+      function render() {
+        const sea = ctx.createLinearGradient(0, 0, 0, W);
+        sea.addColorStop(0, '#0c4a6e');
+        sea.addColorStop(1, '#082f49');
+        ctx.fillStyle = sea;
+        ctx.fillRect(0, 0, W, W);
+
+        // Hedef iskele halkası
+        ctx.fillStyle = 'rgba(34, 197, 94, 0.24)';
+        ctx.strokeStyle = '#4ade80';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(goal.x, goal.y, goal.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.font = '20px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🏁', goal.x, goal.y);
+
+        // Kayalar
+        rocks.forEach(function (rk) {
+          ctx.fillStyle = '#475569';
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(rk.x, rk.y, rk.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        // Bileşke rüzgâr önizleme çizgisi
+        const w = getNetWind();
+        const len = Math.hypot(w.dx, w.dy);
+        if (!sailing && len > 0.01) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.65)';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash(Array.of(6, 6));
+          ctx.beginPath();
+          ctx.moveTo(boat.x, boat.y);
+          ctx.lineTo(boat.x + (w.dx / len) * 260, boat.y + (w.dy / len) * 260);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Kâğıt tekne
+        ctx.font = '26px sans-serif';
+        ctx.fillText('⛵', boat.x, boat.y);
+      }
+
+      function solveOneFan() {
+        for (let i = 0; i < fans.length; i++) {
+          if (fans[i].dirIdx !== fans[i].goalIdx) {
+            fans[i].dirIdx = fans[i].goalIdx;
+            if (window.OyunEfekt) window.OyunEfekt.tikla();
+            renderFans();
+            updateHud();
+            return true;
+          }
+        }
+        return false;
+      }
+
+      document.getElementById('rg-sail-btn').onclick = function () {
+        if (sailing || won) return;
+        boat.x = startPt.x;
+        boat.y = startPt.y;
+        sailing = true;
+        if (window.OyunEfekt) window.OyunEfekt.tikla();
+      };
+
+      document.getElementById('rg-hint-btn').onclick = solveOneFan;
+      document.getElementById('rg-bot-btn').onclick = function () {
+        if (won || botTimer) return;
+        botTimer = setInterval(function () {
+          if (!solveOneFan()) {
+            clearInterval(botTimer);
+            botTimer = null;
+            boat.x = startPt.x;
+            boat.y = startPt.y;
+            sailing = true;
+          }
+        }, 320);
+      };
+      document.getElementById('rg-restart-btn').onclick = function () { buildLevel(level); };
+
+      buildLevel(level);
+      (function loop() {
+        stepBoat();
+        render();
+        requestAnimationFrame(loop);
+      })();
+    })();
+  </script>
+</body>
+</html>
