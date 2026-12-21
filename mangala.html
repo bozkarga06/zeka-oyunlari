@@ -780,7 +780,9 @@
     }
 
 
-    // ==================== FIREBASE ONLINE 1v1 MOTORU ====================
+        // ==================== FIREBASE ONLINE 1v1 MOTORU ====================
+    const MANGALA_COLLECTION = 'online_rooms';
+
     async function firestoreBaglan() {
       for (let i = 0; i < 20; i++) {
         if (window.db) break;
@@ -798,94 +800,109 @@
     }
 
     async function onlineOdaKur(herkeseAcik) {
-      const conn = await firestoreBaglan();
-      if (!conn.db) { onlineBilgiYaz('⚠️ Bağlantı kurulamadı.'); return; }
+      try {
+        const conn = await firestoreBaglan();
+        if (!conn.db) { onlineBilgiYaz('⚠️ Bağlantı kurulamadı.'); return; }
 
-      if (onlineUnsub) onlineUnsub();
-      const kod = String(Math.floor(1000 + Math.random() * 9000));
-      onlineOdaId = kod;
-      onlineRol = 1;
-      sonIslenenHamleNo = 0;
+        if (onlineUnsub) onlineUnsub();
+        const kod = String(Math.floor(1000 + Math.random() * 9000));
+        const docId = 'MANGALA_' + kod;
+        onlineOdaId = docId;
+        onlineRol = 1;
+        sonIslenenHamleNo = 0;
 
-      const odaRef = conn.fs.doc(conn.db, 'mangala_odalar', kod);
-      await conn.fs.setDoc(odaRef, {
-        kod: kod,
-        acik: Boolean(herkeseAcik),
-        durum: 'bekliyor',
-        p1: benimUid,
-        p2: '',
-        hamleNo: 0,
-        sonSecilen: -1,
-        sonYapan: 0,
-        zaman: Date.now()
-      });
+        const odaRef = conn.fs.doc(conn.db, MANGALA_COLLECTION, docId);
+        await conn.fs.setDoc(odaRef, {
+          oyun: 'mangala',
+          kod: kod,
+          acik: Boolean(herkeseAcik),
+          durum: 'bekliyor',
+          p1: benimUid,
+          p2: '',
+          hamleNo: 0,
+          sonSecilen: -1,
+          sonYapan: 0,
+          zaman: Date.now()
+        });
 
-      onlineBilgiYaz('🔑 Oda Kodu: ' + kod + ' — Rakip bekleniyor...');
-      odaDinle(conn.db, conn.fs, kod);
+        onlineBilgiYaz('🔑 Oda Kodu: ' + kod + ' — Rakip bekleniyor...');
+        odaDinle(conn.db, conn.fs, docId);
+      } catch (e) {
+        onlineBilgiYaz('⚠️ Oda açılamadı: ' + (e && e.message ? e.message : 'bağlantı hatası'));
+      }
     }
 
     async function onlineOdayaKatil(kodParam) {
-      const kod = (kodParam || document.getElementById('online-kod-gir').value || '').trim();
-      if (kod.length !== 4) { onlineBilgiYaz('⚠️ 4 haneli oda kodunu girin.'); return; }
+      const hamKod = (kodParam || document.getElementById('online-kod-gir').value || '').trim().toUpperCase().replace(/^MANGALA_/, '');
+      if (hamKod.length !== 4) { onlineBilgiYaz('⚠️ 4 haneli oda kodunu girin.'); return; }
 
-      const conn = await firestoreBaglan();
-      if (!conn.db) return;
+      try {
+        const conn = await firestoreBaglan();
+        if (!conn.db) return;
 
-      const odaRef = conn.fs.doc(conn.db, 'mangala_odalar', kod);
-      const snap = await conn.fs.getDoc(odaRef);
-      if (!snap.exists()) { onlineBilgiYaz('❌ Oda bulunamadı!'); return; }
+        const docId = 'MANGALA_' + hamKod;
+        const odaRef = conn.fs.doc(conn.db, MANGALA_COLLECTION, docId);
+        const snap = await conn.fs.getDoc(odaRef);
+        if (!snap.exists()) { onlineBilgiYaz('❌ Oda bulunamadı!'); return; }
 
-      const data = snap.data();
-      if (data.durum !== 'bekliyor' && data.p2 !== benimUid) {
-        onlineBilgiYaz('⚠️ Bu oda dolu!');
-        return;
+        const data = snap.data();
+        if (data.durum !== 'bekliyor' && data.p2 !== benimUid) {
+          onlineBilgiYaz('⚠️ Bu oda dolu!');
+          return;
+        }
+
+        if (onlineUnsub) onlineUnsub();
+        onlineOdaId = docId;
+        onlineRol = 2;
+        sonIslenenHamleNo = 0;
+
+        await conn.fs.updateDoc(odaRef, {
+          p2: benimUid,
+          durum: 'oynaniyor',
+          acik: false
+        });
+
+        onlineBilgiYaz('✅ Odaya katıldın! Rakip (1. Oyuncu) başlıyor.');
+        odaDinle(conn.db, conn.fs, docId);
+      } catch (e) {
+        onlineBilgiYaz('⚠️ Odaya katılınamadı: ' + (e && e.message ? e.message : 'bağlantı hatası'));
       }
-
-      if (onlineUnsub) onlineUnsub();
-      onlineOdaId = kod;
-      onlineRol = 2;
-      sonIslenenHamleNo = 0;
-
-      await conn.fs.updateDoc(odaRef, {
-        p2: benimUid,
-        durum: 'oynaniyor',
-        acik: false
-      });
-
-      onlineBilgiYaz('✅ Odaya katıldın! Rakip (1. Oyuncu) başlıyor.');
-      odaDinle(conn.db, conn.fs, kod);
     }
 
     async function onlineHizliEsles() {
       onlineBilgiYaz('🔍 Açık oda aranıyor...');
-      const conn = await firestoreBaglan();
-      if (!conn.db) return;
+      try {
+        const conn = await firestoreBaglan();
+        if (!conn.db) { onlineBilgiYaz('⚠️ Bağlantı kurulamadı.'); return; }
 
-      const q = conn.fs.query(
-        conn.fs.collection(conn.db, 'mangala_odalar'),
-        conn.fs.where('acik', '==', true),
-        conn.fs.where('durum', '==', 'bekliyor'),
-        conn.fs.limit(5)
-      );
-      const snaps = await conn.fs.getDocs(q);
-      let bulunanKod = null;
+        const q = conn.fs.query(
+          conn.fs.collection(conn.db, MANGALA_COLLECTION),
+          conn.fs.where('oyun', '==', 'mangala'),
+          conn.fs.limit(20)
+        );
+        const snaps = await conn.fs.getDocs(q);
+        let bulunanKod = null;
 
-      snaps.forEach(function(d) {
-        const info = d.data();
-        if (info.p1 !== benimUid && (Date.now() - (info.zaman || 0)) < 180000) {
-          bulunanKod = info.kod;
+        snaps.forEach(function(d) {
+          const info = d.data();
+          const taze = (Date.now() - (info.zaman || 0)) < 180000;
+          if (!bulunanKod && info.acik === true && info.durum === 'bekliyor' && info.p1 !== benimUid && taze) {
+            bulunanKod = info.kod;
+          }
+        });
+
+        if (bulunanKod) {
+          await onlineOdayaKatil(bulunanKod);
+        } else {
+          await onlineOdaKur(true);
         }
-      });
-
-      if (bulunanKod) {
-        await onlineOdayaKatil(bulunanKod);
-      } else {
+      } catch (e) {
         await onlineOdaKur(true);
       }
     }
 
-    function odaDinle(db, fs, kod) {
-      const odaRef = fs.doc(db, 'mangala_odalar', kod);
+    function odaDinle(db, fs, docId) {
+      const odaRef = fs.doc(db, MANGALA_COLLECTION, docId);
       onlineUnsub = fs.onSnapshot(odaRef, function(snap) {
         if (!snap.exists()) return;
         const data = snap.data();
@@ -909,13 +926,14 @@
       const conn = await firestoreBaglan();
       if (!conn.db) return;
       sonIslenenHamleNo++;
-      const odaRef = conn.fs.doc(conn.db, 'mangala_odalar', onlineOdaId);
+      const odaRef = conn.fs.doc(conn.db, MANGALA_COLLECTION, onlineOdaId);
       await conn.fs.updateDoc(odaRef, {
         hamleNo: sonIslenenHamleNo,
         sonSecilen: secilenIdx,
         sonYapan: onlineRol
       });
     }
+
 
     turnuvaSifirla();
   </script>
