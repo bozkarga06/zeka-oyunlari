@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pati Bahçesi (8×8 - 10×10) - Zeka Oyunları Merkezi</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root { --bg: #0f172a; --panel: #1e293b; --accent: #f59e0b; --text: #f8fafc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex !important; flex-direction: column !important; align-items: center !important;
+      padding: 12px; user-select: none; touch-action: manipulation;
+    }
+    .hub-nav {
+      order: 1 !important; display: flex; gap: 6px; background: rgba(15, 23, 42, 0.92);
+      padding: 8px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 6px auto 12px auto !important; width: 100%; max-width: 560px;
+    }
+    .hub-link {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; padding: 8px 2px; border-radius: 13px; text-decoration: none;
+      color: #94a3b8; font-weight: 700; font-size: 0.72rem; background: rgba(255, 255, 255, 0.03);
+    }
+    .hub-link .nav-icon { font-size: 1.15rem; }
+    #zeka-profil-bar, .zeka-profil-bar, .profil-bar {
+      order: 2 !important; width: 100% !important; max-width: 560px !important; margin: 0 auto 12px auto !important;
+    }
+    #panel-patibahce {
+      order: 3 !important; width: 100%; max-width: 440px;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 2px solid #f59e0b; border-radius: 20px; padding: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); text-align: center;
+    }
+    .kisa-rehber {
+      order: 4 !important; width: 100%; max-width: 440px; margin-top: 10px;
+      background: rgba(15, 23, 42, 0.72); border: 1px solid #334155;
+      border-radius: 12px; padding: 8px 11px; font-size: 0.76rem; color: #cbd5e1; text-align: left; line-height: 1.45;
+    }
+    .kisa-rehber summary { font-weight: 800; color: #f59e0b; cursor: pointer; list-style: none; }
+    .kisa-rehber p { margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="index.html" class="hub-link"><span class="nav-icon">🏠</span><span>Anasayfa</span></a>
+    <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div id="panel-patibahce"></div>
+
+  <details class="kisa-rehber">
+    <summary>❓ Pati Bahçesi Nasıl Oynanır?</summary>
+    <p>Her <b>satır, sütun ve renk bölgesine</b> seçtiğin sevimli hayvandan yalnızca 1 tane yerleştir. İki karakter çapraz dahil birbirine komşu karelerde duramaz. 1 dokunuş <b>×</b>, 2. dokunuş hayvanı koyar, 3. dokunuş temizler.</p>
+  </details>
+
+  <script src="ortak.js?v=5"></script>
+  <script src="online.js"></script>
+  <script src="efektler.js"></script>
+  <script>
+    (function () {
+      const REGION_COLORS = [
+        '#ef4444', '#3b82f6', '#22c55e', '#f59e0b', '#a855f7',
+        '#06b6d4', '#ec4899', '#84cc16', '#f97316', '#14b8a6'
+      ];
+      const PET_KEY = 'zeka_patibahce_pet';
+      const DAILY_KEY = 'zeka_patibahce_daily';
+
+      let size = 9;
+      let petIcon = localStorage.getItem(PET_KEY) || '🐱';
+      let isDailyMode = false;
+      let regions = [];
+      let solutionCols = [];
+      let marks = [];
+      let seconds = 0, timer = null, solved = false;
+
+      function getTodayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function createRng(seedStr) {
+        if (!seedStr) return Math.random;
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < seedStr.length; i++) {
+          h ^= seedStr.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return function () {
+          h += 0x6D2B79F5;
+          let t = Math.imul(h ^ (h >>> 15), 1 | h);
+          t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function shuffleWithRng(arr, rng) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = a[i];
+          a[i] = a[j];
+          a[j] = tmp;
+        }
+        return a;
+      }
+
+      function getDailyStats() {
+        try {
+          return JSON.parse(localStorage.getItem(DAILY_KEY) || '{}');
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function recordDailyWin(elapsedSec) {
+        const today = getTodayKey();
+        const stats = getDailyStats();
+        if (stats.lastWinDate === today) return stats;
+
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
+
+        const newStreak = (stats.lastWinDate === yKey) ? (stats.streak || 0) + 1 : 1;
+        const updated = { lastWinDate: today, streak: newStreak, bestDailySec: elapsedSec };
+        localStorage.setItem(DAILY_KEY, JSON.stringify(updated));
+        return updated;
+      }
+
+      function formatTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function generatePatiLevel(n, seedStr = null) {
+        const rng = createRng(seedStr);
+        let cols = [];
+        function backtrack(row) {
+          if (row === n) return true;
+          const order = shuffleWithRng(Array.from({ length: n }, (_, i) => i), rng);
+          for (const c of order) {
+            let ok = true;
+            for (let r = 0; r < row; r++) {
+              const prevC = cols[r];
+              if (prevC === c) { ok = false; break; }
+              if (Math.abs(r - row) <= 1 && Math.abs(prevC - c) <= 1) { ok = false; break; }
+            }
+            if (ok) {
+              cols.push(c);
+              if (backtrack(row + 1)) return true;
+              cols.pop();
+            }
+          }
+          return false;
+        }
+        backtrack(0);
+
+        const reg = Array.from({ length: n }, () => Array(n).fill(-1));
+        const frontier = [];
+        for (let r = 0; r < n; r++) {
+          reg[r][cols[r]] = r;
+          frontier.push({ r, c: cols[r], id: r });
+        }
+
+        while (frontier.length > 0) {
+          const idx = Math.floor(rng() * frontier.length);
+          const cur = frontier.splice(idx, 1)[0];
+          const dirs = shuffleWithRng([[-1, 0], [1, 0], [0, -1], [0, 1]], rng);
+          for (const [dr, dc] of dirs) {
+            const nr = cur.r + dr, nc = cur.c + dc;
+            if (nr >= 0 && nr < n && nc >= 0 && nc < n && reg[nr][nc] === -1) {
+              reg[nr][nc] = cur.id;
+              frontier.push({ r: nr, c: nc, id: cur.id });
+            }
+          }
+        }
+        return { regions: reg, solutionCols: cols };
+      }
+
+      function initPatiBahce(containerId = 'panel-patibahce') {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+
+        const stats = getDailyStats();
+        const isTodayDone = stats.lastWinDate === getTodayKey();
+        const streakCount = stats.streak || 0;
+
+        container.innerHTML = `
+          <div style="max-width:420px; margin:0 auto; padding:4px; text-align:center;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px; background:rgba(15,23,42,0.85); padding:8px 10px; border-radius:10px; border:1px solid rgba(250,204,21,0.35);">
+              <button id="pb-daily-btn" type="button" style="background:${isTodayDone ? '#16a34a' : 'linear-gradient(135deg,#f59e0b,#d97706)'}; color:#fff; border:none; padding:7px 10px; border-radius:8px; font-weight:800; font-size:0.78rem; cursor:pointer;">
+                ${isTodayDone ? '✅ Günlük Bahçe Çözüldü' : '📅 Günlük Bahçe (9×9)'}
+              </button>
+              <span id="pb-streak-badge" style="font-size:0.8rem; font-weight:800; color:#fbbf24;">
+                🔥 Seri: ${streakCount} Gün
+              </span>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:5px; margin-bottom:8px;">
+              <select id="pb-size-select" style="flex:1; padding:7px 8px; border-radius:10px; background:#0f172a; color:#fff; border:1px solid #38bdf8; font-weight:bold; font-size:0.78rem;">
+                <option value="8">🟢 8×8 Bahçe</option>
+                <option value="9" selected>🟡 9×9 Bahçe</option>
+                <option value="10">🔴 10×10 Bahçe</option>
+              </select>
+              <select id="pb-pet-select" style="padding:7px 6px; border-radius:10px; background:#0f172a; color:#fff; border:1px solid #f59e0b; font-weight:bold; font-size:0.8rem;">
+                <option value="🐱">🐱 Kedi</option>
+                <option value="🐰">🐰 Tavşan</option>
+                <option value="🦊">🦊 Tilki</option>
+                <option value="🐼">🐼 Panda</option>
+              </select>
+              <span id="pb-timer" style="background:rgba(15,23,42,0.85); padding:7px 8px; border-radius:10px; font-weight:800; color:#fde047; font-size:0.8rem;">⏱️ 00:00</span>
+              <button id="pb-hint-btn" type="button" style="background:#8b5cf6; color:#fff; border:none; padding:7px 9px; border-radius:10px; font-weight:bold; cursor:pointer;" title="1 Doğru Yer Göster">💡</button>
+              <button id="pb-new-btn" type="button" style="background:#22c55e; color:#fff; border:none; padding:7px 9px; border-radius:10px; font-weight:bold; cursor:pointer;">🔄</button>
+            </div>
+
+            <p id="pb-rule-line" style="font-size:0.78rem; color:#cbd5e1; margin-bottom:8px; line-height:1.35;">
+              Her <strong>satır, sütun ve renk bölgesine</strong> 1 adet <strong id="pb-pet-label">${petIcon}</strong> koyun. Çapraz dahil komşu olamaz! <em>(1 Tık: × | 2 Tık: ${petIcon})</em>
+            </p>
+
+            <div id="pb-board" style="display:grid; width:100%; max-width:390px; aspect-ratio:1/1; margin:0 auto 10px; border:3px solid #f8fafc; border-radius:10px; overflow:hidden; box-shadow:0 10px 25px rgba(0,0,0,0.5); user-select:none; touch-action:manipulation;"></div>
+            <div id="pb-status" style="font-size:0.86rem; font-weight:800; color:#38bdf8; min-height:22px;"></div>
+          </div>
+        `;
+        const sel = document.getElementById('pb-size-select');
+        const petSel = document.getElementById('pb-pet-select');
+        petSel.value = petIcon;
+
+        sel.onchange = () => {
+          isDailyMode = false;
+          size = parseInt(sel.value, 10);
+          startNewPati();
+        };
+        petSel.onchange = () => {
+          petIcon = petSel.value;
+          localStorage.setItem(PET_KEY, petIcon);
+          const ruleEl = document.getElementById('pb-rule-line');
+          if (ruleEl) {
+            ruleEl.innerHTML = `Her <strong>satır, sütun ve renk bölgesine</strong> 1 adet <strong>${petIcon}</strong> koyun. Çapraz dahil komşu olamaz! <em>(1 Tık: × | 2 Tık: ${petIcon})</em>`;
+          }
+          renderPatiBoard();
+        };
+        document.getElementById('pb-daily-btn').onclick = () => {
+          isDailyMode = true;
+          size = 9;
+          sel.value = '9';
+          startNewPati();
+        };
+        document.getElementById('pb-hint-btn').onclick = usePatiHint;
+        document.getElementById('pb-new-btn').onclick = () => {
+          isDailyMode = false;
+          startNewPati();
+        };
+
+        startNewPati();
+      }
+
+      function usePatiHint() {
+        if (solved || !solutionCols.length) return;
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (marks[r][c] === 2 && solutionCols[r] !== c) marks[r][c] = 0;
+          }
+        }
+        for (let r = 0; r < size; r++) {
+          const targetC = solutionCols[r];
+          if (marks[r][targetC] !== 2) {
+            marks[r][targetC] = 2;
+            for (let i = 0; i < size; i++) {
+              if (i !== targetC && marks[r][i] === 0) marks[r][i] = 1;
+              if (i !== r && marks[i][targetC] === 0) marks[i][targetC] = 1;
+            }
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                const nr = r + dr, nc = targetC + dc;
+                if (nr >= 0 && nr < size && nc >= 0 && nc < size && !(dr === 0 && dc === 0) && marks[nr][nc] === 0) {
+                  marks[nr][nc] = 1;
+                }
+              }
+            }
+            if (window.OyunEfekt) window.OyunEfekt.tikla();
+            renderPatiBoard();
+            return;
+          }
+        }
+      }
+
+      function startNewPati() {
+        clearInterval(timer);
+        seconds = 0;
+        solved = false;
+
+        const seed = isDailyMode ? `patibahce-daily-${getTodayKey()}` : null;
+        const generated = generatePatiLevel(size, seed);
+        regions = generated.regions;
+        solutionCols = generated.solutionCols;
+        marks = Array.from({ length: size }, () => Array(size).fill(0));
+
+        const timerEl = document.getElementById('pb-timer');
+        if (timerEl) timerEl.textContent = '⏱️ 00:00';
+
+        const st = document.getElementById('pb-status');
+        if (st) {
+          st.style.color = isDailyMode ? '#fbbf24' : '#38bdf8';
+          st.textContent = isDailyMode ? `📅 Günlük Bahçe (${getTodayKey()}) Başladı!` : '';
+        }
+
+        timer = setInterval(() => {
+          if (solved) return;
+          seconds++;
+          const el = document.getElementById('pb-timer');
+          if (el) el.textContent = `⏱️ ${formatTime(seconds)}`;
+        }, 1000);
+
+        renderPatiBoard();
+      }
+
+      function getConflictSet() {
+        const conflicts = new Set();
+        const placed = [];
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (marks[r][c] === 2) placed.push({ r, c, reg: regions[r][c] });
+          }
+        }
+        for (let i = 0; i < placed.length; i++) {
+          for (let j = i + 1; j < placed.length; j++) {
+            const a = placed[i], b = placed[j];
+            if (a.r === b.r || a.c === b.c || a.reg === b.reg || (Math.abs(a.r - b.r) <= 1 && Math.abs(a.c - b.c) <= 1)) {
+              conflicts.add(`${a.r},${a.c}`);
+              conflicts.add(`${b.r},${b.c}`);
+            }
+          }
+        }
+        return { conflicts, petCount: placed.length };
+      }
+
+      function renderPatiBoard() {
+        const grid = document.getElementById('pb-board');
+        if (!grid) return;
+        grid.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+        grid.innerHTML = '';
+
+        const { conflicts, petCount } = getConflictSet();
+        const st = document.getElementById('pb-status');
+
+        if (conflicts.size > 0 && st) {
+          st.style.color = '#f87171';
+          st.textContent = `⚠️ Kural İhlali: Kırmızı işaretli ${petIcon} karakterleri çakışıyor!`;
+        } else if (petCount === size && !solved) {
+          solved = true;
+          clearInterval(timer);
+
+          let pts = size * 15;
+          let winMsg = `🏆 Tebrikler! Süre: ${formatTime(seconds)} (+${pts} Puan)`;
+
+          if (isDailyMode) {
+            const alreadyDone = getDailyStats().lastWinDate === getTodayKey();
+            const updatedStats = recordDailyWin(seconds);
+            if (!alreadyDone) pts += 150;
+            winMsg = `🎉 Günlük Bahçe Tamamlandı! (${formatTime(seconds)}) • 🔥 ${updatedStats.streak} Günlük Seri! (+${pts} Puan)`;
+
+            const dailyBtn = document.getElementById('pb-daily-btn');
+            if (dailyBtn) {
+              dailyBtn.style.background = '#16a34a';
+              dailyBtn.textContent = '✅ Günlük Bahçe Çözüldü';
+            }
+            const streakBadge = document.getElementById('pb-streak-badge');
+            if (streakBadge) streakBadge.textContent = `🔥 Seri: ${updatedStats.streak} Gün`;
+          }
+
+          if (window.OyunEfekt) window.OyunEfekt.basari();
+          if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(pts);
+          if (st) {
+            st.style.color = '#4ade80';
+            st.textContent = winMsg;
+          }
+        } else if (st && !solved) {
+          st.style.color = isDailyMode ? '#fbbf24' : '#38bdf8';
+          const prefix = isDailyMode ? '📅 Günlük • ' : '';
+          st.textContent = `${prefix}Yerleştirilen ${petIcon}: ${petCount} / ${size}`;
+        }
+
+        const fontSize = size >= 10 ? (val => val === 2 ? '1rem' : '0.8rem') : (val => val === 2 ? '1.15rem' : '0.9rem');
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            const regId = regions[r][c];
+            const val = marks[r][c];
+            const isErr = conflicts.has(`${r},${c}`);
+            const bTop = (r === 0 || regions[r - 1][c] !== regId) ? '2.5px solid #0f172a' : '1px solid rgba(15,23,42,0.25)';
+            const bLeft = (c === 0 || regions[r][c - 1] !== regId) ? '2.5px solid #0f172a' : '1px solid rgba(15,23,42,0.25)';
+
+            const cell = document.createElement('div');
+            cell.style.cssText = `
+              width:100%; height:100%; aspect-ratio:1/1;
+              background:${isErr ? '#dc2626' : REGION_COLORS[regId % REGION_COLORS.length]};
+              border-top:${bTop}; border-left:${bLeft};
+              display:flex; align-items:center; justify-content:center;
+              font-size:${fontSize(val)}; font-weight:900;
+              color:#0f172a; cursor:pointer;
+            `;
+            cell.textContent = val === 1 ? '×' : (val === 2 ? petIcon : '');
+            cell.onclick = () => {
+              if (solved) return;
+              marks[r][c] = (marks[r][c] + 1) % 3;
+              if (window.OyunEfekt) window.OyunEfekt.tikla();
+              renderPatiBoard();
+            };
+            grid.appendChild(cell);
+          }
+        }
+      }
+
+      window.initPatiBahce = initPatiBahce;
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => initPatiBahce());
+      else initPatiBahce();
+    })();
+  </script>
+</body>
+</html>
