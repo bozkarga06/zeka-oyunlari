@@ -47,6 +47,7 @@ const OFFLINE_ASSETS = [
   './tekcizgi.html',
   './labirent.html',
   './patibahce.html',
+  './vidasomun.html',
   './tangram.html',
   './zip.js'
 ];
