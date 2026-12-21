@@ -2622,6 +2622,8 @@ window.BozkargaBolumSistemi = (function () {
   if (!gameKey) return;
 
   const LOCAL_KEY = 'bb_best_score_' + gameKey;
+  const MY_BEST_KEY = 'bb_my_best_score_' + gameKey;
+
   const st = document.createElement('style');
   st.textContent =
     '#bb-best-score-bar{display:none !important;}' +
@@ -2652,10 +2654,13 @@ window.BozkargaBolumSistemi = (function () {
   }
 
   function findHudRecordEl() {
+    const existing = document.querySelector('.bb-hud-rekor-cell');
+    if (existing) return existing;
+
     const nodes = document.querySelectorAll('span, div, b, strong');
     for (let i = 0; i < nodes.length; i++) {
       const el = nodes[i];
-      if (el.id === 'bb-best-score-bar' || el.classList.contains('bb-hud-rekor-cell')) continue;
+      if (el.id === 'bb-best-score-bar' || el.closest('.bb-hud-rekor-cell')) continue;
       if (el.children.length > 0) continue;
       const t = (el.textContent || '').trim();
       if (/^rekor\s*[:\-]/i.test(t)) return el;
@@ -2664,14 +2669,16 @@ window.BozkargaBolumSistemi = (function () {
   }
 
   function updateHudCell(cloudBest) {
-    const cell = findHudRecordEl() || document.querySelector('.bb-hud-rekor-cell');
+    const cell = findHudRecordEl();
     if (!cell) return;
 
-    const myBest = Math.max(
-      parseNumber(cell.dataset.bbPersonalBest),
-      parseNumber(cell.textContent)
-    );
-    if (myBest > 0) cell.dataset.bbPersonalBest = String(myBest);
+    const rawHudNum = cell.classList.contains('bb-hud-rekor-cell') ? 0 : parseNumber(cell.textContent);
+    const savedMyBest = parseInt(localStorage.getItem(MY_BEST_KEY) || '0', 10) || 0;
+    const myBest = Math.max(savedMyBest, parseNumber(cell.dataset.bbPersonalBest), rawHudNum);
+    if (myBest > 0) {
+      cell.dataset.bbPersonalBest = String(myBest);
+      localStorage.setItem(MY_BEST_KEY, String(myBest));
+    }
 
     let topBest = readGlobalBest();
     if (cloudBest && typeof cloudBest.score === 'number' && cloudBest.score >= topBest.score) {
