@@ -2322,3 +2322,154 @@ window.BozkargaBolumSistemi = (function () {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchWinText);
   else watchWinText();
 })();
+(function injectUniversalHowToPlay() {
+  const path = (location.pathname || '').toLowerCase();
+  const search = (location.search || '').toLowerCase();
+  const isHome = path === '' || path === '/' || path.endsWith('/index.html') || path === 'index.html';
+  if (isHome) return;
+
+  const REHBERLER = {
+    hafiza: {
+      baslik: '❓ Eşleştirme (Hafıza) Nasıl Oynanır?',
+      metin: 'Kapalı kartlardan ikisini açıp aynı çifti bul. Tek kişilikte en az hamleyle bitir; 2 kişilik, bot veya Online 1v1 modunda en çok çifti toplayan kazanır.'
+    },
+    kelime: {
+      baslik: '❓ Kelime Oyunları Nasıl Oynanır?',
+      metin: 'Verilen ipuçları ve harf haklarıyla doğru Türkçe kelimeleri tahmin et. Harf Çarkı, Kelime Arama ve İsim Şehir modlarında doğru kelimelerle puan ve seri topla.'
+    },
+    harfcarki: {
+      baslik: '❓ Harf Çarkı Nasıl Oynanır?',
+      metin: 'Çarktaki harfleri parmağını sürükleyerek birleştir ve üstteki kutulardaki gizli kelimeleri bul. Takılırsan harfleri karıştırabilir veya ipucu kullanabilirsin.'
+    },
+    kelimearama: {
+      baslik: '❓ Kelime Arama Nasıl Oynanır?',
+      metin: 'Listede verilen kelimeleri harf tablosunda yatay, dikey veya çapraz yönde sürükleyerek işaretle. Tüm kelimeleri bulduğunda bölüm tamamlanır.'
+    },
+    satranc: {
+      baslik: '❓ Satranç Nasıl Oynanır?',
+      metin: 'Taşına dokunup geçerli karelerden birine hamle yap ve rakip şahı mat et. Bot seviyesini değiştirebilir veya Online 1v1 modunda canlı rakiple oynayabilirsin.'
+    },
+    dama: {
+      baslik: '❓ Dama Nasıl Oynanır?',
+      metin: 'Taşlarını ileri ve yana sürerek rakip taşların üzerinden atlayıp topla. Son sıraya ulaşan taş dama olur ve uzun hatlarda hareket eder.'
+    },
+    tavla: {
+      baslik: '❓ Tavla Nasıl Oynanır?',
+      metin: 'Zarları atıp pullarını kendi evine taşı ve tüm pulları rakipten önce topla. Tek kalan pul kırılabilir; iki veya daha fazla pul kapı oluşturur.'
+    },
+    amiral: {
+      baslik: '❓ Amiral Battı Nasıl Oynanır?',
+      metin: 'Rakip ızgaradaki karelere dokunarak atış yap. İsabet aldığında geminin devamını yatay veya dikey yönde takip edip tüm filoyu batır.'
+    },
+    xox: {
+      baslik: '❓ XOX Nasıl Oynanır?',
+      metin: 'Sıran geldiğinde boş bir kareye işaretini koy. Yatay, dikey veya çaprazda üç işaretini art arda ilk dizen oyuncu turu kazanır.'
+    },
+    mayin: {
+      baslik: '❓ Mayın Tarlası Nasıl Oynanır?',
+      metin: 'Karelerdeki sayılar etrafındaki 8 komşuda toplam kaç mayın olduğunu gösterir. Mayınlı kareleri işaretle ve güvenli karelerin tamamını aç.'
+    },
+    '2048': {
+      baslik: '❓ 2048 Nasıl Oynanır?',
+      metin: 'Tahtayı dört yöne kaydırarak aynı sayıdaki kareleri birleştir ve ikiye katla. Tahta tamamen dolup hamle kalmadan 2048 karesine ulaş.'
+    },
+    yilan: {
+      baslik: '❓ Yılan Nasıl Oynanır?',
+      metin: 'Yön tuşlarıyla veya kaydırarak yılanı yemlere yönlendir. Her yemde yılan uzar ve puan artar; duvarlara ve kendi gövdene çarpmaktan kaçın.'
+    },
+    tetris: {
+      baslik: '❓ Blok Yerleştirme (Tetris) Nasıl Oynanır?',
+      metin: 'Düşen blokları döndürüp sağa sola kaydırarak yatay satırları boşluksuz doldur. Tamamlanan her satır silinir ve hız kademeli artar.'
+    },
+    galaksi: {
+      baslik: '❓ Galaksi Savaşçısı Nasıl Oynanır?',
+      metin: 'Gemini sağa sola hareket ettirip gelen düşman dalgalarını vur. Düşman atışlarından kaçarak dalgaları temizle ve en yüksek skoru yap.'
+    },
+    dino: {
+      baslik: '❓ Dino Koşusu Nasıl Oynanır?',
+      metin: 'Engeller yaklaşırken ekrana dokunarak zıpla ve hızlanan parkurda mümkün olduğunca uzun süre ilerleyerek yeni rekor kır.'
+    },
+    bozkarga: {
+      baslik: '❓ Bozkarga Uçuşu Nasıl Oynanır?',
+      metin: 'Ekrana dokunarak kanat çırp ve sütunların arasındaki boşluklardan çarpmadan geç. Geçtiğin her engel puanını artırır.'
+    },
+    matkare: {
+      baslik: '❓ Matkare Nasıl Oynanır?',
+      metin: 'Alttaki sayı havuzundan sayı seçip karelere yerleştir. Her satır ve sütunun kenardaki işlem hedefini aynı anda tuttur.'
+    },
+    carpantoplam: {
+      baslik: '❓ Çarpan Toplam Nasıl Oynanır?',
+      metin: 'Satır ve sütun hedeflerini sağlayacak sayı eşleşmelerini seçerek tahtadaki tüm hedefleri eksiksiz tamamla.'
+    },
+    mahjong: {
+      baslik: '❓ Bozkarga Mahjong Nasıl Oynanır?',
+      metin: 'Üstü açık ve en az bir yan kenarı serbest olan aynı taş çiftlerini eşleştirerek tahtadaki tüm taşları temizle.'
+    },
+    sayieslestir: {
+      baslik: '❓ Sayı Eşleştir Nasıl Oynanır?',
+      metin: 'Aynı olan ya da toplamı 10 eden iki sayıyı seçip eşleştir. Aralarında yalnızca temizlenmiş boş kareler bulunan çiftler birleşir.'
+    },
+    oklabirenti: {
+      baslik: '❓ Ok Labirenti Nasıl Oynanır?',
+      metin: 'Önünde başka bir ok engeli bulunmayan okları sırayla tahtadan dışarı çıkar. Tüm oklar çıktığında bölüm tamamlanır.'
+    },
+    okbulmaca: {
+      baslik: '❓ Ok Bulmacası Nasıl Oynanır?',
+      metin: 'Okların gösterdiği yönleri takip ederek yolu aç ve kilitli sıralamayı doğru hamlelerle çöz.'
+    },
+    susiralama: {
+      baslik: '❓ Su Sıralama Nasıl Oynanır?',
+      metin: 'Bir tüpe dokunup üstteki rengi boş ya da üst rengi aynı olan başka bir tüpe aktar. Her tüpte tek renk toplandığında bölüm biter.'
+    },
+    renkkoprusu: {
+      baslik: '❓ Renk Köprüsü Nasıl Oynanır?',
+      metin: 'Aynı renkteki noktaları çizgiler birbirini kesmeden birleştir ve tahtadaki tüm boş kareleri doldur.'
+    },
+    queens: {
+      baslik: '❓ Kraliçeler (Queens) Nasıl Oynanır?',
+      metin: 'Her satır, sütun ve renk bölgesine çapraz dahil komşu olmayacak şekilde 1 taç yerleştir. 1 dokunuş ×, 2. dokunuş taç koyar.'
+    },
+    arena: {
+      baslik: '❓ Bilgi Yarışması Arenası Nasıl Oynanır?',
+      metin: 'Süre dolmadan doğru şıkkı işaretleyerek puan topla. Hızlı ve art arda verilen doğru cevaplar sıralamada öne geçirir.'
+    }
+  };
+
+  function findGuide() {
+    const keySource = (path + ' ' + search + ' ' + (document.title || '')).toLowerCase();
+    const keys = Object.keys(REHBERLER);
+    for (let i = 0; i < keys.length; i++) {
+      if (keySource.indexOf(keys[i]) !== -1) return REHBERLER[keys[i]];
+    }
+    return null;
+  }
+
+  function mount() {
+    if (document.querySelector('details.kisa-rehber')) return;
+    const guide = findGuide();
+    if (!guide || !document.body) return;
+
+    if (!document.getElementById('bb-kisa-rehber-style')) {
+      const st = document.createElement('style');
+      st.id = 'bb-kisa-rehber-style';
+      st.textContent =
+        'details.kisa-rehber{order:90 !important;width:100%;max-width:460px;margin:10px auto 6px;' +
+        'background:rgba(15,23,42,0.72);border:1px solid #334155;border-radius:12px;' +
+        'padding:8px 11px;font-size:0.76rem;color:#cbd5e1;text-align:left;line-height:1.45;box-sizing:border-box;}' +
+        'details.kisa-rehber summary{font-weight:800;color:#38bdf8;cursor:pointer;list-style:none;}' +
+        'details.kisa-rehber p{margin:6px 0 0;}';
+      document.head.appendChild(st);
+    }
+
+    const details = document.createElement('details');
+    details.className = 'kisa-rehber';
+    details.innerHTML = '<summary>' + guide.baslik + '</summary><p>' + guide.metin + '</p>';
+
+    const footer = document.getElementById('game-guide-footer');
+    if (footer && footer.parentNode) footer.parentNode.insertBefore(details, footer);
+    else document.body.appendChild(details);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+  else mount();
+})();
