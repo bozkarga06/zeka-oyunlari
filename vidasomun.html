@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vida ve Somun (200 Bölüm) - Zeka Oyunları Merkezi</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root { --bg: #0f172a; --panel: #1e293b; --accent: #f59e0b; --text: #f8fafc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex !important; flex-direction: column !important; align-items: center !important;
+      padding: 12px; user-select: none; touch-action: manipulation;
+    }
+    .hub-nav {
+      order: 1 !important; display: flex; gap: 6px; background: rgba(15, 23, 42, 0.92);
+      padding: 8px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 6px auto 12px auto !important; width: 100%; max-width: 560px;
+    }
+    .hub-link {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; padding: 8px 2px; border-radius: 13px; text-decoration: none;
+      color: #94a3b8; font-weight: 700; font-size: 0.72rem; background: rgba(255, 255, 255, 0.03);
+    }
+    .hub-link .nav-icon { font-size: 1.15rem; }
+    #zeka-profil-bar, .zeka-profil-bar, .profil-bar {
+      order: 2 !important; width: 100% !important; max-width: 560px !important; margin: 0 auto 12px auto !important;
+    }
+    .vs-wrap {
+      order: 3 !important; width: 100%; max-width: 460px;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 2px solid #f59e0b; border-radius: 20px; padding: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); text-align: center;
+    }
+    .vs-hud {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      background: rgba(15, 23, 42, 0.88); padding: 8px 12px; border-radius: 12px;
+      border: 1px solid #334155; margin-bottom: 10px; font-size: 0.82rem; font-weight: 800;
+    }
+    #vs-board {
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end;
+      gap: 14px 10px; padding: 26px 8px 14px; min-height: 290px;
+      background: #090d16; border-radius: 16px; border: 1.5px solid #334155;
+    }
+    .vs-bolt {
+      position: relative; width: 64px; height: 158px;
+      display: flex; flex-direction: column-reverse; align-items: center; justify-content: flex-start;
+      padding-bottom: 14px; cursor: pointer;
+    }
+    .vs-bolt::before {
+      content: ""; position: absolute; bottom: 14px; width: 14px; height: 132px; border-radius: 7px 7px 2px 2px;
+      background: repeating-linear-gradient(
+        -18deg,
+        #64748b 0px, #94a3b8 4px, #334155 7px, #475569 10px
+      );
+      box-shadow: inset 2px 0 3px rgba(255,255,255,0.28), inset -2px 0 3px rgba(0,0,0,0.55);
+      z-index: 1;
+    }
+    .vs-bolt::after {
+      content: ""; position: absolute; bottom: 0; width: 54px; height: 14px; border-radius: 5px;
+      background: linear-gradient(180deg, #94a3b8, #475569 65%, #1e293b);
+      border: 1px solid #cbd5e1; z-index: 2;
+    }
+    .vs-bolt.done::after {
+      border-color: #4ade80;
+      box-shadow: 0 0 12px rgba(74, 222, 128, 0.65);
+    }
+    .vs-nut {
+      position: relative; z-index: 3; width: 52px; height: 27px; margin-bottom: 3px;
+      border-radius: 6px;
+      clip-path: polygon(10% 0%, 90% 0%, 100% 50%, 90% 100%, 10% 100%, 0% 50%);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: inset 0 4px 4px rgba(255,255,255,0.35), inset 0 -5px 5px rgba(0,0,0,0.42);
+      transition: transform 0.16s ease;
+    }
+    .vs-nut::after {
+      content: ""; width: 16px; height: 9px; border-radius: 99px;
+      background: rgba(15, 23, 42, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .vs-nut.lifted {
+      transform: translateY(-28px) rotate(12deg);
+      filter: brightness(1.16);
+    }
+    .vs-actions { display: flex; gap: 6px; margin-top: 10px; }
+    .vs-btn {
+      flex: 1; padding: 9px 5px; border-radius: 10px; border: 1px solid #475569;
+      background: #1e293b; color: #f8fafc; font-weight: 800; font-size: 0.76rem; cursor: pointer;
+    }
+    .kisa-rehber {
+      margin-top: 10px; background: rgba(15, 23, 42, 0.72); border: 1px solid #334155;
+      border-radius: 12px; padding: 8px 11px; font-size: 0.76rem; color: #cbd5e1; text-align: left; line-height: 1.45;
+    }
+    .kisa-rehber summary { font-weight: 800; color: #f59e0b; cursor: pointer; list-style: none; }
+    .kisa-rehber p { margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="index.html" class="hub-link"><span class="nav-icon">🏠</span><span>Anasayfa</span></a>
+    <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div class="vs-wrap">
+    <div class="vs-hud">
+      <span style="color:#f59e0b;">🔩 VİDA & SOMUN</span>
+      <span id="vs-level-txt" style="color:#facc15;cursor:pointer;">Bölüm: 1 / 200 ▾</span>
+      <span id="vs-move-txt" style="color:#38bdf8;">Hamle: 0</span>
+    </div>
+
+    <div id="vs-board"></div>
+
+    <div class="vs-actions">
+      <button type="button" class="vs-btn" id="vs-undo-btn">↩️ Geri Al</button>
+      <button type="button" class="vs-btn" id="vs-extra-btn">➕ Yedek Vida</button>
+      <button type="button" class="vs-btn" id="vs-restart-btn" style="background:#f59e0b;color:#0f172a;border:none;">🔄 Yenile</button>
+    </div>
+
+    <details class="kisa-rehber">
+      <summary>❓ Vida ve Somun Nasıl Oynanır?</summary>
+      <p>Bir vidaya dokunup en üstteki somunu kaldır, ardından boş olan ya da en üstteki somunu aynı renkteki başka bir vidaya tak. Aynı renkten üst üste duran bitişik somunlar yer varsa birlikte taşınır; her vidada 4 aynı renk toplandığında bölüm biter.</p>
+    </details>
+  </div>
+  <script src="ortak.js?v=5"></script>
+  <script src="online.js"></script>
+  <script src="efektler.js"></script>
+  <script>
+    (function initVidaSomun() {
+      const MAX_LEVEL = 200;
+      const STORAGE_KEY = 'bozkarga_vs_level';
+      const MAX_KEY = STORAGE_KEY + '_max';
+      const CAPACITY = 4;
+
+      const PALETTE = Array.of(
+        'linear-gradient(180deg,#f87171,#dc2626)',
+        'linear-gradient(180deg,#38bdf8,#0284c7)',
+        'linear-gradient(180deg,#4ade80,#16a34a)',
+        'linear-gradient(180deg,#fde047,#ca8a04)',
+        'linear-gradient(180deg,#c084fc,#7e22ce)',
+        'linear-gradient(180deg,#fb923c,#c2410c)',
+        'linear-gradient(180deg,#f472b6,#be185d)',
+        'linear-gradient(180deg,#2dd4bf,#0f766e)'
+      );
+
+      const savedCur = parseInt(localStorage.getItem(STORAGE_KEY) || '1', 10) || 1;
+      const savedMax = parseInt(localStorage.getItem(MAX_KEY) || '1', 10) || 1;
+      let level = Math.min(MAX_LEVEL, Math.max(1, savedCur, savedMax));
+
+      let bolts = Array.of();
+      let history = Array.of();
+      let selectedBolt = -1;
+      let moves = 0;
+      let extraUsed = false;
+      let won = false;
+
+      function createRng(seed) {
+        let s = (seed * 2654435761) >>> 0;
+        return function () {
+          s = (s * 1664525 + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
+      }
+
+      function cloneBolts(src) {
+        return src.map(function (b) { return b.slice(); });
+      }
+
+      function isBoltSolved(b) {
+        return b.length === CAPACITY && b.every(function (v) { return v === b[0]; });
+      }
+
+      function buildLevel(lvl) {
+        level = Math.min(MAX_LEVEL, Math.max(1, lvl));
+        localStorage.setItem(STORAGE_KEY, String(level));
+        const prevMax = parseInt(localStorage.getItem(MAX_KEY) || '1', 10) || 1;
+        if (level > prevMax) localStorage.setItem(MAX_KEY, String(level));
+
+        const rng = createRng(level * 241 + 71);
+        const colorCount = level <= 15 ? 4 : level <= 50 ? 5 : level <= 110 ? 6 : level <= 165 ? 7 : 8;
+        const emptyCount = 2;
+
+        // Çözülmüş dizilimden geriye doğru yasal karıştırma (çözülebilirlik garantili)
+        const state = Array.of();
+        for (let c = 0; c < colorCount; c++) {
+          state.push(Array.of(c, c, c, c));
+        }
+        for (let e = 0; e < emptyCount; e++) {
+          state.push(Array.of());
+        }
+
+        let lastFrom = -1;
+        let lastTo = -1;
+        const steps = 45 + Math.min(95, level);
+
+        for (let s = 0; s < steps; s++) {
+          const cand = Array.of();
+          for (let i = 0; i < state.length; i++) {
+            if (state[i].length === 0) continue;
+            for (let j = 0; j < state.length; j++) {
+              if (i === j || state[j].length >= CAPACITY) continue;
+              if (i === lastTo && j === lastFrom) continue;
+              cand.push({ from: i, to: j });
+            }
+          }
+          if (cand.length === 0) break;
+          const pick = cand[Math.floor(rng() * cand.length)];
+          state[pick.to].push(state[pick.from].pop());
+          lastFrom = pick.from;
+          lastTo = pick.to;
+        }
+
+        // Başlangıçta tamamen çözülmüş vida kalmışsa küçük bir takas yap
+        for (let i = 0; i < colorCount; i++) {
+          if (isBoltSolved(state[i])) {
+            const target = (i + 1) % colorCount;
+            if (state[target].length > 0) {
+              const a = state[i].pop();
+              const b = state[target].pop();
+              state[i].push(b);
+              state[target].push(a);
+            }
+          }
+        }
+
+        bolts = state;
+        history = Array.of();
+        selectedBolt = -1;
+        moves = 0;
+        extraUsed = false;
+        won = false;
+
+        const extraBtn = document.getElementById('vs-extra-btn');
+        if (extraBtn) extraBtn.disabled = false;
+
+        updateHud();
+        render();
+      }
+
+      function updateHud() {
+        if (window.BozkargaBolumSistemi) {
+          window.BozkargaBolumSistemi.guncelle({
+            storageKey: STORAGE_KEY,
+            currentLevel: level,
+            maxLevel: MAX_LEVEL,
+            levelElId: 'vs-level-txt',
+            wrapSelector: '.vs-wrap',
+            onSelectLevel: function (secilen) { buildLevel(secilen); }
+          });
+        } else {
+          document.getElementById('vs-level-txt').textContent = 'Bölüm: ' + level + ' / ' + MAX_LEVEL;
+        }
+        document.getElementById('vs-move-txt').textContent = 'Hamle: ' + moves;
+      }
+      function render() {
+        const board = document.getElementById('vs-board');
+        board.innerHTML = '';
+
+        bolts.forEach(function (bolt, idx) {
+          const el = document.createElement('div');
+          el.className = 'vs-bolt' + (isBoltSolved(bolt) ? ' done' : '');
+
+          bolt.forEach(function (colorIdx, pos) {
+            const nut = document.createElement('div');
+            const isTop = pos === bolt.length - 1;
+            nut.className = 'vs-nut' + (idx === selectedBolt && isTop ? ' lifted' : '');
+            nut.style.background = PALETTE[colorIdx % PALETTE.length];
+            el.appendChild(nut);
+          });
+
+          el.onclick = function () { onBoltTap(idx); };
+          board.appendChild(el);
+        });
+      }
+
+      function checkWin() {
+        if (won) return;
+        const done = bolts.every(function (b) { return b.length === 0 || isBoltSolved(b); });
+        if (!done) return;
+
+        won = true;
+        selectedBolt = -1;
+        const nextLevel = level < MAX_LEVEL ? level + 1 : 1;
+        localStorage.setItem(STORAGE_KEY, String(nextLevel));
+
+        setTimeout(function () {
+          if (window.BozkargaBolumSistemi) {
+            window.BozkargaBolumSistemi.bolumBitti({
+              title: 'Vida ve Somun',
+              storageKey: STORAGE_KEY,
+              currentLevel: level,
+              maxLevel: MAX_LEVEL,
+              points: 80,
+              onNextLevel: function (next) { buildLevel(next); }
+            });
+          } else {
+            if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(80);
+            if (window.OyunEfekt) window.OyunEfekt.basari();
+            buildLevel(nextLevel);
+          }
+        }, 220);
+      }
+
+      function onBoltTap(idx) {
+        if (won) return;
+        if (selectedBolt === -1) {
+          if (bolts[idx].length === 0 || isBoltSolved(bolts[idx])) return;
+          selectedBolt = idx;
+          if (window.OyunEfekt) window.OyunEfekt.tikla();
+          render();
+          return;
+        }
+
+        if (selectedBolt === idx) {
+          selectedBolt = -1;
+          if (window.OyunEfekt) window.OyunEfekt.tikla();
+          render();
+          return;
+        }
+
+        const from = bolts[selectedBolt];
+        const to = bolts[idx];
+        const topColor = from[from.length - 1];
+        const canPlace = to.length < CAPACITY && (to.length === 0 || to[to.length - 1] === topColor);
+
+        if (!canPlace) {
+          if (to.length > 0 && !isBoltSolved(to)) {
+            selectedBolt = idx;
+            if (window.OyunEfekt) window.OyunEfekt.tikla();
+          } else if (window.OyunEfekt) {
+            window.OyunEfekt.hata();
+          }
+          render();
+          return;
+        }
+
+        history.push(cloneBolts(bolts));
+        while (from.length > 0 && to.length < CAPACITY && from[from.length - 1] === topColor) {
+          to.push(from.pop());
+        }
+        selectedBolt = -1;
+        moves++;
+        if (isBoltSolved(to) && window.OyunEfekt) window.OyunEfekt.basari();
+        else if (window.OyunEfekt) window.OyunEfekt.tikla();
+
+        updateHud();
+        render();
+        checkWin();
+      }
+
+      document.getElementById('vs-undo-btn').onclick = function () {
+        if (won || history.length === 0) return;
+        bolts = history.pop();
+        selectedBolt = -1;
+        moves = Math.max(0, moves - 1);
+        if (window.OyunEfekt) window.OyunEfekt.tikla();
+        updateHud();
+        render();
+      };
+
+      document.getElementById('vs-extra-btn').onclick = function () {
+        if (won || extraUsed) return;
+        extraUsed = true;
+        history.push(cloneBolts(bolts));
+        bolts.push(Array.of());
+        selectedBolt = -1;
+        this.disabled = true;
+        if (window.OyunEfekt) window.OyunEfekt.basari();
+        render();
+      };
+
+      document.getElementById('vs-restart-btn').onclick = function () { buildLevel(level); };
+      buildLevel(level);
+    })();
+  </script>
+</body>
+</html>
