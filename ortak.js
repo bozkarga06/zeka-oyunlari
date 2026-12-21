@@ -958,7 +958,7 @@ function getRankBadgeText(pts) {
         'Labirentten Kaçış: Kaydırarak veya yön tuşlarıyla sarı topu duvarlara takılmadan yeşil çıkışa ulaştır.',
         'Pati Bahçesi: 8×8, 9×9 ve 10×10 renkli bölgelere çapraz dahil komşu olmayacak şekilde birer sevimli hayvan yerleştir.',
         'Vida ve Somun: Üstteki renkli somunları boş veya üst rengi aynı olan vidalara taşıyarak her vidada 4 aynı rengi topla.',
-        'Sevimli Huni: Çayırdaki sevimli hayvanları alttaki dar oluğa düşür ve art arda gelen 2 aynı karakteri eşleştir.'
+        'Sevimli Huni: Çayırdaki sevimli hayvanları alttaki dar oluğa düşür ve art arda gelen 2 aynı karakteri eşleştir.',
         'Tangram: Geometrik parçaları seçip döndürerek hedef silüetin tamamını boşluksuz doldur.'
       ]
     }
