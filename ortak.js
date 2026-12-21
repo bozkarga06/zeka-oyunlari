@@ -2475,3 +2475,143 @@ window.BozkargaBolumSistemi = (function () {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();
 })();
+(function initUniqueNameAndRecordHolder() {
+  const NAME_KEYS = Array.of('zeka_oyuncu_adi', 'zeka_kullanici_adi', 'hub_username', 'bb_player_name');
+
+  function getDeviceUid() {
+    let uid = localStorage.getItem('bb_player_uid');
+    if (!uid) {
+      uid = 'user_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      localStorage.setItem('bb_player_uid', uid);
+    }
+    return uid;
+  }
+
+  function getCurrentName() {
+    for (let i = 0; i < NAME_KEYS.length; i++) {
+      const val = (localStorage.getItem(NAME_KEYS[i]) || '').trim();
+      if (val) return val;
+    }
+    return 'Oyuncu';
+  }
+
+  function saveLocalName(name) {
+    NAME_KEYS.forEach(function (k) {
+      localStorage.setItem(k, name);
+    });
+  }
+
+  async function loadFirestore() {
+    if (!window.db) return null;
+    const proto = 'https' + '://';
+    const host = Array.of('www', 'gstatic', 'com').join('.');
+    const fs = await import(proto + host + '/firebasejs/10.12.2/firebase-firestore.js');
+    return { db: window.db, fs: fs };
+  }
+
+  async function resolveUniqueName(rawName) {
+    const clean = (rawName || '').trim().slice(0, 20) || 'Oyuncu';
+    const uid = getDeviceUid();
+    const conn = await loadFirestore();
+    if (!conn) return clean;
+
+    const taken = new Set();
+    try {
+      const snaps = await conn.fs.getDocs(conn.fs.collection(conn.db, 'leaderboard'));
+      snaps.forEach(function (d) {
+        if (d.id === uid) return;
+        const data = d.data() || {};
+        const existing = String(data.name || data.ad || data.username || '').trim().toLowerCase();
+        if (existing) taken.add(existing);
+      });
+    } catch (e) {
+      return clean;
+    }
+
+    if (!taken.has(clean.toLowerCase())) return clean;
+
+    let n = 1;
+    while (taken.has((clean + n).toLowerCase()) && n < 999) {
+      n++;
+    }
+    return clean.slice(0, 24 - String(n).length) + n;
+  }
+
+  async function syncRenamedProfile(rawName) {
+    const uid = getDeviceUid();
+    const finalName = await resolveUniqueName(rawName);
+    saveLocalName(finalName);
+
+    const conn = await loadFirestore();
+    if (conn) {
+      try {
+        const pts = parseInt(localStorage.getItem('zekaToplamPuan') || localStorage.getItem('zeka_toplam_puan') || '0', 10) || 0;
+        const lbRef = conn.fs.doc(conn.db, 'leaderboard', uid);
+        await conn.fs.setDoc(lbRef, {
+          uid: uid,
+          name: finalName,
+          ad: finalName,
+          username: finalName,
+          score: pts,
+          puan: pts,
+          updatedAt: Date.now()
+        }, { merge: true });
+
+        const hsSnaps = await conn.fs.getDocs(conn.fs.collection(conn.db, 'game_highscores'));
+        hsSnaps.forEach(function (docSnap) {
+          const d = docSnap.data() || {};
+          if (d.uid === uid) {
+            conn.fs.updateDoc(docSnap.ref, { name: finalName }).catch(function () {});
+          }
+        });
+      } catch (e) {}
+    }
+
+    decorateRecordLabels();
+    return finalName;
+  }
+
+  function decorateRecordLabels() {
+    const holder = getCurrentName();
+    const targets = document.querySelectorAll('#bestRecordDisplay, #rec-max-sos, [id*="bestRecord"], [id*="rekor"]');
+    targets.forEach(function (el) {
+      if (!el || el.children.length > 0) return;
+      const raw = (el.textContent || '').trim();
+      if (!raw || raw === '-' || raw === '0' || raw.endsWith(': -')) return;
+
+      const storeKey = 'bb_rec_holder_' + location.pathname + '_' + (el.id || 'rec');
+      const savedOwner = localStorage.getItem(storeKey);
+      const owner = savedOwner === el.dataset.bbPrevOwner || !savedOwner ? holder : savedOwner;
+      localStorage.setItem(storeKey, owner);
+      el.dataset.bbPrevOwner = owner;
+
+      const baseText = raw.replace(/\s*\([^()]+\)\s*$/, '').trim();
+      el.textContent = baseText + ' (' + owner + ')';
+    });
+  }
+
+  const prevSetter = window.setZekaPlayerName;
+  window.setZekaPlayerName = async function (optionalName) {
+    let nextName = optionalName;
+    if (!nextName && typeof prevSetter === 'function') {
+      prevSetter();
+      nextName = getCurrentName();
+    }
+    if (!nextName) return;
+    const assigned = await syncRenamedProfile(nextName);
+    if (assigned !== nextName.trim()) {
+      alert('Bu kullanıcı adı kullanımda olduğu için "' + assigned + '" olarak ayarlandı.');
+    }
+    return assigned;
+  };
+
+  window.bbRenamePlayer = syncRenamedProfile;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      setTimeout(decorateRecordLabels, 250);
+    });
+  } else {
+    setTimeout(decorateRecordLabels, 250);
+  }
+})();
