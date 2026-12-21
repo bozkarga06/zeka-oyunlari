@@ -956,6 +956,7 @@ function getRankBadgeText(pts) {
         'Reversi (Othello): Rakip taşlarını kendi siyah taşlarının arasına sıkıştırarak çevir ve oyunu önde bitir.',
         'Tek Çizgi Yolu: Başlangıç noktasından tek çizgiyle tüm açık karelerden birer kez geçerek bölümü tamamla.',
         'Labirentten Kaçış: Kaydırarak veya yön tuşlarıyla sarı topu duvarlara takılmadan yeşil çıkışa ulaştır.',
+        'Pati Bahçesi: 8×8, 9×9 ve 10×10 renkli bölgelere çapraz dahil komşu olmayacak şekilde birer sevimli hayvan yerleştir.',
         'Tangram: Geometrik parçaları seçip döndürerek hedef silüetin tamamını boşluksuz doldur.'
       ]
     }
