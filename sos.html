@@ -560,7 +560,9 @@
         }, 250);
       }
     }
-    // ==================== SOS FIREBASE ONLINE 1v1 MOTORU ====================
+        // ==================== SOS FIREBASE ONLINE 1v1 MOTORU ====================
+    const SOS_COLLECTION = 'online_rooms';
+
     async function sosFirestoreBaglan() {
       for (let i = 0; i < 20; i++) {
         if (window.db) break;
@@ -578,108 +580,122 @@
     }
 
     async function sosOdaKur(herkeseAcik) {
-      const conn = await sosFirestoreBaglan();
-      if (!conn.db) { sosOnlineBilgiYaz('⚠️ Bağlantı kurulamadı.'); return; }
+      try {
+        const conn = await sosFirestoreBaglan();
+        if (!conn.db) { sosOnlineBilgiYaz('⚠️ Bağlantı kurulamadı.'); return; }
 
-      if (sosUnsub) sosUnsub();
-      const kod = String(Math.floor(1000 + Math.random() * 9000));
-      sosOdaId = kod;
-      sosRol = 1;
-      sosSonHamleNo = 0;
+        if (sosUnsub) sosUnsub();
+        const kod = String(Math.floor(1000 + Math.random() * 9000));
+        const docId = 'SOS_' + kod;
+        sosOdaId = docId;
+        sosRol = 1;
+        sosSonHamleNo = 0;
 
-      const seciliBoyut = parseInt(document.getElementById('boyut-sec').value, 10) || 18;
-      N = seciliBoyut;
-      tahtaVerisiniSifirla();
-      kilit = true;
+        const seciliBoyut = parseInt(document.getElementById('boyut-sec').value, 10) || 18;
+        N = seciliBoyut;
+        tahtaVerisiniSifirla();
+        kilit = true;
 
-      const odaRef = conn.fs.doc(conn.db, 'sos_odalar', kod);
-      await conn.fs.setDoc(odaRef, {
-        kod: kod,
-        boyut: seciliBoyut,
-        acik: Boolean(herkeseAcik),
-        durum: 'bekliyor',
-        p1: sosUid,
-        p2: '',
-        hamleNo: 0,
-        r: -1,
-        c: -1,
-        harf: '',
-        yapan: 0,
-        zaman: Date.now()
-      });
+        const odaRef = conn.fs.doc(conn.db, SOS_COLLECTION, docId);
+        await conn.fs.setDoc(odaRef, {
+          oyun: 'sos',
+          kod: kod,
+          boyut: seciliBoyut,
+          acik: Boolean(herkeseAcik),
+          durum: 'bekliyor',
+          p1: sosUid,
+          p2: '',
+          hamleNo: 0,
+          r: -1,
+          c: -1,
+          harf: '',
+          yapan: 0,
+          zaman: Date.now()
+        });
 
-      sosOnlineBilgiYaz('🔑 Oda Kodu: ' + kod + ' (' + seciliBoyut + '×' + seciliBoyut + ') — Rakip bekleniyor...');
-      sosOdaDinle(conn.db, conn.fs, kod);
+        sosOnlineBilgiYaz('🔑 Oda Kodu: ' + kod + ' (' + seciliBoyut + '×' + seciliBoyut + ') — Rakip bekleniyor...');
+        sosOdaDinle(conn.db, conn.fs, docId);
+      } catch (e) {
+        sosOnlineBilgiYaz('⚠️ Oda açılamadı: ' + (e && e.message ? e.message : 'bağlantı hatası'));
+      }
     }
 
     async function sosOdayaKatil(kodParam) {
-      const kod = (kodParam || document.getElementById('sos-kod-gir').value || '').trim();
-      if (kod.length !== 4) { sosOnlineBilgiYaz('⚠️ 4 haneli oda kodunu girin.'); return; }
+      const hamKod = (kodParam || document.getElementById('sos-kod-gir').value || '').trim().toUpperCase().replace(/^SOS_/, '');
+      if (hamKod.length !== 4) { sosOnlineBilgiYaz('⚠️ 4 haneli oda kodunu girin.'); return; }
 
-      const conn = await sosFirestoreBaglan();
-      if (!conn.db) return;
+      try {
+        const conn = await sosFirestoreBaglan();
+        if (!conn.db) return;
 
-      const odaRef = conn.fs.doc(conn.db, 'sos_odalar', kod);
-      const snap = await conn.fs.getDoc(odaRef);
-      if (!snap.exists()) { sosOnlineBilgiYaz('❌ Oda bulunamadı!'); return; }
+        const docId = 'SOS_' + hamKod;
+        const odaRef = conn.fs.doc(conn.db, SOS_COLLECTION, docId);
+        const snap = await conn.fs.getDoc(odaRef);
+        if (!snap.exists()) { sosOnlineBilgiYaz('❌ Oda bulunamadı!'); return; }
 
-      const data = snap.data();
-      if (data.durum !== 'bekliyor' && data.p2 !== sosUid) {
-        sosOnlineBilgiYaz('⚠️ Bu oda dolu!');
-        return;
+        const data = snap.data();
+        if (data.durum !== 'bekliyor' && data.p2 !== sosUid) {
+          sosOnlineBilgiYaz('⚠️ Bu oda dolu!');
+          return;
+        }
+
+        if (sosUnsub) sosUnsub();
+        sosOdaId = docId;
+        sosRol = 2;
+        sosSonHamleNo = 0;
+
+        N = Number(data.boyut) || 18;
+        document.getElementById('boyut-sec').value = String(N);
+        tahtaVerisiniSifirla();
+        kilit = true;
+
+        await conn.fs.updateDoc(odaRef, {
+          p2: sosUid,
+          durum: 'oynaniyor',
+          acik: false
+        });
+
+        sosOnlineBilgiYaz('✅ Odaya katıldın (' + N + '×' + N + ')! 1. Oyuncu başlıyor.');
+        sosOdaDinle(conn.db, conn.fs, docId);
+      } catch (e) {
+        sosOnlineBilgiYaz('⚠️ Odaya katılınamadı: ' + (e && e.message ? e.message : 'bağlantı hatası'));
       }
-
-      if (sosUnsub) sosUnsub();
-      sosOdaId = kod;
-      sosRol = 2;
-      sosSonHamleNo = 0;
-
-      // Oda sahibinin seçtiği tahta boyutunu otomatik uygula
-      N = Number(data.boyut) || 18;
-      document.getElementById('boyut-sec').value = String(N);
-      tahtaVerisiniSifirla();
-      kilit = true;
-
-      await conn.fs.updateDoc(odaRef, {
-        p2: sosUid,
-        durum: 'oynaniyor',
-        acik: false
-      });
-
-      sosOnlineBilgiYaz('✅ Odaya katıldın (' + N + '×' + N + ')! 1. Oyuncu başlıyor.');
-      sosOdaDinle(conn.db, conn.fs, kod);
     }
 
     async function sosHizliEsles() {
       sosOnlineBilgiYaz('🔍 Açık SOS odası aranıyor...');
-      const conn = await sosFirestoreBaglan();
-      if (!conn.db) return;
+      try {
+        const conn = await sosFirestoreBaglan();
+        if (!conn.db) { sosOnlineBilgiYaz('⚠️ Bağlantı kurulamadı.'); return; }
 
-      const q = conn.fs.query(
-        conn.fs.collection(conn.db, 'sos_odalar'),
-        conn.fs.where('acik', '==', true),
-        conn.fs.where('durum', '==', 'bekliyor'),
-        conn.fs.limit(5)
-      );
-      const snaps = await conn.fs.getDocs(q);
-      let bulunanKod = null;
+        const q = conn.fs.query(
+          conn.fs.collection(conn.db, SOS_COLLECTION),
+          conn.fs.where('oyun', '==', 'sos'),
+          conn.fs.limit(20)
+        );
+        const snaps = await conn.fs.getDocs(q);
+        let bulunanKod = null;
 
-      snaps.forEach(function(d) {
-        const info = d.data();
-        if (info.p1 !== sosUid && (Date.now() - (info.zaman || 0)) < 180000) {
-          bulunanKod = info.kod;
+        snaps.forEach(function(d) {
+          const info = d.data();
+          const taze = (Date.now() - (info.zaman || 0)) < 180000;
+          if (!bulunanKod && info.acik === true && info.durum === 'bekliyor' && info.p1 !== sosUid && taze) {
+            bulunanKod = info.kod;
+          }
+        });
+
+        if (bulunanKod) {
+          await sosOdayaKatil(bulunanKod);
+        } else {
+          await sosOdaKur(true);
         }
-      });
-
-      if (bulunanKod) {
-        await sosOdayaKatil(bulunanKod);
-      } else {
+      } catch (e) {
         await sosOdaKur(true);
       }
     }
 
-    function sosOdaDinle(db, fs, kod) {
-      const odaRef = fs.doc(db, 'sos_odalar', kod);
+    function sosOdaDinle(db, fs, docId) {
+      const odaRef = fs.doc(db, SOS_COLLECTION, docId);
       sosUnsub = fs.onSnapshot(odaRef, function(snap) {
         if (!snap.exists()) return;
         const data = snap.data();
@@ -702,7 +718,7 @@
       const conn = await sosFirestoreBaglan();
       if (!conn.db) return;
       sosSonHamleNo++;
-      const odaRef = conn.fs.doc(conn.db, 'sos_odalar', sosOdaId);
+      const odaRef = conn.fs.doc(conn.db, SOS_COLLECTION, sosOdaId);
       await conn.fs.updateDoc(odaRef, {
         hamleNo: sosSonHamleNo,
         r: r,
@@ -711,6 +727,7 @@
         yapan: sosRol
       });
     }
+
 
     canvas.addEventListener('pointerdown', function(e) {
       if (kilit) return;
