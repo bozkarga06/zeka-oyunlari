@@ -610,19 +610,36 @@
       }
     }
 
-    function isOdaDinle(db, fs, docId) {
+        function isOdaDinle(db, fs, docId) {
       const odaRef = fs.doc(db, IS_COLLECTION, docId);
+      let onlineMacBasladi = false;
+
       isUnsub = fs.onSnapshot(odaRef, function(snap) {
         if (!snap.exists()) return;
         const data = snap.data();
 
-        if (data.durum === 'oynaniyor' && tur === 0) {
-          sonPuanlananOnlineTur = 0;
-          isOnlineBilgi('🟢 Rakip bağlandı! 5 Turluk düello başladı.');
-          yeniTur();
+        if (Array.isArray(data.harfler) && data.harfler.length > 0) {
+          isOdaHarfler = data.harfler.slice();
         }
 
-        if (data.stopTur === tur && !turBitti) {
+        if (data.durum === 'oynaniyor' && !onlineMacBasladi) {
+          onlineMacBasladi = true;
+          tur = 0;
+          skorSen = 0;
+          skorAi = 0;
+          sonPuanlananOnlineTur = 0;
+          const senEl = document.getElementById('skor-sen');
+          const aiEl = document.getElementById('skor-ai');
+          if (senEl) senEl.textContent = '0';
+          if (aiEl) aiEl.textContent = '0';
+          isOnlineBilgi('🟢 Rakip bağlandı! 5 Turluk düello başladı.');
+          yeniTur();
+          return;
+        }
+
+        if (!onlineMacBasladi || tur < 1) return;
+
+        if (Number(data.stopTur) > 0 && Number(data.stopTur) === tur && !turBitti) {
           isOnlineBilgi('🛑 Rakip turu bitirdi! Cevaplar karşılaştırılıyor...');
           turuBitir(true);
         }
@@ -639,6 +656,7 @@
         }
       });
     }
+
 
     async function onlineTurCevaplariniGonder(uzaktanStop) {
       const benimCevaplar = {};
