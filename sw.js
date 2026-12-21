@@ -49,6 +49,12 @@ const OFFLINE_ASSETS = [
   './patibahce.html',
   './vidasomun.html',
   './sevimlihuni.html',
+    './kilitdislisi.html',
+  './ciniustasi.html',
+  './golgeterzisi.html',
+  './kervanterazisi.html',
+  './ruzgargulu.html',
+  './yankiodasi.html',
   './tangram.html',
   './zip.js'
 ];
