@@ -60,17 +60,20 @@
 
     const lobby = document.createElement('div');
     lobby.id = 'onlineLobbyBox';
-    lobby.style.cssText = 'display:none;width:100%;max-width:900px;background:#1e293b;border:1.5px solid #38bdf8;border-radius:14px;padding:14px;margin-bottom:14px;text-align:center;';
+      lobby.style.cssText =
+      'display:none;order:4;width:100%;max-width:560px;background:#1e293b;' +
+      'border:1px solid #38bdf8;border-radius:12px;padding:7px 9px;' +
+      'margin:0 auto 10px;text-align:center;';
     lobby.innerHTML = `
-      <div style="font-weight:800;color:#38bdf8;font-size:1rem;margin-bottom:8px;">🌐 Online 1v1 Canlı Karşılaşma</div>
-      <div id="onlineLobbyControls" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;">
-        <button type="button" id="btnQuickMatch" style="background:#22c55e;color:#0f172a;border:none;padding:8px 14px;border-radius:9px;font-weight:800;cursor:pointer;">⚡ Hızlı Eşleş</button>
-        <button type="button" id="btnCreateRoom" style="background:#38bdf8;color:#0f172a;border:none;padding:8px 14px;border-radius:9px;font-weight:800;cursor:pointer;">🔑 Oda Kur</button>
-        <input type="text" id="joinRoomInput" placeholder="Oda Kodu (Örn: 4821)" maxlength="6" style="background:#0f172a;color:#fff;border:1px solid #475569;padding:8px 10px;border-radius:9px;width:155px;text-align:center;font-weight:700;" />
-        <button type="button" id="btnJoinRoom" style="background:#f59e0b;color:#0f172a;border:none;padding:8px 14px;border-radius:9px;font-weight:800;cursor:pointer;">🚪 Katıl</button>
+      <div id="onlineLobbyControls" style="display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:nowrap;">
+        <button type="button" id="btnQuickMatch" style="background:#22c55e;color:#0f172a;border:none;padding:6px 9px;border-radius:8px;font-weight:800;font-size:0.75rem;white-space:nowrap;cursor:pointer;">⚡ Eşleş</button>
+        <button type="button" id="btnCreateRoom" style="background:#38bdf8;color:#0f172a;border:none;padding:6px 9px;border-radius:8px;font-weight:800;font-size:0.75rem;white-space:nowrap;cursor:pointer;">🔑 Kur</button>
+        <input type="text" id="joinRoomInput" placeholder="Kod" maxlength="6" style="background:#0f172a;color:#fff;border:1px solid #475569;padding:6px;border-radius:8px;width:68px;text-align:center;font-size:0.75rem;font-weight:700;" />
+        <button type="button" id="btnJoinRoom" style="background:#f59e0b;color:#0f172a;border:none;padding:6px 9px;border-radius:8px;font-weight:800;font-size:0.75rem;white-space:nowrap;cursor:pointer;">🚪 Katıl</button>
       </div>
-      <div id="onlineRoomStatus" style="margin-top:10px;font-size:0.88rem;color:#fde047;font-weight:600;"></div>
+      <div id="onlineRoomStatus" style="margin-top:5px;font-size:0.74rem;color:#fde047;font-weight:600;"></div>
     `;
+
     statusPanel.parentNode.insertBefore(lobby, statusPanel);
 
     document.getElementById('btnQuickMatch').onclick = quickMatch;
@@ -263,7 +266,18 @@
             }
           }
         }
-        lastHandledFlipCount = flips.length;
+               lastHandledFlipCount = flips.length;
+      }
+
+      const docRound = Number(data.round || 1);
+      const localRound = Number(window._bbCurrentRound || 1);
+      if (docRound > localRound && Array.isArray(data.deck) && data.deck.length > 0) {
+        window._bbCurrentRound = docRound;
+        lastHandledFlipCount = 0;
+        if (typeof window.startOnlineBoardFromDeck === 'function') {
+          window.startOnlineBoardFromDeck(data.deck, data.cardCount || 16);
+        }
+        setStatus(`🔁 Yeni tur (#${docRound}) başladı • Aynı kategori korundu`);
       }
     });
   }
@@ -282,9 +296,38 @@
     } catch (e) {}
   };
 
+  window.requestOnlineRematch = async function () {
+    if (!currentRoomId) return;
+    try {
+      const ref = doc(db, "online_rooms", currentRoomId);
+      const snap = await getDoc(ref);
+      if (!snap.exists()) return;
+      const cur = snap.data();
+      const themeEl = document.getElementById('themeSelect');
+      const countEl = document.getElementById('cardCountSelect');
+      if (themeEl && cur.theme) themeEl.value = cur.theme;
+      if (countEl && cur.cardCount) countEl.value = String(cur.cardCount);
+      if (typeof window.initGame === 'function') window.initGame();
+      const nextDeck = (window._currentCardsSnapshot || []).map(c => ({
+        pairId: c.pairId, type: c.type, code: c.code || '', name: c.name || '', emoji: c.emoji || ''
+      }));
+      const nextRound = Number(cur.round || 1) + 1;
+      await updateDoc(ref, {
+        status: 'playing',
+        round: nextRound,
+        turn: 1,
+        deck: nextDeck,
+        flips: []
+      });
+    } catch (e) {
+      setStatus('⚠️ Rövanş başlatılamadı: ' + e.message);
+    }
+  };
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', injectOnlineLobby);
   } else {
     injectOnlineLobby();
   }
 })();
+
