@@ -2077,3 +2077,197 @@ window.BozkargaBolumSistemi = (function () {
     setTimeout(attachHook, 120);
   }
 })();
+(function fixWeeklyLeagueAndQuests() {
+  function getSundayWeekKey() {
+    const now = new Date();
+    const sunday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
+    return sunday.getFullYear() + '-' +
+      String(sunday.getMonth() + 1).padStart(2, '0') + '-' +
+      String(sunday.getDate()).padStart(2, '0');
+  }
+
+  const weekKey = getSundayWeekKey();
+  const weeklyPtsKey = 'bb_weekly_pts_' + weekKey;
+  const claimsKey = 'bb_weekly_claims_' + weekKey;
+  const doneKey = 'bb_weekly_done_' + weekKey;
+
+  const LIGLER = Array.of(
+    { name: 'Bronz Lig', icon: '🥉', min: 0 },
+    { name: 'Gümüş Lig', icon: '🥈', min: 1000 },
+    { name: 'Altın Lig', icon: '🥇', min: 6000 },
+    { name: 'Elmas Lig', icon: '💠', min: 15000 },
+    { name: 'Haftanın Efsanesi', icon: '👑', min: 30000 }
+  );
+
+  function readJson(key) {
+    try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (e) { return {}; }
+  }
+
+  function writeJson(key, obj) {
+    localStorage.setItem(key, JSON.stringify(obj));
+  }
+
+  function getThisWeekPoints() {
+    const val = parseInt(localStorage.getItem(weeklyPtsKey) || '0', 10);
+    return Number.isNaN(val) || val < 0 ? 0 : val;
+  }
+
+  function getLeague(pts) {
+    let cur = LIGLER[0];
+    let next = null;
+    for (let i = 0; i < LIGLER.length; i++) {
+      if (pts >= LIGLER[i].min) {
+        cur = LIGLER[i];
+        next = LIGLER[i + 1] || null;
+      }
+    }
+    return { cur, next };
+  }
+
+  function markQuestDone(qId) {
+    if (!qId) return;
+    const done = readJson(doneKey);
+    done[qId] = true;
+    writeJson(doneKey, done);
+    localStorage.setItem('bb_wq_' + qId, weekKey);
+  }
+
+  function detectQuestByPage() {
+    const full = (location.pathname + location.search).toLowerCase();
+    if (full.indexOf('arena') !== -1) return 'arena1';
+    if (full.indexOf('amiral') !== -1) return 'amiral1';
+    if (full.indexOf('hafiza') !== -1) return 'hafiza1';
+    if (full.indexOf('satranc') !== -1 || full.indexOf('dama') !== -1 || full.indexOf('tavla') !== -1) return 'strat1';
+    return null;
+  }
+
+  function refreshPill() {
+    const pill = document.getElementById('hub-rank-pill');
+    if (!pill) return;
+    const pts = getThisWeekPoints();
+    const { cur } = getLeague(pts);
+    pill.textContent = cur.icon + ' ' + cur.name + ' (' + pts.toLocaleString('tr-TR') + ' P)';
+  }
+
+  window.bbOpenLeagueModal = function () {
+    const old = document.getElementById('bb-league-modal');
+    if (old) old.remove();
+    const pts = getThisWeekPoints();
+    const { cur, next } = getLeague(pts);
+    const remTxt = next
+      ? 'Sonraki Lig (' + next.name + '): ' + (next.min - pts).toLocaleString('tr-TR') + ' P kaldı'
+      : 'En üst haftalık ligdesin!';
+
+    const rows = LIGLER.map(function (l) {
+      const active = l.name === cur.name;
+      return (
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:11px;' +
+        'border:1px solid ' + (active ? '#38bdf8' : '#334155') + ';background:' + (active ? 'rgba(56,189,248,0.16)' : 'rgba(15,23,42,0.55)') + ';">' +
+          '<span style="font-weight:800;font-size:0.86rem;color:' + (active ? '#38bdf8' : '#e2e8f0') + ';">' + l.icon + ' ' + l.name + '</span>' +
+          '<span style="font-weight:700;font-size:0.82rem;color:#94a3b8;">' + l.min.toLocaleString('tr-TR') + ' P</span>' +
+        '</div>'
+      );
+    }).join('');
+
+    const m = document.createElement('div');
+    m.id = 'bb-league-modal';
+    m.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.85);z-index:100040;display:flex;align-items:center;justify-content:center;padding:16px;';
+    m.innerHTML =
+      '<div style="width:100%;max-width:360px;background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid #38bdf8;border-radius:20px;padding:18px;text-align:center;color:#f8fafc;">' +
+        '<div style="font-size:2.4rem;">' + cur.icon + '</div>' +
+        '<h3 style="color:#38bdf8;font-size:1.15rem;margin:4px 0;">' + cur.name + '</h3>' +
+        '<div style="font-size:0.82rem;color:#cbd5e1;">Bu Haftaki Lig Puanınız: <b>' + pts.toLocaleString('tr-TR') + ' P</b></div>' +
+        '<div style="font-size:0.78rem;color:#facc15;margin:3px 0 6px;">' + remTxt + '</div>' +
+        '<div style="font-size:0.72rem;color:#94a3b8;margin-bottom:12px;">⌛ Her Pazar 00:00\'da yeni hafta başlar</div>' +
+        '<div style="display:flex;flex-direction:column;gap:7px;margin-bottom:14px;">' + rows + '</div>' +
+        '<button type="button" id="bb-league-ok" style="width:100%;padding:10px;border:none;border-radius:11px;background:#38bdf8;color:#0f172a;font-weight:900;cursor:pointer;">Tamam</button>' +
+      '</div>';
+    document.body.appendChild(m);
+    document.getElementById('bb-league-ok').onclick = function () { m.remove(); };
+  };
+
+  window.bbOpenWeeklyQuestsModal = function () {
+    const old = document.getElementById('bb-wquest-modal');
+    if (old) old.remove();
+    const claims = readJson(claimsKey);
+    const doneMap = readJson(doneKey);
+    const items = Array.of(
+      { id: 'arena1', icon: '🏆', title: 'Arena Şampiyonu', desc: 'Bilgi Yarışması Arenası\'nda 1. ol', done: Boolean(doneMap.arena1 || localStorage.getItem('bb_wq_arena1') === weekKey), pts: 200 },
+      { id: 'strat1', icon: '♟️', title: 'Strateji Ustası', desc: 'Strateji oyunlarında (Satranç/Dama/Tavla) maç kazan', done: Boolean(doneMap.strat1 || localStorage.getItem('bb_wq_strat1') === weekKey), pts: 150 },
+      { id: 'amiral1', icon: '🚢', title: 'Amiral Avcısı', desc: 'Amiral Battı\'da tüm rakip gemileri batır', done: Boolean(doneMap.amiral1 || localStorage.getItem('bb_wq_amiral1') === weekKey), pts: 150 },
+      { id: 'hafiza1', icon: '🧠', title: 'Keskin Hafıza', desc: 'Hafıza (Eşleşme) oyununda bir tur tamamla', done: Boolean(doneMap.hafiza1 || localStorage.getItem('bb_wq_hafiza1') === weekKey), pts: 120 }
+    );
+
+    const listHtml = items.map(function (q) {
+      const taken = Boolean(claims[q.id]);
+      const status = taken
+        ? '<span style="color:#4ade80;font-weight:800;font-size:0.78rem;">✅ Alındı</span>'
+        : q.done
+          ? '<button type="button" data-wq="' + q.id + '" data-pts="' + q.pts + '" style="border:none;border-radius:8px;padding:5px 9px;background:#22c55e;color:#0f172a;font-weight:900;font-size:0.75rem;cursor:pointer;">+' + q.pts + ' P Al</button>'
+          : '<span style="color:#94a3b8;font-weight:700;font-size:0.76rem;">Devam Ediyor</span>';
+      return (
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;border-radius:11px;text-align:left;' +
+        'border:1px solid ' + (taken ? '#22c55e' : '#334155') + ';background:rgba(15,23,42,0.6);">' +
+          '<div><div style="font-weight:800;font-size:0.84rem;color:#f8fafc;">' + q.icon + ' ' + q.title + '</div>' +
+          '<div style="font-size:0.73rem;color:#94a3b8;margin-top:2px;">' + q.desc + '</div></div>' +
+          '<div style="white-space:nowrap;">' + status + '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    const m = document.createElement('div');
+    m.id = 'bb-wquest-modal';
+    m.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.85);z-index:100040;display:flex;align-items:center;justify-content:center;padding:16px;';
+    m.innerHTML =
+      '<div style="width:100%;max-width:360px;background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid #f59e0b;border-radius:20px;padding:18px;text-align:center;color:#f8fafc;">' +
+        '<h3 style="color:#facc15;font-size:1.1rem;margin-bottom:4px;">🎯 Haftalık Hedef Görevler</h3>' +
+        '<div style="font-size:0.74rem;color:#cbd5e1;margin-bottom:12px;">Her Pazar 00:00\'da yenilenir — görevleri tamamla, bonus puan kap!</div>' +
+        '<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">' + listHtml + '</div>' +
+        '<button type="button" id="bb-wq-close" style="width:100%;padding:10px;border:none;border-radius:11px;background:#334155;color:#f8fafc;font-weight:800;cursor:pointer;">Kapat</button>' +
+      '</div>';
+    document.body.appendChild(m);
+    document.getElementById('bb-wq-close').onclick = function () { m.remove(); };
+    m.querySelectorAll('button[data-wq]').forEach(function (b) {
+      b.onclick = function () {
+        const c = readJson(claimsKey);
+        c[b.dataset.wq] = true;
+        writeJson(claimsKey, c);
+        if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(Number(b.dataset.pts) || 100);
+        refreshPill();
+        window.bbOpenWeeklyQuestsModal();
+      };
+    });
+  };
+
+  const prevTargetQuest = window.completeTargetQuest;
+  window.completeTargetQuest = function (qId) {
+    if (qId === 'q_hafiza_win') markQuestDone('hafiza1');
+    if (typeof prevTargetQuest === 'function') return prevTargetQuest(qId);
+  };
+
+  function hookWeeklyPoints() {
+    refreshPill();
+    if (window.ZekaSistemi && typeof window.ZekaSistemi.puanEkle === 'function' && !window.ZekaSistemi.puanEkle.bbWeeklyHooked) {
+      const orig = window.ZekaSistemi.puanEkle.bind(window.ZekaSistemi);
+      const wrapped = function (pts) {
+        const amount = Number(pts) || 0;
+        if (amount > 0) {
+          localStorage.setItem(weeklyPtsKey, String(getThisWeekPoints() + amount));
+          const pageQuest = detectQuestByPage();
+          if (pageQuest) markQuestDone(pageQuest);
+        }
+        const res = orig(pts);
+        refreshPill();
+        return res;
+      };
+      wrapped.bbWeeklyHooked = true;
+      window.ZekaSistemi.puanEkle = wrapped;
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(hookWeeklyPoints, 150); });
+  } else {
+    setTimeout(hookWeeklyPoints, 150);
+  }
+})();
