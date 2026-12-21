@@ -2271,3 +2271,53 @@ window.BozkargaBolumSistemi = (function () {
     setTimeout(hookWeeklyPoints, 150);
   }
 })();
+(function fixAmiralWeeklyQuest() {
+  const now = new Date();
+  const sunday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
+  const weekKey = sunday.getFullYear() + '-' +
+    String(sunday.getMonth() + 1).padStart(2, '0') + '-' +
+    String(sunday.getDate()).padStart(2, '0');
+  const doneKey = 'bb_weekly_done_' + weekKey;
+
+  function markAmiralDone() {
+    try {
+      const done = JSON.parse(localStorage.getItem(doneKey) || '{}') || {};
+      done.amiral1 = true;
+      localStorage.setItem(doneKey, JSON.stringify(done));
+      localStorage.setItem('bb_wq_amiral1', weekKey);
+    } catch (e) {}
+  }
+
+  function isAmiralContext() {
+    const full = (location.pathname + location.search + ' ' + document.title).toLowerCase();
+    if (full.indexOf('amiral') !== -1) return true;
+    const text = (document.body ? document.body.innerText : '').toLowerCase();
+    return text.indexOf('amiral batt') !== -1 || text.indexOf('rakip gemi') !== -1;
+  }
+
+  const prevTarget = window.completeTargetQuest;
+  window.completeTargetQuest = function (qId) {
+    if (String(qId || '').toLowerCase().indexOf('amiral') !== -1 || isAmiralContext()) {
+      markAmiralDone();
+    }
+    if (typeof prevTarget === 'function') return prevTarget(qId);
+  };
+
+  function watchWinText() {
+    if (!document.body || !isAmiralContext()) return;
+    const obs = new MutationObserver(function () {
+      const txt = (document.body.innerText || '').toLowerCase();
+      if (
+        txt.indexOf('tüm rakip gemi') !== -1 ||
+        txt.indexOf('filo batırıldı') !== -1 ||
+        (txt.indexOf('amiral') !== -1 && (txt.indexOf('kazandın') !== -1 || txt.indexOf('tebrikler') !== -1))
+      ) {
+        markAmiralDone();
+      }
+    });
+    obs.observe(document.body, { childList: true, characterData: true, subtree: true });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchWinText);
+  else watchWinText();
+})();
