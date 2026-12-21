@@ -2026,3 +2026,54 @@ window.BozkargaBolumSistemi = (function () {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(hookScore, 400); });
   else setTimeout(hookScore, 400);
 })();
+(function unifyKlasikDailyQuest() {
+  const path = (location.pathname || '').toLowerCase();
+  const search = (location.search || '').toLowerCase();
+  const isKlasikPage = path.endsWith('/klasik.html') || path === 'klasik.html' ||
+    Array.of('2048', 'mayin', 'yilan', 'tetris', 'galaksi', 'xox', 'dino').some(function (k) {
+      return search.indexOf('oyun=' + k) !== -1;
+    });
+  if (!isKlasikPage) return;
+
+  function markKlasikWin() {
+    if (window.ZekaSistemi && typeof window.ZekaSistemi.gorevIlerlet === 'function') {
+      try { window.ZekaSistemi.gorevIlerlet('klasikWins', 1); } catch (e) {}
+    }
+    const today = new Date();
+    const dayKey = today.getFullYear() + '-' +
+      String(today.getMonth() + 1).padStart(2, '0') + '-' +
+      String(today.getDate()).padStart(2, '0');
+
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k) continue;
+      try {
+        const parsed = JSON.parse(localStorage.getItem(k) || 'null');
+        if (parsed && typeof parsed === 'object' && 'klasikWins' in parsed) {
+          parsed.klasikWins = Math.max(1, (Number(parsed.klasikWins) || 0) + 1);
+          if (!parsed.date) parsed.date = dayKey;
+          localStorage.setItem(k, JSON.stringify(parsed));
+        }
+      } catch (e) {}
+    }
+  }
+
+  function attachHook() {
+    if (!window.ZekaSistemi || typeof window.ZekaSistemi.puanEkle !== 'function') return;
+    if (window.ZekaSistemi.puanEkle.bbKlasikQuestHooked) return;
+    const orig = window.ZekaSistemi.puanEkle.bind(window.ZekaSistemi);
+    const wrapped = function (pts) {
+      const res = orig(pts);
+      if (Number(pts) > 0) markKlasikWin();
+      return res;
+    };
+    wrapped.bbKlasikQuestHooked = true;
+    window.ZekaSistemi.puanEkle = wrapped;
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(attachHook, 120); });
+  } else {
+    setTimeout(attachHook, 120);
+  }
+})();
