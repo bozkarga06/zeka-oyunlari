@@ -77,16 +77,17 @@
 
     <div class="sh-actions">
       <button type="button" class="sh-btn" id="sh-pop-btn">🗑️ Çıkar</button>
-      <button type="button" class="vs-btn sh-btn" id="sh-extra-btn">➕ +1 Yuva</button>
+      <button type="button" class="sh-btn" id="sh-extra-btn">➕ +1 Yuva</button>
       <button type="button" class="sh-btn" id="sh-shuffle-btn">🔀 Karıştır</button>
       <button type="button" class="sh-btn" id="sh-restart-btn" style="background:#22c55e;color:#0f172a;border:none;">🔄 Yenile</button>
     </div>
 
     <details class="kisa-rehber">
       <summary>❓ Sevimli Huni Nasıl Oynanır?</summary>
-      <p>Çayırda biriken sevimli hayvanlara dokunarak alttaki dar oluğa düşür. Olukta en fazla <b>4</b> karakter birikebilir; aynı türden <b>2</b> hayvan peş peşe geldiğinde anında eşleşip kaybolur. Tüm hayvanları temizlediğinde bölüm biter.</p>
+      <p>Havada asılı duran sevimli hayvanlara dokunarak alttaki dar oluğa indir. Tam altında engel olsa bile sağında veya solunda boşluk varsa kıvrılarak aşağı süzülür; her yanı kapalıysa kırmızı çerçeveyle sallanır. Olukta en fazla <b>4</b> karakter birikebilir; aynı türden <b>2</b> hayvan peş peşe geldiğinde anında eşleşip kaybolur.</p>
     </details>
   </div>
+
   <script src="ortak.js?v=5"></script>
   <script src="online.js"></script>
   <script src="efektler.js"></script>
@@ -120,6 +121,7 @@
       let level = Math.min(MAX_LEVEL, Math.max(1, savedCur, savedMax));
 
       let tokens = Array.of();
+      let falling = Array.of();
       let chute = Array.of();
       let bursts = Array.of();
       let chuteCap = 4;
@@ -134,15 +136,6 @@
           s = (s * 1664525 + 1013904223) >>> 0;
           return s / 4294967296;
         };
-      }
-
-      function funnelFloorY(x) {
-        const mid = W / 2;
-        const gapHalf = 27;
-        const dist = Math.abs(x - mid);
-        if (dist <= gapHalf) return 302;
-        const ratio = Math.min(1, (dist - gapHalf) / (mid - gapHalf));
-        return 302 - ratio * 66;
       }
 
       function buildLevel(lvl) {
@@ -167,23 +160,23 @@
           pool[j] = tmp;
         }
 
-        const r = pairCount >= 16 ? 19 : 21;
+        const r = pairCount >= 16 ? 21 : 23;
         tokens = pool.map(function (kind, idx) {
+          const layer = Math.floor(idx / 6);
           const col = idx % 6;
-          const row = Math.floor(idx / 6);
-          const x = 58 + col * 54 + (rng() - 0.5) * 18;
-          const y = 78 + row * 44 + (rng() - 0.5) * 14;
+          const baseX = 58 + col * 54 + (layer % 2 === 1 ? 16 : -6);
+          const baseY = 74 + layer * 42 + (rng() - 0.5) * 18;
           return {
             id: idx,
             kind: kind,
-            x: Math.max(r + 12, Math.min(W - r - 12, x)),
-            y: Math.min(funnelFloorY(x) - r - 4, y),
-            vx: (rng() - 0.5) * 1.1,
-            vy: 0,
-            r: r
+            x: Math.max(r + 14, Math.min(W - r - 14, baseX + (rng() - 0.5) * 16)),
+            y: Math.max(r + 22, Math.min(242, baseY)),
+            r: r,
+            shake: 0
           };
         });
 
+        falling = Array.of();
         chute = Array.of();
         bursts = Array.of();
         chuteCap = 4;
@@ -210,49 +203,123 @@
         } else {
           document.getElementById('sh-level-txt').textContent = 'Bölüm: ' + level + ' / ' + MAX_LEVEL;
         }
-        document.getElementById('sh-left-txt').textContent = 'Kalan: ' + (tokens.length + chute.length);
+        document.getElementById('sh-left-txt').textContent =
+          'Kalan: ' + (tokens.length + falling.length + chute.length);
       }
-      function stepPhysics() {
-        for (let i = 0; i < tokens.length; i++) {
-          const a = tokens[i];
-          a.vy = Math.min(7, a.vy + 0.34);
-          a.x += a.vx;
-          a.y += a.vy;
-          a.vx *= 0.92;
 
-          if (a.x < a.r + 8) { a.x = a.r + 8; a.vx = Math.abs(a.vx) * 0.4; }
-          if (a.x > W - a.r - 8) { a.x = W - a.r - 8; a.vx = -Math.abs(a.vx) * 0.4; }
-          if (a.y < a.r + 12) { a.y = a.r + 12; a.vy = 0; }
+      function findEscapeRoute(target) {
+        const step = 12;
+        const startGx = Math.round(target.x / step);
+        const startGy = Math.round(target.y / step);
+        const goalX = W / 2;
+        const goalY = 292;
+        const maxGx = Math.floor(W / step);
+        const maxGy = Math.floor(304 / step);
 
-          const floorY = funnelFloorY(a.x) - a.r;
-          if (a.y > floorY) {
-            a.y = floorY;
-            a.vy *= -0.15;
-            if (Math.abs(a.x - W / 2) > 26) {
-              a.vx += a.x < W / 2 ? 0.14 : -0.14;
-            }
+        function isClear(px, py) {
+          if (px < target.r + 6 || px > W - target.r - 6 || py < target.r + 12 || py > 304) {
+            return false;
+          }
+          for (let i = 0; i < tokens.length; i++) {
+            const other = tokens[i];
+            if (other.id === target.id) continue;
+            const minClear = (target.r + other.r) * 0.78;
+            if (Math.hypot(other.x - px, other.y - py) < minClear) return false;
+          }
+          return true;
+        }
+
+        const startKey = startGx + ',' + startGy;
+        const queue = Array.of({ gx: startGx, gy: startGy });
+        const parent = new Map();
+        parent.set(startKey, null);
+
+        const dirs = Array.of(
+          Array.of(0, 1),
+          Array.of(-1, 1),
+          Array.of(1, 1),
+          Array.of(-1, 0),
+          Array.of(1, 0)
+        );
+
+        let exitKey = null;
+        while (queue.length > 0) {
+          const cur = queue.shift();
+          const cx = cur.gx * step;
+          const cy = cur.gy * step;
+          if (cy >= goalY && Math.abs(cx - goalX) <= 34) {
+            exitKey = cur.gx + ',' + cur.gy;
+            break;
+          }
+
+          for (let d = 0; d < dirs.length; d++) {
+            const ngx = cur.gx + dirs[d][0];
+            const ngy = cur.gy + dirs[d][1];
+            if (ngx < 1 || ngx >= maxGx || ngy < 1 || ngy > maxGy) continue;
+            const nKey = ngx + ',' + ngy;
+            if (parent.has(nKey)) continue;
+            if (!isClear(ngx * step, ngy * step)) continue;
+            parent.set(nKey, cur.gx + ',' + cur.gy);
+            queue.push({ gx: ngx, gy: ngy });
           }
         }
 
-        for (let pass = 0; pass < 2; pass++) {
-          for (let i = 0; i < tokens.length; i++) {
-            for (let j = i + 1; j < tokens.length; j++) {
-              const a = tokens[i];
-              const b = tokens[j];
-              const dx = b.x - a.x;
-              const dy = b.y - a.y;
-              const dist = Math.hypot(dx, dy) || 0.001;
-              const minD = a.r + b.r + 1;
-              if (dist < minD) {
-                const nx = dx / dist;
-                const ny = dy / dist;
-                const push = (minD - dist) * 0.5;
-                a.x -= nx * push;
-                a.y -= ny * push;
-                b.x += nx * push;
-                b.y += ny * push;
-              }
-            }
+        if (!exitKey) return null;
+
+        const path = Array.of();
+        let node = exitKey;
+        while (node !== null) {
+          const parts = node.split(',').map(Number);
+          path.push({ x: parts[0] * step, y: parts[1] * step });
+          node = parent.get(node);
+        }
+        path.reverse();
+        path.push({ x: goalX, y: 312 });
+        return path;
+      }
+      function pushIntoChute(kind) {
+        chute.push(kind);
+        if (chute.length >= 2 && chute[chute.length - 1] === chute[chute.length - 2]) {
+          chute.pop();
+          chute.pop();
+          bursts.push({ x: W / 2, y: 365, life: 1 });
+          if (window.OyunEfekt) window.OyunEfekt.basari();
+        } else {
+          if (window.OyunEfekt) window.OyunEfekt.tikla();
+          if (chute.length >= chuteCap) {
+            failed = true;
+            if (window.OyunEfekt) window.OyunEfekt.hata();
+          }
+        }
+        updateHud();
+        checkWin();
+      }
+
+      function stepAnimations() {
+        tokens.forEach(function (t) {
+          if (t.shake > 0) t.shake = Math.max(0, t.shake - 1);
+        });
+
+        for (let i = falling.length - 1; i >= 0; i--) {
+          const f = falling[i];
+          const wp = f.route && f.route.length > 0 ? f.route[0] : { x: W / 2, y: 312 };
+          const dx = wp.x - f.x;
+          const dy = wp.y - f.y;
+          const dist = Math.hypot(dx, dy);
+          const speed = 9;
+
+          if (dist <= speed) {
+            f.x = wp.x;
+            f.y = wp.y;
+            if (f.route && f.route.length > 0) f.route.shift();
+          } else {
+            f.x += (dx / dist) * speed;
+            f.y += (dy / dist) * speed;
+          }
+
+          if ((!f.route || f.route.length === 0) && f.y >= 310) {
+            falling.splice(i, 1);
+            pushIntoChute(f.kind);
           }
         }
 
@@ -262,28 +329,27 @@
         }
       }
 
-      function drawCuteBadge(kind, x, y, r) {
+      function drawCuteBadge(kind, x, y, r, blockedHint) {
         const info = ANIMALS[kind % ANIMALS.length];
         ctx.save();
         ctx.translate(x, y);
         ctx.fillStyle = info.bg;
-        ctx.strokeStyle = info.rim;
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = blockedHint ? '#ef4444' : info.rim;
+        ctx.lineWidth = blockedHint ? 3.5 : 2.8;
         ctx.beginPath();
         ctx.arc(0, 0, r, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
-        ctx.font = Math.round(r * 1.18) + 'px sans-serif';
+        ctx.font = Math.round(r * 1.16) + 'px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(info.icon, 0, 1);
 
-        // Pembe sevimli yanak noktaları
-        ctx.fillStyle = 'rgba(244, 114, 182, 0.52)';
+        ctx.fillStyle = 'rgba(244, 114, 182, 0.5)';
         ctx.beginPath();
-        ctx.arc(-r * 0.42, r * 0.24, r * 0.13, 0, Math.PI * 2);
-        ctx.arc(r * 0.42, r * 0.24, r * 0.13, 0, Math.PI * 2);
+        ctx.arc(-r * 0.42, r * 0.24, r * 0.12, 0, Math.PI * 2);
+        ctx.arc(r * 0.42, r * 0.24, r * 0.12, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
@@ -296,7 +362,6 @@
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, W, H);
 
-        // Toprak huni gövdesi ve dar oluk
         ctx.fillStyle = '#7c4a2d';
         ctx.beginPath();
         ctx.moveTo(0, 236);
@@ -310,7 +375,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Huni kenarında yeşil çim şeridi
         ctx.strokeStyle = '#22c55e';
         ctx.lineWidth = 8;
         ctx.lineCap = 'round';
@@ -321,11 +385,9 @@
         ctx.lineTo(W / 2 + 27, 302);
         ctx.stroke();
 
-        // Oluk iç arka planı
         ctx.fillStyle = '#ecfccb';
         ctx.fillRect(W / 2 - 23, 298, 46, 136);
 
-        // Sepet
         ctx.fillStyle = '#d97706';
         ctx.strokeStyle = '#92400e';
         ctx.lineWidth = 2.5;
@@ -339,13 +401,18 @@
         ctx.stroke();
 
         tokens.forEach(function (t) {
-          drawCuteBadge(t.kind, t.x, t.y, t.r);
+          const offsetX = t.shake > 0 ? Math.sin(t.shake * 1.4) * 5 : 0;
+          drawCuteBadge(t.kind, t.x + offsetX, t.y, t.r, t.shake > 0);
+        });
+
+        falling.forEach(function (f) {
+          drawCuteBadge(f.kind, f.x, f.y, f.r, false);
         });
 
         const stepY = chuteCap > 4 ? 26 : 31;
         chute.forEach(function (kind, idx) {
           const cy = 415 - idx * stepY;
-          drawCuteBadge(kind, W / 2, cy, chuteCap > 4 ? 14 : 16);
+          drawCuteBadge(kind, W / 2, cy, chuteCap > 4 ? 14 : 16, false);
         });
 
         bursts.forEach(function (b) {
@@ -368,7 +435,7 @@
       }
 
       function checkWin() {
-        if (won || tokens.length > 0 || chute.length > 0) return;
+        if (won || tokens.length > 0 || falling.length > 0 || chute.length > 0) return;
         won = true;
         const nextLevel = level < MAX_LEVEL ? level + 1 : 1;
         localStorage.setItem(STORAGE_KEY, String(nextLevel));
@@ -399,32 +466,24 @@
 
         let hitIdx = -1;
         for (let i = tokens.length - 1; i >= 0; i--) {
-          if (Math.hypot(tokens[i].x - px, tokens[i].y - py) <= tokens[i].r + 6) {
+          if (Math.hypot(tokens[i].x - px, tokens[i].y - py) <= tokens[i].r + 4) {
             hitIdx = i;
             break;
           }
         }
         if (hitIdx === -1) return;
 
-        const picked = tokens.splice(hitIdx, 1)[0];
-        chute.push(picked.kind);
-
-        // Peş peşe gelen 2 aynı karakteri temizle
-        if (chute.length >= 2 && chute[chute.length - 1] === chute[chute.length - 2]) {
-          chute.pop();
-          chute.pop();
-          bursts.push({ x: W / 2, y: 365, life: 1 });
-          if (window.OyunEfekt) window.OyunEfekt.basari();
-        } else {
-          if (window.OyunEfekt) window.OyunEfekt.tikla();
-          if (chute.length >= chuteCap) {
-            failed = true;
-            if (window.OyunEfekt) window.OyunEfekt.hata();
-          }
+        const target = tokens[hitIdx];
+        const route = findEscapeRoute(target);
+        if (!route) {
+          target.shake = 14;
+          if (window.OyunEfekt) window.OyunEfekt.hata();
+          return;
         }
 
+        tokens.splice(hitIdx, 1);
+        falling.push({ kind: target.kind, x: target.x, y: target.y, r: target.r, route: route });
         updateHud();
-        checkWin();
       });
 
       document.getElementById('sh-pop-btn').onclick = function () {
@@ -435,11 +494,10 @@
         tokens.push({
           id: Date.now(),
           kind: backKind,
-          x: W / 2 + (Math.random() - 0.5) * 90,
-          y: 95,
-          vx: (Math.random() - 0.5) * 2,
-          vy: 0,
-          r: 20
+          x: W / 2 + (Math.random() - 0.5) * 120,
+          y: 78,
+          r: 22,
+          shake: 0
         });
         this.disabled = true;
         if (window.OyunEfekt) window.OyunEfekt.tikla();
@@ -456,13 +514,15 @@
       };
 
       document.getElementById('sh-shuffle-btn').onclick = function () {
-        if (won || tokens.length === 0) return;
-        tokens.forEach(function (t) {
-          t.x = 55 + Math.random() * (W - 110);
-          t.y = 72 + Math.random() * 145;
-          t.vx = (Math.random() - 0.5) * 3;
-          t.vy = -1.5;
-        });
+        if (won || tokens.length < 2) return;
+        const kinds = tokens.map(function (t) { return t.kind; });
+        for (let i = kinds.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = kinds[i];
+          kinds[i] = kinds[j];
+          kinds[j] = tmp;
+        }
+        tokens.forEach(function (t, i) { t.kind = kinds[i]; });
         if (window.OyunEfekt) window.OyunEfekt.tikla();
       };
 
@@ -470,7 +530,7 @@
 
       buildLevel(level);
       (function loop() {
-        stepPhysics();
+        stepAnimations();
         renderScene();
         requestAnimationFrame(loop);
       })();
