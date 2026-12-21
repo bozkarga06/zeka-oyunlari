@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kervan Terazisi (Sonsuz Bölüm) - Zeka Oyunları Merkezi</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root { --bg: #0f172a; --panel: #1e293b; --accent: #f97316; --text: #f8fafc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex !important; flex-direction: column !important; align-items: center !important;
+      padding: 12px; user-select: none; touch-action: manipulation;
+    }
+    .hub-nav {
+      order: 1 !important; display: flex; gap: 6px; background: rgba(15, 23, 42, 0.92);
+      padding: 8px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 6px auto 12px auto !important; width: 100%; max-width: 560px;
+    }
+    .hub-link {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; padding: 8px 2px; border-radius: 13px; text-decoration: none;
+      color: #94a3b8; font-weight: 700; font-size: 0.72rem; background: rgba(255, 255, 255, 0.03);
+    }
+    .hub-link .nav-icon { font-size: 1.15rem; }
+    #zeka-profil-bar, .zeka-profil-bar, .profil-bar {
+      order: 2 !important; width: 100% !important; max-width: 560px !important; margin: 0 auto 12px auto !important;
+    }
+    .kt-wrap {
+      order: 3 !important; width: 100%; max-width: 460px;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 2px solid #f97316; border-radius: 20px; padding: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); text-align: center;
+    }
+    .kt-hud {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      background: rgba(15, 23, 42, 0.88); padding: 8px 12px; border-radius: 12px;
+      border: 1px solid #334155; margin-bottom: 8px; font-size: 0.8rem; font-weight: 800;
+    }
+    #kt-canvas {
+      width: 100%; aspect-ratio: 420 / 260; display: block;
+      background: #090d16; border-radius: 16px; border: 1.5px solid #334155;
+      touch-action: none;
+    }
+    .kt-target-line {
+      margin: 8px 0; padding: 7px 10px; border-radius: 10px;
+      background: rgba(249, 115, 22, 0.14); border: 1px solid rgba(249, 115, 22, 0.45);
+      font-size: 0.82rem; font-weight: 800; color: #fdba74;
+    }
+    .kt-stones {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 6px;
+    }
+    .kt-stone {
+      min-width: 68px; padding: 8px 6px; border-radius: 11px; border: 1.5px solid #475569;
+      background: #0f172a; color: #f8fafc; font-weight: 800; font-size: 0.78rem; cursor: pointer;
+    }
+    .kt-stone.left { border-color: #38bdf8; background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+    .kt-stone.right { border-color: #f97316; background: rgba(249, 115, 22, 0.18); color: #fdba74; }
+    .kt-actions { display: flex; gap: 6px; margin-top: 10px; }
+    .kt-btn {
+      flex: 1; padding: 9px 5px; border-radius: 10px; border: 1px solid #475569;
+      background: #1e293b; color: #f8fafc; font-weight: 800; font-size: 0.76rem; cursor: pointer;
+    }
+    .kisa-rehber {
+      margin-top: 10px; background: rgba(15, 23, 42, 0.72); border: 1px solid #334155;
+      border-radius: 12px; padding: 8px 11px; font-size: 0.76rem; color: #cbd5e1; text-align: left; line-height: 1.45;
+    }
+    .kisa-rehber summary { font-weight: 800; color: #fb923c; cursor: pointer; list-style: none; }
+    .kisa-rehber p { margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="index.html" class="hub-link"><span class="nav-icon">🏠</span><span>Anasayfa</span></a>
+    <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div class="kt-wrap">
+    <div class="kt-hud">
+      <span style="color:#fb923c;">⚖️ KERVAN TERAZİSİ</span>
+      <span id="kt-level-txt" style="color:#facc15;cursor:pointer;">Bölüm: 1 / ∞ ▾</span>
+      <span id="kt-diff-txt" style="color:#4ade80;">Fark: 0</span>
+    </div>
+
+    <canvas id="kt-canvas" width="420" height="260"></canvas>
+    <div class="kt-target-line" id="kt-target-line">Hedef: Sol kefe 0 kg ağır</div>
+    <div class="kt-stones" id="kt-stones"></div>
+
+    <div class="kt-actions">
+      <button type="button" class="kt-btn" id="kt-hint-btn">💡 İpucu</button>
+      <button type="button" class="kt-btn" id="kt-bot-btn">🤖 Bot Çöz</button>
+      <button type="button" class="kt-btn" id="kt-restart-btn" style="background:#f97316;color:#0f172a;border:none;">🔄 Yenile</button>
+    </div>
+
+    <details class="kisa-rehber">
+      <summary>❓ Kervan Terazisi Nasıl Oynanır?</summary>
+      <p>Her ağırlık taşına dokunduğunda sırayla <b>Sol Kefe → Sağ Kefe → Dışarı</b> konumuna geçer. Tüm taşları kullanmak zorunda değilsin; üstte yazan hedef eğimi (örneğin sol kefe tam 3 kg ağır) yakaladığında bölüm tamamlanır.</p>
+    </details>
+  </div>
+  <script src="ortak.js?v=5"></script>
+  <script src="online.js"></script>
+  <script src="efektler.js"></script>
+  <script>
+    (function initKervanTerazisi() {
+      const canvas = document.getElementById('kt-canvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const STORAGE_KEY = 'bozkarga_kt_level';
+      const MAX_KEY = STORAGE_KEY + '_max';
+
+      const savedCur = parseInt(localStorage.getItem(STORAGE_KEY) || '1', 10) || 1;
+      const savedMax = parseInt(localStorage.getItem(MAX_KEY) || '1', 10) || 1;
+      let level = Math.max(1, savedCur, savedMax);
+
+      let stones = Array.of();
+      let targetDiff = 0;
+      let curTilt = 0;
+      let won = false;
+      let botTimer = null;
+
+      function createRng(seed) {
+        let s = (seed * 2654435761) >>> 0;
+        return function () {
+          s = (s * 1664525 + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
+      }
+
+      function getTotals() {
+        let left = 0;
+        let right = 0;
+        stones.forEach(function (st) {
+          if (st.side === 1) left += st.w;
+          else if (st.side === 2) right += st.w;
+        });
+        return { left: left, right: right, diff: left - right };
+      }
+
+      function formatTarget(diff) {
+        if (diff === 0) return 'Hedef: İki kefe tam dengede (0 kg fark)';
+        if (diff > 0) return 'Hedef: Sol kefe tam ' + diff + ' kg ağır';
+        return 'Hedef: Sağ kefe tam ' + Math.abs(diff) + ' kg ağır';
+      }
+
+      function buildLevel(lvl) {
+        if (botTimer) { clearInterval(botTimer); botTimer = null; }
+        level = Math.max(1, lvl);
+        localStorage.setItem(STORAGE_KEY, String(level));
+        const prevMax = parseInt(localStorage.getItem(MAX_KEY) || '1', 10) || 1;
+        if (level > prevMax) localStorage.setItem(MAX_KEY, String(level));
+
+        const rng = createRng(level * 409 + 67);
+        const count = level <= 10 ? 4 : level <= 35 ? 5 : 6;
+        const maxW = level <= 12 ? 7 : level <= 45 ? 11 : 15;
+
+        stones = Array.of();
+        let goalDiff = 0;
+        for (let attempt = 0; attempt < 12; attempt++) {
+          stones = Array.of();
+          goalDiff = 0;
+          for (let i = 0; i < count; i++) {
+            const w = 1 + Math.floor(rng() * maxW);
+            const r = rng();
+            const goalSide = r < 0.4 ? 1 : r < 0.8 ? 2 : 0;
+            if (goalSide === 1) goalDiff += w;
+            else if (goalSide === 2) goalDiff -= w;
+            stones.push({ id: i, w: w, side: 0, goalSide: goalSide });
+          }
+          if (goalDiff !== 0 || level % 4 === 0) break;
+        }
+
+        targetDiff = goalDiff;
+        won = false;
+        renderStones();
+        updateHud();
+      }
+
+      function renderStones() {
+        const wrap = document.getElementById('kt-stones');
+        wrap.innerHTML = '';
+        stones.forEach(function (st) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const cls = st.side === 1 ? ' left' : st.side === 2 ? ' right' : '';
+          const tag = st.side === 1 ? '◀ Sol' : st.side === 2 ? 'Sağ ▶' : 'Dışarı';
+          btn.className = 'kt-stone' + cls;
+          btn.innerHTML = '<div>' + st.w + ' kg</div><div style="font-size:0.65rem;opacity:0.85;">' + tag + '</div>';
+          btn.onclick = function () {
+            if (won || botTimer) return;
+            st.side = (st.side + 1) % 3;
+            if (window.OyunEfekt) window.OyunEfekt.tikla();
+            renderStones();
+            updateHud();
+            checkWin();
+          };
+          wrap.appendChild(btn);
+        });
+      }
+      function updateHud() {
+        if (window.BozkargaBolumSistemi) {
+          window.BozkargaBolumSistemi.guncelle({
+            storageKey: STORAGE_KEY,
+            currentLevel: level,
+            maxLevel: Math.max(200, level + 50),
+            levelElId: 'kt-level-txt',
+            wrapSelector: '.kt-wrap',
+            onSelectLevel: function (secilen) { buildLevel(secilen); }
+          });
+        }
+        const lvlEl = document.getElementById('kt-level-txt');
+        if (lvlEl) lvlEl.textContent = 'Bölüm: ' + level + ' / ∞ ▾';
+
+        const totals = getTotals();
+        const sign = totals.diff > 0 ? '+' : '';
+        document.getElementById('kt-diff-txt').textContent = 'Fark: ' + sign + totals.diff + ' kg';
+        document.getElementById('kt-target-line').textContent = formatTarget(targetDiff);
+      }
+
+      function renderScale() {
+        ctx.clearRect(0, 0, W, H);
+        const totals = getTotals();
+        const desiredTilt = Math.max(-0.28, Math.min(0.28, -totals.diff * 0.024));
+        curTilt += (desiredTilt - curTilt) * 0.16;
+
+        const cx = W / 2;
+        const pivotY = 82;
+        const arm = 128;
+
+        // Orta direk ve taban
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(cx - 6, pivotY, 12, 146);
+        ctx.fillStyle = '#92400e';
+        ctx.beginPath();
+        ctx.roundRect(cx - 56, 224, 112, 16, 6);
+        ctx.fill();
+
+        const lx = cx - Math.cos(curTilt) * arm;
+        const ly = pivotY - Math.sin(curTilt) * arm;
+        const rx = cx + Math.cos(curTilt) * arm;
+        const ry = pivotY + Math.sin(curTilt) * arm;
+
+        // Terazi kolu
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(lx, ly);
+        ctx.lineTo(rx, ry);
+        ctx.stroke();
+
+        // Göbek pimi
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(cx, pivotY, 10, 0, Math.PI * 2);
+        ctx.fill();
+
+        function drawPan(px, py, weight, color, label) {
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(px - 36, py + 68);
+          ctx.moveTo(px, py);
+          ctx.lineTo(px + 36, py + 68);
+          ctx.stroke();
+
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.roundRect(px - 44, py + 68, 88, 16, 7);
+          ctx.fill();
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label + ': ' + weight + ' kg', px, py + 76);
+        }
+
+        drawPan(lx, ly, totals.left, '#38bdf8', 'Sol');
+        drawPan(rx, ry, totals.right, '#fb923c', 'Sağ');
+      }
+
+      function checkWin() {
+        if (won) return;
+        const totals = getTotals();
+        if (totals.diff !== targetDiff) return;
+        won = true;
+        if (botTimer) { clearInterval(botTimer); botTimer = null; }
+
+        const nextLevel = level + 1;
+        localStorage.setItem(STORAGE_KEY, String(nextLevel));
+
+        setTimeout(function () {
+          if (window.BozkargaBolumSistemi) {
+            window.BozkargaBolumSistemi.bolumBitti({
+              title: 'Kervan Terazisi',
+              storageKey: STORAGE_KEY,
+              currentLevel: level,
+              maxLevel: Math.max(200, nextLevel + 50),
+              points: 90,
+              onNextLevel: function (next) { buildLevel(next); }
+            });
+          } else {
+            if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(90);
+            if (window.OyunEfekt) window.OyunEfekt.basari();
+            buildLevel(nextLevel);
+          }
+        }, 220);
+      }
+
+      function solveOneStone() {
+        for (let i = 0; i < stones.length; i++) {
+          if (stones[i].side !== stones[i].goalSide) {
+            stones[i].side = stones[i].goalSide;
+            if (window.OyunEfekt) window.OyunEfekt.tikla();
+            renderStones();
+            updateHud();
+            checkWin();
+            return true;
+          }
+        }
+        return false;
+      }
+
+      document.getElementById('kt-hint-btn').onclick = solveOneStone;
+      document.getElementById('kt-bot-btn').onclick = function () {
+        if (won || botTimer) return;
+        botTimer = setInterval(function () {
+          if (!solveOneStone()) {
+            clearInterval(botTimer);
+            botTimer = null;
+          }
+        }, 380);
+      };
+      document.getElementById('kt-restart-btn').onclick = function () { buildLevel(level); };
+
+      buildLevel(level);
+      (function loop() {
+        renderScale();
+        requestAnimationFrame(loop);
+      })();
+    })();
+  </script>
+</body>
+</html>
