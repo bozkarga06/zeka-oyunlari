@@ -311,47 +311,87 @@
         return proto + host + '/firebasejs/10.12.2/';
       }
 
-      function generateQuestion() {
-        const type = Math.floor(Math.random() * 4);
+            const EXTRA_WORDS = [
+        { q: '"BEREKET" kelimesinin eş anlamlısı?', a: 'Bolluk', opts: ['Bolluk', 'Kıtlık', 'Darlık', 'Yokluk'] },
+        { q: '"KITLIK" kelimesinin zıt anlamlısı?', a: 'Bolluk', opts: ['Bolluk', 'Kuraklık', 'Açlık', 'Azlık'] },
+        { q: '"DÜRÜST" kelimesinin zıt anlamlısı?', a: 'Sahtekâr', opts: ['Sahtekâr', 'Mert', 'Doğrucu', 'Açık sözlü'] },
+        { q: '"SABIRLI" kelimesinin zıt anlamlısı?', a: 'Aceleci', opts: ['Aceleci', 'Sakin', 'Uysal', 'Soğukkanlı'] },
+        { q: '"TİTİZ" ne demektir?', a: 'Özenli', opts: ['Özenli', 'Dağınık', 'Özellikle', 'İlgisiz'] },
+        { q: '"SADE" kelimesinin zıt anlamlısı?', a: 'Süslü', opts: ['Süslü', 'Yalın', 'Düz', 'Basit'] },
+        { q: '"GENİŞ" kelimesinin zıt anlamlısı?', a: 'Dar', opts: ['Dar', 'Büyük', 'Ferah', 'Engin'] },
+        { q: '"SERT" kelimesinin zıt anlamlısı?', a: 'Yumuşak', opts: ['Yumuşak', 'Katı', 'Sağlam', 'Dik'] },
+        { q: '"DOKTOR" kelimesinin eş anlamlısı?', a: 'Hekim', opts: ['Hekim', 'Eczacı', 'Hemşire', 'Cerrahi'] },
+        { q: '"ÖĞRETMEN" kelimesinin eş anlamlısı?', a: 'Muallim', opts: ['Muallim', 'Talebe', 'Müdür', 'Kâtip'] },
+        { q: '"ÖĞRENCİ" kelimesinin eş anlamlısı?', a: 'Talebe', opts: ['Talebe', 'Muallim', 'Çırak', 'Usta'] },
+        { q: '"KİTAP" kelimesinin eski karşılığı?', a: 'Betik', opts: ['Betik', 'Defter', 'Kalem', 'Mürekkep'] },
+        { q: '"RÜZGÂR" kelimesinin eş anlamlısı?', a: 'Yel', opts: ['Yel', 'Yağmur', 'Sis', 'Dolu'] },
+        { q: '"GÜNEŞ" ile ilgili bilim dalı?', a: 'Astronomi', opts: ['Astronomi', 'Biyoloji', 'Jeoloji', 'Botanik'] },
+        { q: '"UYUM" kelimesinin eş anlamlısı?', a: 'Ahenk', opts: ['Ahenk', 'Kargaşa', 'Çelişki', 'Zıtlık'] },
+        { q: '"ÇÖZÜM" kelimesinin eş anlamlısı?', a: 'Çare', opts: ['Çare', 'Sorun', 'Engel', 'Düğüm'] },
+        { q: '"ÖRNEK" kelimesinin eş anlamlısı?', a: 'Misal', opts: ['Misal', 'Kural', 'Sonuç', 'Özet'] },
+        { q: '"UYARI" kelimesinin eş anlamlısı?', a: 'İkaz', opts: ['İkaz', 'Övgü', 'Ödül', 'Teşekkür'] },
+        { q: '"YASAK" kelimesinin eş anlamlısı?', a: 'Memnu', opts: ['Memnu', 'Serbest', 'Açık', 'Uygun'] },
+        { q: '"TOPLUM" kelimesinin eş anlamlısı?', a: 'Cemiyet', opts: ['Cemiyet', 'Birey', 'Kişi', 'Aile'] },
+        { q: 'Beşgenin kaç kenarı vardır?', a: '5', opts: ['5', '4', '6', '8'] },
+        { q: 'Altıgenin iç açıları toplamı kaçtır?', a: '720°', opts: ['720°', '360°', '540°', '900°'] },
+        { q: 'Satrançta başlangıçta toplam kaç taş vardır?', a: '32', opts: ['32', '16', '24', '64'] },
+        { q: 'Bir yılda kaç mevsim vardır?', a: '4', opts: ['4', '3', '5', '6'] },
+        { q: 'Artık yılda Şubat ayı kaç gün çeker?', a: '29', opts: ['29', '28', '30', '31'] },
+        { q: 'En küçük asal sayı hangisidir?', a: '2', opts: ['2', '1', '3', '0'] },
+        { q: 'Mavi ile sarının karışımı hangi rengi verir?', a: 'Yeşil', opts: ['Yeşil', 'Turuncu', 'Mor', 'Pembe'] },
+        { q: 'Kırmızı ile sarının karışımı hangi rengi verir?', a: 'Turuncu', opts: ['Turuncu', 'Yeşil', 'Mor', 'Lacivert'] },
+        { q: 'Kırmızı ile mavinin karışımı hangi rengi verir?', a: 'Mor', opts: ['Mor', 'Yeşil', 'Turuncu', 'Sarı'] },
+        { q: 'Dünya’nın tek doğal uydusu hangisidir?', a: 'Ay', opts: ['Ay', 'Mars', 'Titan', 'Venüs'] }
+      ];
 
-                if (type === 0) {
+      const ALL_WORDS = WORDS.concat(EXTRA_WORDS);
+      const recentQuestions = [];
+
+      function buildNumericChoices(ans, step) {
+        const set = new Set([ans]);
+        const s = Math.max(1, step || 2);
+        const deltas = [-3 * s, -2 * s, -s, s, 2 * s, 3 * s, -1, 1];
+        while (set.size < 4) {
+          const fake = ans + deltas[Math.floor(Math.random() * deltas.length)];
+          if (fake > 0 && fake !== ans) set.add(fake);
+        }
+        return Array.from(set).map(String).sort(() => Math.random() - 0.5);
+      }
+      function createRawQuestion() {
+        const type = Math.floor(Math.random() * 7);
+
+        if (type === 0) {
           const subType = Math.floor(Math.random() * 7);
           let title = '';
           let ans = 0;
 
           if (subType === 0) {
-            // 1. Kolay Toplama (12..48 + 7..35)
             const a = 12 + Math.floor(Math.random() * 37);
             const b = 7 + Math.floor(Math.random() * 29);
             ans = a + b;
             title = `${a} + ${b} = ?`;
           } else if (subType === 1) {
-            // 2. Kolay Çıkarma (25..75 - 6..24)
             const a = 25 + Math.floor(Math.random() * 51);
             const b = 6 + Math.floor(Math.random() * 19);
             ans = a - b;
             title = `${a} − ${b} = ?`;
           } else if (subType === 2) {
-            // 3. Çarpım Tablosu (3..11 x 3..9)
             const a = 3 + Math.floor(Math.random() * 9);
             const b = 3 + Math.floor(Math.random() * 7);
             ans = a * b;
             title = `${a} × ${b} = ?`;
           } else if (subType === 3) {
-            // 4. Tam Bölme (Kalan yok, zihinden kolay)
             const b = 3 + Math.floor(Math.random() * 7);
             ans = 4 + Math.floor(Math.random() * 9);
             const a = ans * b;
             title = `${a} ÷ ${b} = ?`;
           } else if (subType === 4) {
-            // 5. Üç Sayılı Hızlı Toplama
             const a = 5 + Math.floor(Math.random() * 15);
             const b = 5 + Math.floor(Math.random() * 15);
             const c = 2 + Math.floor(Math.random() * 10);
             ans = a + b + c;
             title = `${a} + ${b} + ${c} = ?`;
           } else if (subType === 5) {
-            // 6. İki Adımlı Mini İşlem ((a x b) + c veya (a x b) - c)
             const a = 3 + Math.floor(Math.random() * 6);
             const b = 3 + Math.floor(Math.random() * 6);
             const c = 2 + Math.floor(Math.random() * 9);
@@ -363,25 +403,14 @@
               title = `(${a} × ${b}) − ${c} = ?`;
             }
           } else {
-            // 7. Yarısı veya 2 Katı
             const base = 8 + Math.floor(Math.random() * 25);
             if (Math.random() < 0.5) {
-              const even = base * 2;
               ans = base;
-              title = `${even} sayısının yarısı kaçtır?`;
+              title = `${base * 2} sayısının yarısı kaçtır?`;
             } else {
               ans = base * 2;
               title = `${base} sayısının 2 katı kaçtır?`;
             }
-          }
-
-          // Yakın ve şaşırtıcı seçenekler üret (negatif sayı çıkmaz)
-          const set = new Set([ans]);
-          const offsets = [-10, -4, -2, -1, 1, 2, 4, 10];
-          while (set.size < 4) {
-            const delta = offsets[Math.floor(Math.random() * offsets.length)];
-            const fake = ans + delta;
-            if (fake > 0 && fake !== ans) set.add(fake);
           }
 
           return {
@@ -389,12 +418,11 @@
             type: 'choice',
             title,
             answer: String(ans),
-            options: Array.from(set).map(String).sort(() => Math.random() - 0.5)
+            options: buildNumericChoices(ans, 2)
           };
         }
 
-
-                         if (type === 1) {
+        if (type === 1) {
           const pick = FLAGS[Math.floor(Math.random() * FLAGS.length)];
           const set = new Set([pick.c]);
           while (set.size < 4) set.add(FLAGS[Math.floor(Math.random() * FLAGS.length)].c);
@@ -416,8 +444,6 @@
           };
         }
 
-
-
         if (type === 2) {
           const hue = Math.floor(Math.random() * 360);
           const diffIdx = Math.floor(Math.random() * 9);
@@ -430,15 +456,110 @@
           };
         }
 
-        const w = WORDS[Math.floor(Math.random() * WORDS.length)];
+        if (type === 3) {
+          const w = ALL_WORDS[Math.floor(Math.random() * ALL_WORDS.length)];
+          return {
+            tag: '📚 KELİME & GENEL KÜLTÜR',
+            type: 'choice',
+            title: w.q,
+            answer: w.a,
+            options: [...w.opts].sort(() => Math.random() - 0.5)
+          };
+        }
+
+        if (type === 4) {
+          if (Math.random() < 0.7) {
+            const start = 2 + Math.floor(Math.random() * 14);
+            const diff = 2 + Math.floor(Math.random() * 8);
+            const seq = [start, start + diff, start + diff * 2, start + diff * 3];
+            const ans = start + diff * 4;
+            return {
+              tag: '🧩 SAYI ÖRÜNTÜSÜ',
+              type: 'choice',
+              title: `Sıradaki sayı hangisi?<br><strong>${seq.join(' - ')} - ?</strong>`,
+              answer: String(ans),
+              options: buildNumericChoices(ans, diff)
+            };
+          }
+          const start = 2 + Math.floor(Math.random() * 4);
+          const seq = [start, start * 2, start * 4, start * 8];
+          const ans = start * 16;
+          return {
+            tag: '🧩 SAYI ÖRÜNTÜSÜ',
+            type: 'choice',
+            title: `Sıradaki sayı hangisi?<br><strong>${seq.join(' - ')} - ?</strong>`,
+            answer: String(ans),
+            options: buildNumericChoices(ans, start * 4)
+          };
+        }
+
+        if (type === 5) {
+          const unitKind = Math.floor(Math.random() * 3);
+          if (unitKind === 0) {
+            const h = 1 + Math.floor(Math.random() * 5);
+            const m = [0, 15, 30, 45][Math.floor(Math.random() * 4)];
+            const ans = h * 60 + m;
+            return {
+              tag: '⏱️ SAAT & BİRİM',
+              type: 'choice',
+              title: `${m ? `${h} saat ${m} dakika` : `${h} saat`} kaç dakikadır?`,
+              answer: String(ans),
+              options: buildNumericChoices(ans, 15)
+            };
+          }
+          if (unitKind === 1) {
+            const km = 1 + Math.floor(Math.random() * 9);
+            const ans = km * 1000;
+            return {
+              tag: '📏 SAAT & BİRİM',
+              type: 'choice',
+              title: `${km} kilometre kaç metredir?`,
+              answer: String(ans),
+              options: buildNumericChoices(ans, 500)
+            };
+          }
+          const w = 2 + Math.floor(Math.random() * 6);
+          const ans = w * 7;
+          return {
+            tag: '📅 SAAT & BİRİM',
+            type: 'choice',
+            title: `${w} hafta kaç gündür?`,
+            answer: String(ans),
+            options: buildNumericChoices(ans, 7)
+          };
+        }
+
+        const a1 = 4 + Math.floor(Math.random() * 8);
+        const a2 = 4 + Math.floor(Math.random() * 8);
+        const b1 = 14 + Math.floor(Math.random() * 40);
+        const b2 = 10 + Math.floor(Math.random() * 35);
+        const leftVal = a1 * a2;
+        const rightVal = b1 + b2;
+        const leftLabel = `${a1} × ${a2}`;
+        const rightLabel = `${b1} + ${b2}`;
+        const ans = leftVal > rightVal ? leftLabel : rightVal > leftVal ? rightLabel : 'Eşit';
         return {
-          tag: '📚 KELİME BİLGİSİ',
+          tag: '⚖️ HIZLI KARŞILAŞTIRMA',
           type: 'choice',
-          title: w.q,
-          answer: w.a,
-          options: [...w.opts].sort(() => Math.random() - 0.5)
+          title: 'Hangisinin sonucu daha büyüktür?',
+          answer: ans,
+          options: [leftLabel, rightLabel, 'Eşit', 'İkisi de 0'].sort(() => Math.random() - 0.5)
         };
       }
+
+      function generateQuestion() {
+        for (let tries = 0; tries < 16; tries++) {
+          const q = createRawQuestion();
+          const key = q.type === 'color' ? `color-${q.baseColor}-${q.diffIdx}` : q.title;
+          if (!recentQuestions.includes(key)) {
+            recentQuestions.push(key);
+            if (recentQuestions.length > 25) recentQuestions.shift();
+            return q;
+          }
+        }
+        return createRawQuestion();
+      }
+
 
       function renderNextQuestion() {
         if (!gameRunning) return;
@@ -535,11 +656,39 @@
         }
       }
 
+            let currentDuelRound = 1;
+
+      async function requestDuelRematch(oppName) {
+        if (mode !== 'online' || !roomCode) {
+          recentQuestions.length = 0;
+          startMatch(oppName);
+          return;
+        }
+        try {
+          const base = getFirebaseBase();
+          const { getApps } = await import(base + 'firebase-app.js');
+          const fs = await import(base + 'firebase-firestore.js');
+          if (!getApps().length) return;
+          const db = fs.getFirestore(getApps()[0]);
+          const ref = fs.doc(db, 'arena_rooms', 'HD_' + roomCode);
+          const snap = await fs.getDoc(ref);
+          const nextRound = Number((snap.exists() && snap.data().round) || 1) + 1;
+          await fs.updateDoc(ref, {
+            p1Score: 0,
+            p2Score: 0,
+            status: 'playing',
+            round: nextRound
+          });
+        } catch (e) {
+          recentQuestions.length = 0;
+          startMatch(oppName);
+        }
+      }
+
       function finishMatch(oppName) {
         gameRunning = false;
         clearInterval(timerInt);
         clearInterval(botInt);
-        if (unsubRoom) { unsubRoom(); unsubRoom = null; }
 
         const won = myScore >= oppScore;
         const bonus = won ? 90 : 30;
@@ -554,12 +703,14 @@
             ${myName}: <strong>${myScore}</strong> — ${oppName}: <strong>${oppScore}</strong><br>
             <span style="color:#4ade80;">+${bonus} Zeka Puanı Kazanıldı!</span>
           </p>
-          <button type="button" onclick="location.reload()" class="hd-lobby-btn" style="background:#38bdf8;color:#0f172a;">🔄 Yeni Düello</button>
+          <button type="button" id="hd-rematch-btn" class="hd-lobby-btn" style="background:#38bdf8;color:#0f172a;">🔄 Yeni Düello</button>
         `;
+        document.getElementById('hd-rematch-btn').onclick = () => requestDuelRematch(oppName);
       }
 
       document.getElementById('hd-bot-btn').onclick = () => {
         mode = 'bot';
+        recentQuestions.length = 0;
         startMatch('🤖 Bozkarga Bot');
       };
 
@@ -575,17 +726,22 @@
           roomCode = String(1000 + Math.floor(Math.random() * 9000));
           isHost = true;
           mode = 'online';
+          currentDuelRound = 1;
 
           const ref = fs.doc(db, 'arena_rooms', 'HD_' + roomCode);
           await fs.setDoc(ref, {
-            p1Name: myName, p1Score: 0, p2Name: '', p2Score: 0, status: 'waiting', createdAt: Date.now()
+            p1Name: myName, p1Score: 0, p2Name: '', p2Score: 0, status: 'waiting', round: 1, createdAt: Date.now()
           });
 
           statusEl.textContent = `Oda Kodu: ${roomCode} — Rakip bekleniyor...`;
+          if (unsubRoom) unsubRoom();
           unsubRoom = fs.onSnapshot(ref, (snap) => {
             if (!snap.exists()) return;
             const d = snap.data();
-            if (d.status === 'playing' && !gameRunning) {
+            const docRound = Number(d.round || 1);
+            if (d.status === 'playing' && ((!gameRunning && docRound === 1) || docRound > currentDuelRound)) {
+              currentDuelRound = docRound;
+              recentQuestions.length = 0;
               startMatch(d.p2Name || 'Rakip');
             }
             if (gameRunning) {
@@ -618,13 +774,24 @@
           isHost = false;
           mode = 'online';
           const hostName = snap.data().p1Name || 'Kurucu';
+          currentDuelRound = Number(snap.data().round || 1);
 
           await fs.updateDoc(ref, { p2Name: myName, status: 'playing' });
+          recentQuestions.length = 0;
           startMatch(hostName);
 
+          if (unsubRoom) unsubRoom();
           unsubRoom = fs.onSnapshot(ref, (s) => {
             if (!s.exists()) return;
-            oppScore = s.data().p1Score || 0;
+            const d = s.data();
+            const docRound = Number(d.round || 1);
+            if (docRound > currentDuelRound) {
+              currentDuelRound = docRound;
+              recentQuestions.length = 0;
+              startMatch(d.p1Name || hostName);
+              return;
+            }
+            oppScore = d.p1Score || 0;
             document.getElementById('hd-p2-score').textContent = oppScore;
           });
         } catch (e) {
