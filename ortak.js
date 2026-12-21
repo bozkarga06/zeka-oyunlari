@@ -2615,3 +2615,112 @@ window.BozkargaBolumSistemi = (function () {
     setTimeout(decorateRecordLabels, 250);
   }
 })();
+(function mergeBestScoreIntoHud() {
+  const full = (location.pathname + location.search).toLowerCase();
+  const keys = Array.of('bozkarga', 'dino', 'blok', 'balon', 'top', 'yilan', 'tetris', 'galaksi', '2048');
+  const gameKey = keys.find(function (k) { return full.indexOf(k) !== -1; });
+  if (!gameKey) return;
+
+  const LOCAL_KEY = 'bb_best_score_' + gameKey;
+  const st = document.createElement('style');
+  st.textContent =
+    '#bb-best-score-bar{display:none !important;}' +
+    '.bb-hud-rekor-cell{display:inline-flex;flex-direction:column;align-items:flex-end;line-height:1.15;text-align:right;}' +
+    '.bb-hud-rekor-top{font-size:0.7rem;font-weight:800;color:#4ade80;white-space:nowrap;}' +
+    '.bb-hud-rekor-sub{font-size:0.62rem;font-weight:700;color:#94a3b8;white-space:nowrap;}';
+  document.head.appendChild(st);
+
+  function getMyName() {
+    return (
+      localStorage.getItem('zeka_oyuncu_adi') ||
+      localStorage.getItem('zeka_kullanici_adi') ||
+      'Oyuncu'
+    ).trim();
+  }
+
+  function parseNumber(txt) {
+    const digits = String(txt || '').replace(/[^\d]/g, '');
+    return digits ? parseInt(digits, 10) : 0;
+  }
+
+  function readGlobalBest() {
+    try {
+      const obj = JSON.parse(localStorage.getItem(LOCAL_KEY) || 'null');
+      if (obj && typeof obj.score === 'number') return obj;
+    } catch (e) {}
+    return { name: getMyName(), score: 0 };
+  }
+
+  function findHudRecordEl() {
+    const nodes = document.querySelectorAll('span, div, b, strong');
+    for (let i = 0; i < nodes.length; i++) {
+      const el = nodes[i];
+      if (el.id === 'bb-best-score-bar' || el.classList.contains('bb-hud-rekor-cell')) continue;
+      if (el.children.length > 0) continue;
+      const t = (el.textContent || '').trim();
+      if (/^rekor\s*[:\-]/i.test(t)) return el;
+    }
+    return null;
+  }
+
+  function updateHudCell(cloudBest) {
+    const cell = findHudRecordEl() || document.querySelector('.bb-hud-rekor-cell');
+    if (!cell) return;
+
+    const myBest = Math.max(
+      parseNumber(cell.dataset.bbPersonalBest),
+      parseNumber(cell.textContent)
+    );
+    if (myBest > 0) cell.dataset.bbPersonalBest = String(myBest);
+
+    let topBest = readGlobalBest();
+    if (cloudBest && typeof cloudBest.score === 'number' && cloudBest.score >= topBest.score) {
+      topBest = cloudBest;
+    }
+    if (myBest > topBest.score) {
+      topBest = { name: getMyName(), score: myBest };
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(topBest));
+    }
+
+    cell.classList.add('bb-hud-rekor-cell');
+    cell.innerHTML =
+      '<span class="bb-hud-rekor-top">Rekor: ' +
+        topBest.score.toLocaleString('tr-TR') + ' (' + topBest.name + ')' +
+      '</span>' +
+      '<span class="bb-hud-rekor-sub">Senin: ' +
+        myBest.toLocaleString('tr-TR') +
+      '</span>';
+  }
+
+  async function syncAndRender() {
+    updateHudCell(null);
+    try {
+      if (!window.db) return;
+      const proto = 'https' + '://';
+      const host = Array.of('www', 'gstatic', 'com').join('.');
+      const fs = await import(proto + host + '/firebasejs/10.12.2/firebase-firestore.js');
+      const ref = fs.doc(window.db, 'game_highscores', gameKey);
+      const snap = await fs.getDoc(ref);
+      const cloud = snap.exists() ? snap.data() : null;
+      const local = readGlobalBest();
+
+      if (local.score > (cloud && cloud.score ? cloud.score : 0)) {
+        await fs.setDoc(ref, {
+          uid: localStorage.getItem('bb_player_uid') || '',
+          name: local.name,
+          score: local.score,
+          updatedAt: Date.now()
+        }, { merge: true });
+        updateHudCell(local);
+      } else {
+        updateHudCell(cloud);
+      }
+    } catch (e) {}
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(syncAndRender, 250); });
+  } else {
+    setTimeout(syncAndRender, 250);
+  }
+})();
