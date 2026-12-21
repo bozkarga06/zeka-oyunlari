@@ -464,7 +464,15 @@
     cardCountSelect.addEventListener('change', initGame);
     document.getElementById('restartBtn').addEventListener('click', initGame);
     document.getElementById('modalBackBtn').addEventListener('click', () => winModal.classList.remove('show'));
-    document.getElementById('modalAgainBtn').addEventListener('click', () => { winModal.classList.remove('show'); initGame(); });
+    document.getElementById('modalAgainBtn').addEventListener('click', () => {
+      winModal.classList.remove('show');
+      if (window._isOnlineMatchActive && typeof window.requestOnlineRematch === 'function') {
+        window.requestOnlineRematch();
+        return;
+      }
+      initGame();
+    });
+
 
     const modalRandomBtn = document.getElementById('modalRandomBtn');
     if (modalRandomBtn) {
@@ -704,6 +712,8 @@
       const canvas = document.getElementById('confetti-canvas');
       if (canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
     }
+     window.initGame = initGame;
+    window.handleCardClick = handleCardClick;
 
     window.startOnlineBoardFromDeck = function(deckData, cardCount) {
       clearInterval(timerInterval); winModal.classList.remove('show');
