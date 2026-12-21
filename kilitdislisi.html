@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kilit Dişlisi (Sonsuz Bölüm) - Zeka Oyunları Merkezi</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root { --bg: #0f172a; --panel: #1e293b; --accent: #f59e0b; --text: #f8fafc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex !important; flex-direction: column !important; align-items: center !important;
+      padding: 12px; user-select: none; touch-action: manipulation;
+    }
+    .hub-nav {
+      order: 1 !important; display: flex; gap: 6px; background: rgba(15, 23, 42, 0.92);
+      padding: 8px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 6px auto 12px auto !important; width: 100%; max-width: 560px;
+    }
+    .hub-link {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; padding: 8px 2px; border-radius: 13px; text-decoration: none;
+      color: #94a3b8; font-weight: 700; font-size: 0.72rem; background: rgba(255, 255, 255, 0.03);
+    }
+    .hub-link .nav-icon { font-size: 1.15rem; }
+    #zeka-profil-bar, .zeka-profil-bar, .profil-bar {
+      order: 2 !important; width: 100% !important; max-width: 560px !important; margin: 0 auto 12px auto !important;
+    }
+    .kd-wrap {
+      order: 3 !important; width: 100%; max-width: 460px;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 2px solid #f59e0b; border-radius: 20px; padding: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); text-align: center;
+    }
+    .kd-hud {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      background: rgba(15, 23, 42, 0.88); padding: 8px 12px; border-radius: 12px;
+      border: 1px solid #334155; margin-bottom: 8px; font-size: 0.82rem; font-weight: 800;
+    }
+    #kd-canvas {
+      width: 100%; aspect-ratio: 1 / 1; display: block;
+      background: #090d16; border-radius: 16px; border: 1.5px solid #334155;
+      cursor: pointer; touch-action: none;
+    }
+    .kd-actions { display: flex; gap: 6px; margin-top: 10px; }
+    .kd-btn {
+      flex: 1; padding: 9px 5px; border-radius: 10px; border: 1px solid #475569;
+      background: #1e293b; color: #f8fafc; font-weight: 800; font-size: 0.76rem; cursor: pointer;
+    }
+    .kisa-rehber {
+      margin-top: 10px; background: rgba(15, 23, 42, 0.72); border: 1px solid #334155;
+      border-radius: 12px; padding: 8px 11px; font-size: 0.76rem; color: #cbd5e1; text-align: left; line-height: 1.45;
+    }
+    .kisa-rehber summary { font-weight: 800; color: #f59e0b; cursor: pointer; list-style: none; }
+    .kisa-rehber p { margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="index.html" class="hub-link"><span class="nav-icon">🏠</span><span>Anasayfa</span></a>
+    <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div class="kd-wrap">
+    <div class="kd-hud">
+      <span style="color:#f59e0b;">⚙️ KİLİT DİŞLİSİ</span>
+      <span id="kd-level-txt" style="color:#facc15;cursor:pointer;">Bölüm: 1 / ∞ ▾</span>
+      <span id="kd-move-txt" style="color:#4ade80;">Hamle: 0</span>
+    </div>
+
+    <canvas id="kd-canvas" width="420" height="420"></canvas>
+
+    <div class="kd-actions">
+      <button type="button" class="kd-btn" id="kd-hint-btn">💡 İpucu</button>
+      <button type="button" class="kd-btn" id="kd-bot-btn">🤖 Bot Çöz</button>
+      <button type="button" class="kd-btn" id="kd-restart-btn" style="background:#f59e0b;color:#0f172a;border:none;">🔄 Yenile</button>
+    </div>
+
+    <details class="kisa-rehber">
+      <summary>❓ Kilit Dişlisi Nasıl Oynanır?</summary>
+      <p>Bir dişliye dokunduğunda kendisi saat yönünde 1 çentik döner; bağlı olduğu komşu dişliler ise <b>ters yönde</b> (diş sayısı oranına göre) hareket eder. Tüm dişlilerin altın çentiklerini üstteki yeşil hedef okuna aynı anda hizaladığında kilit açılır. Bölüm sınırı yoktur, her bölüm tohumlu ve çözülebilirdir.</p>
+    </details>
+  </div>
+  <script src="ortak.js?v=5"></script>
+  <script src="online.js"></script>
+  <script src="efektler.js"></script>
+  <script>
+    (function initKilitDislisi() {
+      const canvas = document.getElementById('kd-canvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const STORAGE_KEY = 'bozkarga_kd_level';
+      const MAX_KEY = STORAGE_KEY + '_max';
+      const COLORS = Array.of('#38bdf8', '#a855f7', '#ec4899', '#f97316', '#14b8a6', '#eab308');
+
+      const savedCur = parseInt(localStorage.getItem(STORAGE_KEY) || '1', 10) || 1;
+      const savedMax = parseInt(localStorage.getItem(MAX_KEY) || '1', 10) || 1;
+      let level = Math.max(1, savedCur, savedMax);
+
+      let gears = Array.of();
+      let edges = Array.of();
+      let moves = 0;
+      let won = false;
+      let botTimer = null;
+
+      function createRng(seed) {
+        let s = (seed * 2654435761) >>> 0;
+        return function () {
+          s = (s * 1664525 + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
+      }
+
+      function mod(n, m) {
+        return ((n % m) + m) % m;
+      }
+
+      function applyTurn(gearIdx, dir, recordHint) {
+        const visited = new Set();
+        const queue = Array.of({ idx: gearIdx, d: dir });
+        visited.add(gearIdx);
+
+        while (queue.length > 0) {
+          const cur = queue.shift();
+          const g = gears[cur.idx];
+          const ratioStep = cur.idx === gearIdx ? 1 : g.stepWeight;
+          g.pos = mod(g.pos + cur.d * ratioStep, g.steps);
+          if (recordHint) {
+            g.undoDebt = mod(g.undoDebt - cur.d * ratioStep, g.steps);
+          }
+
+          g.neighbors.forEach(function (nb) {
+            if (!visited.has(nb)) {
+              visited.add(nb);
+              queue.push({ idx: nb, d: -cur.d });
+            }
+          });
+        }
+      }
+
+      function buildLevel(lvl) {
+        if (botTimer) { clearInterval(botTimer); botTimer = null; }
+        level = Math.max(1, lvl);
+        localStorage.setItem(STORAGE_KEY, String(level));
+        const prevMax = parseInt(localStorage.getItem(MAX_KEY) || '1', 10) || 1;
+        if (level > prevMax) localStorage.setItem(MAX_KEY, String(level));
+
+        const rng = createRng(level * 313 + 97);
+        const count = level <= 8 ? 3 : level <= 28 ? 4 : level <= 70 ? 5 : 6;
+        const stepChoices = level <= 15 ? Array.of(4, 6) : level <= 60 ? Array.of(4, 6, 8) : Array.of(6, 8);
+        const slots = count <= 4
+          ? Array.of({ x: 120, y: 125 }, { x: 300, y: 125 }, { x: 120, y: 295 }, { x: 300, y: 295 })
+          : Array.of(
+              { x: 112, y: 112 }, { x: 210, y: 112 }, { x: 308, y: 112 },
+              { x: 112, y: 298 }, { x: 210, y: 298 }, { x: 308, y: 298 }
+            );
+
+        gears = Array.of();
+        for (let i = 0; i < count; i++) {
+          const steps = stepChoices[Math.floor(rng() * stepChoices.length)];
+          gears.push({
+            id: i,
+            x: slots[i].x,
+            y: slots[i].y,
+            r: count <= 4 ? 54 : 42,
+            teeth: steps * 2,
+            steps: steps,
+            stepWeight: (i % 2 === 1 && level > 12) ? 2 : 1,
+            pos: 0,
+            angle: 0,
+            undoDebt: 0,
+            color: COLORS[i % COLORS.length],
+            neighbors: Array.of()
+          });
+        }
+
+        // Ağaç + kısmi döngü bağlantıları (her zaman ters yönlü mekanizma)
+        edges = Array.of();
+        for (let i = 1; i < count; i++) {
+          const p = Math.floor(rng() * i);
+          gears[i].neighbors.push(p);
+          gears[p].neighbors.push(i);
+          edges.push(Array.of(p, i));
+        }
+
+        // Çözülmüş durumdan geriye doğru karıştır (çözüm %100 garantili)
+        const scrambleCount = Math.min(18, 3 + Math.floor(level / 3));
+        const solutionSeq = Array.of();
+        for (let s = 0; s < scrambleCount; s++) {
+          const pick = Math.floor(rng() * count);
+          applyTurn(pick, -1, false);
+          solutionSeq.push(pick);
+        }
+        gears.forEach(function (g) {
+          g.angle = (g.pos / g.steps) * Math.PI * 2;
+        });
+        if (gears.every(function (g) { return g.pos === 0; })) {
+          applyTurn(0, -1, false);
+          solutionSeq.push(0);
+          gears.forEach(function (g) { g.angle = (g.pos / g.steps) * Math.PI * 2; });
+        }
+
+        window._kdSolutionSeq = solutionSeq.reverse();
+        moves = 0;
+        won = false;
+        updateHud();
+      }
+
+      function updateHud() {
+        const dynamicMax = Math.max(200, level + 50);
+        if (window.BozkargaBolumSistemi) {
+          window.BozkargaBolumSistemi.guncelle({
+            storageKey: STORAGE_KEY,
+            currentLevel: level,
+            maxLevel: dynamicMax,
+            levelElId: 'kd-level-txt',
+            wrapSelector: '.kd-wrap',
+            onSelectLevel: function (secilen) { buildLevel(secilen); }
+          });
+        }
+        const lvlEl = document.getElementById('kd-level-txt');
+        if (lvlEl) lvlEl.textContent = 'Bölüm: ' + level + ' / ∞ ▾';
+        document.getElementById('kd-move-txt').textContent = 'Hamle: ' + moves;
+      }
+      function drawGear(g) {
+        const aligned = g.pos === 0;
+        const targetAngle = (g.pos / g.steps) * Math.PI * 2;
+        let diff = targetAngle - g.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        g.angle += diff * 0.22;
+
+        ctx.save();
+        ctx.translate(g.x, g.y);
+
+        // Üstteki sabit hedef oku
+        ctx.fillStyle = aligned ? '#4ade80' : '#64748b';
+        ctx.beginPath();
+        ctx.moveTo(0, -g.r - 12);
+        ctx.lineTo(-6, -g.r - 22);
+        ctx.lineTo(6, -g.r - 22);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.rotate(g.angle);
+
+        // Diş çıkıntıları
+        ctx.fillStyle = aligned ? '#22c55e' : g.color;
+        for (let i = 0; i < g.teeth; i++) {
+          const a = (i / g.teeth) * Math.PI * 2;
+          ctx.save();
+          ctx.rotate(a);
+          ctx.fillRect(-5, -g.r - 7, 10, 11);
+          ctx.restore();
+        }
+
+        // Ana gövde
+        ctx.beginPath();
+        ctx.arc(0, 0, g.r, 0, Math.PI * 2);
+        ctx.fillStyle = '#1e293b';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = aligned ? '#4ade80' : g.color;
+        ctx.stroke();
+
+        // Altın işaret çentiği (üstte 0 noktasında olmalı)
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.roundRect(-4.5, -g.r + 4, 9, g.r * 0.56, 4);
+        ctx.fill();
+
+        // Göbek pimi ve oran etiketi
+        ctx.beginPath();
+        ctx.arc(0, 0, 15, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(g.stepWeight + 'x', 0, 1);
+        ctx.restore();
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, W, W);
+
+        edges.forEach(function (pair) {
+          const a = gears[pair[0]];
+          const b = gears[pair[1]];
+          ctx.save();
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+          ctx.lineWidth = 5;
+          ctx.setLineDash(Array.of(7, 5));
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        gears.forEach(drawGear);
+      }
+
+      function checkWin() {
+        if (won) return;
+        if (!gears.every(function (g) { return g.pos === 0; })) return;
+        won = true;
+        if (botTimer) { clearInterval(botTimer); botTimer = null; }
+
+        const nextLevel = level + 1;
+        localStorage.setItem(STORAGE_KEY, String(nextLevel));
+
+        setTimeout(function () {
+          if (window.BozkargaBolumSistemi) {
+            window.BozkargaBolumSistemi.bolumBitti({
+              title: 'Kilit Dişlisi',
+              storageKey: STORAGE_KEY,
+              currentLevel: level,
+              maxLevel: Math.max(200, nextLevel + 50),
+              points: 90,
+              onNextLevel: function (next) { buildLevel(next); }
+            });
+          } else {
+            if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(90);
+            if (window.OyunEfekt) window.OyunEfekt.basari();
+            buildLevel(nextLevel);
+          }
+        }, 260);
+      }
+
+      canvas.addEventListener('pointerdown', function (e) {
+        if (won || botTimer) return;
+        const rect = canvas.getBoundingClientRect();
+        const px = (e.clientX - rect.left) * (W / rect.width);
+        const py = (e.clientY - rect.top) * (W / rect.height);
+
+        for (let i = 0; i < gears.length; i++) {
+          if (Math.hypot(gears[i].x - px, gears[i].y - py) <= gears[i].r + 12) {
+            applyTurn(i, 1, false);
+            moves++;
+            if (window.OyunEfekt) window.OyunEfekt.tikla();
+            updateHud();
+            checkWin();
+            break;
+          }
+        }
+      });
+
+      document.getElementById('kd-hint-btn').onclick = function () {
+        if (won || !window._kdSolutionSeq || window._kdSolutionSeq.length === 0) return;
+        const nextGear = window._kdSolutionSeq.shift();
+        applyTurn(nextGear, 1, false);
+        moves++;
+        if (window.OyunEfekt) window.OyunEfekt.basari();
+        updateHud();
+        checkWin();
+      };
+
+      document.getElementById('kd-bot-btn').onclick = function () {
+        if (won || botTimer) return;
+        buildLevel(level);
+        const seq = (window._kdSolutionSeq || Array.of()).slice();
+        botTimer = setInterval(function () {
+          if (won || seq.length === 0) {
+            clearInterval(botTimer);
+            botTimer = null;
+            return;
+          }
+          const pick = seq.shift();
+          applyTurn(pick, 1, false);
+          moves++;
+          if (window.OyunEfekt) window.OyunEfekt.tikla();
+          updateHud();
+          checkWin();
+        }, 380);
+      };
+
+      document.getElementById('kd-restart-btn').onclick = function () { buildLevel(level); };
+
+      buildLevel(level);
+      (function loop() {
+        render();
+        requestAnimationFrame(loop);
+      })();
+    })();
+  </script>
+</body>
+</html>
