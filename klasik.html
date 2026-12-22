@@ -1692,13 +1692,93 @@ const BB_IS_MOBILE = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
 
 const BB_COLORS = ['#f43f5e', '#f97316', '#eab308', '#10b981', '#06b6d4', '#a855f7'];
 const BB_SHAPES = ['pill', 'hex', 'diamond', 'bevel'];
-const BB_POWER_TYPES = [
-  { type: 'slow', label: '🐢', color: '#38bdf8' },
-  { type: 'fast', label: '⚡', color: '#eab308' },
-  { type: 'fire', label: '🔥', color: '#f97316' },
-  { type: 'wide', label: '↔️', color: '#22c55e' },
-  { type: 'breaker', label: '💥', color: '#a855f7' }
-];
+const BB_POWER_CONFIG = {
+  // Top özellikleri (8)
+  fast:      { label: '⚡', title: 'Hızlandırma',       color: '#eab308', weight: 6, duration: 480, group: 'speed' },
+  slow:      { label: '🐢', title: 'Yavaşlatma',        color: '#38bdf8', weight: 7, duration: 480, group: 'speed' },
+  fire:      { label: '🔥', title: 'Ateş Topu',         color: '#f97316', weight: 6, duration: 480, group: 'ballMode' },
+  bombBall:  { label: '💣', title: 'Patlayıcı Top',     color: '#ef4444', weight: 5, duration: 420, group: 'ballMode' },
+  multi:     { label: '⚪', title: 'Çoklu Top',         color: '#e2e8f0', weight: 6, duration: 0,   group: 'instant' },
+  pierce:    { label: '➤',  title: 'Delici Top',        color: '#06b6d4', weight: 5, duration: 360, group: 'ballMode' },
+  bigBall:   { label: '◉',  title: 'Büyük Top',         color: '#a855f7', weight: 6, duration: 480, group: 'ballSize' },
+  smallBall: { label: '•',  title: 'Küçük Top',         color: '#94a3b8', weight: 4, duration: 420, group: 'ballSize' },
+  // Platform özellikleri (5)
+  wide:      { label: '↔',  title: 'Platform Büyütme',  color: '#22c55e', weight: 7, duration: 540, group: 'paddleSize' },
+  narrow:    { label: '⇥',  title: 'Platform Küçültme', color: '#f43f5e', weight: 3, duration: 420, group: 'paddleSize' },
+  sticky:    { label: '🧲', title: 'Yapışkan Platform', color: '#14b8a6', weight: 5, duration: 540, group: 'sticky' },
+  shield:    { label: '🛡', title: 'Güvenli Platform',  color: '#3b82f6', weight: 5, duration: 600, group: 'shield' },
+  extraLife: { label: '❤',  title: 'Ekstra Can',        color: '#ec4899', weight: 3, duration: 0,   group: 'instant' },
+  // Blok özellikleri (5)
+  areaClear: { label: '💥', title: 'Alan Temizleme',    color: '#c084fc', weight: 4, duration: 0,   group: 'instant' },
+  laserH:    { label: '═',  title: 'Yatay Lazer',       color: '#facc15', weight: 4, duration: 0,   group: 'instant' },
+  laserV:    { label: '║',  title: 'Dikey Lazer',       color: '#fde047', weight: 4, duration: 0,   group: 'instant' },
+  chain:     { label: '⛓',  title: 'Zincirleme Patlama',color: '#fb7185', weight: 4, duration: 0,   group: 'instant' },
+  weaken:    { label: '▼',  title: 'Blok Zayıflatma',   color: '#60a5fa', weight: 5, duration: 0,   group: 'instant' },
+  // Özel özellikler (4)
+  magnet:    { label: '◎',  title: 'Mıknatıs',          color: '#2dd4bf', weight: 5, duration: 540, group: 'magnet' },
+  scoreX2:   { label: '×2', title: 'Puan Çarpanı',      color: '#fbbf24', weight: 5, duration: 540, group: 'multiplier' },
+  goldBurst: { label: '★',  title: 'Altın Blok',        color: '#f59e0b', weight: 4, duration: 0,   group: 'instant' },
+  timeSlow:  { label: '⏳', title: 'Zaman Yavaşlatma',  color: '#818cf8', weight: 4, duration: 420, group: 'time' }
+};
+
+const BB_POWER_TYPES = Object.keys(BB_POWER_CONFIG).map(function (key) {
+  return Object.assign({ type: key }, BB_POWER_CONFIG[key]);
+});
+
+const bbEffects = {
+  speed: 0,
+  speedMode: '',
+  ballMode: 0,
+  ballModeType: '',
+  ballSize: 0,
+  ballSizeType: '',
+  paddleSize: 0,
+  paddleSizeType: '',
+  sticky: 0,
+  shield: 0,
+  magnet: 0,
+  multiplier: 0,
+  time: 0
+};
+let bbExtraBalls = [];
+let bbPendingBeam = null;
+
+function bbAddScore(basePoints) {
+  const mult = bbEffects.multiplier > 0 ? 2 : 1;
+  bbScore += Math.round(basePoints * mult);
+}
+
+function bbDamageBrick(brick, dmg, fromChain) {
+  if (!brick || brick.hp <= 0 || brick.kind === 'unbreakable') return false;
+  brick.hp -= dmg;
+  if (brick.hp > 0) {
+    bbAddScore(5);
+    return false;
+  }
+
+  brick.hp = 0;
+  const cx = brick.x + brick.w / 2;
+  const cy = brick.y + brick.h / 2;
+  bbAddScore(brick.kind === 'bonus' ? 50 : 15);
+  spawnBrickPowerup(cx, cy, brick.kind === 'power');
+
+  if (!fromChain && brick.kind === 'explosive') {
+    bbBricks.forEach(function (nb) {
+      if (nb.hp > 0 && nb.kind !== 'unbreakable' && Math.hypot((nb.x + nb.w / 2) - cx, (nb.y + nb.h / 2) - cy) <= 58) {
+        bbDamageBrick(nb, 2, true);
+      }
+    });
+  } else if (!fromChain && brick.kind === 'chain') {
+    let jumped = 0;
+    bbBricks.forEach(function (nb) {
+      if (jumped < 3 && nb.hp > 0 && nb.kind !== 'unbreakable' && Math.abs(nb.r - brick.r) <= 1 && Math.abs(nb.c - brick.c) <= 2) {
+        jumped++;
+        bbDamageBrick(nb, 1, true);
+      }
+    });
+  }
+  return true;
+}
 
 let bbCurrentLevelMeta = { level: 1, name: 'Kelebek', category: 'Hayvan' };
 
@@ -1761,8 +1841,6 @@ function updateMovingBricks(dt) {
     b.x = Math.max(6, Math.min(360 - b.w - 6, targetX));
   }
 }
-
-
 function setBallSpeed(newSpeed) {
   bbBall.speed = Math.max(bbBall.minSpeed, Math.min(bbBall.maxSpeed, newSpeed));
   const curMag = Math.hypot(bbBall.dx, bbBall.dy) || 1;
@@ -1791,7 +1869,6 @@ function resetBallOnPaddle() {
   bbBall.stuck = true;
 }
 
-
 function startNewBrickGame() {
   cancelAnimationFrame(bbAnimId);
   window._bbPrev = 0;
@@ -1805,7 +1882,6 @@ function startNewBrickGame() {
   loopBrickGame();
 }
 
-
 function updateBrickHud() {
   const sEl = document.getElementById('bb-score');
   const lEl = document.getElementById('bb-lives');
@@ -1815,44 +1891,161 @@ function updateBrickHud() {
   if (lvEl) lvEl.textContent = `Seviye: ${bbLevel}`;
 }
 
-function spawnBrickPowerup(x, y) {
-  if (Math.random() > 0.32) return;
-  const item = BB_POWER_TYPES.at(Math.floor(Math.random() * BB_POWER_TYPES.length));
+function spawnBrickPowerup(x, y, guaranteed) {
+  const dropChance = guaranteed ? 1 : Math.max(0.14, 0.24 - Math.min(0.08, bbLevel * 0.0005));
+  if (Math.random() > dropChance) return;
+
+  let totalWeight = 0;
+  for (let i = 0; i < BB_POWER_TYPES.length; i++) {
+    totalWeight += BB_POWER_TYPES[i].weight;
+  }
+  let roll = Math.random() * totalWeight;
+  let chosen = BB_POWER_TYPES[0];
+  for (let i = 0; i < BB_POWER_TYPES.length; i++) {
+    roll -= BB_POWER_TYPES[i].weight;
+    if (roll <= 0) {
+      chosen = BB_POWER_TYPES[i];
+      break;
+    }
+  }
+
   bbPowerups.push({
     x: x,
     y: y,
-    r: 13,
-    dy: 2.1,
-    type: item.type,
-    label: item.label,
-    color: item.color
+    r: 12,
+    dy: 1.9,
+    type: chosen.type,
+    label: chosen.label,
+    color: chosen.color
   });
 }
 
 function applyBrickPowerup(type) {
-  if (type === 'slow') {
-    setBallSpeed(bbBall.speed - 1.1);
-    bbScore += 15;
-  } else if (type === 'fast') {
+  const cfg = BB_POWER_CONFIG[type];
+  if (!cfg) return;
+
+  if (type === 'fast') {
+    bbEffects.speed = cfg.duration;
+    bbEffects.speedMode = 'fast';
     setBallSpeed(bbBall.speed + 1.1);
-    bbScore += 30;
-  } else if (type === 'fire') {
-    bbFireTimer = 480;
-    bbScore += 25;
-  } else if (type === 'wide') {
-    bbWideTimer = 600;
-    bbPaddle.w = 136;
-    bbPaddle.x = Math.min(360 - bbPaddle.w - 4, bbPaddle.x);
-    bbScore += 20;
-  } else if (type === 'breaker') {
-    const aliveList = bbBricks.filter(b => b.hp > 0).sort(() => Math.random() - 0.5);
-    aliveList.slice(0, 4).forEach(b => {
-      b.hp = 0;
-      bbScore += 15;
+  } else if (type === 'slow') {
+    bbEffects.speed = cfg.duration;
+    bbEffects.speedMode = 'slow';
+    setBallSpeed(bbBall.speed - 1.1);
+  } else if (type === 'fire' || type === 'bombBall' || type === 'pierce') {
+    bbEffects.ballMode = cfg.duration;
+    bbEffects.ballModeType = type;
+    bbFireTimer = type === 'fire' ? cfg.duration : 0;
+  } else if (type === 'bigBall' || type === 'smallBall') {
+    bbEffects.ballSize = cfg.duration;
+    bbEffects.ballSizeType = type;
+    bbBall.r = type === 'bigBall' ? 12 : 5.5;
+  } else if (type === 'wide' || type === 'narrow') {
+    bbEffects.paddleSize = cfg.duration;
+    bbEffects.paddleSizeType = type;
+    bbWideTimer = type === 'wide' ? cfg.duration : 0;
+    bbPaddle.w = type === 'wide' ? 136 : 64;
+    bbPaddle.x = Math.max(4, Math.min(360 - bbPaddle.w - 4, bbPaddle.x));
+  } else if (type === 'sticky') {
+    bbEffects.sticky = cfg.duration;
+  } else if (type === 'shield') {
+    bbEffects.shield = cfg.duration;
+  } else if (type === 'magnet') {
+    bbEffects.magnet = cfg.duration;
+  } else if (type === 'scoreX2') {
+    bbEffects.multiplier = cfg.duration;
+  } else if (type === 'timeSlow') {
+    bbEffects.time = cfg.duration;
+  } else if (type === 'extraLife') {
+    bbLives = Math.min(9, bbLives + 1);
+  } else if (type === 'multi') {
+    for (let k = 0; k < 2 && bbExtraBalls.length < 4; k++) {
+      const ang = -Math.PI / 2 + (k === 0 ? -0.45 : 0.45);
+      bbExtraBalls.push({
+        x: bbBall.x,
+        y: bbBall.y,
+        r: bbBall.r,
+        dx: Math.cos(ang) * bbBall.speed,
+        dy: Math.sin(ang) * bbBall.speed
+      });
+    }
+  } else if (type === 'areaClear') {
+    const alive = bbBricks.filter(function (b) { return b.hp > 0 && b.kind !== 'unbreakable'; });
+    if (alive.length > 0) {
+      const pivot = alive[Math.floor(Math.random() * alive.length)];
+      alive.forEach(function (b) {
+        if (Math.hypot(b.x - pivot.x, b.y - pivot.y) <= 68) bbDamageBrick(b, 3, true);
+      });
+    }
+  } else if (type === 'laserH') {
+    const alive = bbBricks.filter(function (b) { return b.hp > 0 && b.kind !== 'unbreakable'; });
+    if (alive.length > 0) {
+      const row = alive[Math.floor(Math.random() * alive.length)].r;
+      alive.forEach(function (b) { if (b.r === row) bbDamageBrick(b, 2, true); });
+      bbPendingBeam = { axis: 'h', pos: alive[0].y + alive[0].h / 2, life: 14 };
+    }
+  } else if (type === 'laserV') {
+    const alive = bbBricks.filter(function (b) { return b.hp > 0 && b.kind !== 'unbreakable'; });
+    if (alive.length > 0) {
+      const col = alive[Math.floor(Math.random() * alive.length)].c;
+      alive.forEach(function (b) { if (b.c === col) bbDamageBrick(b, 2, true); });
+      bbPendingBeam = { axis: 'v', pos: alive[0].x + alive[0].w / 2, life: 14 };
+    }
+  } else if (type === 'chain') {
+    const alive = bbBricks.filter(function (b) { return b.hp > 0 && b.kind !== 'unbreakable'; }).slice(0, 6);
+    alive.forEach(function (b) { bbDamageBrick(b, 1, true); });
+  } else if (type === 'weaken') {
+    bbBricks.forEach(function (b) {
+      if (b.hp > 1 && b.kind !== 'unbreakable') b.hp = 1;
+    });
+  } else if (type === 'goldBurst') {
+    bbBricks.filter(function (b) { return b.hp > 0 && b.kind === 'normal'; }).slice(0, 5).forEach(function (b) {
+      b.kind = 'bonus';
+      b.color = '#fbbf24';
     });
   }
+
+  bbAddScore(20);
   updateBrickHud();
 }
+
+function tickBrickEffects(dt) {
+  if (bbEffects.speed > 0) {
+    bbEffects.speed = Math.max(0, bbEffects.speed - dt);
+    if (bbEffects.speed === 0) bbEffects.speedMode = '';
+  }
+  if (bbEffects.ballMode > 0) {
+    bbEffects.ballMode = Math.max(0, bbEffects.ballMode - dt);
+    if (bbEffects.ballMode === 0) {
+      bbEffects.ballModeType = '';
+      bbFireTimer = 0;
+    }
+  }
+  if (bbEffects.ballSize > 0) {
+    bbEffects.ballSize = Math.max(0, bbEffects.ballSize - dt);
+    if (bbEffects.ballSize === 0) {
+      bbEffects.ballSizeType = '';
+      bbBall.r = 8;
+    }
+  }
+  if (bbEffects.paddleSize > 0) {
+    bbEffects.paddleSize = Math.max(0, bbEffects.paddleSize - dt);
+    if (bbEffects.paddleSize === 0) {
+      bbEffects.paddleSizeType = '';
+      bbPaddle.w = bbPaddle.baseW;
+    }
+  }
+  if (bbEffects.sticky > 0) bbEffects.sticky = Math.max(0, bbEffects.sticky - dt);
+  if (bbEffects.shield > 0) bbEffects.shield = Math.max(0, bbEffects.shield - dt);
+  if (bbEffects.magnet > 0) bbEffects.magnet = Math.max(0, bbEffects.magnet - dt);
+  if (bbEffects.multiplier > 0) bbEffects.multiplier = Math.max(0, bbEffects.multiplier - dt);
+  if (bbEffects.time > 0) bbEffects.time = Math.max(0, bbEffects.time - dt);
+  if (bbPendingBeam && bbPendingBeam.life > 0) {
+    bbPendingBeam.life -= dt;
+    if (bbPendingBeam.life <= 0) bbPendingBeam = null;
+  }
+}
+
 function drawShapedBrick(ctx, b) {
   if (b.hp <= 0) return;
   const cx = b.x + b.w / 2;
