@@ -2238,8 +2238,176 @@ function loopBrickGame(timestamp) {
 
   if (bbFireTimer > 0) bbFireTimer = Math.max(0, bbFireTimer - rawDt);
   if (bbWideTimer > 0) bbWideTimer = Math.max(0, bbWideTimer - rawDt);
+   if (bbCurrentLevelMeta.level !== bbLevel) {
+    buildBricksForLevel(bbLevel);
+  }
+
   tickBrickEffects(rawDt);
   updateMovingBricks(stepDt);
+
+  if (!window.bbFxState) {
+    window.bbFxState = {
+      paused: false,
+      muted: localStorage.getItem('bb_muted') === '1',
+      volume: Math.max(0, Math.min(1, parseFloat(localStorage.getItem('bb_vol') || '0.6'))),
+      trail: [],
+      particles: [],
+      audioCtx: null,
+      lastBrickCount: -1,
+      lastBanner: '',
+      bannerLife: 0
+    };
+
+    const panel = document.getElementById('panel-bricks');
+    const canvasEl = document.getElementById('bb-canvas');
+    if (panel && canvasEl && !document.getElementById('bb-extra-bar')) {
+      const bar = document.createElement('div');
+      bar.id = 'bb-extra-bar';
+      bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:0 auto 8px;max-width:380px;font-size:0.75rem;font-weight:700;';
+      bar.innerHTML =
+        '<span id="bb-my-best" class="stat-badge" style="padding:4px 8px;font-size:0.74rem;">Kişisel: 0</span>' +
+        '<span id="bb-world-best" class="stat-badge" style="padding:4px 8px;font-size:0.74rem;color:#facc15;">Genel: 0</span>' +
+        '<button type="button" id="bb-pause-btn" class="action-btn" style="padding:4px 9px;font-size:0.74rem;">Duraklat</button>' +
+        '<button type="button" id="bb-mute-btn" class="action-btn" style="padding:4px 9px;font-size:0.74rem;background:#334155;">Ses</button>' +
+        '<input type="range" id="bb-vol-slider" min="0" max="1" step="0.05" style="width:62px;accent-color:#38bdf8;">';
+      panel.insertBefore(bar, canvasEl);
+
+      const pauseBtn = document.getElementById('bb-pause-btn');
+      const muteBtn = document.getElementById('bb-mute-btn');
+      const volSlider = document.getElementById('bb-vol-slider');
+      volSlider.value = String(window.bbFxState.volume);
+      muteBtn.textContent = window.bbFxState.muted ? 'Sessiz' : 'Ses Açık';
+
+      pauseBtn.onclick = function () {
+        window.bbFxState.paused = !window.bbFxState.paused;
+        pauseBtn.textContent = window.bbFxState.paused ? 'Devam Et' : 'Duraklat';
+      };
+      muteBtn.onclick = function () {
+        window.bbFxState.muted = !window.bbFxState.muted;
+        localStorage.setItem('bb_muted', window.bbFxState.muted ? '1' : '0');
+        muteBtn.textContent = window.bbFxState.muted ? 'Sessiz' : 'Ses Açık';
+      };
+      volSlider.oninput = function () {
+        window.bbFxState.volume = parseFloat(volSlider.value) || 0;
+        localStorage.setItem('bb_vol', String(window.bbFxState.volume));
+      };
+    }
+
+    window.bbPlayTone = function (freq, dur) {
+      const fx = window.bbFxState;
+      if (!fx || fx.muted || fx.volume <= 0.01) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!fx.audioCtx) fx.audioCtx = new AC();
+        const osc = fx.audioCtx.createOscillator();
+        const gain = fx.audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        gain.gain.value = fx.volume * 0.14;
+        osc.connect(gain);
+        gain.connect(fx.audioCtx.destination);
+        osc.start();
+        osc.stop(fx.audioCtx.currentTime + dur);
+      } catch (e) {}
+    };
+  }
+  const fx = window.bbFxState;
+  const myBestKey = 'bb_personal_best_v1';
+  const worldBestKey = 'bb_world_best_v1';
+  let myBest = parseInt(localStorage.getItem(myBestKey) || '0', 10) || 0;
+  let worldBest = parseInt(localStorage.getItem(worldBestKey) || '0', 10) || 0;
+
+  if (bbScore > myBest) {
+    myBest = bbScore;
+    localStorage.setItem(myBestKey, String(myBest));
+    fx.lastBanner = 'Yeni Kişisel Rekor: ' + myBest;
+    fx.bannerLife = 90;
+    window.bbPlayTone(660, 0.14);
+  }
+  if (bbScore > worldBest) {
+    worldBest = bbScore;
+    localStorage.setItem(worldBestKey, String(worldBest));
+    fx.lastBanner = 'Yeni Genel Rekor: ' + worldBest;
+    fx.bannerLife = 110;
+    window.bbPlayTone(880, 0.18);
+  }
+
+  const myEl = document.getElementById('bb-my-best');
+  const worldEl = document.getElementById('bb-world-best');
+  if (myEl) myEl.textContent = 'Kişisel: ' + myBest;
+  if (worldEl) worldEl.textContent = 'Genel: ' + worldBest;
+
+  if (fx.paused) {
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+    ctx.fillRect(0, 0, 360, 480);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('OYUN DURAKLATILDI', 180, 236);
+    bbAnimId = requestAnimationFrame(loopBrickGame);
+    return;
+  }
+
+  // Tuğla kırılınca parçacık ve ses üret
+  let aliveNow = 0;
+  for (let i = 0; i < bbBricks.length; i++) {
+    if (bbBricks[i].hp > 0) aliveNow++;
+  }
+  if (fx.lastBrickCount !== -1 && aliveNow < fx.lastBrickCount) {
+    window.bbPlayTone(440, 0.06);
+    for (let p = 0; p < 8 && fx.particles.length < 48; p++) {
+      fx.particles.push({
+        x: bbBall.x,
+        y: bbBall.y,
+        vx: (Math.random() - 0.5) * 4.5,
+        vy: (Math.random() - 0.5) * 4.5,
+        life: 18,
+        color: '#38bdf8'
+      });
+    }
+  }
+  fx.lastBrickCount = aliveNow;
+
+  // Top hareket izi
+  if (!bbBall.stuck && bbRunning) {
+    fx.trail.push({ x: bbBall.x, y: bbBall.y, life: 10 });
+    if (fx.trail.length > 10) fx.trail.shift();
+  }
+  for (let i = fx.trail.length - 1; i >= 0; i--) {
+    const tr = fx.trail[i];
+    tr.life -= rawDt;
+    if (tr.life <= 0) {
+      fx.trail.splice(i, 1);
+      continue;
+    }
+    ctx.fillStyle = 'rgba(56, 189, 248, ' + (tr.life / 24).toFixed(2) + ')';
+    ctx.beginPath();
+    ctx.arc(tr.x, tr.y, Math.max(2, bbBall.r * (tr.life / 12)), 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  for (let i = fx.particles.length - 1; i >= 0; i--) {
+    const pt = fx.particles[i];
+    pt.x += pt.vx * rawDt;
+    pt.y += pt.vy * rawDt;
+    pt.life -= rawDt;
+    if (pt.life <= 0) {
+      fx.particles.splice(i, 1);
+      continue;
+    }
+    ctx.fillStyle = pt.color;
+    ctx.fillRect(pt.x, pt.y, 3, 3);
+  }
+
+  if (fx.bannerLife > 0) {
+    fx.bannerLife -= rawDt;
+    ctx.fillStyle = '#fde047';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(fx.lastBanner, 180, 40);
+  }
+
 
   // Üst bölüm şekil etiketi
   ctx.fillStyle = 'rgba(226, 232, 240, 0.8)';
