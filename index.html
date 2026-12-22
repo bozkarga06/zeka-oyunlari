@@ -426,8 +426,23 @@
 </section>
 <script>
   (async function loadLatestFiveRecords() {
+        const boxEl = document.getElementById('bb-latest-records');
     const listEl = document.getElementById('bb-latest-records-list');
-    if (!listEl) return;
+    if (!boxEl || !listEl) return;
+
+    const nodes = document.querySelectorAll('div, section');
+    for (let i = 0; i < nodes.length; i++) {
+      const el = nodes[i];
+      if (el.id === 'bb-latest-records' || el.contains(boxEl)) continue;
+      const txt = (el.textContent || '').trim();
+      if (txt.indexOf('Oyun Vitrini') === 0 && txt.length < 40 && el.parentNode) {
+        const compOrder = window.getComputedStyle(el).order;
+        if (compOrder && compOrder !== '0') boxEl.style.order = compOrder;
+        el.parentNode.insertBefore(boxEl, el);
+        break;
+      }
+    }
+
     for (let i = 0; i < 20 && !window.db; i++) {
       await new Promise(function (r) { setTimeout(r, 250); });
     }
