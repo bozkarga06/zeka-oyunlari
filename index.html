@@ -433,8 +433,10 @@
     }
     if (!window.db) { listEl.textContent = 'Bağlantı bekleniyor.'; return; }
     try {
-      const base = 'https://www.' + 'https://gstatic.com';
-      const fs = await import(base + 'firebase-firestore.js');
+       const host = ['www', 'gstatic', 'com'].join('.');
+      const modUrl = ['https:/', host, 'firebasejs', '10.12.2', 'firebase-firestore.js'].join('/');
+      const fs = await import(modUrl);
+
       const snaps = await fs.getDocs(fs.collection(window.db, 'game_highscores'));
       const seen = new Set();
       const rows = [];
