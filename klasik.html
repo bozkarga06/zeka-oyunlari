@@ -2238,9 +2238,17 @@ function loopBrickGame(timestamp) {
 
   if (bbFireTimer > 0) bbFireTimer = Math.max(0, bbFireTimer - rawDt);
   if (bbWideTimer > 0) bbWideTimer = Math.max(0, bbWideTimer - rawDt);
-   if (bbCurrentLevelMeta.level !== bbLevel) {
+    const lvlLabelEl = document.getElementById('bb-level');
+  const labelMatch = lvlLabelEl ? (lvlLabelEl.textContent || '').match(/\d+/) : null;
+  const uiLevel = labelMatch ? Math.max(1, Math.min(200, parseInt(labelMatch[0], 10))) : bbLevel;
+  if (uiLevel !== bbLevel) {
+    bbLevel = uiLevel;
+    buildBricksForLevel(bbLevel);
+    resetBallOnPaddle();
+  } else if (bbCurrentLevelMeta.level !== bbLevel) {
     buildBricksForLevel(bbLevel);
   }
+
 
   tickBrickEffects(rawDt);
   updateMovingBricks(stepDt);
@@ -2407,17 +2415,6 @@ function loopBrickGame(timestamp) {
     ctx.textAlign = 'center';
     ctx.fillText(fx.lastBanner, 180, 40);
   }
-
-
-  // Üst bölüm şekil etiketi
-  ctx.fillStyle = 'rgba(226, 232, 240, 0.8)';
-  ctx.font = 'bold 11px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(
-    bbCurrentLevelMeta.level + '/200 • ' + bbCurrentLevelMeta.name + ' (' + bbCurrentLevelMeta.category + ')',
-    180,
-    24
-  );
 
   // Alt dokunmatik şerit
   ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
