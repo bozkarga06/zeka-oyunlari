@@ -2413,7 +2413,54 @@ function loopBrickGame(timestamp) {
       });
     }
   }
-  fx.lastBrickCount = aliveNow;
+    fx.lastBrickCount = aliveNow;
+
+  // Son tek tuğla 60 sn kırılmazsa: son 10 sn elektrik cızırtısı, 60. sn yıldırım
+  if (aliveNow === 1 && bbRunning && !bbBall.stuck) {
+    fx.lastBrickTimer = (fx.lastBrickTimer || 0) + (rawDt / 60);
+    fx.zapTick = (fx.zapTick || 0) + rawDt;
+    if (fx.lastBrickTimer >= 50 && fx.lastBrickTimer < 60 && fx.zapTick >= 14) {
+      fx.zapTick = 0;
+      window.bbPlayTone(190 + Math.random() * 240, 0.055);
+    }
+    if (fx.lastBrickTimer >= 60) {
+      const target = bbBricks.find(function (b) { return b.hp > 0; });
+      if (target) {
+        const tx = target.x + target.w / 2;
+        const ty = target.y + target.h / 2;
+        target.hp = 1;
+        bbDamageBrick(target, 1, false);
+        fx.lightningBolt = { x: tx, y: ty, life: 22 };
+        window.bbPlayTone(980, 0.14);
+        window.bbPlayTone(140, 0.22);
+        updateBrickHud();
+      }
+      fx.lastBrickTimer = 0;
+      fx.zapTick = 0;
+    }
+  } else {
+    fx.lastBrickTimer = 0;
+    fx.zapTick = 0;
+  }
+
+  if (fx.lightningBolt && fx.lightningBolt.life > 0) {
+    fx.lightningBolt.life -= rawDt;
+    const lb = fx.lightningBolt;
+    ctx.save();
+    ctx.strokeStyle = '#e0f2fe';
+    ctx.shadowColor = '#38bdf8';
+    ctx.shadowBlur = 12;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(lb.x + (Math.random() - 0.5) * 18, 0);
+    ctx.lineTo(lb.x - 10, lb.y * 0.35);
+    ctx.lineTo(lb.x + 12, lb.y * 0.68);
+    ctx.lineTo(lb.x, lb.y);
+    ctx.stroke();
+    ctx.restore();
+    if (fx.lightningBolt.life <= 0) fx.lightningBolt = null;
+  }
+
 
   // Top hareket izi
   if (!bbBall.stuck && bbRunning) {
