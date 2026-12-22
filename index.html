@@ -520,32 +520,7 @@
         simon_says: 'Simon Says'
       };
 
-      window.bbSaveGameHighscore = async function (gameKey, scoreVal) {
-        const cleanKey = String(gameKey || '').trim().toLowerCase();
-        const num = Number(scoreVal || 0);
-        if (!cleanKey || num <= 0 || !window.db) return;
-        try {
-          const host = ['www', 'gstatic', 'com'].join('.');
-          const modUrl = ['https:/', host, 'firebasejs', '10.12.2', 'firebase-firestore.js'].join('/');
-          const fs = await import(modUrl);
-          const ref = fs.doc(window.db, 'game_highscores', cleanKey);
-          const snap = await fs.getDoc(ref);
-          const prev = snap.exists() ? Number((snap.data() || {}).score || 0) : 0;
-          if (num <= prev) return;
-          const playerName = (
-            localStorage.getItem('zeka_oyuncu_adi') ||
-            localStorage.getItem('zeka_kullanici_adi') ||
-            'Oyuncu'
-          ).trim();
-          await fs.setDoc(ref, {
-            uid: localStorage.getItem('bb_player_uid') || '',
-            name: playerName,
-            score: num,
-            updatedAt: Date.now()
-          }, { merge: true });
-        } catch (e) {}
-      };
-
+    
 
       function formatGameName(key) {
         const clean = String(key || '').trim().toLowerCase();
