@@ -465,11 +465,56 @@
         seen.add(r.game);
         return true;
       }).slice(0, 5);
+            const GAME_NAMES = {
+        bozkarga: 'Bozkarga Uçuşu',
+        dino: 'Dino Koşusu',
+        blok: 'Blok Kırma',
+        bricks: 'Blok Kırma',
+        balon: 'Balon Patlatma',
+        bubbles: 'Top Patlatma',
+        top: 'Zıplayan Top',
+        bounce: 'Zıplayan Top',
+        yilan: 'Yılan',
+        snake: 'Yılan',
+        tetris: 'Tetris',
+        galaksi: 'Galaksi Savaşçısı',
+        galaxy: 'Galaksi Savaşçısı',
+        '2048': '2048',
+        g2048: '2048',
+        arena: 'Bilgi Yarışması Arenası',
+        hizliduello: 'Kim Daha Hızlı?',
+        sos: 'Geniş SOS',
+        mangala: 'Mangala',
+        isimsehir: 'İsim Şehir',
+        satranc: 'Satranç',
+        dama: 'Dama',
+        tavla: 'Tavla',
+        amiral: 'Amiral Battı',
+        hafiza: 'Eşleştirme',
+        kelime: 'Kelime Avı',
+        sudoku: 'Sudoku',
+        patibahce: 'Pati Bahçesi',
+        vidasomun: 'Vida & Somun',
+        sevimlihuni: 'Sevimli Huni',
+        kervanterazisi: 'Kervan Terazisi',
+        ruzgargulu: 'Rüzgâr Gülü',
+        yankiodasi: 'Yankı Odası'
+      };
+
+      function formatGameName(key) {
+        const clean = String(key || '').trim().toLowerCase();
+        if (GAME_NAMES[clean]) return GAME_NAMES[clean];
+        return clean
+          ? clean.charAt(0).toLocaleUpperCase('tr-TR') + clean.slice(1)
+          : 'Oyun';
+      }
+
       listEl.innerHTML = top5.length
         ? top5.map(function (r) {
-            return '<div style="display:flex;justify-content:space-between;"><span>' + r.game.toUpperCase() + ' — ' + r.name + '</span><strong style="color:#4ade80;">' + r.score.toLocaleString('tr-TR') + '</strong></div>';
+            return '<div style="display:flex;justify-content:space-between;"><span>' + formatGameName(r.game) + ' — ' + r.name + '</span><strong style="color:#4ade80;">' + r.score.toLocaleString('tr-TR') + '</strong></div>';
           }).join('')
         : 'Henüz kayıtlı rekor yok.';
+
     } catch (e) {
       listEl.textContent = 'Rekor listesi alınamadı.';
     }
