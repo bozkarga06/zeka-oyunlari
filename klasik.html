@@ -425,6 +425,461 @@
   
 </style>
 <script src="ortak.js"></script>
+  <script>
+window.BBLevels = (function () {
+  const PALETTE = {
+    R: '#ef4444', W: '#f8fafc', B: '#2563eb', C: '#06b6d4',
+    Y: '#facc15', G: '#22c55e', D: '#15803d', O: '#f97316',
+    P: '#a855f7', K: '#ec4899', T: '#92400e', N: '#475569',
+    A: '#fbbf24', E: '#dc2626', Q: '#38bdf8', Z: '#c084fc',
+    M: '#14b8a6', X: '#64748b', '2': '#94a3b8'
+  };
+
+  const SHAPES = [
+    {
+      name: 'Kelebek', cat: 'Hayvan',
+      rows: [
+        '.RR..N..N..RR.',
+        'ROOR..NN..ROOR',
+        'ROYOR.NN.ROYOR',
+        'ROOORNNNNROOOR',
+        '.ROORNNNNROOR.',
+        '..PPNNNNNNPP..',
+        '.PKKP.NN.PKKP.',
+        '.PKYP.NN.PYKP.',
+        '..PPP.NN.PPP..',
+        '......NN......'
+      ]
+    },
+    {
+      name: 'Kurt', cat: 'Hayvan',
+      rows: [
+        '.NN........NN.',
+        'NNNN......NNNN',
+        'NNKNNNNNNNNKNN',
+        'NNNNNNNNNNNNNN',
+        'NNWWYNNNNYWWNN',
+        'NNNNNNNNNNNNNN',
+        '.NNNNWWWWNNNN.',
+        '..NNNWWWWNNN..',
+        '...NNRRRRNN...',
+        '....NNNNNN....'
+      ]
+    },
+    {
+      name: 'Balık', cat: 'Hayvan',
+      rows: [
+        '.....CCCC.....',
+        '...CCCCCCCC...',
+        '..CCWWCCCCCCC.',
+        '.CCWNCCCCCCCC.',
+        'CCCCCCCCCC..CC',
+        'CCCCCCCCCC.CCC',
+        '.CCCCCCCCCCCC.',
+        '..CCCCCCCCCCC.',
+        '...CCCCCCCC...',
+        '.....CCCC.....'
+      ]
+    },
+    {
+      name: 'Yunus', cat: 'Hayvan',
+      rows: [
+        '......CC......',
+        '.....CCC......',
+        '...CCCCCCCC...',
+        '..CCWWCCCCCC..',
+        '.CCCCCCCCCCCC.',
+        'CCCCCC...CCCCC',
+        '..........CCCC',
+        '.........CCCC.',
+        '........CC.CC.',
+        '.......CC...CC'
+      ]
+    },
+    {
+      name: 'Kaplumbağa', cat: 'Hayvan',
+      rows: [
+        '....GGGGGG....',
+        '..GGDDDDDDGG..',
+        '.GGDDGGGGDDGG.',
+        'GGDDGGGGGGDDGG',
+        'GGDDGGGGGGDDGG',
+        '.GGGGGGGGGGGG.',
+        'GG..GGGGGG..GG',
+        'GG..........GG',
+        '..............',
+        '..............'
+      ]
+    },
+    {
+      name: 'Kedi', cat: 'Hayvan',
+      rows: [
+        '.OO........OO.',
+        'OOKO......OKOO',
+        'OOOOOOOOOOOOOO',
+        'OOGGOOOOOOGGOO',
+        'OOGGOOOOOOGGOO',
+        'OOOOOOKKOOOOOO',
+        'OOWWWOOOOOWWOO',
+        '.OOOOOOOOOOOO.',
+        '..OOOOOOOOOO..',
+        '..............'
+      ]
+    },
+    {
+      name: 'Gül', cat: 'Çiçek',
+      rows: [
+        '....RRRRRR....',
+        '...RRKRRKRR...',
+        '..RRRRRRRRRR..',
+        '..RRKRRRRKRR..',
+        '...RRRRRRRR...',
+        '....GGGGGG....',
+        '..GGGGDDGGGG..',
+        '.GGG..DD..GGG.',
+        '......DD......',
+        '......DD......'
+      ]
+    },
+    {
+      name: 'Papatya', cat: 'Çiçek',
+      rows: [
+        '.....WWWW.....',
+        '..WW.WWWW.WW..',
+        '.WWWWYYYYWWWW.',
+        '..WWYYYYYYWW..',
+        '..WWYYYYYYWW..',
+        '.WWWWYYYYWWWW.',
+        '..WW.WWWW.WW..',
+        '.....GDDG.....',
+        '...GGGDDGGG...',
+        '......DD......'
+      ]
+    },
+    {
+      name: 'Ayçiçeği', cat: 'Çiçek',
+      rows: [
+        '....YYYYYY....',
+        '..YYYYYYYYYY..',
+        '.YYYTTTTTTYYY.',
+        '.YYTTTTTTTTYY.',
+        '.YYTTTTTTTTYY.',
+        '.YYYTTTTTTYYY.',
+        '..YYYYYYYYYY..',
+        '....YYDDYY....',
+        '..GGGGDDGGGG..',
+        '......DD......'
+      ]
+    },
+    {
+      name: 'Kaktüs', cat: 'Bitki',
+      rows: [
+        '......GG......',
+        '..GG.GGGG.GG..',
+        '.GGG.GDGG.GGG.',
+        '.GGG.GDGG.GGG.',
+        '.GGGGGDGGGGGG.',
+        '..GGGGDGGGGG..',
+        '.....GDGG.....',
+        '...TTTTTTTT...',
+        '...TTTTTTTT...',
+        '....TTTTTT....'
+      ]
+    },
+    {
+      name: 'Ağaç', cat: 'Bitki',
+      rows: [
+        '.....GGGG.....',
+        '...GGGGGGGG...',
+        '..GGRGGGGGGG..',
+        '.GGGGGGGGGRGG.',
+        '.GGGGGRGGGGGG.',
+        '..GGGGGGGGGG..',
+        '...GGGGGGGG...',
+        '.....TTTT.....',
+        '.....TTTT.....',
+        '....TTTTTT....'
+      ]
+    },
+    {
+      name: 'Türkiye Bayrağı', cat: 'Bayrak',
+      rows: [
+        'RRRRRRRRRRRRRR',
+        'RRRRRRRRRRRRRR',
+        'RRRWWWRRRRRRRR',
+        'RRWWRRRRRWRRRR',
+        'RRWRRRRRWWWRRR',
+        'RRWRRRRRWWWRRR',
+        'RRWWRRRRRWRRRR',
+        'RRRWWWRRRRRRRR',
+        'RRRRRRRRRRRRRR',
+        'RRRRRRRRRRRRRR'
+      ]
+    },
+    {
+      name: 'Almanya Bayrağı', cat: 'Bayrak',
+      rows: [
+        'NNNNNNNNNNNNNN',
+        'NNNNNNNNNNNNNN',
+        'NNNNNNNNNNNNNN',
+        'RRRRRRRRRRRRRR',
+        'RRRRRRRRRRRRRR',
+        'RRRRRRRRRRRRRR',
+        'RRRRRRRRRRRRRR',
+        'YYYYYYYYYYYYYY',
+        'YYYYYYYYYYYYYY',
+        'YYYYYYYYYYYYYY'
+      ]
+    },
+    {
+      name: 'Fransa Bayrağı', cat: 'Bayrak',
+      rows: [
+        'BBBBWWWWWRRRRR',
+        'BBBBWWWWWRRRRR',
+        'BBBBWWWWWRRRRR',
+        'BBBBWWWWWRRRRR',
+        'BBBBWWWWWRRRRR',
+        'BBBBWWWWWRRRRR',
+        'BBBBWWWWWRRRRR',
+        'BBBBWWWWWRRRRR',
+        'BBBBWWWWWRRRRR',
+        'BBBBWWWWWRRRRR'
+      ]
+    },
+    {
+      name: 'Japonya Bayrağı', cat: 'Bayrak',
+      rows: [
+        'WWWWWWWWWWWWWW',
+        'WWWWWWWWWWWWWW',
+        'WWWWWWRRWWWWWW',
+        'WWWWWRRRRWWWWW',
+        'WWWWWRRRRWWWWW',
+        'WWWWWRRRRWWWWW',
+        'WWWWWRRRRWWWWW',
+        'WWWWWWRRWWWWWW',
+        'WWWWWWWWWWWWWW',
+        'WWWWWWWWWWWWWW'
+      ]
+    },
+    {
+      name: 'Kale', cat: 'Yapı',
+      rows: [
+        'NN..NN..NN..NN',
+        'NNNNNNNNNNNNNN',
+        'NNNNNNNNNNNNNN',
+        '.NNNNNNNNNNNN.',
+        '.NNWWNNNNWWNN.',
+        '.NNWWNNNNWWNN.',
+        '.NNNNNNNNNNNN.',
+        '.NNNNTTTTNNNN.',
+        '.NNNNTTTTNNNN.',
+        '.NNNNTTTTNNNN.'
+      ]
+    },
+    {
+      name: 'Cami', cat: 'Yapı',
+      rows: [
+        'W.....YY.....W',
+        'W....CCCC....W',
+        'W...CCCCCC...W',
+        'W..CCCCCCCC..W',
+        'W.WWWWWWWWWW.W',
+        'W.WWBWWWWBWW.W',
+        'W.WWWWWWWWWW.W',
+        'W.WWWWTTWWWW.W',
+        'W.WWWWTTWWWW.W',
+        'WWWWWWWWWWWWWW'
+      ]
+    },
+    {
+      name: 'Ev', cat: 'Yapı',
+      rows: [
+        '......RR......',
+        '....RRRRRR....',
+        '..RRRRRRRRRR..',
+        '.RRRRRRRRRRRR.',
+        '..WWWWWWWWWW..',
+        '..WCCWWWWCCW..',
+        '..WCCWWWWCCW..',
+        '..WWWWTTWWWW..',
+        '..WWWWTTWWWW..',
+        '..WWWWTTWWWW..'
+      ]
+    },
+    {
+      name: 'Uçak', cat: 'Taşıt',
+      rows: [
+        '......WW......',
+        '......WW......',
+        '.....WWWW.....',
+        '...WWCCCCWW...',
+        '.WWWWWWWWWWWW.',
+        'WWWWWWWWWWWWWW',
+        '.....WWWW.....',
+        '.....WWWW.....',
+        '....WWWWWW....',
+        '...WW....WW...'
+      ]
+    },
+    {
+      name: 'Gemi', cat: 'Taşıt',
+      rows: [
+        '......RR......',
+        '......WW......',
+        '.....WWWW.....',
+        '....WWWWWW....',
+        '...WWWWWWWW...',
+        '......TT......',
+        '.TTTTTTTTTTTT.',
+        '..TTTTTTTTTT..',
+        'CCCCCCCCCCCCCC',
+        'BBBBBBBBBBBBBB'
+      ]
+    },
+    {
+      name: 'Araba', cat: 'Taşıt',
+      rows: [
+        '..............',
+        '....RRRRRR....',
+        '...RCCCCCCRR..',
+        '..RRRRRRRRRRR.',
+        '.RRRRRRRRRRRRR',
+        '.YRRRRRRRRRRY.',
+        '.RRRRRRRRRRRRR',
+        '..NN......NN..',
+        '..NN......NN..',
+        '..............'
+      ]
+    },
+    {
+      name: 'Kalp', cat: 'Nesne',
+      rows: [
+        '..RRR....RRR..',
+        '.RRRRR..RRRRR.',
+        'RRWWRRRRRRRRRR',
+        'RRWRRRRRRRRRRR',
+        'RRRRRRRRRRRRRR',
+        '.RRRRRRRRRRRR.',
+        '..RRRRRRRRRR..',
+        '...RRRRRRRR...',
+        '....RRRRRR....',
+        '......RR......'
+      ]
+    },
+    {
+      name: 'Taç', cat: 'Nesne',
+      rows: [
+        '......YY......',
+        '.Y...YYYY...Y.',
+        'YYY..YYYY..YYY',
+        'YYYY.YYYY.YYYY',
+        'YYYYYYYYYYYYYY',
+        'YYRYYBYYGYYRYY',
+        'YYYYYYYYYYYYYY',
+        '.YYYYYYYYYYYY.',
+        '.YYYYYYYYYYYY.',
+        '..............'
+      ]
+    },
+    {
+      name: 'İnsan Silüeti', cat: 'İnsan',
+      rows: [
+        '.....OOOO.....',
+        '.....OOOO.....',
+        '......OO......',
+        '..BBBBBBBBBB..',
+        '.BB.BBBBBB.BB.',
+        '.B..BBBBBB..B.',
+        '....BBBBBB....',
+        '....NN..NN....',
+        '...NNN..NNN...',
+        '...NN....NN...'
+      ]
+    },
+    {
+      name: 'Uzay Gemisi', cat: 'Fantastik',
+      rows: [
+        '......PP......',
+        '.....PPPP.....',
+        '....PPCCPP....',
+        '...PPCCCCPP...',
+        '..PPPPPPPPPP..',
+        '.RPPPPPPPPPPPR',
+        '.RPP.PPPP.PPPR',
+        '.....OYYO.....',
+        '.....OYYO.....',
+        '......YY......'
+      ]
+    }
+  ];
+
+  function getLevelConfig(lvl) {
+    const safeLvl = Math.max(1, Math.min(200, Number(lvl) || 1));
+    const idx = safeLvl - 1;
+    const base = SHAPES[idx % SHAPES.length];
+    const cycle = Math.floor(idx / SHAPES.length);
+    const isFlag = base.cat === 'Bayrak';
+    const flipX = !isFlag && (cycle % 2 === 1);
+    const shift = isFlag ? 0 : cycle;
+
+    const colorKeys = ['R', 'O', 'Y', 'G', 'C', 'B', 'P', 'K'];
+    const rows = base.rows.map(function (rowStr, r) {
+      const chars = rowStr.split('');
+      if (flipX) chars.reverse();
+      return chars.map(function (ch, c) {
+        if (ch === '.') return null;
+        let mapped = ch;
+        if (shift > 0 && colorKeys.indexOf(ch) !== -1) {
+          mapped = colorKeys[(colorKeys.indexOf(ch) + shift) % colorKeys.length];
+        }
+        const seed = (safeLvl * 37 + r * 17 + c * 13) % 100;
+        let kind = 'normal';
+        let hp = 1;
+
+        if (safeLvl >= 4 && seed < 8) {
+          kind = 'power';
+        } else if (safeLvl >= 6 && seed >= 8 && seed < 14) {
+          kind = 'bonus';
+        } else if (safeLvl >= 10 && seed >= 14 && seed < 19) {
+          kind = 'explosive';
+        } else if (safeLvl >= 15 && seed >= 19 && seed < 23) {
+          kind = 'chain';
+        } else if (safeLvl >= 20 && r === base.rows.length - 1 && (c === 0 || c === chars.length - 1)) {
+          kind = 'unbreakable';
+          hp = 999;
+        } else if (safeLvl >= 25 && seed >= 23 && seed < 26) {
+          kind = 'moving';
+        } else if (safeLvl >= 3 && (r === 0 || seed >= 84)) {
+          kind = 'durable';
+          hp = safeLvl >= 60 ? 3 : 2;
+        }
+
+        return {
+          kind: kind,
+          hp: hp,
+          maxHp: hp,
+          color: kind === 'bonus' ? PALETTE.A : (kind === 'unbreakable' ? PALETTE.X : (PALETTE[mapped] || '#38bdf8'))
+        };
+      });
+    });
+
+    const variantTag = cycle === 0 ? '' : ' #' + (cycle + 1);
+    return {
+      level: safeLvl,
+      name: base.name + variantTag,
+      category: base.cat,
+      rows: rows
+    };
+  }
+
+  return {
+    totalLevels: 200,
+    shapeCount: SHAPES.length,
+    getLevelConfig: getLevelConfig
+  };
+})();
+</script>
+
 <style>
   .undo-btn-2048 {
     background: linear-gradient(135deg, #f59e0b, #d97706);
