@@ -2239,16 +2239,53 @@ function loopBrickGame(timestamp) {
 
   if (bbFireTimer > 0) bbFireTimer = Math.max(0, bbFireTimer - rawDt);
   if (bbWideTimer > 0) bbWideTimer = Math.max(0, bbWideTimer - rawDt);
-    const lvlLabelEl = document.getElementById('bb-level');
+    if (!window.bbMatrixBuild) {
+    window.bbMatrixBuild = function (lvl) {
+      const safeLvl = Math.max(1, Math.min(200, Number(lvl) || 1));
+      const cfg = window.BBLevels ? window.BBLevels.getLevelConfig(safeLvl) : null;
+      if (!cfg || !Array.isArray(cfg.rows)) return;
+      bbCurrentLevelMeta = { level: cfg.level, name: cfg.name, category: cfg.category };
+      bbBricks = [];
+      const rows = cfg.rows.length;
+      const cols = cfg.rows[0].length;
+      const padX = 2.5;
+      const padY = 3;
+      const offsetLeft = 14;
+      const offsetTop = 44;
+      const brickW = (360 - offsetLeft * 2 - padX * (cols - 1)) / cols;
+      const brickH = 16;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const cell = cfg.rows[r][c];
+          if (!cell) continue;
+          const bx = offsetLeft + c * (brickW + padX);
+          const by = offsetTop + r * (brickH + padY);
+          bbBricks.push({
+            x: bx, y: by, baseX: bx, w: brickW, h: brickH, r: r, c: c,
+            hp: Math.min(3, cell.hp || 1),
+            maxHp: Math.min(3, cell.maxHp || 1),
+            kind: cell.kind === 'unbreakable' ? 'durable' : cell.kind,
+            color: cell.color,
+            movePhase: r * 0.9 + c * 0.6,
+            moveDir: r % 2 === 0 ? 1 : -1
+          });
+        }
+      }
+    };
+  }
+
+  const lvlLabelEl = document.getElementById('bb-level');
   const labelMatch = lvlLabelEl ? (lvlLabelEl.textContent || '').match(/\d+/) : null;
   const uiLevel = labelMatch ? Math.max(1, Math.min(200, parseInt(labelMatch[0], 10))) : bbLevel;
-  if (uiLevel !== bbLevel) {
+  const wrongGrid = bbBricks.length > 0 && bbBricks[0].w > 40;
+  if (uiLevel !== bbLevel || wrongGrid || bbCurrentLevelMeta.level !== bbLevel) {
     bbLevel = uiLevel;
-    buildBricksForLevel(bbLevel);
-    resetBallOnPaddle();
-  } else if (bbCurrentLevelMeta.level !== bbLevel) {
-    buildBricksForLevel(bbLevel);
+    bbPowerups = [];
+    window.bbMatrixBuild(bbLevel);
+    if (uiLevel !== bbCurrentLevelMeta.level) resetBallOnPaddle();
   }
+  if (bbPowerups.length > 6) bbPowerups.length = 6;
+
 
 
   tickBrickEffects(rawDt);
