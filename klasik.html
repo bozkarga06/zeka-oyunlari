@@ -845,8 +845,9 @@ window.BBLevels = (function () {
         } else if (safeLvl >= 15 && seed >= 19 && seed < 23) {
           kind = 'chain';
         } else if (safeLvl >= 20 && r === base.rows.length - 1 && (c === 0 || c === chars.length - 1)) {
-          kind = 'unbreakable';
-          hp = 999;
+          kind = 'durable';
+          hp = 2;
+
         } else if (safeLvl >= 25 && seed >= 23 && seed < 26) {
           kind = 'moving';
         } else if (safeLvl >= 3 && (r === 0 || seed >= 84)) {
@@ -2408,13 +2409,14 @@ function loopBrickGame(timestamp) {
     ctx.fillRect(pt.x, pt.y, 3, 3);
   }
 
-  if (fx.bannerLife > 0) {
+    if (fx.bannerLife > 0) {
     fx.bannerLife -= rawDt;
     ctx.fillStyle = '#fde047';
     ctx.font = 'bold 12px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(fx.lastBanner, 180, 40);
+    ctx.fillText(fx.lastBanner, 180, 18);
   }
+
 
   // Alt dokunmatik şerit
   ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
