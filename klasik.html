@@ -2129,28 +2129,134 @@ function moveBrickPaddle(clientX) {
   });
 })();
 
+function bbStepSingleBall(ball, stepDt, isMain) {
+  ball.x += ball.dx * stepDt;
+  ball.y += ball.dy * stepDt;
+
+  if (ball.x - ball.r <= 2) {
+    ball.x = ball.r + 3;
+    ball.dx = Math.abs(ball.dx);
+  } else if (ball.x + ball.r >= 358) {
+    ball.x = 360 - ball.r - 3;
+    ball.dx = -Math.abs(ball.dx);
+  }
+  if (ball.y - ball.r <= 2) {
+    ball.y = ball.r + 3;
+    ball.dy = Math.abs(ball.dy);
+  }
+
+  // Kalkan aktifse alt sınırdan geri sektir
+  if (bbEffects.shield > 0 && ball.dy > 0 && ball.y + ball.r >= 432) {
+    ball.y = 432 - ball.r;
+    ball.dy = -Math.abs(ball.dy);
+  }
+
+  // Platform çarpışması
+  if (
+    ball.dy > 0 &&
+    ball.y + ball.r >= bbPaddle.y &&
+    ball.y - ball.r <= bbPaddle.y + bbPaddle.h &&
+    ball.x >= bbPaddle.x - 4 &&
+    ball.x <= bbPaddle.x + bbPaddle.w + 4
+  ) {
+    const spd = Math.hypot(ball.dx, ball.dy) || bbBall.speed;
+    const hitOffset = (ball.x - (bbPaddle.x + bbPaddle.w / 2)) / (bbPaddle.w / 2);
+    const clamped = Math.max(-0.85, Math.min(0.85, hitOffset));
+    ball.dx = clamped * spd;
+    ball.dy = -Math.sqrt(Math.max(1.5, spd * spd - ball.dx * ball.dx));
+    ball.y = bbPaddle.y - ball.r - 1;
+
+    if (isMain && bbEffects.sticky > 0) {
+      ball.stuck = true;
+    }
+  }
+
+  // Tuğla çarpışması (8 tuğla tipi + ateş/patlayıcı/delici top)
+  const modeType = bbEffects.ballMode > 0 ? bbEffects.ballModeType : (bbFireTimer > 0 ? 'fire' : '');
+  for (let i = 0; i < bbBricks.length; i++) {
+    const b = bbBricks[i];
+    if (b.hp <= 0) continue;
+    if (
+      ball.x + ball.r > b.x &&
+      ball.x - ball.r < b.x + b.w &&
+      ball.y + ball.r > b.y &&
+      ball.y - ball.r < b.y + b.h
+    ) {
+      if (b.kind === 'unbreakable') {
+        ball.dy *= -1;
+        break;
+      }
+
+      const dmg = modeType === 'fire' ? 3 : 1;
+      bbDamageBrick(b, dmg, false);
+
+      if (modeType === 'bombBall') {
+        const cx = b.x + b.w / 2;
+        const cy = b.y + b.h / 2;
+        bbBricks.forEach(function (nb) {
+          if (nb.hp > 0 && nb.kind !== 'unbreakable' && Math.hypot((nb.x + nb.w / 2) - cx, (nb.y + nb.h / 2) - cy) <= 46) {
+            bbDamageBrick(nb, 1, true);
+          }
+        });
+      }
+
+      if (modeType !== 'pierce' && !(modeType === 'fire' && b.hp <= 0)) {
+        ball.dy *= -1;
+      }
+      setBallSpeed(bbBall.speed + 0.03);
+      updateBrickHud();
+      break;
+    }
+  }
+}
+
+function bbDrawBall(ctx, ball) {
+  const modeType = bbEffects.ballMode > 0 ? bbEffects.ballModeType : (bbFireTimer > 0 ? 'fire' : '');
+  ctx.fillStyle = modeType === 'fire'
+    ? '#fb923c'
+    : (modeType === 'bombBall' ? '#f87171' : (modeType === 'pierce' ? '#22d3ee' : '#ffffff'));
+  ctx.beginPath();
+  ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+  ctx.fill();
+  if (modeType) {
+    ctx.strokeStyle = '#fef08a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+}
 function loopBrickGame(timestamp) {
   const canvas = document.getElementById('bb-canvas');
   if (!canvas) return;
   const now = timestamp || performance.now();
   if (!window._bbPrev) window._bbPrev = now;
-  const dt = Math.min(2.0, (now - window._bbPrev) / 16.667);
+  const rawDt = Math.min(2.0, (now - window._bbPrev) / 16.667);
   window._bbPrev = now;
+  const stepDt = bbEffects.time > 0 ? rawDt * 0.58 : rawDt;
 
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, 360, 480);
 
-  if (bbFireTimer > 0) bbFireTimer--;
-  if (bbWideTimer > 0) {
-    bbWideTimer--;
-    if (bbWideTimer === 0) bbPaddle.w = bbPaddle.baseW;
-  }
+  if (bbFireTimer > 0) bbFireTimer = Math.max(0, bbFireTimer - rawDt);
+  if (bbWideTimer > 0) bbWideTimer = Math.max(0, bbWideTimer - rawDt);
+  tickBrickEffects(rawDt);
+  updateMovingBricks(stepDt);
 
+  // Üst bölüm şekil etiketi
+  ctx.fillStyle = 'rgba(226, 232, 240, 0.8)';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(
+    bbCurrentLevelMeta.level + '/200 • ' + bbCurrentLevelMeta.name + ' (' + bbCurrentLevelMeta.category + ')',
+    180,
+    24
+  );
 
+  // Alt dokunmatik şerit
   ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
   ctx.fillRect(0, 434, 360, 46);
-  ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
-  ctx.setLineDash([6, 6]);
+  ctx.strokeStyle = bbEffects.shield > 0 ? '#3b82f6' : 'rgba(56, 189, 248, 0.25)';
+  ctx.lineWidth = bbEffects.shield > 0 ? 4 : 1.2;
+  ctx.setLineDash(bbEffects.shield > 0 ? [] : [6, 6]);
   ctx.beginPath();
   ctx.moveTo(0, 434);
   ctx.lineTo(360, 434);
@@ -2158,16 +2264,37 @@ function loopBrickGame(timestamp) {
   ctx.setLineDash([]);
   ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
   ctx.font = 'bold 11px sans-serif';
-  ctx.textAlign = 'center';
   ctx.fillText('◀ PARMAĞINI BURADA KAYDIR ▶', 180, 462);
 
-  bbBricks.forEach(b => {
-    if (b.hp > 0) drawShapedBrick(ctx, b);
-  });
+  for (let i = 0; i < bbBricks.length; i++) {
+    if (bbBricks[i].hp > 0) drawShapedBrick(ctx, bbBricks[i]);
+  }
 
+  // Lazer efekti
+  if (bbPendingBeam) {
+    ctx.save();
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    if (bbPendingBeam.axis === 'h') {
+      ctx.moveTo(0, bbPendingBeam.pos);
+      ctx.lineTo(360, bbPendingBeam.pos);
+    } else {
+      ctx.moveTo(bbPendingBeam.pos, 0);
+      ctx.lineTo(bbPendingBeam.pos, 434);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Düşen güçlendirmeler + mıknatıs çekimi
   for (let i = bbPowerups.length - 1; i >= 0; i--) {
-    const p = bbPowerups.at(i);
-    p.y += p.dy;
+    const p = bbPowerups[i];
+    p.y += p.dy * stepDt;
+    if (bbEffects.magnet > 0) {
+      const targetX = bbPaddle.x + bbPaddle.w / 2;
+      p.x += (targetX - p.x) * 0.08 * rawDt;
+    }
 
     ctx.fillStyle = p.color;
     ctx.beginPath();
@@ -2177,10 +2304,10 @@ function loopBrickGame(timestamp) {
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    ctx.font = '14px sans-serif';
+    ctx.font = '12px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(p.label, p.x, p.y + 1);
+    ctx.fillText(p.label, p.x, p.y + 0.5);
 
     if (
       p.y + p.r >= bbPaddle.y &&
@@ -2192,109 +2319,86 @@ function loopBrickGame(timestamp) {
       bbPowerups.splice(i, 1);
       continue;
     }
-
     if (p.y - p.r > 436) bbPowerups.splice(i, 1);
   }
   ctx.textBaseline = 'alphabetic';
 
+  // Platform çizimi
   const grad = ctx.createLinearGradient(bbPaddle.x, 0, bbPaddle.x + bbPaddle.w, 0);
-  grad.addColorStop(0, bbWideTimer > 0 ? '#15803d' : '#0284c7');
-  grad.addColorStop(0.5, bbWideTimer > 0 ? '#4ade80' : '#38bdf8');
-  grad.addColorStop(1, bbWideTimer > 0 ? '#15803d' : '#0284c7');
+  grad.addColorStop(0, bbEffects.wide > 0 || bbWideTimer > 0 ? '#15803d' : '#0284c7');
+  grad.addColorStop(0.5, bbEffects.wide > 0 || bbWideTimer > 0 ? '#4ade80' : '#38bdf8');
+  grad.addColorStop(1, bbEffects.wide > 0 || bbWideTimer > 0 ? '#15803d' : '#0284c7');
   ctx.fillStyle = grad;
   ctx.beginPath();
   ctx.roundRect(bbPaddle.x, bbPaddle.y, bbPaddle.w, bbPaddle.h, 8);
   ctx.fill();
 
-  ctx.fillStyle = bbFireTimer > 0 ? '#fb923c' : '#ffffff';
-  ctx.beginPath();
-  ctx.arc(bbBall.x, bbBall.y, bbBall.r, 0, Math.PI * 2);
-  ctx.fill();
-  if (bbFireTimer > 0) {
-    ctx.strokeStyle = '#fef08a';
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
+  bbDrawBall(ctx, bbBall);
+  for (let i = 0; i < bbExtraBalls.length; i++) {
+    bbDrawBall(ctx, bbExtraBalls[i]);
   }
 
-   if (bbBall.stuck) {
+  if (bbBall.stuck) {
+    // Nişan yönü önizleme çizgisi
+    const mag = Math.hypot(bbBall.dx, bbBall.dy) || 1;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(253, 224, 71, 0.72)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.moveTo(bbBall.x, bbBall.y);
+    ctx.lineTo(bbBall.x + (bbBall.dx / mag) * 85, bbBall.y + (bbBall.dy / mag) * 85);
+    ctx.stroke();
+    ctx.restore();
+
     ctx.fillStyle = '#fde047';
-    ctx.font = 'bold 15px sans-serif';
+    ctx.font = 'bold 14px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('Fırlatmak için ekrana dokun!', 180, 290);
   } else if (bbRunning) {
-    bbBall.x += bbBall.dx * dt;
-    bbBall.y += bbBall.dy * dt;
-
-
-    if (bbBall.x - bbBall.r <= 0 || bbBall.x + bbBall.r >= 360) bbBall.dx *= -1;
-    if (bbBall.y - bbBall.r <= 0) bbBall.dy *= -1;
-
-    if (
-      bbBall.dy > 0 &&
-      bbBall.y + bbBall.r >= bbPaddle.y &&
-      bbBall.y - bbBall.r <= bbPaddle.y + bbPaddle.h &&
-      bbBall.x >= bbPaddle.x - 4 &&
-      bbBall.x <= bbPaddle.x + bbPaddle.w + 4
-    ) {
-      const hitOffset = (bbBall.x - (bbPaddle.x + bbPaddle.w / 2)) / (bbPaddle.w / 2);
-      const clampedOffset = Math.max(-0.85, Math.min(0.85, hitOffset));
-      bbBall.dx = clampedOffset * bbBall.speed;
-      bbBall.dy = -Math.sqrt(Math.max(1.5, bbBall.speed * bbBall.speed - bbBall.dx * bbBall.dx));
+    bbStepSingleBall(bbBall, stepDt, true);
+    for (let i = bbExtraBalls.length - 1; i >= 0; i--) {
+      const eb = bbExtraBalls[i];
+      bbStepSingleBall(eb, stepDt, false);
+      if (eb.y - eb.r > 438) bbExtraBalls.splice(i, 1);
     }
 
-    for (const b of bbBricks) {
-      if (b.hp <= 0) continue;
-      if (
-        bbBall.x + bbBall.r > b.x &&
-        bbBall.x - bbBall.r < b.x + b.w &&
-        bbBall.y + bbBall.r > b.y &&
-        bbBall.y - bbBall.r < b.y + b.h
-      ) {
-        if (bbFireTimer > 0) {
-          b.hp = 0;
-        } else {
-          b.hp--;
-          bbBall.dy *= -1;
-        }
-
-        if (b.hp <= 0) {
-          bbScore += 15;
-          spawnBrickPowerup(b.x + b.w / 2, b.y + b.h / 2);
-          setBallSpeed(bbBall.speed + 0.065);
-        } else {
-          bbScore += 5;
-        }
-        updateBrickHud();
-        break;
-      }
-    }
-
-    if (bbBricks.every(b => b.hp <= 0)) {
-      bbLevel++;
-      bbScore += 50;
+    // Kırılmaz tuğlalar hariç tümü kırıldığında sonraki bölüme geç
+    const cleared = bbBricks.every(function (b) { return b.hp <= 0 || b.kind === 'unbreakable'; });
+    if (cleared) {
+      bbLevel = bbLevel < 200 ? bbLevel + 1 : 1;
+      bbAddScore(50);
       if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(50);
+      bbExtraBalls = [];
       updateBrickHud();
       buildBricksForLevel(bbLevel);
       resetBallOnPaddle();
     }
 
     if (bbBall.y - bbBall.r > 438) {
-      bbLives--;
-      updateBrickHud();
-      if (bbLives <= 0) {
-        bbRunning = false;
-        if (bbScore > 0 && window.ZekaSistemi) window.ZekaSistemi.puanEkle(Math.floor(bbScore / 2));
-        ctx.fillStyle = 'rgba(15,23,42,0.84)';
-        ctx.fillRect(0, 0, 360, 480);
-        ctx.fillStyle = '#f87171';
-        ctx.font = 'bold 24px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('OYUN BİTTİ!', 180, 220);
-        ctx.fillStyle = '#fff';
-        ctx.font = 'bold 16px sans-serif';
-        ctx.fillText(`Toplam Skor: ${bbScore} (Tekrar için dokun)`, 180, 255);
-        return;
+      if (bbExtraBalls.length > 0) {
+        const promoted = bbExtraBalls.pop();
+        bbBall.x = promoted.x;
+        bbBall.y = promoted.y;
+        bbBall.dx = promoted.dx;
+        bbBall.dy = promoted.dy;
       } else {
+        bbLives--;
+        updateBrickHud();
+        if (bbLives <= 0) {
+          bbRunning = false;
+          if (bbScore > 0 && window.ZekaSistemi) window.ZekaSistemi.puanEkle(Math.floor(bbScore / 2));
+          ctx.fillStyle = 'rgba(15,23,42,0.84)';
+          ctx.fillRect(0, 0, 360, 480);
+          ctx.fillStyle = '#f87171';
+          ctx.font = 'bold 24px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('OYUN BİTTİ!', 180, 220);
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 16px sans-serif';
+          ctx.fillText('Toplam Skor: ' + bbScore + ' (Tekrar için dokun)', 180, 255);
+          return;
+        }
         resetBallOnPaddle();
       }
     }
@@ -2302,6 +2406,7 @@ function loopBrickGame(timestamp) {
 
   bbAnimId = requestAnimationFrame(loopBrickGame);
 }
+
 
 startNewBrickGame();
 
