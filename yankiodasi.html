@@ -109,6 +109,7 @@
       let pingsLeft = 3;
       let pulseRadius = 0;
       let pulseActive = false;
+      let heartbeatPhase = 0;
       let drawing = false;
       let won = false;
       let botTimer = null;
@@ -140,7 +141,6 @@
         const rng = createRng(level * 467 + 83);
         N = level <= 10 ? 6 : level <= 35 ? 7 : 8;
 
-        // (0, 0) başlangıçtan (N - 1, N - 1) çıkışa garanti güvenli rota oluştur
         safePath = Array.of({ r: 0, c: 0 });
         const safeSet = new Set(Array.of(keyOf(0, 0)));
         let r = 0;
@@ -165,9 +165,7 @@
         for (let rr = 0; rr < N; rr++) {
           for (let cc = 0; cc < N; cc++) {
             const k = keyOf(rr, cc);
-            if (!safeSet.has(k) && rng() < wallChance) {
-              walls.add(k);
-            }
+            if (!safeSet.has(k) && rng() < wallChance) walls.add(k);
           }
         }
 
@@ -194,7 +192,13 @@
         if (lvlEl) lvlEl.textContent = 'Bölüm: ' + level + ' / ∞ ▾';
         document.getElementById('yo-ping-txt').textContent = 'Yankı: ' + pingsLeft;
       }
+
       function stepPulse() {
+        const head = playerPath[playerPath.length - 1] || { r: 0, c: 0 };
+        const stepsLeft = Math.abs(N - 1 - head.r) + Math.abs(N - 1 - head.c);
+        const closeness = 1 - Math.min(1, stepsLeft / Math.max(1, (N - 1) * 2));
+        heartbeatPhase = (heartbeatPhase + 0.015 + closeness * 0.055) % 1;
+
         if (!pulseActive) return;
         pulseRadius += 8.5;
         if (pulseRadius > W * 1.45) {
@@ -202,13 +206,13 @@
           pulseRadius = 0;
         }
       }
-
       function render() {
         ctx.clearRect(0, 0, W, W);
         const cell = (W - PAD * 2) / N;
         const head = playerPath[playerPath.length - 1] || { r: 0, c: 0 };
         const originX = PAD + (head.c + 0.5) * cell;
         const originY = PAD + (head.r + 0.5) * cell;
+        const stepGlowRadius = pingsLeft === 0 ? cell * 0.92 : cell * 0.52;
 
         for (let r = 0; r < N; r++) {
           for (let c = 0; c < N; c++) {
@@ -218,17 +222,28 @@
             const cy = y + cell / 2;
             const dist = Math.hypot(cx - originX, cy - originY);
             const litByEcho = pulseActive && Math.abs(dist - pulseRadius) < 58;
+            const litByStep = dist <= stepGlowRadius;
             const isWall = walls.has(keyOf(r, c));
 
             ctx.fillStyle = litByEcho
               ? (isWall ? '#ef4444' : 'rgba(168, 85, 247, 0.28)')
-              : '#0b1021';
+              : litByStep
+                ? (isWall ? 'rgba(239, 68, 68, 0.45)' : 'rgba(56, 189, 248, 0.14)')
+                : '#0b1021';
             ctx.fillRect(x + 2, y + 2, cell - 4, cell - 4);
-            ctx.strokeStyle = litByEcho ? '#c084fc' : 'rgba(148, 163, 184, 0.14)';
+            ctx.strokeStyle = (litByEcho || litByStep) ? '#c084fc' : 'rgba(148, 163, 184, 0.14)';
             ctx.lineWidth = 1.2;
             ctx.strokeRect(x + 2, y + 2, cell - 4, cell - 4);
           }
         }
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(74, 222, 128, ' + ((1 - heartbeatPhase) * 0.55).toFixed(2) + ')';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(originX, originY, 10 + heartbeatPhase * cell * 1.15, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
 
         if (pulseActive) {
           ctx.save();
@@ -240,7 +255,6 @@
           ctx.restore();
         }
 
-        // Oyuncunun çizdiği güvenli iz
         if (playerPath.length > 0) {
           ctx.save();
           ctx.strokeStyle = '#38bdf8';
@@ -258,7 +272,6 @@
           ctx.restore();
         }
 
-        // Başlangıç ve çıkış kapısı
         ctx.fillStyle = '#38bdf8';
         ctx.beginPath();
         ctx.arc(PAD + 0.5 * cell, PAD + 0.5 * cell, Math.max(8, cell * 0.22), 0, Math.PI * 2);
@@ -382,5 +395,6 @@
       })();
     })();
   </script>
+
 </body>
 </html>
