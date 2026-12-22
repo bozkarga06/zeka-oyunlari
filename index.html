@@ -430,18 +430,34 @@
     const listEl = document.getElementById('bb-latest-records-list');
     if (!boxEl || !listEl) return;
 
-    const nodes = document.querySelectorAll('div, section');
-    for (let i = 0; i < nodes.length; i++) {
-      const el = nodes[i];
-      if (el.id === 'bb-latest-records' || el.contains(boxEl)) continue;
+        const allEls = document.querySelectorAll('h1, h2, h3, h4, div, section, p, span');
+    let placed = false;
+    for (let i = 0; i < allEls.length; i++) {
+      const el = allEls[i];
+      if (el.id === 'bb-latest-records' || el.contains(boxEl) || el.children.length > 2) continue;
       const txt = (el.textContent || '').trim();
-      if (txt.indexOf('Oyun Vitrini') === 0 && txt.length < 40 && el.parentNode) {
-        const compOrder = window.getComputedStyle(el).order;
-        if (compOrder && compOrder !== '0') boxEl.style.order = compOrder;
-        el.parentNode.insertBefore(boxEl, el);
+      if (txt.includes('Oyun Vitrini') && txt.length < 40 && el.parentNode) {
+        const target = el.parentElement && el.parentElement !== document.body && (el.parentElement.textContent || '').trim().length < 40
+          ? el.parentElement
+          : el;
+        const compOrder = window.getComputedStyle(target).order;
+        if (compOrder && compOrder !== '0') boxEl.style.setProperty('order', compOrder, 'important');
+        target.insertAdjacentElement('beforebegin', boxEl);
+        placed = true;
         break;
       }
     }
+    if (!placed) {
+      for (let i = 0; i < allEls.length; i++) {
+        const el = allEls[i];
+        if (el.id === 'bb-latest-records' || el.contains(boxEl)) continue;
+        if ((el.textContent || '').includes('Bilgi Yarışması Arenası') && el.offsetHeight > 60 && el.offsetHeight < 420) {
+          el.insertAdjacentElement('afterend', boxEl);
+          break;
+        }
+      }
+    }
+
 
     for (let i = 0; i < 20 && !window.db; i++) {
       await new Promise(function (r) { setTimeout(r, 250); });
