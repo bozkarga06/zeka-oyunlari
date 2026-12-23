@@ -1,3 +1,17 @@
+(function patchLateDomReady() {
+  const origAdd = document.addEventListener.bind(document);
+  document.addEventListener = function (type, listener, options) {
+    if (type === 'DOMContentLoaded' && document.readyState !== 'loading' && typeof listener === 'function') {
+      setTimeout(function () {
+        try { listener(new Event('DOMContentLoaded')); } catch (e) {}
+      }, 0);
+      return;
+    }
+    return origAdd(type, listener, options);
+  };
+})();
+
+
 (function () {
   if (!location.search.includes('t=')) {
     const sep = location.search ? '&' : '?';
