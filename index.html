@@ -483,11 +483,17 @@
         rows.push({ game: d.id, name: v.name || 'Oyuncu', score: Number(v.score || 0), t: Number(v.updatedAt || 0) });
       });
       rows.sort(function (a, b) { return b.t - a.t; });
+            const HIDDEN_KEYS = new Set([
+        'kd', 'cu', 'gt', 'ol', 'mj', 'sh', 'sb', 'kt', 'rg', 'yo',
+        'kilitdislisi', 'ciniustasi', 'golgeterzisi'
+      ]);
       const top5 = rows.filter(function (r) {
-        if (seen.has(r.game) || r.score <= 0) return false;
-        seen.add(r.game);
+        const key = String(r.game || '').toLowerCase();
+        if (HIDDEN_KEYS.has(key) || seen.has(key) || r.score <= 0) return false;
+        seen.add(key);
         return true;
       }).slice(0, 5);
+
             const GAME_NAMES = {
         bozkarga: 'Bozkarga Uçuşu',
         dino: 'Dino Koşusu',
