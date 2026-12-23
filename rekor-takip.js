@@ -245,17 +245,6 @@
     }
     renderTopRecordBanner();
 
-    const activeKey = detectActiveGameKey();
-    if (activeKey) {
-      const scoreNodes = document.querySelectorAll('[id*="score"], [id*="skor"], [id*="best"], [id*="rekor"]');
-      scoreNodes.forEach(function (el) {
-        if (el.children.length > 0) return;
-        const val = parsePositiveInt(el.textContent);
-        if (val > 0 && val < 10000000) {
-          window.bbSaveGameHighscore(activeKey, val);
-        }
-      });
-    }
   }
 
   function schedule() {
