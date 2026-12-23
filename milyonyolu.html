@@ -183,10 +183,48 @@
 
       let pool = Array.of();
       let usedTexts = new Set();
-      let stepIdx = 0;
+       let stepIdx = 0;
       let currentQ = null;
       let busy = false;
+      let qTimer = null;
+      let timeLeft = 25;
       let jokers = { j5050: true, aud: true, exp: true, swap: true };
+
+      function getDurationForStep(idx) {
+        return idx >= 10 ? 35 : 25;
+      }
+
+      function stopQuestionTimer() {
+        if (qTimer) {
+          clearInterval(qTimer);
+          qTimer = null;
+        }
+      }
+
+      function paintTimerLabel() {
+        const safeEl = document.getElementById('my-safe-txt');
+        if (!safeEl) return;
+        const safeText = 'Baraj: ' + getGuaranteedPrize().toLocaleString('tr-TR');
+        safeEl.textContent = '⏱ ' + timeLeft + 's • ' + safeText;
+        safeEl.style.color = timeLeft <= 5 ? '#f87171' : '#fde047';
+      }
+
+      function startQuestionTimer() {
+        stopQuestionTimer();
+        timeLeft = getDurationForStep(stepIdx);
+        paintTimerLabel();
+        qTimer = setInterval(function () {
+          if (busy) return;
+          timeLeft -= 1;
+          paintTimerLabel();
+          if (timeLeft <= 0) {
+            stopQuestionTimer();
+            if (window.OyunEfekt) window.OyunEfekt.hata();
+            finishGame('Süre Doldu', getGuaranteedPrize());
+          }
+        }, 1000);
+      }
+
 
       function normalizeItem(raw) {
         if (!raw || typeof raw !== 'object') return null;
@@ -288,10 +326,11 @@
         return 0;
       }
 
-      function prizeToHubPoints(prize) {
+       function prizeToHubPoints(prize) {
         if (prize <= 0) return 0;
-        return Math.max(10, Math.round(prize / 2000));
+        return Math.max(15, Math.round(prize / 1000));
       }
+
 
       function recordReward(prize) {
         if (prize <= 0) return;
@@ -361,9 +400,12 @@
 
         renderProgressAndLadder();
         syncJokerButtons();
+        startQuestionTimer();
+
       }
 
       function finishGame(title, prize) {
+        stopQuestionTimer();
         busy = true;
         recordReward(prize);
         const pts = prizeToHubPoints(prize);
@@ -373,6 +415,7 @@
 
       function chooseOption(idx, clickedBtn) {
         if (busy || !currentQ) return;
+        stopQuestionTimer();
         busy = true;
         const buttons = Array.from(document.querySelectorAll('#my-opts .my-opt'));
         buttons.forEach(function (b) { b.disabled = true; });
