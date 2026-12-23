@@ -160,6 +160,8 @@
   <script src="ortak.js?v=7"></script>
   <script src="efektler.js"></script>
   <script src="sorular.js"></script>
+  <script src="milyon-sorular.js"></script>
+
   <script>
     (function initMilyonYolu() {
       const PRIZES = Array.of(
@@ -245,17 +247,40 @@
         return found.length >= 4 ? found : FALLBACK_POOL.slice();
       }
 
+            function getTierForStep(idx) {
+        if (idx <= 4) return 'kolay';
+        if (idx <= 9) return 'orta';
+        return 'zor';
+      }
+
+      function readTieredBank(tier) {
+        const bank = window.MILYON_SORULARI;
+        if (!bank || !Array.isArray(bank[tier])) return Array.of();
+        const out = Array.of();
+        bank[tier].forEach(function (item) {
+          const norm = normalizeItem(item);
+          if (norm) out.push(norm);
+        });
+        return out;
+      }
+
       function pickQuestion() {
-        if (pool.length === 0) pool = collectQuestionsFromSorularJs();
-        let avail = pool.filter(function (item) { return !usedTexts.has(item.q); });
+        const tier = getTierForStep(stepIdx);
+        const tierList = readTieredBank(tier);
+        const source = tierList.length > 0
+          ? tierList
+          : (pool.length > 0 ? pool : collectQuestionsFromSorularJs());
+
+        let avail = source.filter(function (item) { return !usedTexts.has(item.q); });
         if (avail.length === 0) {
           usedTexts.clear();
-          avail = pool.slice();
+          avail = source.slice();
         }
         const chosen = avail[Math.floor(Math.random() * avail.length)];
         usedTexts.add(chosen.q);
         return chosen;
       }
+
 
       function getGuaranteedPrize() {
         if (stepIdx > 9) return PRIZES[9];
