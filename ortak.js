@@ -2759,3 +2759,38 @@ window.bbSaveGameHighscore = async function (gameKey, scoreVal) {
     }, { merge: true });
   } catch (e) {}
 };
+(function watchLocalHighscores() {
+  const WATCH_MAP = [
+    { selector: '#best-2048', key: '2048' },
+    { selector: '#score-2048', key: '2048' }
+  ];
+  const lastSent = {};
+  let timer = null;
+
+  function scanScores() {
+    if (typeof window.bbSaveGameHighscore !== 'function') return;
+    WATCH_MAP.forEach(function (item) {
+      const el = document.querySelector(item.selector);
+      if (!el) return;
+      const digits = (el.textContent || '').replace(/[^\d]/g, '');
+      const val = digits ? parseInt(digits, 10) : 0;
+      if (val > 0 && val > (lastSent[item.key] || 0)) {
+        lastSent[item.key] = val;
+        window.bbSaveGameHighscore(item.key, val);
+      }
+    });
+  }
+
+  function scheduleScan() {
+    clearTimeout(timer);
+    timer = setTimeout(scanScores, 1200);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', scheduleScan);
+  } else {
+    scheduleScan();
+  }
+  const observer = new MutationObserver(scheduleScan);
+  observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+})();
