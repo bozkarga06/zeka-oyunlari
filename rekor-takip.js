@@ -53,7 +53,8 @@
     tekcizgi: 'Tek Çizgi',
     vidasomun: 'Vida & Somun',
     yankiodasi: 'Yankı Odası',
-       zip: 'Zip',
+    milyonyolu: 'Milyon Yolu',
+    zip: 'Zip',
     ol: 'Ok Labirenti',
     mj: 'Mahjong',
     sh: 'Sevimli Huni',
@@ -223,11 +224,6 @@
       if (/2048/i.test(k)) window.bbSaveGameHighscore('2048', val);
       else if (/dino/i.test(k)) window.bbSaveGameHighscore('dino', val);
       else if (/simon/i.test(k)) window.bbSaveGameHighscore('simon', val);
-       else if (/bozkarga_([a-z0-9]+)_level/i.test(k)) {
-        const m = k.match(/bozkarga_([a-z0-9]+)_level/i);
-        const slug = m && m[1] ? m[1].toLowerCase() : '';
-        if (slug && GAME_TITLES[slug]) window.bbSaveGameHighscore(slug, val);
-      }
 
     }
     const activeKey = detectActiveGameKey();
