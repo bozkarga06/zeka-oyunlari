@@ -491,6 +491,8 @@
       document.getElementById('my-j-exp').onclick = function () {
         if (busy || !jokers.exp || !currentQ) return;
         jokers.exp = false;
+                timeLeft += 10;
+        paintTimerLabel();
         const confident = Math.random() < 0.85;
         const pick = confident
           ? currentQ.a
