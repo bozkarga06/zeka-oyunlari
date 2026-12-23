@@ -56,6 +56,7 @@ const OFFLINE_ASSETS = [
   './zip.js',
   './milyonyolu.html',
   './milyon-sorular.js',
+  './cagrisim.html',
   './rekor-takip.js'
 ];
 
