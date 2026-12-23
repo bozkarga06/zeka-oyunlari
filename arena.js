@@ -120,7 +120,7 @@
   let jokerFreezeUsed = false;
   let jokerSkipUsed = false;
 
-    function ensureExtraArenaJokers() {
+      function ensureExtraArenaJokers() {
     const freezeBtn = document.getElementById('arena-joker-freeze');
     if (freezeBtn && !freezeBtn.dataset.bound) {
       freezeBtn.dataset.bound = '1';
@@ -128,6 +128,19 @@
         if (jokerFreezeUsed || answeredThisQ) return;
         jokerFreezeUsed = true;
         qStartTime += 15000;
+        window.arenaExtraSeconds = (window.arenaExtraSeconds || 0) + 15;
+
+        const timerEl = document.querySelector(
+          '#arena-timer, #arena-time, #q-timer, [id*="timer"], [id*="sure"]'
+        );
+        if (timerEl) {
+          const m = (timerEl.textContent || '').match(/\d+/);
+          if (m) {
+            const nextSec = parseInt(m[0], 10) + 15;
+            timerEl.textContent = timerEl.textContent.replace(/\d+/, String(nextSec));
+          }
+        }
+
         freezeBtn.disabled = true;
         freezeBtn.style.opacity = '0.45';
         if (window.OyunEfekt) window.OyunEfekt.tikla();
@@ -139,22 +152,16 @@
       skipBtn.dataset.bound = '1';
       skipBtn.onclick = function () {
         if (jokerSkipUsed || answeredThisQ) return;
-        if (!Array.isArray(quizList) || qIndex + 1 >= quizList.length) return;
+        if (typeof window.arenaSkipCurrentQuestion !== 'function') return;
         jokerSkipUsed = true;
         skipBtn.disabled = true;
         skipBtn.style.opacity = '0.45';
-        if (qTimer) {
-          clearInterval(qTimer);
-          qTimer = null;
-        }
-        qIndex += 1;
-        if (typeof window.showQuestion === 'function') window.showQuestion();
-        else if (typeof window.renderQuestion === 'function') window.renderQuestion();
-        else if (typeof window.loadQuestion === 'function') window.loadQuestion();
+        window.arenaSkipCurrentQuestion();
         if (window.OyunEfekt) window.OyunEfekt.tikla();
       };
     }
   }
+
 
   function resetArenaJoker() {
     joker5050Used = false;
