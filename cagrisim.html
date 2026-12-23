@@ -268,7 +268,7 @@
 
       const CHAINS = Array.of(
         Array.of('KİLİTLİ', 'POŞET', 'ÇAY', 'BAHANE', 'YOK', 'SAYMAK'),
-        Array.of('ÇAY', 'BARDAK', 'TAKIM', 'ELBİSE', 'DOLAP', 'KAPAĞI'),
+        Array.of('ÇAY', 'BARDAK', 'TAKIM', 'ELBİSE', 'DOLAP', 'KAPAK'),
         Array.of('KAHVE', 'FİNCAN', 'ALTI', 'ÇİZGİ', 'FİLM', 'ŞERİDİ'),
         Array.of('SABAH', 'SPOR', 'SALON', 'TAKIM', 'OYUN', 'ALANI'),
         Array.of('DENİZ', 'KENARI', 'SÜS', 'BİTKİ', 'ÖRTÜSÜ', 'ALTI'),
@@ -377,15 +377,65 @@
         return String(str || '').trim().toLocaleUpperCase('tr-TR');
       }
 
-      function pickChainForLevel(lvl) {
-        if (Array.isArray(window.SOZLUK_OBEK) && window.SOZLUK_OBEK.length >= 6) {
-          const custom = window.SOZLUK_OBEK[(lvl - 1) % window.SOZLUK_OBEK.length];
-          if (Array.isArray(custom) && custom.length === 6) {
-            return custom.map(function (w) { return upTR(w).slice(0, COLS); });
-          }
+            const ORDER_KEY = 'bozkarga_cagrisim_order';
+      const RAW_SECOND_WORDS = new Set([
+        'ELBİSE', 'YOK', 'SAYMAK', 'BAHANE', 'POŞET', 'ÇAY', 'SÜS', 'KARA', 'AÇIK'
+      ]);
+
+      function addPossessiveTR(word) {
+        const w = upTR(word);
+        if (!w || RAW_SECOND_WORDS.has(w)) return w;
+        if (/[IİUÜ]$/.test(w)) return w;
+
+        const vowels = w.match(/[AEIİOÖUÜ]/g);
+        const lastV = vowels ? vowels[vowels.length - 1] : 'A';
+        let buf = 'I';
+        if (lastV === 'E' || lastV === 'İ') buf = 'İ';
+        else if (lastV === 'O' || lastV === 'U') buf = 'U';
+        else if (lastV === 'Ö' || lastV === 'Ü') buf = 'Ü';
+
+        if (/[AEIİOÖUÜ]$/.test(w)) {
+          return w + 'S' + buf;
         }
-        return CHAINS[(lvl - 1) % CHAINS.length].map(function (w) { return upTR(w).slice(0, COLS); });
+        let stem = w;
+        if (stem.length >= 4) {
+          if (stem.endsWith('K')) stem = stem.slice(0, -1) + 'Ğ';
+          else if (stem.endsWith('P')) stem = stem.slice(0, -1) + 'B';
+          else if (stem.endsWith('Ç')) stem = stem.slice(0, -1) + 'C';
+        }
+        return stem + buf;
       }
+
+      function formatPairTR(firstWord, secondWord) {
+        return upTR(firstWord) + ' ' + addPossessiveTR(secondWord);
+      }
+
+      function getShuffledOrder(total) {
+        try {
+          const saved = JSON.parse(localStorage.getItem(ORDER_KEY) || 'null');
+          if (Array.isArray(saved) && saved.length === total) return saved;
+        } catch (e) {}
+        const arr = Array.from({ length: total }, function (_, i) { return i; });
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        localStorage.setItem(ORDER_KEY, JSON.stringify(arr));
+        return arr;
+      }
+
+      function pickChainForLevel(lvl) {
+        const source = (Array.isArray(window.SOZLUK_OBEK) && window.SOZLUK_OBEK.length >= 6)
+          ? window.SOZLUK_OBEK
+          : CHAINS;
+        const order = getShuffledOrder(source.length);
+        const slot = (lvl - 1) % source.length;
+        const pickedIdx = order[slot];
+        return source[pickedIdx].map(function (w) { return upTR(w).slice(0, COLS); });
+      }
+
 
       function requestRewardedHint(hintType, onGranted) {
         // İlk tekli "Harfi Aç" ücretsizdir; 2. ve sonraki tekli ipuçları ile
@@ -596,7 +646,10 @@
             setTimeout(function () { startLevel(level + 1); }, 1100);
           } else {
             setupRow(activeRow);
-            document.getElementById('cz-msg').textContent = words[activeRow - 1] + ' ile devam eden kelimeyi bul.';
+                        const prevPair = activeRow >= 2
+              ? formatPairTR(words[activeRow - 2], words[activeRow - 1]) + ' ✓ — '
+              : '';
+            document.getElementById('cz-msg').textContent = prevPair + words[activeRow - 1] + ' ile devam eden kelimeyi bul.';
             render();
           }
         } else {
