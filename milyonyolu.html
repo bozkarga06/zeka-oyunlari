@@ -508,7 +508,8 @@
         jokers.exp = false;
                 timeLeft += 10;
         paintTimerLabel();
-        const confident = Math.random() < 0.85;
+                const accuracy = stepIdx < 10 ? 1.0 : 0.85;
+        const confident = Math.random() < accuracy;
         const pick = confident
           ? currentQ.a
           : Array.of(0, 1, 2, 3).find(function (i) { return i !== currentQ.a; });
