@@ -59,23 +59,47 @@
   <script>
   (function initMatkare() {
     let level = Number(localStorage.getItem('bozkarga_mk_level') || 1);
-    let N = 3;
+    let N = 2;
     let solution = new Array();
     let placed = new Array();
-    let rowOps = new Array();
-    let colOps = new Array();
+    let fixedMask = new Array();
+    let hOps = new Array();
+    let vOps = new Array();
+    let rowTargets = new Array();
+    let colTargets = new Array();
     let bank = new Array();
     let selectedBankIdx = null;
 
-    function applyOp(values, op) {
-      if (op === '×') {
-        return values.reduce(function (a, b) { return a * b; }, 1);
+    function calcChain(vals, ops) {
+      let acc = vals[0];
+      for (let i = 0; i < ops.length; i++) {
+        const op = ops[i];
+        const b = vals[i + 1];
+        if (op === '+') acc = acc + b;
+        else if (op === '−') acc = acc - b;
+        else if (op === '×') acc = acc * b;
+        else if (op === '÷') {
+          if (b === 0 || acc % b !== 0) return null;
+          acc = acc / b;
+        }
       }
-      if (op === '−') {
-        const sorted = values.slice().sort(function (a, b) { return b - a; });
-        return sorted.slice(1).reduce(function (a, b) { return a - b; }, sorted.at(0));
+      return acc;
+    }
+
+    function pickChainOps(vals, allowHard) {
+      const pool = allowHard ? ['+', '−', '×', '÷'] : ['+', '−', '×'];
+      for (let tries = 0; tries < 40; tries++) {
+        const ops = new Array();
+        for (let i = 0; i < vals.length - 1; i++) {
+          ops.push(pool[Math.floor(Math.random() * pool.length)]);
+        }
+        const res = calcChain(vals, ops);
+        if (res !== null && Number.isInteger(res) && res >= 1 && res <= 180) {
+          return { ops: ops, result: res };
+        }
       }
-      return values.reduce(function (a, b) { return a + b; }, 0);
+      const fallback = vals.slice(1).map(function () { return '+'; });
+      return { ops: fallback, result: calcChain(vals, fallback) };
     }
 
     function shuffle(arr) {
@@ -97,50 +121,94 @@
     }
 
     function buildLevel(lvl) {
-      level = lvl;
+      level = Math.max(1, lvl);
       localStorage.setItem('bozkarga_mk_level', String(level));
-      N = level <= 10 ? 3 : level <= 30 ? 4 : 5;
+      N = level <= 5 ? 2 : 3;
       selectedBankIdx = null;
 
-      const minVal = level <= 3 ? 2 : 3;
-      const maxVal = Math.min(16, 8 + Math.floor(level * 0.6));
-      solution = new Array();
-      const rawPool = new Array();
+      const minVal = level <= 2 ? 2 : 3;
+      const maxVal = Math.min(12, 6 + Math.floor(level * 0.5));
+      const allowDiv = level >= 2;
 
+      solution = new Array();
       for (let r = 0; r < N; r++) {
         const row = new Array();
         for (let c = 0; c < N; c++) {
-          const v = minVal + Math.floor(Math.random() * (maxVal - minVal + 1));
-          row.push(v);
-          rawPool.push(v);
+          row.push(minVal + Math.floor(Math.random() * (maxVal - minVal + 1)));
         }
         solution.push(row);
       }
 
-      const ops = level <= 2 ? new Array('+', '−') : new Array('+', '−', '×');
-      rowOps = Array.from({ length: N }, function (_, i) {
-        return ops[(i + level) % ops.length];
+      hOps = new Array();
+      rowTargets = new Array();
+      for (let r = 0; r < N; r++) {
+        const built = pickChainOps(solution[r], allowDiv);
+        hOps.push(built.ops);
+        rowTargets.push(built.result);
+      }
+
+      vOps = new Array();
+      colTargets = new Array();
+      for (let c = 0; c < N; c++) {
+        const colVals = solution.map(function (row) { return row[c]; });
+        const built = pickChainOps(colVals, allowDiv);
+        vOps.push(built.ops);
+        colTargets.push(built.result);
+      }
+
+      fixedMask = Array.from({ length: N }, function () {
+        return Array(N).fill(false);
       });
-      colOps = Array.from({ length: N }, function (_, i) {
-        return ops[(i + level + 1) % ops.length];
+      const coords = new Array();
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) coords.push([r, c]);
+      }
+      const fixedCount = level <= 2 ? 1 : (level >= 12 ? 0 : 1);
+      shuffle(coords).slice(0, fixedCount).forEach(function (pt) {
+        fixedMask[pt[0]][pt[1]] = true;
       });
 
       placed = Array.from({ length: N }, function () {
         return Array(N).fill(null);
       });
+      const rawPool = new Array();
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (fixedMask[r][c]) {
+            placed[r][c] = { id: -1, val: solution[r][c], fixed: true };
+          } else {
+            rawPool.push(solution[r][c]);
+          }
+        }
+      }
+
       bank = shuffle(rawPool).map(function (val, idx) {
         return { id: idx, val: val, used: false };
       });
 
       hideHintElements();
       document.getElementById('mk-lvl').textContent = 'Bölüm ' + level + ' (' + N + '×' + N + ')';
-      document.getElementById('mk-note').textContent = 'Alttaki havuzdan sayı seçip kareye yerleştir. (− işleminde en büyük sayıdan diğerleri çıkarılır.)';
+      document.getElementById('mk-note').textContent = 'Tahtadaki +, −, ×, ÷ işaretleri sabittir. İşlemler soldan sağa ve yukarıdan aşağıya sırayla hesaplanır.';
       render();
+    }
+    function makeStaticTile(txt, isTarget) {
+      const el = document.createElement('div');
+      el.className = isTarget ? 'mk-cell target' : 'mk-cell';
+      el.style.cursor = 'default';
+      if (!isTarget) {
+        el.style.background = txt ? '#1e293b' : 'transparent';
+        el.style.borderColor = txt ? '#475569' : 'transparent';
+        el.style.color = '#38bdf8';
+        el.style.fontSize = '0.95rem';
+      }
+      el.textContent = txt;
+      return el;
     }
 
     function render(statusGrid) {
       const board = document.getElementById('mk-board');
-      board.style.gridTemplateColumns = 'repeat(' + (N + 1) + ', 1fr)';
+      const totalCols = N * 2;
+      board.style.gridTemplateColumns = 'repeat(' + totalCols + ', 1fr)';
       board.innerHTML = '';
 
       for (let r = 0; r < N; r++) {
@@ -150,10 +218,16 @@
           cell.className = 'mk-cell';
           const entry = placed[r][c];
           cell.textContent = entry ? String(entry.val) : '';
+          if (entry && entry.fixed) {
+            cell.style.background = '#172554';
+            cell.style.borderColor = '#60a5fa';
+            cell.style.color = '#fde047';
+          }
           if (statusGrid) {
             cell.classList.add(statusGrid[r][c] ? 'ok' : 'wrong');
           }
           cell.onclick = function () {
+            if (placed[r][c] && placed[r][c].fixed) return;
             if (placed[r][c]) {
               bank[placed[r][c].id].used = false;
               placed[r][c] = null;
@@ -170,25 +244,26 @@
             render();
           };
           board.appendChild(cell);
+
+          if (c < N - 1) {
+            board.appendChild(makeStaticTile(hOps[r][c], false));
+          } else {
+            board.appendChild(makeStaticTile('= ' + rowTargets[r], true));
+          }
         }
-        const rTarget = document.createElement('div');
-        rTarget.className = 'mk-cell target';
-        rTarget.innerHTML = '<span>' + rowOps[r] + '</span><span>' + applyOp(solution[r], rowOps[r]) + '</span>';
-        board.appendChild(rTarget);
+
+        if (r < N - 1) {
+          for (let c = 0; c < N; c++) {
+            board.appendChild(makeStaticTile(vOps[c][r], false));
+            board.appendChild(makeStaticTile('', false));
+          }
+        }
       }
 
       for (let c = 0; c < N; c++) {
-        const colVals = solution.map(function (row) { return row[c]; });
-        const cTarget = document.createElement('div');
-        cTarget.className = 'mk-cell target';
-        cTarget.innerHTML = '<span>' + colOps[c] + '</span><span>' + applyOp(colVals, colOps[c]) + '</span>';
-        board.appendChild(cTarget);
+        board.appendChild(makeStaticTile('= ' + colTargets[c], true));
+        board.appendChild(makeStaticTile('', false));
       }
-
-      const corner = document.createElement('div');
-      corner.className = 'mk-cell target';
-      corner.textContent = '=';
-      board.appendChild(corner);
 
       const bankEl = document.getElementById('mk-bank');
       bankEl.innerHTML = '';
@@ -210,7 +285,7 @@
       for (let r = 0; r < N; r++) {
         for (let c = 0; c < N; c++) {
           if (!placed[r][c]) {
-            document.getElementById('mk-note').textContent = 'Önce tüm boş kareleri doldur.';
+            document.getElementById('mk-note').textContent = 'Önce tüm boş sayı kutularını doldur.';
             return;
           }
         }
@@ -220,12 +295,11 @@
       const colOk = new Array();
       for (let r = 0; r < N; r++) {
         const vals = placed[r].map(function (x) { return x.val; });
-        rowOk.push(applyOp(vals, rowOps[r]) === applyOp(solution[r], rowOps[r]));
+        rowOk.push(calcChain(vals, hOps[r]) === rowTargets[r]);
       }
       for (let c = 0; c < N; c++) {
         const vals = placed.map(function (row) { return row[c].val; });
-        const solVals = solution.map(function (row) { return row[c]; });
-        colOk.push(applyOp(vals, colOps[c]) === applyOp(solVals, colOps[c]));
+        colOk.push(calcChain(vals, vOps[c]) === colTargets[c]);
       }
 
       const status = Array.from({ length: N }, function (_, r) {
@@ -237,18 +311,18 @@
 
       if (rowOk.every(Boolean) && colOk.every(Boolean)) {
         if (window.OyunEfekt) window.OyunEfekt.basari();
-        if (window.puanEkle) window.puanEkle(70 + N * 10);
+        if (window.puanEkle) window.puanEkle(80 + N * 15);
         setTimeout(function () { buildLevel(level + 1); }, 650);
       } else {
         if (window.OyunEfekt) window.OyunEfekt.hata();
-        document.getElementById('mk-note').textContent = 'Kırmızı işaretli satır veya sütun hedefleri tutmadı.';
+        document.getElementById('mk-note').textContent = 'Kırmızı işaretli satır veya sütun eşitliği sağlanmadı.';
       }
     };
 
     document.getElementById('mk-reset-btn').onclick = function () { buildLevel(level); };
     buildLevel(level);
   })();
-</script>
+  </script>
 
 </body>
 </html>
