@@ -2448,6 +2448,11 @@ window.BozkargaBolumSistemi = (function () {
       baslik: '❓ Kraliçeler (Queens) Nasıl Oynanır?',
       metin: 'Her satır, sütun ve renk bölgesine çapraz dahil komşu olmayacak şekilde 1 taç yerleştir. 1 dokunuş ×, 2. dokunuş taç koyar.'
     },
+        milyonyolu: {
+      baslik: '❓ Milyon Yolu Nasıl Oynanır?',
+      metin: '15 soruluk ödül merdiveninde 50:50, Seyirci, Uzman ve Değiştir jokerlerini kullanarak 1.000.000 hedefine ulaş. 5. ve 10. sorular barajdır; istediğin an Çekil düğmesiyle kazandığın ödülü alabilirsin.'
+    },
+
     arena: {
       baslik: '❓ Bilgi Yarışması Arenası Nasıl Oynanır?',
       metin: 'Süre dolmadan doğru şıkkı işaretleyerek puan topla. Hızlı ve art arda verilen doğru cevaplar sıralamada öne geçirir.'
