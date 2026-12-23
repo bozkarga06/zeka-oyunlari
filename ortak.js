@@ -2734,63 +2734,8 @@ window.BozkargaBolumSistemi = (function () {
     setTimeout(syncAndRender, 250);
   }
 })();
-window.bbSaveGameHighscore = async function (gameKey, scoreVal) {
-  const cleanKey = String(gameKey || '').trim().toLowerCase();
-  const num = Number(scoreVal || 0);
-  if (!cleanKey || num <= 0 || !window.db) return;
-  try {
-    const host = ['www', 'gstatic', 'com'].join('.');
-    const modUrl = ['https:/', host, 'firebasejs', '10.12.2', 'firebase-firestore.js'].join('/');
-    const fs = await import(modUrl);
-    const ref = fs.doc(window.db, 'game_highscores', cleanKey);
-    const snap = await fs.getDoc(ref);
-    const prev = snap.exists() ? Number((snap.data() || {}).score || 0) : 0;
-    if (num <= prev) return;
-    const playerName = (
-      localStorage.getItem('zeka_oyuncu_adi') ||
-      localStorage.getItem('zeka_kullanici_adi') ||
-      'Oyuncu'
-    ).trim();
-    await fs.setDoc(ref, {
-      uid: localStorage.getItem('bb_player_uid') || '',
-      name: playerName,
-      score: num,
-      updatedAt: Date.now()
-    }, { merge: true });
-  } catch (e) {}
-};
-(function watchLocalHighscores() {
-  const WATCH_MAP = [
-    { selector: '#best-2048', key: '2048' },
-    { selector: '#score-2048', key: '2048' }
-  ];
-  const lastSent = {};
-  let timer = null;
-
-    function scanScores() {
-    if (typeof window.bbSaveGameHighscore !== 'function' || !window.db) {
-      setTimeout(scanScores, 600);
-      return;
-    }
-    WATCH_MAP.forEach(function (item) {
-      const el = document.querySelector(item.selector);
-      if (!el) return;
-      const digits = (el.textContent || '').replace(/[^\d]/g, '');
-      const val = digits ? parseInt(digits, 10) : 0;
-      if (val > 0 && val > (lastSent[item.key] || 0)) {
-        lastSent[item.key] = val;
-        window.bbSaveGameHighscore(item.key, val);
-      }
-    });
-
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i) || '';
-      if (!/2048/i.test(k)) continue;
-      const num = parseInt(localStorage.getItem(k) || '0', 10) || 0;
-      if (num > 0 && num > (lastSent['2048'] || 0)) {
-        lastSent['2048'] = num;
-        window.bbSaveGameHighscore('2048', num);
-      }
-    }
-  }
-
+(function loadRekorTakip() {
+  const s = document.createElement('script');
+  s.src = 'rekor-takip.js?v=1';
+  document.head.appendChild(s);
+})();
