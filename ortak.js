@@ -2452,6 +2452,10 @@ window.BozkargaBolumSistemi = (function () {
       baslik: '❓ Milyon Yolu Nasıl Oynanır?',
       metin: '15 soruluk ödül merdiveninde 50:50, Seyirci, Uzman ve Değiştir jokerlerini kullanarak 1.000.000 hedefine ulaş. 5. ve 10. sorular barajdır; istediğin an Çekil düğmesiyle kazandığın ödülü alabilirsin.'
     },
+        cagrisim: {
+      baslik: '❓ Çağrışım Zinciri Nasıl Oynanır?',
+      metin: 'Üstteki kelimeyle anlamlı bir Türkçe öbek veya deyim oluşturan sıradaki kelimeyi tahmin et. İlk Harfi Aç ücretsizdir; sonraki tekli ve 3 harf ipuçları reklam kancasıyla çalışır.'
+    },
 
     arena: {
       baslik: '❓ Bilgi Yarışması Arenası Nasıl Oynanır?',
