@@ -525,13 +525,15 @@
 
     
 
-      function formatGameName(key) {
+        function formatGameName(key) {
         const clean = String(key || '').trim().toLowerCase();
+        if (window.BB_GAME_TITLES && window.BB_GAME_TITLES[clean]) return window.BB_GAME_TITLES[clean];
         if (GAME_NAMES[clean]) return GAME_NAMES[clean];
         return clean
           ? clean.charAt(0).toLocaleUpperCase('tr-TR') + clean.slice(1)
           : 'Oyun';
       }
+
 
       listEl.innerHTML = top5.length
         ? top5.map(function (r) {
