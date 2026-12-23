@@ -53,8 +53,19 @@
     tekcizgi: 'Tek Çizgi',
     vidasomun: 'Vida & Somun',
     yankiodasi: 'Yankı Odası',
-    zip: 'Zip'
+       zip: 'Zip',
+    ol: 'Ok Labirenti',
+    mj: 'Mahjong',
+    sh: 'Sevimli Huni',
+    sb: 'Sayı Blokları',
+    kd: 'Kilit Dişlisi',
+    cu: 'Çini Ustası',
+    gt: 'Gölge Terzisi',
+    kt: 'Kervan Terazisi',
+    rg: 'Rüzgâr Gülü',
+    yo: 'Yankı Odası'
   };
+
 
   window.BB_GAME_TITLES = GAME_TITLES;
 
