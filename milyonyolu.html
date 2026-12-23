@@ -465,6 +465,8 @@
       document.getElementById('my-j-aud').onclick = function () {
         if (busy || !jokers.aud || !currentQ) return;
         jokers.aud = false;
+                timeLeft += 10;
+        paintTimerLabel();
         const pcts = Array.of(10, 10, 10, 10);
         const rightPct = 52 + Math.floor(Math.random() * 22);
         pcts[currentQ.a] = rightPct;
