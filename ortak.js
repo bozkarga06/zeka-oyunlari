@@ -2767,8 +2767,11 @@ window.bbSaveGameHighscore = async function (gameKey, scoreVal) {
   const lastSent = {};
   let timer = null;
 
-  function scanScores() {
-    if (typeof window.bbSaveGameHighscore !== 'function') return;
+    function scanScores() {
+    if (typeof window.bbSaveGameHighscore !== 'function' || !window.db) {
+      setTimeout(scanScores, 600);
+      return;
+    }
     WATCH_MAP.forEach(function (item) {
       const el = document.querySelector(item.selector);
       if (!el) return;
@@ -2779,18 +2782,15 @@ window.bbSaveGameHighscore = async function (gameKey, scoreVal) {
         window.bbSaveGameHighscore(item.key, val);
       }
     });
+
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i) || '';
+      if (!/2048/i.test(k)) continue;
+      const num = parseInt(localStorage.getItem(k) || '0', 10) || 0;
+      if (num > 0 && num > (lastSent['2048'] || 0)) {
+        lastSent['2048'] = num;
+        window.bbSaveGameHighscore('2048', num);
+      }
+    }
   }
 
-  function scheduleScan() {
-    clearTimeout(timer);
-    timer = setTimeout(scanScores, 1200);
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', scheduleScan);
-  } else {
-    scheduleScan();
-  }
-  const observer = new MutationObserver(scheduleScan);
-  observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
-})();
