@@ -54,6 +54,7 @@ const OFFLINE_ASSETS = [
   './yankiodasi.html',
   './tangram.html',
   './zip.js'
+  './rekor-takip.js',
 ];
 
 // İlk açılışta tüm oyun dosyalarını cihaz hafızasına indir
