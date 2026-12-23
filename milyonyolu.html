@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Milyon Yolu - Zeka Oyunları Merkezi</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root { --bg: #070d1f; --card: #0f1c3d; --gold: #f59e0b; --cyan: #38bdf8; --text: #f8fafc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: radial-gradient(circle at 50% 18%, #172d63 0%, #070d1f 68%);
+      color: var(--text); min-height: 100vh;
+      display: flex !important; flex-direction: column !important; align-items: center !important;
+      padding: 12px 12px 42px; user-select: none; touch-action: manipulation;
+    }
+    .hub-nav {
+      order: 1 !important; display: flex; gap: 6px; background: rgba(15, 23, 42, 0.92);
+      padding: 8px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 4px auto 10px auto !important; width: 100%; max-width: 560px;
+    }
+    .hub-link {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 8px 2px; border-radius: 13px; text-decoration: none;
+      color: #94a3b8; font-weight: 700; font-size: 0.72rem; background: rgba(255, 255, 255, 0.03);
+    }
+    .hub-link .nav-icon { font-size: 1.15rem; }
+    #zeka-profil-bar, .zeka-profil-bar, .profil-bar {
+      order: 2 !important; width: 100% !important; max-width: 560px !important; margin: 0 auto 10px auto !important;
+    }
+    .my-wrap {
+      order: 3 !important; width: 100%; max-width: 460px;
+      background: linear-gradient(160deg, rgba(15, 28, 61, 0.96), rgba(7, 13, 31, 0.98));
+      border: 2px solid rgba(245, 158, 11, 0.72); border-radius: 22px; padding: 14px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.62); text-align: center;
+    }
+    .my-prize-head {
+      font-size: 1.7rem; font-weight: 900; letter-spacing: 0.5px;
+      color: #fde047; text-shadow: 0 0 18px rgba(245, 158, 11, 0.45);
+    }
+    .my-step-label {
+      font-size: 0.76rem; font-weight: 800; color: #93c5fd; margin: 2px 0 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .my-progress {
+      display: grid; grid-template-columns: repeat(15, 1fr); gap: 3px; margin-bottom: 12px;
+    }
+    .my-pip {
+      height: 7px; border-radius: 4px; background: #1e293b; border: 1px solid #334155;
+    }
+    .my-pip.safe { border-color: #f59e0b; }
+    .my-pip.done { background: #22c55e; border-color: #86efac; }
+    .my-pip.now { background: #fde047; border-color: #fff; box-shadow: 0 0 8px #facc15; }
+    .my-question-box {
+      background: linear-gradient(145deg, #0b1633, #132554);
+      border: 1.5px solid #38bdf8; border-radius: 16px; padding: 16px 12px;
+      min-height: 98px; display: flex; align-items: center; justify-content: center;
+      font-size: 1.02rem; font-weight: 800; line-height: 1.4; color: #f8fafc;
+      margin-bottom: 11px;
+    }
+    .my-opts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .my-opt {
+      width: 100%; text-align: left; padding: 11px 14px; border-radius: 14px;
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      background: linear-gradient(90deg, #0c1838, #142859);
+      color: #f8fafc; font-size: 0.9rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; gap: 8px; transition: transform 0.12s, background 0.2s;
+    }
+    .my-opt:active { transform: scale(0.985); }
+    .my-opt .my-letter { color: #fde047; font-weight: 900; min-width: 20px; }
+    .my-opt.locked { border-color: #f59e0b; background: linear-gradient(90deg, #78350f, #b45309); }
+    .my-opt.correct { border-color: #4ade80; background: linear-gradient(90deg, #14532d, #16a34a); }
+    .my-opt.wrong { border-color: #f87171; background: linear-gradient(90deg, #7f1d1d, #dc2626); }
+    .my-opt.hidden-opt { opacity: 0.2; pointer-events: none; }
+    .my-jokers {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px;
+    }
+    .my-joker-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      background: transparent; border: none; color: #e2e8f0; cursor: pointer;
+      font-size: 0.7rem; font-weight: 800;
+    }
+    .my-joker-ring {
+      width: 52px; height: 52px; border-radius: 50%;
+      border: 2px solid #38bdf8; background: radial-gradient(circle, #172d63, #091229);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.88rem; font-weight: 900; color: #f8fafc;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
+    }
+    .my-joker-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+    .my-helper-box {
+      display: none; margin-bottom: 10px; padding: 10px; border-radius: 12px;
+      background: rgba(9, 18, 41, 0.94); border: 1px solid #f59e0b;
+      font-size: 0.78rem; color: #fde68a; text-align: left;
+    }
+    .my-bar-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+    .my-bar-track { flex: 1; height: 8px; background: #1e293b; border-radius: 99px; overflow: hidden; }
+    .my-bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #facc15); }
+    .my-footer-actions { display: flex; gap: 8px; }
+    .my-act-btn {
+      flex: 1; padding: 9px 8px; border-radius: 11px; border: 1px solid #334155;
+      background: #1e293b; color: #f8fafc; font-size: 0.78rem; font-weight: 800; cursor: pointer;
+    }
+    .my-ladder {
+      display: none; margin-top: 10px; background: rgba(7, 13, 31, 0.95);
+      border: 1px solid #334155; border-radius: 12px; padding: 8px;
+      max-height: 220px; overflow-y: auto; text-align: left; font-size: 0.76rem;
+    }
+    .my-ladder-row {
+      display: flex; justify-content: space-between; padding: 3px 8px; border-radius: 6px; color: #94a3b8;
+    }
+    .my-ladder-row.safe { color: #fde047; font-weight: 800; }
+    .my-ladder-row.current { background: #f59e0b; color: #0f172a; font-weight: 900; }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="index.html" class="hub-link"><span class="nav-icon">🏠</span><span>Anasayfa</span></a>
+    <a href="hafiza.html" class="hub-link"><span class="nav-icon">🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span class="nav-icon">🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span class="nav-icon">🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div class="my-wrap">
+    <div id="my-prize-head" class="my-prize-head">1.000</div>
+    <div class="my-step-label">
+      <span id="my-step-txt">SORU 1 / 15</span>
+      <span id="my-safe-txt" style="color:#fde047;">Baraj: 0</span>
+    </div>
+    <div id="my-progress" class="my-progress"></div>
+
+    <div id="my-question-box" class="my-question-box">Sorular hazırlanıyor...</div>
+    <div id="my-helper-box" class="my-helper-box"></div>
+    <div id="my-opts" class="my-opts"></div>
+
+    <div class="my-jokers">
+      <button type="button" id="my-j-5050" class="my-joker-btn">
+        <span class="my-joker-ring">50:50</span><span>Yarı Yarıya</span>
+      </button>
+      <button type="button" id="my-j-aud" class="my-joker-btn">
+        <span class="my-joker-ring">👥</span><span>Seyirci</span>
+      </button>
+      <button type="button" id="my-j-exp" class="my-joker-btn">
+        <span class="my-joker-ring">🎧</span><span>Uzman</span>
+      </button>
+      <button type="button" id="my-j-swap" class="my-joker-btn">
+        <span class="my-joker-ring">🔄</span><span>Değiştir</span>
+      </button>
+    </div>
+
+    <div class="my-footer-actions">
+      <button type="button" id="my-walk-btn" class="my-act-btn" style="background:#b45309;border-color:#f59e0b;">💰 Çekil</button>
+      <button type="button" id="my-ladder-btn" class="my-act-btn">📊 Ödül Tablosu</button>
+      <button type="button" id="my-new-btn" class="my-act-btn" style="background:#0284c7;border-color:#38bdf8;">🔄 Yeni</button>
+    </div>
+    <div id="my-ladder" class="my-ladder"></div>
+  </div>
+
+  <script src="ortak.js?v=7"></script>
+  <script src="efektler.js"></script>
+  <script src="sorular.js"></script>
+  <script>
+    (function initMilyonYolu() {
+      const PRIZES = Array.of(
+        1000, 2000, 3000, 5000, 15000,
+        25000, 50000, 100000, 150000, 250000,
+        350000, 500000, 650000, 800000, 1000000
+      );
+      const SAFE_STEPS = Array.of(4, 9);
+      const LETTERS = Array.of('A', 'B', 'C', 'D');
+      const BEST_KEY = 'bozkarga_milyonyolu_best';
+
+      const FALLBACK_POOL = Array.of(
+        { q: 'Homeros\'un "Sıvı Altın" adını verdiği ürün hangisidir?', opts: Array.of('Limon', 'Gül yağı', 'Greyfurt', 'Zeytinyağı'), a: 3 },
+        { q: 'Türkiye\'nin yüz ölçümü bakımından en büyük gölü hangisidir?', opts: Array.of('Tuz Gölü', 'Van Gölü', 'Beyşehir Gölü', 'Eğirdir Gölü'), a: 1 },
+        { q: 'Güneş sisteminde halkaları en belirgin olan gezegen hangisidir?', opts: Array.of('Mars', 'Venüs', 'Satürn', 'Merkür'), a: 2 },
+        { q: 'İstiklal Marşı\'nın bestecisi kimdir?', opts: Array.of('Osman Zeki Üngör', 'Ali Rıfat Çağatay', 'Cemal Reşit Rey', 'Münir Nurettin Selçuk'), a: 0 },
+        { q: 'Periyodik tabloda "Au" sembolü hangi elementi gösterir?', opts: Array.of('Gümüş', 'Altın', 'Bakır', 'Alüminyum'), a: 1 }
+      );
+
+      let pool = Array.of();
+      let usedTexts = new Set();
+      let stepIdx = 0;
+      let currentQ = null;
+      let busy = false;
+      let jokers = { j5050: true, aud: true, exp: true, swap: true };
+
+      function normalizeItem(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const qText = String(raw.q || raw.soru || raw.question || raw.text || '').trim();
+        const optsRaw = raw.opts || raw.options || raw.secenekler || raw.siklar || raw.choices;
+        if (!qText || !Array.isArray(optsRaw) || optsRaw.length < 4) return null;
+        const opts = optsRaw.slice(0, 4).map(function (o) { return String(o).trim(); });
+
+        let ans = raw.a;
+        if (ans === undefined) ans = raw.answer;
+        if (ans === undefined) ans = raw.dogru;
+        if (ans === undefined) ans = raw.correct;
+        if (ans === undefined) ans = raw.correctIndex;
+
+        if (typeof ans === 'string') {
+          const upper = ans.trim().toUpperCase();
+          const letterPos = LETTERS.indexOf(upper);
+          if (letterPos !== -1) ans = letterPos;
+          else {
+            const matchIdx = opts.findIndex(function (o) { return o.toLowerCase() === ans.trim().toLowerCase(); });
+            ans = matchIdx !== -1 ? matchIdx : 0;
+          }
+        }
+        const aNum = Number(ans);
+        if (!Number.isInteger(aNum) || aNum < 0 || aNum > 3) return null;
+        return { q: qText, opts: opts, a: aNum };
+      }
+
+      function collectQuestionsFromSorularJs() {
+        const candidates = Array.of(
+          window.SORULAR,
+          window.ARENA_SORULAR,
+          window.BILGI_SORULARI,
+          window.QUIZ_QUESTIONS,
+          window.QUESTIONS,
+          window.sorular,
+          window.quizList,
+          window.quizData
+        );
+        const found = Array.of();
+        candidates.forEach(function (src) {
+          if (Array.isArray(src)) {
+            src.forEach(function (item) {
+              const norm = normalizeItem(item);
+              if (norm) found.push(norm);
+            });
+          } else if (src && typeof src === 'object') {
+            Object.keys(src).forEach(function (k) {
+              if (Array.isArray(src[k])) {
+                src[k].forEach(function (item) {
+                  const norm = normalizeItem(item);
+                  if (norm) found.push(norm);
+                });
+              }
+            });
+          }
+        });
+        return found.length >= 4 ? found : FALLBACK_POOL.slice();
+      }
+
+      function pickQuestion() {
+        if (pool.length === 0) pool = collectQuestionsFromSorularJs();
+        let avail = pool.filter(function (item) { return !usedTexts.has(item.q); });
+        if (avail.length === 0) {
+          usedTexts.clear();
+          avail = pool.slice();
+        }
+        const chosen = avail[Math.floor(Math.random() * avail.length)];
+        usedTexts.add(chosen.q);
+        return chosen;
+      }
+
+      function getGuaranteedPrize() {
+        if (stepIdx > 9) return PRIZES[9];
+        if (stepIdx > 4) return PRIZES[4];
+        return 0;
+      }
+
+      function prizeToHubPoints(prize) {
+        if (prize <= 0) return 0;
+        return Math.max(10, Math.round(prize / 2000));
+      }
+
+      function recordReward(prize) {
+        if (prize <= 0) return;
+        const prevBest = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0;
+        if (prize > prevBest) localStorage.setItem(BEST_KEY, String(prize));
+        const pts = prizeToHubPoints(prize);
+        if (pts > 0 && window.ZekaSistemi && typeof window.ZekaSistemi.puanEkle === 'function') {
+          window.ZekaSistemi.puanEkle(pts);
+        }
+        if (typeof window.bbSaveGameHighscore === 'function') {
+          window.bbSaveGameHighscore('milyonyolu', prize);
+        }
+      }
+      function renderProgressAndLadder() {
+        const prog = document.getElementById('my-progress');
+        prog.innerHTML = '';
+        for (let i = 0; i < PRIZES.length; i++) {
+          const pip = document.createElement('div');
+          pip.className = 'my-pip'
+            + (SAFE_STEPS.indexOf(i) !== -1 ? ' safe' : '')
+            + (i < stepIdx ? ' done' : (i === stepIdx ? ' now' : ''));
+          prog.appendChild(pip);
+        }
+
+        const ladder = document.getElementById('my-ladder');
+        ladder.innerHTML = '';
+        for (let i = PRIZES.length - 1; i >= 0; i--) {
+          const row = document.createElement('div');
+          row.className = 'my-ladder-row'
+            + (SAFE_STEPS.indexOf(i) !== -1 ? ' safe' : '')
+            + (i === stepIdx ? ' current' : '');
+          row.innerHTML = '<span>' + (i + 1) + '. Soru</span><span>' + PRIZES[i].toLocaleString('tr-TR') + '</span>';
+          ladder.appendChild(row);
+        }
+
+        document.getElementById('my-prize-head').textContent = PRIZES[Math.min(stepIdx, PRIZES.length - 1)].toLocaleString('tr-TR');
+        document.getElementById('my-step-txt').textContent = 'SORU ' + Math.min(stepIdx + 1, PRIZES.length) + ' / ' + PRIZES.length;
+        document.getElementById('my-safe-txt').textContent = 'Baraj: ' + getGuaranteedPrize().toLocaleString('tr-TR');
+      }
+
+      function syncJokerButtons() {
+        document.getElementById('my-j-5050').disabled = !jokers.j5050;
+        document.getElementById('my-j-aud').disabled = !jokers.aud;
+        document.getElementById('my-j-exp').disabled = !jokers.exp;
+        document.getElementById('my-j-swap').disabled = !jokers.swap;
+      }
+
+      function showCurrentQuestion() {
+        busy = false;
+        currentQ = pickQuestion();
+        const helper = document.getElementById('my-helper-box');
+        helper.style.display = 'none';
+        helper.innerHTML = '';
+        document.getElementById('my-question-box').textContent = currentQ.q;
+
+        const optsEl = document.getElementById('my-opts');
+        optsEl.innerHTML = '';
+        currentQ.opts.forEach(function (txt, idx) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'my-opt';
+          btn.dataset.idx = String(idx);
+          btn.innerHTML = '<span class="my-letter">' + LETTERS[idx] + ':</span><span>' + txt + '</span>';
+          btn.onclick = function () { chooseOption(idx, btn); };
+          optsEl.appendChild(btn);
+        });
+
+        renderProgressAndLadder();
+        syncJokerButtons();
+      }
+
+      function finishGame(title, prize) {
+        busy = true;
+        recordReward(prize);
+        const pts = prizeToHubPoints(prize);
+        document.getElementById('my-question-box').textContent =
+          title + ' — Ödül: ' + prize.toLocaleString('tr-TR') + (pts > 0 ? ' (+' + pts + ' Zeka Puanı)' : '');
+      }
+
+      function chooseOption(idx, clickedBtn) {
+        if (busy || !currentQ) return;
+        busy = true;
+        const buttons = Array.from(document.querySelectorAll('#my-opts .my-opt'));
+        buttons.forEach(function (b) { b.disabled = true; });
+        clickedBtn.classList.add('locked');
+        if (window.OyunEfekt) window.OyunEfekt.tikla();
+
+        setTimeout(function () {
+          clickedBtn.classList.remove('locked');
+          if (idx === currentQ.a) {
+            clickedBtn.classList.add('correct');
+            if (window.OyunEfekt) window.OyunEfekt.basari();
+            if (stepIdx >= PRIZES.length - 1) {
+              setTimeout(function () { finishGame('Büyük Ödülü Kazandın', PRIZES[PRIZES.length - 1]); }, 700);
+            } else {
+              stepIdx += 1;
+              setTimeout(showCurrentQuestion, 750);
+            }
+          } else {
+            clickedBtn.classList.add('wrong');
+            if (buttons[currentQ.a]) buttons[currentQ.a].classList.add('correct');
+            if (window.OyunEfekt) window.OyunEfekt.hata();
+            const safe = getGuaranteedPrize();
+            setTimeout(function () { finishGame('Oyun Bitti', safe); }, 950);
+          }
+        }, 650);
+      }
+
+      function startNewRun() {
+        pool = collectQuestionsFromSorularJs();
+        usedTexts.clear();
+        stepIdx = 0;
+        jokers = { j5050: true, aud: true, exp: true, swap: true };
+        showCurrentQuestion();
+      }
+
+      document.getElementById('my-j-5050').onclick = function () {
+        if (busy || !jokers.j5050 || !currentQ) return;
+        jokers.j5050 = false;
+        const wrongs = Array.from(document.querySelectorAll('#my-opts .my-opt'))
+          .filter(function (b) { return Number(b.dataset.idx) !== currentQ.a; })
+          .sort(function () { return Math.random() - 0.5; });
+        wrongs.slice(0, 2).forEach(function (b) { b.classList.add('hidden-opt'); });
+        syncJokerButtons();
+        if (window.OyunEfekt) window.OyunEfekt.tikla();
+      };
+
+      document.getElementById('my-j-aud').onclick = function () {
+        if (busy || !jokers.aud || !currentQ) return;
+        jokers.aud = false;
+        const pcts = Array.of(10, 10, 10, 10);
+        const rightPct = 52 + Math.floor(Math.random() * 22);
+        pcts[currentQ.a] = rightPct;
+        let rem = 100 - rightPct;
+        const others = Array.of(0, 1, 2, 3).filter(function (i) { return i !== currentQ.a; });
+        others.forEach(function (idx, pos) {
+          const share = pos === others.length - 1 ? rem : Math.floor(Math.random() * (rem + 1));
+          pcts[idx] = share;
+          rem -= share;
+        });
+        const helper = document.getElementById('my-helper-box');
+        helper.style.display = 'block';
+        helper.innerHTML = '<strong>Seyirci Dağılımı:</strong>' + pcts.map(function (p, i) {
+          return '<div class="my-bar-row"><span style="width:16px;">' + LETTERS[i] + '</span>' +
+            '<div class="my-bar-track"><div class="my-bar-fill" style="width:' + p + '%;"></div></div>' +
+            '<span style="width:32px;text-align:right;">%' + p + '</span></div>';
+        }).join('');
+        syncJokerButtons();
+        if (window.OyunEfekt) window.OyunEfekt.tikla();
+      };
+
+      document.getElementById('my-j-exp').onclick = function () {
+        if (busy || !jokers.exp || !currentQ) return;
+        jokers.exp = false;
+        const confident = Math.random() < 0.85;
+        const pick = confident
+          ? currentQ.a
+          : Array.of(0, 1, 2, 3).find(function (i) { return i !== currentQ.a; });
+        const helper = document.getElementById('my-helper-box');
+        helper.style.display = 'block';
+        helper.textContent = 'Uzman görüşü: ' + LETTERS[pick] + ' şıkkının (' + currentQ.opts[pick] + ') doğru olma ihtimali yüksek.';
+        syncJokerButtons();
+        if (window.OyunEfekt) window.OyunEfekt.tikla();
+      };
+
+      document.getElementById('my-j-swap').onclick = function () {
+        if (busy || !jokers.swap) return;
+        jokers.swap = false;
+        showCurrentQuestion();
+        if (window.OyunEfekt) window.OyunEfekt.tikla();
+      };
+
+      document.getElementById('my-walk-btn').onclick = function () {
+        if (busy) return;
+        const wonPrize = stepIdx > 0 ? PRIZES[stepIdx - 1] : 0;
+        finishGame('Yarışmadan Çekildin', wonPrize);
+      };
+
+      document.getElementById('my-ladder-btn').onclick = function () {
+        const lad = document.getElementById('my-ladder');
+        lad.style.display = lad.style.display === 'block' ? 'none' : 'block';
+      };
+
+      document.getElementById('my-new-btn').onclick = startNewRun;
+      startNewRun();
+    })();
+  </script>
+</body>
+</html>
