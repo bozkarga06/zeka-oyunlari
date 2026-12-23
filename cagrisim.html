@@ -483,8 +483,13 @@
             : '✨ 3 Harf Aç';
         }
       }
+           function getTargetWord(rowIdx) {
+        const base = words[rowIdx] || '';
+        return rowIdx > 0 ? addPossessiveTR(base) : base;
+      }
+
       function setupRow(rowIdx) {
-        const target = words[rowIdx] || '';
+        const target = getTargetWord(rowIdx);
         typed = Array(target.length).fill('');
         locked = Array(target.length).fill(false);
         if (target.length > 0) {
@@ -495,7 +500,7 @@
       }
 
       function moveCursorNext() {
-        const target = words[activeRow] || '';
+        const target = getTargetWord(activeRow);
         for (let i = 0; i < target.length; i++) {
           if (!locked[i] && !typed[i]) {
             cursorCol = i;
@@ -503,6 +508,7 @@
           }
         }
       }
+
 
       function startLevel(lvl) {
         level = Math.max(1, lvl);
@@ -527,10 +533,13 @@
         grid.innerHTML = '';
 
                 for (let r = 0; r < words.length; r++) {
-          const w = words[r];
-          const solvedNow = r < activeRow || finished;
-          const displayW = (solvedNow && r > 0) ? addPossessiveTR(w) : w;
+              const solvedNow = r < activeRow || finished;
+          const targetW = getTargetWord(r);
+          // Yalnızca en son bilinen satır (activeRow - 1) kısa bir an ekli görünür;
+          // sıradaki satır çözülürken önceki satırlarda ek düşer ve yalın kök kalır.
+          const displayW = solvedNow ? words[r] : targetW;
           const rowCols = Math.max(COLS, displayW.length);
+
 
           const wrap = document.createElement('div');
           wrap.className = 'cz-row-wrap';
@@ -583,7 +592,7 @@
 
       function handleKey(ch) {
         if (finished) return;
-        const target = words[activeRow] || '';
+                const target = getTargetWord(activeRow);
         if (ch === '⌫') {
           if (!locked[cursorCol] && typed[cursorCol]) {
             typed[cursorCol] = '';
@@ -610,7 +619,7 @@
 
       function revealLetters(count) {
         if (finished) return;
-        const target = words[activeRow] || '';
+           const target = getTargetWord(activeRow);
         const hidden = Array.of();
         for (let i = 0; i < target.length; i++) {
           if (!locked[i] && typed[i] !== target.charAt(i)) hidden.push(i);
@@ -645,7 +654,7 @@
 
       function submitRow() {
         if (finished) return;
-        const target = words[activeRow] || '';
+        const target = getTargetWord(activeRow);
         const guess = typed.join('');
         if (guess.length < target.length) {
           document.getElementById('cz-msg').textContent = 'Önce satırdaki tüm harfleri doldur.';
@@ -734,7 +743,7 @@
           }
         } else if (e.key === 'ArrowRight') {
           e.preventDefault();
-          const target = words[activeRow] || '';
+           const target = getTargetWord(activeRow);
           for (let i = cursorCol + 1; i < target.length; i++) {
             if (!locked[i]) { cursorCol = i; render(); break; }
           }
