@@ -564,6 +564,7 @@ window.MILYON_SORULARI = {
     { kategori: 'Teknoloji', q: 'HTTP/2 protokolünde tek TCP bağlantısı üzerinden birden çok istek ve yanıtın aynı anda taşınmasına ne ad verilir?', opts: ['Çoklama (multiplexing)', 'Parçalama (fragmentation)', 'Yönlendirme (routing)', 'Sayfalama (paging)'], a: 0 },
     { kategori: 'Teknoloji', q: 'Bellekte serbest bırakılmayan ve artık erişilemeyen alanların birikmesi sorununa ne ad verilir?', opts: ['Bellek sızıntısı (memory leak)', 'Yarış durumu', 'Ölümcül kilitlenme', 'Yığın taşması'], a: 0 },
     { kategori: 'Teknoloji', q: 'Bir anahtar değerinin iki farklı girdi için aynı özet (hash) sonucunu üretmesi durumuna ne ad verilir?', opts: ['Çakışma (collision)', 'Doygunluk', 'Gecikme', 'Tersine çevirme'], a: 0 }
+ 
   ]
 };
 
