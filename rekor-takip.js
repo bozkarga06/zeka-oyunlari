@@ -53,6 +53,7 @@
     tekcizgi: 'Tek Çizgi',
     vidasomun: 'Vida & Somun',
     yankiodasi: 'Yankı Odası',
+    cagrisim: 'Çağrışım Zinciri',
     milyonyolu: 'Milyon Yolu',
     zip: 'Zip',
     ol: 'Ok Labirenti',
