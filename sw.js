@@ -55,6 +55,7 @@ const OFFLINE_ASSETS = [
   './tangram.html',
   './zip.js',
   './milyonyolu.html',
+  './milyon-sorular.js',
   './rekor-takip.js'
 ];
 
