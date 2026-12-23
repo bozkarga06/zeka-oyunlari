@@ -120,47 +120,63 @@
   let jokerFreezeUsed = false;
   let jokerSkipUsed = false;
 
-      function ensureExtraArenaJokers() {
+        function isBotOnlyArenaMatch() {
+    if (roomId) return false;
+    if (!Array.isArray(players) || players.length === 0) return true;
+    return players.every(function (p) {
+      return p.uid === myUid || Boolean(p.isBot);
+    });
+  }
+
+  function ensureExtraArenaJokers() {
+    const botMode = isBotOnlyArenaMatch();
     const freezeBtn = document.getElementById('arena-joker-freeze');
-    if (freezeBtn && !freezeBtn.dataset.bound) {
-      freezeBtn.dataset.bound = '1';
-      freezeBtn.onclick = function () {
-        if (jokerFreezeUsed || answeredThisQ) return;
-        jokerFreezeUsed = true;
-        qStartTime += 15000;
-        window.arenaExtraSeconds = (window.arenaExtraSeconds || 0) + 15;
+    if (freezeBtn) {
+      freezeBtn.style.display = botMode ? '' : 'none';
+      if (!freezeBtn.dataset.bound) {
+        freezeBtn.dataset.bound = '1';
+        freezeBtn.onclick = function () {
+          if (!isBotOnlyArenaMatch() || jokerFreezeUsed || answeredThisQ) return;
+          jokerFreezeUsed = true;
+          qStartTime += 15000;
+          window.arenaExtraSeconds = (window.arenaExtraSeconds || 0) + 15;
 
-        const timerEl = document.querySelector(
-          '#arena-timer, #arena-time, #q-timer, [id*="timer"], [id*="sure"]'
-        );
-        if (timerEl) {
-          const m = (timerEl.textContent || '').match(/\d+/);
-          if (m) {
-            const nextSec = parseInt(m[0], 10) + 15;
-            timerEl.textContent = timerEl.textContent.replace(/\d+/, String(nextSec));
+          const timerEl = document.querySelector(
+            '#arena-timer, #arena-time, #q-timer, [id*="timer"], [id*="sure"]'
+          );
+          if (timerEl) {
+            const m = (timerEl.textContent || '').match(/\d+/);
+            if (m) {
+              const nextSec = parseInt(m[0], 10) + 15;
+              timerEl.textContent = timerEl.textContent.replace(/\d+/, String(nextSec));
+            }
           }
-        }
 
-        freezeBtn.disabled = true;
-        freezeBtn.style.opacity = '0.45';
-        if (window.OyunEfekt) window.OyunEfekt.tikla();
-      };
+          freezeBtn.disabled = true;
+          freezeBtn.style.opacity = '0.45';
+          if (window.OyunEfekt) window.OyunEfekt.tikla();
+        };
+      }
     }
 
     const skipBtn = document.getElementById('arena-joker-skip');
-    if (skipBtn && !skipBtn.dataset.bound) {
-      skipBtn.dataset.bound = '1';
-      skipBtn.onclick = function () {
-        if (jokerSkipUsed || answeredThisQ) return;
-        if (typeof window.arenaSkipCurrentQuestion !== 'function') return;
-        jokerSkipUsed = true;
-        skipBtn.disabled = true;
-        skipBtn.style.opacity = '0.45';
-        window.arenaSkipCurrentQuestion();
-        if (window.OyunEfekt) window.OyunEfekt.tikla();
-      };
+    if (skipBtn) {
+      skipBtn.style.display = botMode ? '' : 'none';
+      if (!skipBtn.dataset.bound) {
+        skipBtn.dataset.bound = '1';
+        skipBtn.onclick = function () {
+          if (!isBotOnlyArenaMatch() || jokerSkipUsed || answeredThisQ) return;
+          if (typeof window.arenaSkipCurrentQuestion !== 'function') return;
+          jokerSkipUsed = true;
+          skipBtn.disabled = true;
+          skipBtn.style.opacity = '0.45';
+          window.arenaSkipCurrentQuestion();
+          if (window.OyunEfekt) window.OyunEfekt.tikla();
+        };
+      }
     }
   }
+
 
 
   function resetArenaJoker() {
