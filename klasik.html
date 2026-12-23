@@ -5173,9 +5173,16 @@ function pauseAllKlasikLoops() {
     requestAnimationFrame(drawBossFrame);
   })();
 </script>
-
-
-
-  
+ <script>
+  window.addEventListener('DOMContentLoaded', function () {
+    const oyun = new URLSearchParams(location.search).get('oyun');
+    const sel = document.getElementById('klasik-game-select');
+    if (oyun && sel && typeof switchKlasikGame === 'function') {
+      sel.value = oyun;
+      switchKlasikGame(oyun, null);
+    }
+  });
+</script>
+ 
 </body>
 </html>
