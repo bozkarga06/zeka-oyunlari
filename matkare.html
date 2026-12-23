@@ -247,9 +247,10 @@
 
           if (c < N - 1) {
             board.appendChild(makeStaticTile(hOps[r][c], false));
-          } else {
-            board.appendChild(makeStaticTile('= ' + rowTargets[r], true));
+         } else {
+            board.appendChild(makeStaticTile('=' + Math.abs(rowTargets[r]), true));
           }
+
         }
 
         if (r < N - 1) {
@@ -260,10 +261,11 @@
         }
       }
 
-      for (let c = 0; c < N; c++) {
-        board.appendChild(makeStaticTile('= ' + colTargets[c], true));
+            for (let c = 0; c < N; c++) {
+        board.appendChild(makeStaticTile('=' + Math.abs(colTargets[c]), true));
         board.appendChild(makeStaticTile('', false));
       }
+
 
       const bankEl = document.getElementById('mk-bank');
       bankEl.innerHTML = '';
