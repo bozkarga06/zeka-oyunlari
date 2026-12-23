@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Çağrışım Zinciri - Zeka Oyunları Merkezi</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      --bg-a: #091326;
+      --bg-b: #10253f;
+      --panel: rgba(15, 29, 52, 0.94);
+      --line: rgba(45, 212, 191, 0.42);
+      --teal: #14b8a6;
+      --amber: #f59e0b;
+      --text: #f8fafc;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background: radial-gradient(circle at 50% 0%, #133152 0%, var(--bg-a) 72%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      padding: 10px 10px 38px;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .hub-nav {
+      order: 1 !important;
+      display: flex;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.92);
+      padding: 7px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 4px auto 8px auto !important;
+      width: 100%;
+      max-width: 520px;
+    }
+    .hub-link {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 7px 2px;
+      border-radius: 12px;
+      text-decoration: none;
+      color: #94a3b8;
+      font-weight: 700;
+      font-size: 0.72rem;
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .cz-wrap {
+      order: 3 !important;
+      width: 100%;
+      max-width: 440px;
+      background: var(--panel);
+      border: 2px solid var(--line);
+      border-radius: 22px;
+      padding: 12px;
+      text-align: center;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.52);
+    }
+    .cz-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding: 0 2px;
+    }
+    .cz-title strong {
+      font-size: 0.96rem;
+      color: #5eead4;
+      letter-spacing: 0.3px;
+    }
+    .cz-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      background: rgba(9, 19, 38, 0.92);
+      border: 1px solid #264166;
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .cz-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .cz-row-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .cz-link-dot {
+      width: 14px;
+      font-size: 0.72rem;
+      color: #5eead4;
+      font-weight: 900;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .cz-row {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 4px;
+    }
+    .cz-tile {
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.96rem;
+      border: 1.5px solid #264166;
+      background: #0b1930;
+      color: #f8fafc;
+      cursor: pointer;
+    }
+    .cz-tile.void {
+      background: rgba(30, 52, 82, 0.35);
+      border-color: rgba(71, 85, 105, 0.25);
+      cursor: default;
+    }
+    .cz-tile.solved {
+      background: linear-gradient(145deg, #2dd4bf, #0d9488);
+      border-color: #99f6e4;
+      color: #042f2e;
+    }
+    .cz-tile.active-row {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+      color: #0f172a;
+    }
+    .cz-tile.locked-hint {
+      background: #fde68a;
+      border-color: #f59e0b;
+      color: #451a03;
+    }
+    .cz-tile.cursor {
+      border: 2.5px solid #f59e0b;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.38);
+    }
+    .cz-tile.shake { animation: czShake 0.28s linear; }
+    @keyframes czShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .cz-msg {
+      min-height: 22px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #fde68a;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+    .cz-kb {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .cz-kb-row {
+      display: flex;
+      gap: 3px;
+      justify-content: center;
+    }
+    .cz-key {
+      flex: 1;
+      height: 38px;
+      border-radius: 7px;
+      border: 1px solid #33527d;
+      background: #132847;
+      color: #f8fafc;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .cz-key:active {
+      background: #2dd4bf;
+      color: #042f2e;
+    }
+    .cz-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.15fr;
+      gap: 6px;
+    }
+    .cz-btn {
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 1px solid #33527d;
+      font-weight: 900;
+      font-size: 0.76rem;
+      cursor: pointer;
+      background: #173157;
+      color: #f8fafc;
+    }
+    .cz-btn.send {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: #fde68a;
+      color: #0f172a;
+    }
+    .cz-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="index.html" class="hub-link"><span>🏠</span><span>Anasayfa</span></a>
+    <a href="hafiza.html" class="hub-link"><span>🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span>🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span>🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span>♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div class="cz-wrap">
+    <div class="cz-title">
+      <strong>🔗 ÇAĞRIŞIM ZİNCİRİ</strong>
+      <button type="button" id="cz-new-btn" class="cz-btn" style="padding:4px 9px;font-size:0.7rem;">Yenile</button>
+    </div>
+    <div class="cz-hud">
+      <span id="cz-lvl" style="color:#5eead4;">Bölüm 1</span>
+      <span id="cz-err" style="color:#f87171;">Hata: 0/6</span>
+      <span id="cz-score" style="color:#fde047;">Puan: 0</span>
+    </div>
+    <div id="cz-grid" class="cz-grid"></div>
+    <div id="cz-msg" class="cz-msg">Üstteki kelimeyle anlamlı öbek kuran sıradaki kelimeyi yaz.</div>
+    <div id="cz-kb" class="cz-kb"></div>
+    <div class="cz-actions">
+      <button type="button" id="cz-one-btn" class="cz-btn">💡 Harfi Aç</button>
+      <button type="button" id="cz-three-btn" class="cz-btn">✨ 3 Harf Aç</button>
+      <button type="button" id="cz-send-btn" class="cz-btn send">Gönder</button>
+    </div>
+  </div>
+
+  <script src="ortak.js?v=7"></script>
+  <script src="efektler.js"></script>
+  <script>
+    (function initCagrisim() {
+      const COLS = 8;
+      const MAX_ERR = 6;
+      const STORAGE_KEY = 'bozkarga_cagrisim_level';
+      const SCORE_KEY = 'bozkarga_cagrisim_best';
+
+      // İleride AdMob / Capacitor ödüllü reklam bağlandığında:
+      // window.REKLAM_AKTIF = true;
+      // window.gosterOdulluReklam = function (onReward, onCancel) { ... };
+      window.REKLAM_AKTIF = Boolean(window.REKLAM_AKTIF);
+
+      const CHAINS = Array.of(
+        Array.of('KİLİTLİ', 'POŞET', 'ÇAY', 'BAHANE', 'YOK', 'SAYMAK'),
+        Array.of('ÇAY', 'BARDAK', 'TAKIM', 'ELBİSE', 'DOLAP', 'KAPAĞI'),
+        Array.of('KAHVE', 'FİNCAN', 'ALTI', 'ÇİZGİ', 'FİLM', 'ŞERİDİ'),
+        Array.of('SABAH', 'SPOR', 'SALON', 'TAKIM', 'OYUN', 'ALANI'),
+        Array.of('DENİZ', 'KENARI', 'SÜS', 'BİTKİ', 'ÖRTÜSÜ', 'ALTI'),
+        Array.of('ALTIN', 'YÜZÜK', 'TAŞI', 'TOPRAK', 'KOKUSU', 'SÜRMEK'),
+        Array.of('GECE', 'LAMBASI', 'IŞIK', 'HIZI', 'SINIRI', 'AŞMAK'),
+        Array.of('KİTAP', 'KURDU', 'SOFRA', 'BEZİ', 'BEBEK', 'ARABASI'),
+        Array.of('GÜNEŞ', 'GÖZLÜK', 'CAMI', 'SİLMEK', 'SÜPÜRGE', 'SAPI'),
+        Array.of('EKMEK', 'TEKNESİ', 'SU', 'YOLU', 'HARİTASI', 'ÇİZMEK'),
+        Array.of('KAR', 'TOPU', 'OYNAMA', 'SÜRESİ', 'DOLMAK', 'TAŞMAK'),
+        Array.of('YAĞMUR', 'BULUTU', 'KÜMESİ', 'BAŞI', 'AĞRIMAK', 'SIZLAMAK'),
+        Array.of('KALEM', 'TRAŞ', 'BIÇAĞI', 'SIRTI', 'DÖNMEK', 'DOLANMAK'),
+        Array.of('SOKAK', 'KEDİSİ', 'GÖZÜ', 'KARA', 'TAHTA', 'KAŞIK'),
+        Array.of('BALIK', 'EKMEK', 'ARASI', 'AÇIK', 'HAVA', 'DURUMU'),
+        Array.of('CEVİZ', 'KABUĞU', 'SOYMAK', 'ELMA', 'ŞEKERİ', 'PANCARI')
+      );
+
+      const KB_ROWS = Array.of(
+        Array.of('Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'Ğ', 'Ü'),
+        Array.of('A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ş', 'İ'),
+        Array.of('Z', 'X', 'C', 'V', 'B', 'N', 'M', 'Ö', 'Ç', '⌫')
+      );
+
+      let level = parseInt(localStorage.getItem(STORAGE_KEY) || '1', 10) || 1;
+      let totalScore = parseInt(localStorage.getItem(SCORE_KEY) || '0', 10) || 0;
+      let words = Array.of();
+      let activeRow = 1;
+      let cursorCol = 1;
+      let errors = 0;
+      let singleHintCount = 0;
+      let typed = Array.of();
+      let locked = Array.of();
+      let finished = false;
+
+      function upTR(str) {
+        return String(str || '').trim().toLocaleUpperCase('tr-TR');
+      }
+
+      function pickChainForLevel(lvl) {
+        if (Array.isArray(window.SOZLUK_OBEK) && window.SOZLUK_OBEK.length >= 6) {
+          const custom = window.SOZLUK_OBEK[(lvl - 1) % window.SOZLUK_OBEK.length];
+          if (Array.isArray(custom) && custom.length === 6) {
+            return custom.map(function (w) { return upTR(w).slice(0, COLS); });
+          }
+        }
+        return CHAINS[(lvl - 1) % CHAINS.length].map(function (w) { return upTR(w).slice(0, COLS); });
+      }
+
+      function requestRewardedHint(hintType, onGranted) {
+        // İlk tekli "Harfi Aç" ücretsizdir; 2. ve sonraki tekli ipuçları ile
+        // tüm "3 Harf Aç" kullanımları reklam kancasından geçer.
+        const needsAd = hintType === 'three' || (hintType === 'one' && singleHintCount >= 1);
+        if (!needsAd || !window.REKLAM_AKTIF || typeof window.gosterOdulluReklam !== 'function') {
+          onGranted();
+          return;
+        }
+        document.getElementById('cz-msg').textContent = 'İpucu için kısa reklam açılıyor...';
+        window.gosterOdulluReklam(
+          function onReward() {
+            onGranted();
+          },
+          function onCancel() {
+            document.getElementById('cz-msg').textContent = 'Reklam tamamlanmadığı için harf açılmadı.';
+          }
+        );
+      }
+
+      function syncHintLabels() {
+        const oneBtn = document.getElementById('cz-one-btn');
+        const threeBtn = document.getElementById('cz-three-btn');
+        if (oneBtn) {
+          oneBtn.textContent = (window.REKLAM_AKTIF && singleHintCount >= 1)
+            ? '🎬 Harfi Aç'
+            : '💡 Harfi Aç';
+        }
+        if (threeBtn) {
+          threeBtn.textContent = window.REKLAM_AKTIF
+            ? '🎬 3 Harf Aç'
+            : '✨ 3 Harf Aç';
+        }
+      }
+      function setupRow(rowIdx) {
+        const target = words[rowIdx] || '';
+        typed = Array(target.length).fill('');
+        locked = Array(target.length).fill(false);
+        if (target.length > 0) {
+          typed[0] = target.charAt(0);
+          locked[0] = true;
+        }
+        cursorCol = target.length > 1 ? 1 : 0;
+      }
+
+      function moveCursorNext() {
+        const target = words[activeRow] || '';
+        for (let i = 0; i < target.length; i++) {
+          if (!locked[i] && !typed[i]) {
+            cursorCol = i;
+            return;
+          }
+        }
+      }
+
+      function startLevel(lvl) {
+        level = Math.max(1, lvl);
+        localStorage.setItem(STORAGE_KEY, String(level));
+        words = pickChainForLevel(level);
+        activeRow = 1;
+        errors = 0;
+        singleHintCount = 0;
+        finished = false;
+        setupRow(activeRow);
+        syncHintLabels();
+        document.getElementById('cz-msg').textContent = 'Üstteki kelimeyle anlamlı öbek kuran sıradaki kelimeyi yaz.';
+        render();
+      }
+
+      function render(shakeRow) {
+        document.getElementById('cz-lvl').textContent = 'Bölüm ' + level;
+        document.getElementById('cz-err').textContent = 'Hata: ' + errors + '/' + MAX_ERR;
+        document.getElementById('cz-score').textContent = 'Puan: ' + totalScore;
+
+        const grid = document.getElementById('cz-grid');
+        grid.innerHTML = '';
+
+        for (let r = 0; r < words.length; r++) {
+          const w = words[r];
+          const wrap = document.createElement('div');
+          wrap.className = 'cz-row-wrap';
+
+          const badge = document.createElement('span');
+          badge.className = 'cz-link-dot';
+          badge.textContent = r === 0 ? '●' : (r <= activeRow || finished ? '↳' : '·');
+          wrap.appendChild(badge);
+
+          const rowEl = document.createElement('div');
+          rowEl.className = 'cz-row';
+
+          for (let c = 0; c < COLS; c++) {
+            const tile = document.createElement('div');
+            tile.className = 'cz-tile';
+            if (c >= w.length) {
+              tile.classList.add('void');
+            } else if (r < activeRow || finished) {
+              tile.classList.add('solved');
+              tile.textContent = w.charAt(c);
+            } else if (r === activeRow) {
+              tile.classList.add('active-row');
+              if (locked[c]) tile.classList.add('locked-hint');
+              if (c === cursorCol) tile.classList.add('cursor');
+              if (shakeRow) tile.classList.add('shake');
+              tile.textContent = typed[c] || '';
+              tile.onclick = (function (colIdx) {
+                return function () {
+                  if (finished || locked[colIdx]) return;
+                  cursorCol = colIdx;
+                  render();
+                };
+              })(c);
+            } else {
+              tile.textContent = '';
+            }
+            rowEl.appendChild(tile);
+          }
+
+          wrap.appendChild(rowEl);
+          grid.appendChild(wrap);
+        }
+
+        document.getElementById('cz-one-btn').disabled = finished;
+        document.getElementById('cz-three-btn').disabled = finished;
+        document.getElementById('cz-send-btn').disabled = finished;
+      }
+
+      function handleKey(ch) {
+        if (finished) return;
+        const target = words[activeRow] || '';
+        if (ch === '⌫') {
+          if (!locked[cursorCol] && typed[cursorCol]) {
+            typed[cursorCol] = '';
+          } else {
+            for (let i = cursorCol - 1; i >= 0; i--) {
+              if (!locked[i]) {
+                typed[i] = '';
+                cursorCol = i;
+                break;
+              }
+            }
+          }
+          render();
+          return;
+        }
+        if (locked[cursorCol]) moveCursorNext();
+        if (!locked[cursorCol] && cursorCol < target.length) {
+          typed[cursorCol] = upTR(ch);
+          moveCursorNext();
+          if (window.OyunEfekt) window.OyunEfekt.tikla();
+          render();
+        }
+      }
+
+      function revealLetters(count) {
+        if (finished) return;
+        const target = words[activeRow] || '';
+        const hidden = Array.of();
+        for (let i = 0; i < target.length; i++) {
+          if (!locked[i] && typed[i] !== target.charAt(i)) hidden.push(i);
+        }
+        if (hidden.length === 0) return;
+
+        if (count === 1 && hidden.indexOf(cursorCol) !== -1) {
+          typed[cursorCol] = target.charAt(cursorCol);
+          locked[cursorCol] = true;
+        } else {
+          const picked = hidden.sort(function () { return Math.random() - 0.5; }).slice(0, count);
+          picked.forEach(function (idx) {
+            typed[idx] = target.charAt(idx);
+            locked[idx] = true;
+          });
+        }
+        moveCursorNext();
+        if (window.OyunEfekt) window.OyunEfekt.tikla();
+        render();
+      }
+
+      function awardPoints(amount) {
+        totalScore += amount;
+        localStorage.setItem(SCORE_KEY, String(totalScore));
+        if (window.ZekaSistemi && typeof window.ZekaSistemi.puanEkle === 'function') {
+          window.ZekaSistemi.puanEkle(amount);
+        }
+        if (typeof window.bbSaveGameHighscore === 'function') {
+          window.bbSaveGameHighscore('cagrisim', totalScore);
+        }
+      }
+
+      function submitRow() {
+        if (finished) return;
+        const target = words[activeRow] || '';
+        const guess = typed.join('');
+        if (guess.length < target.length) {
+          document.getElementById('cz-msg').textContent = 'Önce satırdaki tüm harfleri doldur.';
+          render(true);
+          return;
+        }
+        if (guess === target) {
+          if (window.OyunEfekt) window.OyunEfekt.basari();
+          awardPoints(20);
+          activeRow += 1;
+          if (activeRow >= words.length) {
+            finished = true;
+            const bonus = Math.max(30, 100 - errors * 12);
+            awardPoints(bonus);
+            document.getElementById('cz-msg').textContent = 'Zincir tamamlandı! +' + bonus + ' bölüm bonusu.';
+            render();
+            setTimeout(function () { startLevel(level + 1); }, 1100);
+          } else {
+            setupRow(activeRow);
+            document.getElementById('cz-msg').textContent = words[activeRow - 1] + ' ile devam eden kelimeyi bul.';
+            render();
+          }
+        } else {
+          errors += 1;
+          if (window.OyunEfekt) window.OyunEfekt.hata();
+          if (errors >= MAX_ERR) {
+            finished = true;
+            document.getElementById('cz-msg').textContent = 'Hata hakkı doldu. Zincir yeniden başlıyor...';
+            render(true);
+            setTimeout(function () { startLevel(level); }, 1300);
+          } else {
+            document.getElementById('cz-msg').textContent = 'Eşleşmedi, tekrar dene.';
+            render(true);
+          }
+        }
+      }
+
+      const kbEl = document.getElementById('cz-kb');
+      KB_ROWS.forEach(function (row) {
+        const rDiv = document.createElement('div');
+        rDiv.className = 'cz-kb-row';
+        row.forEach(function (k) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cz-key';
+          btn.textContent = k;
+          btn.onclick = function () { handleKey(k); };
+          rDiv.appendChild(btn);
+        });
+        kbEl.appendChild(rDiv);
+      });
+
+      document.getElementById('cz-one-btn').onclick = function () {
+        requestRewardedHint('one', function () {
+          singleHintCount += 1;
+          revealLetters(1);
+          syncHintLabels();
+        });
+      };
+      document.getElementById('cz-three-btn').onclick = function () {
+        requestRewardedHint('three', function () {
+          revealLetters(3);
+          syncHintLabels();
+        });
+      };
+      document.getElementById('cz-send-btn').onclick = submitRow;
+      document.getElementById('cz-new-btn').onclick = function () { startLevel(level); };
+
+      startLevel(level);
+    })();
+  </script>
+</body>
+</html>
