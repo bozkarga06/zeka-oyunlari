@@ -526,8 +526,12 @@
         const grid = document.getElementById('cz-grid');
         grid.innerHTML = '';
 
-        for (let r = 0; r < words.length; r++) {
+                for (let r = 0; r < words.length; r++) {
           const w = words[r];
+          const solvedNow = r < activeRow || finished;
+          const displayW = (solvedNow && r > 0) ? addPossessiveTR(w) : w;
+          const rowCols = Math.max(COLS, displayW.length);
+
           const wrap = document.createElement('div');
           wrap.className = 'cz-row-wrap';
 
@@ -538,16 +542,18 @@
 
           const rowEl = document.createElement('div');
           rowEl.className = 'cz-row';
+          rowEl.style.gridTemplateColumns = 'repeat(' + rowCols + ', 1fr)';
 
-          for (let c = 0; c < COLS; c++) {
+          for (let c = 0; c < rowCols; c++) {
             const tile = document.createElement('div');
             tile.className = 'cz-tile';
-            if (c >= w.length) {
+            if (c >= displayW.length) {
               tile.classList.add('void');
-            } else if (r < activeRow || finished) {
+            } else if (solvedNow) {
               tile.classList.add('solved');
-              tile.textContent = w.charAt(c);
+              tile.textContent = displayW.charAt(c);
             } else if (r === activeRow) {
+
               tile.classList.add('active-row');
               if (locked[c]) tile.classList.add('locked-hint');
               if (c === cursorCol) tile.classList.add('cursor');
