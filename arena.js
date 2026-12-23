@@ -782,9 +782,14 @@
     const timerEl = document.getElementById('arena-timer');
     timerEl.textContent = `⏱️ ${left}s`;
 
-              qTimer = setInterval(async () => {
+                   qTimer = setInterval(async () => {
+      if (window.arenaExtraSeconds > 0) {
+        left += window.arenaExtraSeconds;
+        window.arenaExtraSeconds = 0;
+      }
       left--;
       timerEl.textContent = `⏱️ ${Math.max(0, left)}s`;
+
       if (left <= 0) {
         clearInterval(qTimer);
         revealCorrectOption(item.a);
@@ -827,6 +832,23 @@
     }, 1000);
   }
 
+  window.arenaSkipCurrentQuestion = async function () {
+    if (!Array.isArray(quizList) || qIndex + 1 >= quizList.length) return;
+    if (qTimer) {
+      clearInterval(qTimer);
+      qTimer = null;
+    }
+    window.arenaExtraSeconds = 0;
+    const nextIdx = qIndex + 1;
+    if (db && firestoreFns && roomId) {
+      try {
+        const { doc, updateDoc } = firestoreFns;
+        await updateDoc(doc(db, 'arena_rooms', roomId), { qIndex: nextIdx, players: players });
+      } catch (e) {}
+    }
+    qIndex = nextIdx;
+    runArenaQuestion();
+  };
 
 
   function revealCorrectOption(correctIdx) {
