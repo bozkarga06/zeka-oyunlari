@@ -260,102 +260,187 @@
       const MAX_ERR = 6;
       const STORAGE_KEY = 'bozkarga_cagrisim_level';
       const SCORE_KEY = 'bozkarga_cagrisim_best';
+      const ORDER_KEY = 'bozkarga_cagrisim_order';
 
       // İleride AdMob / Capacitor ödüllü reklam bağlandığında:
       // window.REKLAM_AKTIF = true;
       // window.gosterOdulluReklam = function (onReward, onCancel) { ... };
       window.REKLAM_AKTIF = Boolean(window.REKLAM_AKTIF);
 
-          const CHAINS = Array.of(
-        Array.of('KİLİTLİ', 'POŞET', 'ÇAY', 'BAHANE', 'YOK', 'SAYMAK'),
+      const SPECIAL_POSSESSIVE = {
+        TAT: 'TADI',
+        AĞIZ: 'AĞZI',
+        BURUN: 'BURNU',
+        BOYUN: 'BOYNU',
+        KARIN: 'KARNI',
+        GÖĞÜS: 'GÖĞSÜ',
+        OMUZ: 'OMZU',
+        ALIN: 'ALNI',
+        AKIL: 'AKLI',
+        FİKİR: 'FİKRİ',
+        ŞEHİR: 'ŞEHRİ',
+        NEHİR: 'NEHRİ',
+        GÖNÜL: 'GÖNLÜ',
+        ÖMÜR: 'ÖMRÜ',
+        VAKİT: 'VAKTİ',
+        NAKİT: 'NAKDİ',
+        KAYIT: 'KAYDI',
+        KAYIP: 'KAYBI',
+        KISIM: 'KISMI',
+        RESİM: 'RESMİ',
+        İSİM: 'İSMİ',
+        CİSİM: 'CİSMİ',
+        HACİM: 'HACMİ',
+        NESİL: 'NESLİ',
+        ASIR: 'ASRI',
+        SABIR: 'SABRI',
+        CEVAP: 'CEVABI',
+        KİTAP: 'KİTABI',
+        HESAP: 'HESABI',
+        DOLAP: 'DOLABI',
+        ÇORAP: 'ÇORABI',
+        KAĞIT: 'KAĞIDI',
+        SÖĞÜT: 'SÖĞÜDÜ',
+        UMUT: 'UMUDU',
+        KURT: 'KURDU',
+        DERT: 'DERDİ',
+        YURT: 'YURDU',
+        RENK: 'RENGİ',
+        AHENK: 'AHENGİ'
+      };
+
+      const NO_SOFTEN_WORDS = new Set([
+        'AT', 'ET', 'OT', 'SÜT', 'SET', 'SAAT', 'SEPET', 'PAKET', 'BİLET',
+        'CEKET', 'ALET', 'FİYAT', 'HAYAT', 'SANAT', 'TOP', 'İP', 'ÇÖP',
+        'SAÇ', 'MAÇ', 'KOÇ', 'HAÇ', 'SUÇ', 'OK', 'KÖK', 'YÜK', 'TÜRK',
+        'BOYUT', 'RİSK', 'ŞEF', 'HAT'
+      ]);
+
+      const RAW_SECOND_WORDS = new Set([
+        'ELBİSE', 'YOK', 'POŞET', 'ÇAY', 'BAHANE'
+      ]);
+
+      function upTR(str) {
+        return String(str || '').trim().toLocaleUpperCase('tr-TR');
+      }
+
+      function addPossessiveTR(word) {
+        const w = upTR(word);
+        if (!w || RAW_SECOND_WORDS.has(w)) return w;
+        if (SPECIAL_POSSESSIVE[w]) return SPECIAL_POSSESSIVE[w];
+        if (/[IİUÜ]$/.test(w)) return w;
+
+        const vowels = w.match(/[AEIİOÖUÜ]/g);
+        const lastV = vowels ? vowels[vowels.length - 1] : 'A';
+        let buf = 'I';
+        if (lastV === 'E' || lastV === 'İ') buf = 'İ';
+        else if (lastV === 'O' || lastV === 'U') buf = 'U';
+        else if (lastV === 'Ö' || lastV === 'Ü') buf = 'Ü';
+
+        if (/[AEIİOÖUÜ]$/.test(w)) {
+          return w + 'S' + buf;
+        }
+        let stem = w;
+        if (!NO_SOFTEN_WORDS.has(stem) && stem.length >= 3) {
+          if (stem.endsWith('K')) stem = stem.slice(0, -1) + 'Ğ';
+          else if (stem.endsWith('P')) stem = stem.slice(0, -1) + 'B';
+          else if (stem.endsWith('Ç')) stem = stem.slice(0, -1) + 'C';
+          else if (stem.endsWith('T')) stem = stem.slice(0, -1) + 'D';
+        }
+        return stem + buf;
+      }
+
+      function formatPairTR(firstWord, secondWord) {
+        return upTR(firstWord) + ' ' + addPossessiveTR(secondWord);
+      }
+      const CHAINS = Array.of(
         Array.of('ÇAY', 'BARDAK', 'TAKIM', 'ELBİSE', 'DOLAP', 'KAPAK'),
+        Array.of('TATLI', 'KAŞIK', 'SAP', 'BOY', 'ÖLÇÜ', 'BİRİM'),
         Array.of('KAHVE', 'FİNCAN', 'ALT', 'ÇİZGİ', 'FİLM', 'ŞERİT'),
-        Array.of('SABAH', 'SPOR', 'SALON', 'TAKIM', 'OYUN', 'ALAN'),
-        Array.of('DENİZ', 'KENAR', 'SÜS', 'BİTKİ', 'ÖRTÜ', 'ALT'),
-        Array.of('ALTIN', 'YÜZÜK', 'TAŞ', 'TOPRAK', 'KOKU', 'SÜRMEK'),
-        Array.of('GECE', 'LAMBA', 'IŞIK', 'HIZ', 'SINIR', 'AŞMAK'),
+        Array.of('SABAH', 'SPOR', 'SALON', 'OYUN', 'KURAL', 'DIŞ'),
+        Array.of('DENİZ', 'KENAR', 'TAŞ', 'DUVAR', 'SAAT', 'KAYIŞ'),
+        Array.of('ALTIN', 'YÜZÜK', 'TAŞ', 'OCAK', 'BAŞ', 'KÖŞE'),
+        Array.of('GECE', 'LAMBA', 'IŞIK', 'HIZ', 'SINIR', 'HAT'),
         Array.of('KİTAP', 'KURT', 'SOFRA', 'BEZ', 'BEBEK', 'ARABA'),
-        Array.of('GÜNEŞ', 'GÖZLÜK', 'CAM', 'SİLMEK', 'SÜPÜRGE', 'SAP'),
-        Array.of('EKMEK', 'TEKNE', 'SU', 'YOL', 'HARİTA', 'ÇİZMEK'),
-        Array.of('KAR', 'TOP', 'OYNAMA', 'SÜRE', 'DOLMAK', 'TAŞMAK'),
-        Array.of('YAĞMUR', 'BULUT', 'KÜME', 'BAŞ', 'AĞRIMAK', 'SIZLAMAK'),
-        Array.of('KALEM', 'TRAŞ', 'BIÇAK', 'SIRT', 'DÖNMEK', 'DOLANMAK'),
-        Array.of('SOKAK', 'KEDİ', 'GÖZ', 'KARA', 'TAHTA', 'KAŞIK'),
-        Array.of('BALIK', 'EKMEK', 'ARA', 'AÇIK', 'HAVA', 'DURUM'),
-        Array.of('CEVİZ', 'KABUK', 'SOYMAK', 'ELMA', 'ŞEKER', 'PANCAR'),
-        Array.of('SU', 'ŞİŞE', 'KAPAK', 'AÇMAK', 'KAPI', 'KOL'),
-        Array.of('KAPI', 'ZİL', 'SES', 'KISMAK', 'ATEŞ', 'BÖCEK'),
-        Array.of('EL', 'FENER', 'PİL', 'BİTMEK', 'YOL', 'AYRIM'),
-        Array.of('YOL', 'KENAR', 'AĞAÇ', 'GÖLGE', 'OYUN', 'BOZMAK'),
-        Array.of('DIŞ', 'KAPI', 'EŞİK', 'ATLAMAK', 'İP', 'CAMBAZ'),
-        Array.of('TAŞ', 'FIRIN', 'EKMEK', 'BÖLMEK', 'HESAP', 'MAKİNE'),
-        Array.of('SÜT', 'KAZAN', 'DİP', 'TUTMAK', 'SÖZ', 'VERMEK'),
-        Array.of('SÖZ', 'KONU', 'BAŞLIK', 'ATMAK', 'TAŞ', 'OCAK'),
-        Array.of('TAŞ', 'KÖPRÜ', 'AYAK', 'KAYMAK', 'BUZ', 'PİST'),
-        Array.of('BUZ', 'DOLAP', 'RAF', 'DİZMEK', 'SIRA', 'GECE'),
-        Array.of('GÜL', 'BAHÇE', 'DUVAR', 'YIKMAK', 'KURAL', 'DIŞ'),
-        Array.of('AT', 'NAL', 'İZ', 'SÜRMEK', 'TARLA', 'KUŞ'),
-        Array.of('KUŞ', 'YUVA', 'ÇORBA', 'TAS', 'DOLU', 'DİZGİN'),
-        Array.of('BAŞ', 'AĞRI', 'İLAÇ', 'İÇMEK', 'SU', 'BARDAK'),
-        Array.of('SU', 'DEPO', 'VANA', 'KAPALI', 'GİŞE', 'FİLM'),
-        Array.of('GÖZ', 'BEBEK', 'RENK', 'ATMAK', 'İMZA', 'GÜN'),
-        Array.of('YAZ', 'TATİL', 'KÖY', 'HAVA', 'ALMAK', 'NEFES'),
-        Array.of('KIŞ', 'UYKU', 'TULUM', 'GİYMEK', 'TAKIM', 'YILDIZ'),
-        Array.of('YILDIZ', 'TOZ', 'BULUT', 'KÜME', 'EV', 'BAKIM'),
-        Array.of('EV', 'SAHİP', 'KEDİ', 'MAMA', 'KAP', 'YIKAMAK'),
-        Array.of('SAÇ', 'TARAK', 'DİŞ', 'FIRÇA', 'SAP', 'KOPMAK'),
-        Array.of('DİŞ', 'MACUN', 'TÜP', 'SIKMAK', 'EL', 'ELDİVEN'),
-        Array.of('EL', 'YAZI', 'DEFTER', 'SAYFA', 'ÇEVİRME', 'DİL'),
+        Array.of('GÜNEŞ', 'GÖZLÜK', 'CAM', 'KAPI', 'KOL', 'DÜĞME'),
+        Array.of('EKMEK', 'TEKNE', 'SU', 'YOL', 'HARİTA', 'RENK'),
+        Array.of('KAR', 'TOP', 'SAHA', 'ÇİZGİ', 'ROMAN', 'KAHRAMAN'),
+        Array.of('YAĞMUR', 'BULUT', 'KÜME', 'EV', 'SAHİP', 'İMZA'),
+        Array.of('KALEM', 'TRAŞ', 'BIÇAK', 'SIRT', 'ÇANTA', 'ASKI'),
+        Array.of('SOKAK', 'KEDİ', 'GÖZ', 'BEBEK', 'ODA', 'PERDE'),
+        Array.of('BALIK', 'EKMEK', 'DİLİM', 'PEYNİR', 'TABAK', 'SET'),
+        Array.of('CEVİZ', 'KABUK', 'RENK', 'TON', 'FARK', 'ORAN'),
+        Array.of('SU', 'ŞİŞE', 'KAPAK', 'VİDA', 'DİŞ', 'FIRÇA'),
+        Array.of('KAPI', 'ZİL', 'SES', 'DALGA', 'BOY', 'FARK'),
+        Array.of('EL', 'FENER', 'PİL', 'ÖMÜR', 'BOY', 'SÜRE'),
+        Array.of('YOL', 'KENAR', 'AĞAÇ', 'GÖLGE', 'OYUN', 'ALAN'),
+        Array.of('DIŞ', 'KAPI', 'EŞİK', 'DEĞER', 'KAYIP', 'ORAN'),
+        Array.of('TAŞ', 'FIRIN', 'EKMEK', 'KOKU', 'DUYU', 'ORGAN'),
+        Array.of('SÜT', 'KAZAN', 'DİP', 'DALGA', 'KÖPÜK', 'BANYO'),
+        Array.of('SÖZ', 'KONU', 'BAŞLIK', 'SAYFA', 'NUMARA', 'PLAKA'),
+        Array.of('TAŞ', 'KÖPRÜ', 'AYAK', 'İZ', 'SÜRE', 'SON'),
+        Array.of('BUZ', 'DOLAP', 'RAF', 'DÜZEN', 'PLAN', 'AŞAMA'),
+        Array.of('GÜL', 'BAHÇE', 'DUVAR', 'BOYUT', 'ORAN', 'HESAP'),
+        Array.of('AT', 'NAL', 'İZ', 'TAKİP', 'SÜRE', 'SINIR'),
+        Array.of('KUŞ', 'YUVA', 'ÇORBA', 'TAS', 'KENAR', 'SÜS'),
+        Array.of('BAŞ', 'AĞRI', 'İLAÇ', 'KUTU', 'KAPAK', 'İZ'),
+        Array.of('SU', 'DEPO', 'VANA', 'KOL', 'SAAT', 'PİL'),
+        Array.of('GÖZ', 'BEBEK', 'SES', 'KAYIT', 'CİHAZ', 'KILIF'),
+        Array.of('YAZ', 'TATİL', 'KÖY', 'HAVA', 'DURUM', 'RAPOR'),
+        Array.of('KIŞ', 'UYKU', 'TULUM', 'FERMUAR', 'DİŞ', 'MACUN'),
+        Array.of('YILDIZ', 'TOZ', 'BULUT', 'KATMAN', 'KALIN', 'DİP'),
+        Array.of('EV', 'BAKIM', 'ÜRÜN', 'ETİKET', 'FİYAT', 'LİSTE'),
+        Array.of('SAÇ', 'TARAK', 'DİŞ', 'HEKİM', 'ODA', 'NUMARA'),
+        Array.of('DİŞ', 'MACUN', 'TÜP', 'AĞIZ', 'TAT', 'DUYU'),
+        Array.of('EL', 'YAZI', 'DEFTER', 'SAYFA', 'KENAR', 'NOT'),
         Array.of('ANA', 'CADDE', 'LAMBA', 'DİREK', 'BAYRAK', 'TÖREN'),
-        Array.of('BAYRAM', 'ŞEKER', 'KUTU', 'KAPAK', 'KAPALI', 'KUTU'),
-        Array.of('KUTU', 'OYUN', 'KURAL', 'BOZMAK', 'AĞIZ', 'TAT'),
-        Array.of('AĞIZ', 'KOKU', 'GİDERME', 'SPREY', 'SAÇ', 'KREM'),
-        Array.of('MASA', 'ÖRTÜ', 'KENAR', 'DİKİŞ', 'SÖKMEK', 'ÇİVİ'),
-        Array.of('DUVAR', 'SAAT', 'PİL', 'ŞARJ', 'ALET', 'KABLO'),
-        Array.of('KOL', 'SAAT', 'KAYIŞ', 'DERİ', 'CEKET', 'YAKA'),
-        Array.of('AYAK', 'İZ', 'TAKİP', 'YAPMAK', 'İŞ', 'BÖLÜM'),
-        Array.of('İŞ', 'YER', 'HEKİM', 'RAPOR', 'YAZMAK', 'ŞİİR'),
+        Array.of('BAYRAM', 'ŞEKER', 'KUTU', 'OYUN', 'KURAL', 'DIŞ'),
+        Array.of('KUTU', 'OYUN', 'KURAL', 'DIŞ', 'AĞIZ', 'TAT'),
+        Array.of('AĞIZ', 'KOKU', 'SPREY', 'ŞİŞE', 'CAM', 'KIRIK'),
+        Array.of('MASA', 'ÖRTÜ', 'KENAR', 'DİKİŞ', 'İPLİK', 'YUMAK'),
+        Array.of('DUVAR', 'SAAT', 'KADRAN', 'CAM', 'BUĞU', 'LEKE'),
+        Array.of('KOL', 'SAAT', 'KAYIŞ', 'TOKA', 'DEMİR', 'HALKA'),
+        Array.of('AYAK', 'BİLEK', 'BURKULMA', 'RİSK', 'ORAN', 'TABLO'),
+        Array.of('İŞ', 'YER', 'HEKİM', 'RAPOR', 'TARİH', 'SAAT'),
         Array.of('ŞİİR', 'KİTAP', 'KAPAK', 'TASARIM', 'ATÖLYE', 'ŞEF'),
-        Array.of('MUTFAK', 'DOLAP', 'ÇEKMECE', 'GÖZ', 'PEK', 'YÜREKLİ'),
-        Array.of('YÜREK', 'YARA', 'İZ', 'KALMAK', 'GEÇ', 'SAATLER'),
-        Array.of('DAĞ', 'HAVA', 'SOĞUK', 'SU', 'KAYNAK', 'SU'),
-        Array.of('KÖY', 'EKMEK', 'DİLİM', 'PEYNİR', 'TABAK', 'SET'),
-        Array.of('PEYNİR', 'BÖREK', 'TEPSİ', 'FIRIN', 'SÜTLAÇ', 'KASE'),
-        Array.of('ZEYTİN', 'AĞAÇ', 'DAL', 'KIRMAK', 'CEVİZ', 'İÇ'),
-        Array.of('LİMON', 'SU', 'SIKACAK', 'CAM', 'VAZO', 'ÇİÇEK'),
-        Array.of('ÇİÇEK', 'SAKSI', 'TOPRAK', 'NEMLİ', 'HAVA', 'AKIM'),
+        Array.of('MUTFAK', 'DOLAP', 'ÇEKMECE', 'GÖZ', 'HİZA', 'NOKTA'),
+        Array.of('YÜREK', 'YARA', 'İZ', 'DERİN', 'SU', 'KAYNAK'),
+        Array.of('DAĞ', 'HAVA', 'BASINÇ', 'ÖLÇER', 'İBRE', 'UÇ'),
+        Array.of('KÖY', 'EKMEK', 'KABUK', 'RENK', 'UYUM', 'DENGE'),
+        Array.of('PEYNİR', 'BÖREK', 'TEPSİ', 'KENAR', 'BIÇAK', 'UÇ'),
+        Array.of('ZEYTİN', 'AĞAÇ', 'DAL', 'GÖLGE', 'BOY', 'ORAN'),
+        Array.of('LİMON', 'SU', 'SIKACAK', 'HAZNE', 'KAPAK', 'CONTA'),
+        Array.of('ÇİÇEK', 'SAKSI', 'TOPRAK', 'NEM', 'ORAN', 'ÖLÇÜM'),
         Array.of('HAVA', 'ALAN', 'PİST', 'IŞIK', 'YANSIMA', 'AÇI'),
-        Array.of('DENİZ', 'FENER', 'KULE', 'SAAT', 'KURMAK', 'ÇADIR'),
-        Array.of('ÇADIR', 'KAMP', 'ATEŞ', 'KÖZ', 'ÜFLEMEK', 'RÜZGÂR'),
-        Array.of('RÜZGÂR', 'GÜL', 'YAPRAK', 'YEŞİL', 'ÇAY', 'KAŞIK'),
-        Array.of('TATLI', 'KAŞIK', 'SAP', 'KISIM', 'BOŞ', 'ZAMAN'),
+        Array.of('DENİZ', 'FENER', 'KULE', 'MERDİVEN', 'BASAMAK', 'SAYI'),
+        Array.of('ÇADIR', 'KAMP', 'ATEŞ', 'KÖZ', 'SICAK', 'DUMAN'),
+        Array.of('RÜZGÂR', 'GÜL', 'YAPRAK', 'DAMAR', 'AĞ', 'YAPI'),
+        Array.of('TATLI', 'TABAK', 'KENAR', 'DESEN', 'ÇİZGİ', 'KALIN'),
         Array.of('ZAMAN', 'TÜNEL', 'GİRİŞ', 'KAPI', 'ANAHTAR', 'DELİK'),
-        Array.of('İPLİK', 'YUMAK', 'SARKMAK', 'AŞAĞI', 'KAT', 'PLAN'),
-        Array.of('KAT', 'KOMŞU', 'SELAM', 'VERMEK', 'EL', 'SIKIŞMA'),
-        Array.of('YATAK', 'ODA', 'PERDE', 'KUMAŞ', 'PAMUK', 'ŞEKER'),
-        Array.of('PAMUK', 'TARLA', 'İŞÇİ', 'EMEK', 'GÜN', 'BİRLİK'),
-        Array.of('OKUL', 'ÇANTA', 'ASKI', 'KOPMAK', 'İP', 'ATLAMAK'),
-        Array.of('OKUL', 'BAŞKAN', 'SEÇİM', 'SANDIK', 'BAŞ', 'DÖNMEK'),
-        Array.of('SINIF', 'TAHTA', 'SİLGİ', 'TOZ', 'YUTMAK', 'HAPLAR'),
-        Array.of('DEFTER', 'KAPAK', 'RENK', 'SOLMAK', 'GÜL', 'DİKEN'),
-        Array.of('TREN', 'GAR', 'BİNA', 'ÇATI', 'AKMAK', 'SU'),
-        Array.of('OTOBÜS', 'DURAK', 'TABELA', 'YAZI', 'OKUMAK', 'KİTAP'),
-        Array.of('BİSİKLET', 'ZİNCİR', 'YAĞ', 'LEKE', 'ÇIKARMA', 'TOZ'),
-        Array.of('ARABA', 'LASTİK', 'HAVA', 'İNMEK', 'MERDİVEN', 'BOŞLUK'),
-        Array.of('GEMİ', 'GÜVERTE', 'KORKULUK', 'DEMİR', 'DÖKMEK', 'SU'),
-        Array.of('UÇAK', 'BİLET', 'FİYAT', 'ARTMAK', 'HIZ', 'SINIR'),
-        Array.of('POSTA', 'KUTU', 'ANAHTAR', 'HALKA', 'TAKMAK', 'KÜPE'),
-        Array.of('KÜPE', 'ÇİÇEK', 'BALKON', 'DEMİR', 'PASLI', 'ÇİVİ'),
-        Array.of('BALKON', 'KAPI', 'CAM', 'BUĞULU', 'AYNA', 'KARŞI'),
-        Array.of('AYNA', 'ÇERÇEVE', 'KENAR', 'ALTIN', 'VARAK', 'SÜSLEME'),
-        Array.of('GÜMÜŞ', 'TEPSİ', 'KENAR', 'OYMALI', 'SANDIK', 'ODA'),
-        Array.of('BAKIR', 'CEZVE', 'KULP', 'SICAK', 'ÇORBA', 'KAŞIK'),
-        Array.of('ÇORBA', 'KEPÇE', 'DELİKLİ', 'KEVGİR', 'SÜZGEÇ', 'TEL'),
-        Array.of('SALATA', 'KASE', 'TAHTA', 'KAŞIK', 'SES', 'DUYMAK'),
-        Array.of('MEYVE', 'SEPET', 'ÖRGÜ', 'YÜN', 'KAZAK', 'YAKA')
+        Array.of('İPLİK', 'YUMAK', 'UÇ', 'DÜĞÜM', 'NOKTA', 'YER'),
+        Array.of('KAT', 'KOMŞU', 'SELAM', 'SÖZ', 'BAŞ', 'TARAF'),
+        Array.of('YATAK', 'ODA', 'PERDE', 'KUMAŞ', 'DOKU', 'TÜR'),
+        Array.of('PAMUK', 'TARLA', 'İŞÇİ', 'EMEK', 'BEDEL', 'TUTAR'),
+        Array.of('OKUL', 'ÇANTA', 'ASKI', 'TOKA', 'DEMİR', 'PARÇA'),
+        Array.of('OKUL', 'BAŞKAN', 'SEÇİM', 'SANDIK', 'KİLİT', 'ANAHTAR'),
+        Array.of('SINIF', 'TAHTA', 'SİLGİ', 'TOZ', 'KATMAN', 'İZ'),
+        Array.of('DEFTER', 'KAPAK', 'KARTON', 'KUTU', 'BÖLME', 'ARALIK'),
+        Array.of('TREN', 'GAR', 'BİNA', 'ÇATI', 'KİREMİT', 'RENK'),
+        Array.of('OTOBÜS', 'DURAK', 'TABELA', 'YAZI', 'PUNTO', 'BOYUT'),
+        Array.of('BİSİKLET', 'ZİNCİR', 'YAĞ', 'LEKE', 'İZ', 'TEMİZ'),
+        Array.of('ARABA', 'LASTİK', 'HAVA', 'BASINÇ', 'DEĞER', 'SINIR'),
+        Array.of('GEMİ', 'GÜVERTE', 'KORKULUK', 'DEMİR', 'PAS', 'LEKE'),
+        Array.of('UÇAK', 'BİLET', 'FİYAT', 'TARİFE', 'LİSTE', 'SIRA'),
+        Array.of('POSTA', 'KUTU', 'ANAHTAR', 'HALKA', 'ZİNCİR', 'BAKLA'),
+        Array.of('KÜPE', 'ÇİÇEK', 'BALKON', 'DEMİR', 'BOYA', 'KUTU'),
+        Array.of('BALKON', 'KAPI', 'CAM', 'PERDE', 'RAY', 'SİSTEM'),
+        Array.of('AYNA', 'ÇERÇEVE', 'KENAR', 'ALTIN', 'VARAK', 'DESEN'),
+        Array.of('GÜMÜŞ', 'TEPSİ', 'KENAR', 'OYMA', 'DETAY', 'ÇİZGİ'),
+        Array.of('BAKIR', 'CEZVE', 'KULP', 'TAHTA', 'KAŞIK', 'SAP'),
+        Array.of('ÇORBA', 'KEPÇE', 'HAZNE', 'HACİM', 'ÖLÇÜ', 'KAP'),
+        Array.of('SALATA', 'KASE', 'TAHTA', 'KAŞIK', 'BOY', 'EBAT'),
+        Array.of('MEYVE', 'SEPET', 'ÖRGÜ', 'DESEN', 'MODEL', 'ÇEŞİT')
       );
-
-
 
       const KB_ROWS = Array.of(
         Array.of('Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'Ğ', 'Ü'),
@@ -373,56 +458,6 @@
       let typed = Array.of();
       let locked = Array.of();
       let finished = false;
-
-      function upTR(str) {
-        return String(str || '').trim().toLocaleUpperCase('tr-TR');
-      }
-      const ORDER_KEY = 'bozkarga_cagrisim_order';
-
-          const RAW_SECOND_WORDS = new Set([
-        'ELBİSE', 'YOK', 'POŞET', 'ÇAY', 'SÜS', 'KARA', 'AÇIK', 'SOĞUK', 'NEMLİ',
-        'YEŞİL', 'BOŞ', 'AŞAĞI', 'GEÇ', 'PEK', 'YÜREKLİ', 'PASLI', 'BUĞULU',
-        'OYMALI', 'SICAK', 'DELİKLİ', 'YÜN', 'DERİ', 'CAM', 'TAHTA', 'ALTIN',
-        'AÇMAK', 'KISMAK', 'BİTMEK', 'BOZMAK', 'ATLAMAK', 'BÖLMEK', 'TUTMAK',
-        'VERMEK', 'ATMAK', 'KAYMAK', 'DİZMEK', 'YIKMAK', 'SÜRMEK', 'İÇMEK',
-        'ALMAK', 'GİYMEK', 'YIKAMAK', 'KOPMAK', 'SIKMAK', 'SÖKMEK', 'YAPMAK',
-        'YAZMAK', 'KALMAK', 'KIRMAK', 'KURMAK', 'ÜFLEMEK', 'SARKMAK', 'YUTMAK',
-        'SOLMAK', 'AKMAK', 'OKUMAK', 'İNMEK', 'DÖKMEK', 'ARTMAK', 'TAKMAK',
-        'DUYMAK', 'SOYMAK', 'SİLMEK', 'ÇİZMEK', 'DOLMAK', 'TAŞMAK', 'AĞRIMAK',
-        'SIZLAMAK', 'DÖNMEK', 'DOLANMAK', 'SAYMAK', 'AŞMAK', 'BAHANE', 'KAPALI',
-        'DOLU', 'DİZGİN', 'İÇ', 'DIŞ', 'ÜST', 'ALT', 'KİTAP', 'ŞİİR', 'ÇİVİ',
-        'SU', 'ÇADIR', 'RÜZGÂR', 'KÜPE', 'KAŞIK', 'KEDİ'
-      ]);
-
-
-      function addPossessiveTR(word) {
-        const w = upTR(word);
-        if (!w || RAW_SECOND_WORDS.has(w)) return w;
-        if (/[IİUÜ]$/.test(w)) return w;
-
-        const vowels = w.match(/[AEIİOÖUÜ]/g);
-        const lastV = vowels ? vowels[vowels.length - 1] : 'A';
-        let buf = 'I';
-        if (lastV === 'E' || lastV === 'İ') buf = 'İ';
-        else if (lastV === 'O' || lastV === 'U') buf = 'U';
-        else if (lastV === 'Ö' || lastV === 'Ü') buf = 'Ü';
-
-        if (/[AEIİOÖUÜ]$/.test(w)) {
-          return w + 'S' + buf;
-        }
-        let stem = w;
-        if (stem.length >= 4) {
-          if (stem.endsWith('K')) stem = stem.slice(0, -1) + 'Ğ';
-          else if (stem.endsWith('P')) stem = stem.slice(0, -1) + 'B';
-          else if (stem.endsWith('Ç')) stem = stem.slice(0, -1) + 'C';
-        }
-        return stem + buf;
-      }
-
-      function formatPairTR(firstWord, secondWord) {
-        return upTR(firstWord) + ' ' + addPossessiveTR(secondWord);
-      }
-
       function getShuffledOrder(total) {
         try {
           const saved = JSON.parse(localStorage.getItem(ORDER_KEY) || 'null');
@@ -449,10 +484,7 @@
         return source[pickedIdx].map(function (w) { return upTR(w).slice(0, COLS); });
       }
 
-
       function requestRewardedHint(hintType, onGranted) {
-        // İlk tekli "Harfi Aç" ücretsizdir; 2. ve sonraki tekli ipuçları ile
-        // tüm "3 Harf Aç" kullanımları reklam kancasından geçer.
         const needsAd = hintType === 'three' || (hintType === 'one' && singleHintCount >= 1);
         if (!needsAd || !window.REKLAM_AKTIF || typeof window.gosterOdulluReklam !== 'function') {
           onGranted();
@@ -483,7 +515,8 @@
             : '✨ 3 Harf Aç';
         }
       }
-           function getTargetWord(rowIdx) {
+
+      function getTargetWord(rowIdx) {
         const base = words[rowIdx] || '';
         return rowIdx > 0 ? addPossessiveTR(base) : base;
       }
@@ -509,7 +542,6 @@
         }
       }
 
-
       function startLevel(lvl) {
         level = Math.max(1, lvl);
         localStorage.setItem(STORAGE_KEY, String(level));
@@ -532,14 +564,12 @@
         const grid = document.getElementById('cz-grid');
         grid.innerHTML = '';
 
-                for (let r = 0; r < words.length; r++) {
-              const solvedNow = r < activeRow || finished;
+        for (let r = 0; r < words.length; r++) {
+          const solvedNow = r < activeRow || finished;
           const targetW = getTargetWord(r);
-          // Yalnızca en son bilinen satır (activeRow - 1) kısa bir an ekli görünür;
-          // sıradaki satır çözülürken önceki satırlarda ek düşer ve yalın kök kalır.
+          // Doğru bilindikten sonra sonraki satır açılınca iyelik eki düşer ve yalın kök kalır.
           const displayW = solvedNow ? words[r] : targetW;
           const rowCols = Math.max(COLS, displayW.length);
-
 
           const wrap = document.createElement('div');
           wrap.className = 'cz-row-wrap';
@@ -562,7 +592,6 @@
               tile.classList.add('solved');
               tile.textContent = displayW.charAt(c);
             } else if (r === activeRow) {
-
               tile.classList.add('active-row');
               if (locked[c]) tile.classList.add('locked-hint');
               if (c === cursorCol) tile.classList.add('cursor');
@@ -589,10 +618,9 @@
         document.getElementById('cz-three-btn').disabled = finished;
         document.getElementById('cz-send-btn').disabled = finished;
       }
-
       function handleKey(ch) {
         if (finished) return;
-                const target = getTargetWord(activeRow);
+        const target = getTargetWord(activeRow);
         if (ch === '⌫') {
           if (!locked[cursorCol] && typed[cursorCol]) {
             typed[cursorCol] = '';
@@ -619,7 +647,7 @@
 
       function revealLetters(count) {
         if (finished) return;
-           const target = getTargetWord(activeRow);
+        const target = getTargetWord(activeRow);
         const hidden = Array.of();
         for (let i = 0; i < target.length; i++) {
           if (!locked[i] && typed[i] !== target.charAt(i)) hidden.push(i);
@@ -674,7 +702,7 @@
             setTimeout(function () { startLevel(level + 1); }, 1100);
           } else {
             setupRow(activeRow);
-                        const prevPair = activeRow >= 2
+            const prevPair = activeRow >= 2
               ? formatPairTR(words[activeRow - 2], words[activeRow - 1]) + ' ✓ — '
               : '';
             document.getElementById('cz-msg').textContent = prevPair + words[activeRow - 1] + ' ile devam eden kelimeyi bul.';
@@ -725,6 +753,7 @@
       };
       document.getElementById('cz-send-btn').onclick = submitRow;
       document.getElementById('cz-new-btn').onclick = function () { startLevel(level); };
+
       document.addEventListener('keydown', function (e) {
         if (finished || e.ctrlKey || e.altKey || e.metaKey) return;
         const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
@@ -743,7 +772,7 @@
           }
         } else if (e.key === 'ArrowRight') {
           e.preventDefault();
-           const target = getTargetWord(activeRow);
+          const target = getTargetWord(activeRow);
           for (let i = cursorCol + 1; i < target.length; i++) {
             if (!locked[i]) { cursorCol = i; render(); break; }
           }
@@ -756,5 +785,7 @@
       startLevel(level);
     })();
   </script>
+
+      
 </body>
 </html>
