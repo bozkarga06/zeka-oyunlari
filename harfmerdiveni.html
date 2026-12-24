@@ -537,25 +537,98 @@
         return d;
       }
 
-      function findShortestPath(len, fromWord, toWord) {
+            const MIN_OPTIMAL_STEPS = 5;
+      const patternCache = {};
+
+      function getPatternMap(len) {
+        if (patternCache[len]) return patternCache[len];
+        const map = {};
         const vocab = Object.keys(DICT[len] || {});
+        for (let i = 0; i < vocab.length; i++) {
+          const w = vocab[i];
+          for (let p = 0; p < len; p++) {
+            const key = w.slice(0, p) + '_' + w.slice(p + 1);
+            if (!map[key]) map[key] = Array.of();
+            map[key].push(w);
+          }
+        }
+        patternCache[len] = map;
+        return map;
+      }
+
+      function getNeighbors(len, word) {
+        const map = getPatternMap(len);
+        const out = Array.of();
+        const seen = new Set([word]);
+        for (let p = 0; p < len; p++) {
+          const key = word.slice(0, p) + '_' + word.slice(p + 1);
+          const bucket = map[key];
+          if (!bucket) continue;
+          for (let j = 0; j < bucket.length; j++) {
+            const cand = bucket[j];
+            if (!seen.has(cand)) {
+              seen.add(cand);
+              out.push(cand);
+            }
+          }
+        }
+        return out;
+      }
+
+      function findShortestPath(len, fromWord, toWord) {
         if (fromWord === toWord) return Array.of(fromWord);
         const queue = Array.of(Array.of(fromWord));
         const visited = new Set([fromWord]);
-        while (queue.length > 0) {
-          const curPath = queue.shift();
+        let head = 0;
+        while (head < queue.length) {
+          const curPath = queue[head++];
           const tail = curPath[curPath.length - 1];
-          for (let i = 0; i < vocab.length; i++) {
-            const cand = vocab[i];
-            if (visited.has(cand) || diffCount(tail, cand) !== 1) continue;
+          const nexts = getNeighbors(len, tail);
+          for (let i = 0; i < nexts.length; i++) {
+            const cand = nexts[i];
+            if (visited.has(cand)) continue;
             const nextPath = curPath.concat([cand]);
             if (cand === toWord) return nextPath;
             visited.add(cand);
             queue.push(nextPath);
           }
         }
-        return Array.of(fromWord, toWord);
+        return Array.of();
       }
+
+      function generateDeepPuzzle(len, minSteps, maxSteps) {
+        const vocab = Object.keys(DICT[len] || {});
+        for (let attempt = 0; attempt < 60; attempt++) {
+          const start = vocab[Math.floor(Math.random() * vocab.length)];
+          if (!start || getNeighbors(len, start).length < 2) continue;
+          const dist = {};
+          dist[start] = 0;
+          const queue = Array.of(start);
+          const candidates = Array.of();
+          let head = 0;
+          while (head < queue.length && head < 2500) {
+            const cur = queue[head++];
+            const d = dist[cur];
+            if (d >= maxSteps) continue;
+            const nexts = getNeighbors(len, cur);
+            for (let i = 0; i < nexts.length; i++) {
+              const nb = nexts[i];
+              if (dist[nb] !== undefined) continue;
+              dist[nb] = d + 1;
+              queue.push(nb);
+              if (d + 1 >= minSteps && d + 1 <= maxSteps) {
+                candidates.push(nb);
+              }
+            }
+          }
+          if (candidates.length > 0) {
+            const goal = candidates[Math.floor(Math.random() * candidates.length)];
+            return { start: start, goal: goal };
+          }
+        }
+        return { start: 'ÇİNİ', goal: 'SILA' };
+      }
+
 
       function requestRewardedAction(isFullStep, onGranted) {
         const needsAd = isFullStep || hintCount >= 1;
@@ -575,9 +648,19 @@
         document.querySelectorAll('.hm-len-btn').forEach(function (b) {
           b.classList.toggle('active', Number(b.dataset.len) === len);
         });
-        const list = PUZZLES[len] || PUZZLES[4];
+             const list = PUZZLES[len] || PUZZLES[4];
         const savedIdx = parseInt(localStorage.getItem(LEVEL_KEY + len) || '0', 10) || 0;
-        currentPuzzle = list[savedIdx % list.length];
+        let chosen = null;
+        for (let offset = 0; offset < list.length; offset++) {
+          const cand = list[(savedIdx + offset) % list.length];
+          const route = findShortestPath(len, cand.start, cand.goal);
+          if (route.length - 1 >= MIN_OPTIMAL_STEPS) {
+            chosen = cand;
+            break;
+          }
+        }
+        currentPuzzle = chosen || generateDeepPuzzle(len, 5, 8);
+
         path = Array.of(currentPuzzle.start);
         selectedIdx = 0;
         hintCount = 0;
