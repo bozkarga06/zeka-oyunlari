@@ -55,6 +55,7 @@
     yankiodasi: 'Yankı Odası',
     cagrisim: 'Çağrışım Zinciri',
     milyonyolu: 'Milyon Yolu',
+    harfmerdiveni: 'Harf Merdiveni',
     zip: 'Zip',
     ol: 'Ok Labirenti',
     mj: 'Mahjong',
