@@ -126,6 +126,71 @@
   let level = parseInt(localStorage.getItem(LEVEL_KEY) || '1', 10) || 1;
   let totalScore = parseInt(localStorage.getItem(SCORE_KEY) || '0', 10) || 0;
   let autoFill = true;
+    const CAT_KEY = 'bozkarga_sifrelisoz_cat';
+  let activeCat = localStorage.getItem(CAT_KEY) || 'all';
+  const SOLVED_KEY = 'bozkarga_sifrelisoz_solved';
+  let currentGlobalIdx = 0;
+
+  function getSolvedSet() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SOLVED_KEY) || '[]');
+      return new Set(Array.isArray(saved) ? saved : []);
+    } catch (e) {
+      return new Set();
+    }
+  }
+
+  function markCurrentSolved() {
+    const solvedSet = getSolvedSet();
+    solvedSet.add(currentGlobalIdx);
+    localStorage.setItem(SOLVED_KEY, JSON.stringify(Array.from(solvedSet)));
+  }
+
+  function getOrderedIndicesForCategory() {
+    const order = getShuffledOrder(PUZZLES.length);
+    const filteredOrder = order.filter(function (globalIdx) {
+      return matchesCategory(PUZZLES[globalIdx], activeCat);
+    });
+    if (filteredOrder.length > 0) return filteredOrder;
+    return getFilteredPool().map(function (entry) { return entry.idx; });
+  }
+
+  function matchesCategory(item, cat) {
+    if (cat === 'all') return true;
+    if (cat === 'Ortak Tema') return String(item.tur || '').indexOf('Ortak Tema') === 0;
+    return item.tur === cat;
+  }
+
+  function getFilteredPool() {
+    const out = Array.of();
+    PUZZLES.forEach(function (item, idx) {
+      if (matchesCategory(item, activeCat)) {
+        out.push({ item: item, idx: idx });
+      }
+    });
+    return out.length > 0 ? out : PUZZLES.map(function (item, idx) { return { item: item, idx: idx }; });
+  }
+
+   function syncFilterUI() {
+    document.querySelectorAll('.ss-cat-btn').forEach(function (btn) {
+      btn.classList.toggle('active', btn.dataset.cat === activeCat);
+    });
+    const picker = document.getElementById('ss-picker');
+    if (!picker) return;
+    const ordered = getOrderedIndicesForCategory();
+    const solvedSet = getSolvedSet();
+    picker.innerHTML = '';
+    for (let i = 1; i <= ordered.length; i++) {
+      const opt = document.createElement('option');
+      opt.value = String(i);
+      const doneMark = solvedSet.has(ordered[i - 1]) ? ' ✓' : '';
+      opt.textContent = 'Bölüm ' + i + '/' + ordered.length + doneMark;
+      if (i === ((level - 1) % ordered.length) + 1) opt.selected = true;
+      picker.appendChild(opt);
+    }
+  }
+
+
   let errors = 0;
   let hintCount = 0;
   let finished = false;
@@ -176,11 +241,21 @@
     });
   }
 
-  function startLevel(lvl) {
-    level = Math.max(1, lvl);
+    function startLevel(lvl) {
+    const pool = getFilteredPool();
+    level = ((Math.max(1, lvl) - 1) % pool.length) + 1;
     localStorage.setItem(LEVEL_KEY, String(level));
     const order = getShuffledOrder(PUZZLES.length);
-    currentItem = PUZZLES[order[(level - 1) % PUZZLES.length]];
+    const filteredOrder = order.filter(function (globalIdx) {
+      return matchesCategory(PUZZLES[globalIdx], activeCat);
+    });
+    const chosenIdx = filteredOrder.length > 0
+      ? filteredOrder[(level - 1) % filteredOrder.length]
+      : pool[(level - 1) % pool.length].idx;
+          currentGlobalIdx = chosenIdx;
+    currentItem = PUZZLES[chosenIdx];
+    syncFilterUI();
+
     const fullText = upTR(currentItem.metin);
     words = fullText.split(/\s+/);
 
@@ -336,6 +411,8 @@
       addHubScore(10);
       if (isPuzzleSolved()) {
         finished = true;
+                markCurrentSolved();
+        syncFilterUI();
         const bonus = Math.max(40, 110 - errors * 25);
         addHubScore(bonus);
         if (window.OyunEfekt) window.OyunEfekt.basari();
@@ -427,6 +504,20 @@
       }
     } catch (e) {}
   }, 700);
+  document.querySelectorAll('.ss-cat-btn').forEach(function (btn) {
+    btn.onclick = function () {
+      activeCat = btn.dataset.cat || 'all';
+      localStorage.setItem(CAT_KEY, activeCat);
+      startLevel(1);
+    };
+  });
+
+  const pickerEl = document.getElementById('ss-picker');
+  if (pickerEl) {
+    pickerEl.onchange = function () {
+      startLevel(parseInt(pickerEl.value, 10) || 1);
+    };
+  }
 
   startLevel(level);
 })();
