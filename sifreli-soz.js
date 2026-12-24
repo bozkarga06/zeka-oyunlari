@@ -329,11 +329,15 @@
       return userByNum[num] === numToLetter[num];
     });
   }
-  function render(shake) {
-    document.getElementById('ss-lvl').textContent = 'Bölüm ' + level;
+    function render(shake) {
+    const solvedSet = getSolvedSet();
+    const isCurrentDone = solvedSet.has(currentGlobalIdx);
+    const baseTag = currentItem ? currentItem.tur : 'Şifreli Söz';
+    document.getElementById('ss-lvl').textContent =
+      'Bölüm ' + level + ' • ' + solvedSet.size + '/' + PUZZLES.length;
     document.getElementById('ss-err').textContent = 'Hatalar: ' + errors + '/' + MAX_ERR;
     document.getElementById('ss-score').textContent = 'Puan: ' + totalScore;
-    document.getElementById('ss-tag').textContent = currentItem ? currentItem.tur : 'Şifreli Söz';
+    document.getElementById('ss-tag').textContent = isCurrentDone ? (baseTag + ' ✓') : baseTag;
     document.getElementById('ss-auto-btn').textContent = 'Otomatik: ' + (autoFill ? 'Açık' : 'Kapalı');
     document.getElementById('ss-auto-btn').classList.toggle('toggle-on', autoFill);
     document.getElementById('ss-hint-btn').textContent =
