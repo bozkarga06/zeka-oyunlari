@@ -5,68 +5,69 @@
   window.REKLAM_AKTIF = Boolean(window.REKLAM_AKTIF);
 
   // Çevrimdışı durumda da doğrudan oynanabilen yerleşik anagram paketleri
-   const BUILTIN_SETS = Array.of(
-    { root: 'LEOPAR', words: Array.of('LEOPAR', 'PERA', 'ELMA', 'ARPA', 'PARE', 'OPAL', 'ROLA') },
-    { root: 'KALEMİ', words: Array.of('KALEM', 'KELAM', 'ALEM', 'ELMA', 'KALE', 'AMEL', 'İMLA') },
-    { root: 'KARPUZ', words: Array.of('KARPUZ', 'ARZU', 'PARK', 'KURA', 'ZURNA', 'KUPA') },
-    { root: 'KARTAL', words: Array.of('KARTAL', 'TARLA', 'KART', 'KRAL', 'ATAL', 'KARA', 'ALAK') },
-    { root: 'MERAKL', words: Array.of('MERAK', 'KREM', 'KARE', 'AMEL', 'ALEM', 'EMİR') },
+    const BUILTIN_SETS = Array.of(
+    { root: 'LEOPAR', words: Array.of('LEOPAR', 'PARE', 'OPAL', 'ARPA', 'ORAL', 'ROL', 'PAL') },
+    { root: 'KALEM', words: Array.of('KALEM', 'KELAM', 'ELMA', 'ALEM', 'KALE', 'AMEL', 'LAM') },
+    { root: 'KARPUZ', words: Array.of('KARPUZ', 'PARK', 'KUPA', 'KURA', 'ARZU', 'KUR', 'KAR') },
+    { root: 'KARTAL', words: Array.of('KARTAL', 'TARLA', 'KART', 'KRAL', 'KARA', 'ATAL', 'KAT') },
+    { root: 'MERAK', words: Array.of('MERAK', 'KREM', 'KARE', 'MERA', 'KAM', 'KAR', 'KEM') },
     { root: 'SARMAK', words: Array.of('SARMAK', 'MARKA', 'KARMA', 'RAKAM', 'ARAMA', 'KASA', 'MASA') },
-    { root: 'KİTAPL', words: Array.of('KİTAP', 'PATİK', 'TALİP', 'İPTAL', 'KALP', 'ATIK') },
-    { root: 'BAŞLIK', words: Array.of('BAŞLIK', 'BASKI', 'AKIŞ', 'ALIK', 'KISA', 'AŞIK') },
-    { root: 'KASVET', words: Array.of('KASVET', 'VAKET', 'KASE', 'SEVK', 'KAST', 'AKSE') },
-    { root: 'SİRKEL', words: Array.of('SİRKE', 'KESİR', 'ESİR', 'ERİS', 'REİS', 'SERİ') },
-    { root: 'KERVAN', words: Array.of('KERVAN', 'EVRAK', 'REVA', 'VERA', 'KARE', 'RAKE') },
-    { root: 'MANTAR', words: Array.of('MANTAR', 'ARTMA', 'ATMA', 'ARMA', 'MANA', 'NARA') },
-    { root: 'KANTAR', words: Array.of('KANTAR', 'AKRAN', 'KARA', 'NARA', 'TAKA', 'KART') },
-    { root: 'SULTAN', words: Array.of('SULTAN', 'USLAN', 'SULH', 'ULAN', 'SUNA', 'ASUT') },
-    { root: 'SANDAL', words: Array.of('SANDAL', 'ASLAN', 'SALAN', 'ALAN', 'DALA', 'SADA') },
-    { root: 'MANDAL', words: Array.of('MANDAL', 'DALMA', 'DAMLA', 'ALAN', 'DAMA', 'MANA') },
-    { root: 'BALKON', words: Array.of('BALKON', 'KOLAN', 'KABLO', 'BLOK', 'BALO', 'KOLA') },
-    { root: 'KARTON', words: Array.of('KARTON', 'AKORT', 'KOTRA', 'KORT', 'ORAK', 'NOTA') },
-    { root: 'PARDON', words: Array.of('PARDON', 'PARDO', 'ORAN', 'PANO', 'DEPO', 'ONAR') },
-    { root: 'FİNCAN', words: Array.of('FİNCAN', 'FİNA', 'İNAN', 'CANİ', 'ANİF', 'NİDA') },
-    { root: 'TARÇIN', words: Array.of('TARÇIN', 'ÇINAR', 'ÇIRA', 'ARTI', 'TANI', 'ATIK') },
-    { root: 'KARMAN', words: Array.of('KARMAN', 'KARMA', 'MARKA', 'RAKAM', 'KARA', 'MANA') },
-    { root: 'HARMAN', words: Array.of('HARMAN', 'RAHMAN', 'MAHAR', 'ARMA', 'NARA', 'HARA') },
-    { root: 'DERMAN', words: Array.of('DERMAN', 'MARDEN', 'MADEN', 'DEMA', 'MERA', 'NEMA') },
-    { root: 'FERMAN', words: Array.of('FERMAN', 'MANEF', 'MERA', 'NEMA', 'REFA', 'FENA') },
-    { root: 'TERAZİ', words: Array.of('TERAZİ', 'ZİRAAT', 'TERZİ', 'ERAT', 'TİRE', 'RİZE') },
-    { root: 'PARSEL', words: Array.of('PARSEL', 'SELPA', 'SERP', 'APSE', 'ARSL', 'PARE') },
-    { root: 'KAPSÜL', words: Array.of('KAPSÜL', 'PLAK', 'KALP', 'KÜS', 'ASÜ', 'SÜP') },
-    { root: 'LASTİK', words: Array.of('LASTİK', 'STİL', 'ASİT', 'SAİT', 'KİL', 'TİK') },
-    { root: 'PLASTİ', words: Array.of('PLAST', 'İPTAL', 'TALİP', 'PATİ', 'SALİ', 'ASİT') },
-    { root: 'KONSOL', words: Array.of('KONSOL', 'SOLON', 'KLON', 'SOLO', 'SKOR', 'OLUK') },
-    { root: 'PASTEL', words: Array.of('PASTEL', 'PALET', 'SEPAT', 'APSE', 'STEP', 'TELA') },
-    { root: 'KASTEL', words: Array.of('KASTEL', 'KALE', 'KASE', 'SELA', 'TELA', 'SAKE') },
-    { root: 'SERHAT', words: Array.of('SERHAT', 'HASRET', 'SAHTE', 'SERA', 'TERA', 'HARS') },
-    { root: 'HASRET', words: Array.of('HASRET', 'SERHAT', 'SAHTE', 'SETA', 'HARE', 'RAST') },
-    { root: 'MAHSUL', words: Array.of('MAHSUL', 'MALUS', 'ULAM', 'ALUM', 'SULA', 'MAHL') },
-    { root: 'MARŞAL', words: Array.of('MARŞAL', 'ŞALMA', 'ARMA', 'ŞALA', 'ALMA', 'MALA') },
-    { root: 'KORSAN', words: Array.of('KORSAN', 'SONAR', 'ORAN', 'ONAR', 'SKOR', 'KORA') },
-    { root: 'PANJUR', words: Array.of('PANJUR', 'JURNA', 'PURA', 'ARUN', 'NURA', 'PARN') },
-    { root: 'SANCAK', words: Array.of('SANCAK', 'ANCAK', 'KASA', 'SANA', 'CANA', 'AKSA') },
-    { root: 'MİMARİ', words: Array.of('MİMAR', 'MİRA', 'AMİR', 'İMAR', 'RAMİ', 'MİRİ') },
-    { root: 'SİNERJ', words: Array.of('SERİN', 'ESİR', 'REİS', 'SERİ', 'SİNİ', 'ERİN') },
-    { root: 'KARİNA', words: Array.of('KARİNA', 'KARİN', 'İRAN', 'RİNA', 'NARİ', 'KARA') },
-    { root: 'MARİNA', words: Array.of('MARİNA', 'MİNA', 'AMİR', 'İMAR', 'RİNA', 'MANA') },
-    { root: 'GALERİ', words: Array.of('GALERİ', 'GERİ', 'ERGİ', 'LİRA', 'İARE', 'GALE') },
-    { root: 'KALORİ', words: Array.of('KALORİ', 'LİRA', 'KORA', 'ORAK', 'KİLO', 'ROLA') },
-    { root: 'SENATO', words: Array.of('SENATO', 'NOTA', 'SETA', 'ETNA', 'SONA', 'ATON') },
-    { root: 'TEORİK', words: Array.of('TEORİ', 'TERK', 'KORT', 'TİRE', 'ERİT', 'ROKET') },
-    { root: 'MORFİN', words: Array.of('FORM', 'NORM', 'FİLM', 'MİR', 'FON', 'MOR') },
-    { root: 'KOMBİN', words: Array.of('KOMBİ', 'BİN', 'KİM', 'KİN', 'NOM', 'BOK') },
-    { root: 'SİSTEM', words: Array.of('SİSTEM', 'SİTE', 'İSTEM', 'TEST', 'MEST', 'SEMT') },
-    { root: 'KÜLTÜR', words: Array.of('KÜLT', 'TÜRK', 'KÜRT', 'LÜT', 'TÜR', 'KÜR') },
-    { root: 'DESTAN', words: Array.of('DESTAN', 'SANDE', 'SETA', 'EDAT', 'DANE', 'SENA') },
-    { root: 'MEKTUP', words: Array.of('MEKTUP', 'KUTUP', 'TUMP', 'ETM', 'KUP', 'TEK') },
-    { root: 'ZEYTİN', words: Array.of('ZEYTİN', 'NİYET', 'YETİ', 'TEİN', 'TİNE', 'İZEY') },
-    { root: 'PEYNİR', words: Array.of('PEYNİR', 'PERİ', 'PİRE', 'YENİ', 'İRİN', 'ERİN') },
-    { root: 'TARİFE', words: Array.of('TARİFE', 'TARİF', 'ARİFE', 'İARE', 'TİRE', 'FAİR') },
-    { root: 'KAFİLE', words: Array.of('KAFİLE', 'FAİL', 'ELİF', 'FİLE', 'KALE', 'AİLE') },
-    { root: 'HARİTA', words: Array.of('HARİTA', 'TARİH', 'HATIR', 'RAHAT', 'ATİH', 'HATA') },
-    { root: 'SAHİFE', words: Array.of('SAHİFE', 'HAFİF', 'SAHİ', 'SEFA', 'HİSE', 'FAHS') }
+    { root: 'KİTAP', words: Array.of('KİTAP', 'PATİK', 'TALİP', 'İPTAL', 'PAT', 'TİP', 'KAT') },
+    { root: 'BAŞLIK', words: Array.of('BAŞLIK', 'BASKI', 'AŞIK', 'KISA', 'AKIŞ', 'ALIK', 'BAŞ') },
+    { root: 'KASVET', words: Array.of('KASVET', 'KASE', 'SEVK', 'KAST', 'AKSE', 'SET', 'KAS') },
+    { root: 'SİRKE', words: Array.of('SİRKE', 'KESİR', 'ESİR', 'REİS', 'SERİ', 'İRİ', 'SEK') },
+    { root: 'KERVAN', words: Array.of('KERVAN', 'EVRAK', 'REVA', 'KARE', 'VER', 'KAR', 'NAR') },
+    { root: 'MANTAR', words: Array.of('MANTAR', 'ARTMA', 'ATMA', 'ARMA', 'MANA', 'NARA', 'TAM') },
+    { root: 'KANTAR', words: Array.of('KANTAR', 'AKRAN', 'KARA', 'NARA', 'TAKA', 'KART', 'KAN') },
+    { root: 'SULTAN', words: Array.of('SULTAN', 'USLAN', 'ULAN', 'SUNA', 'SUL', 'SAL', 'TAN') },
+    { root: 'SANDAL', words: Array.of('SANDAL', 'ASLAN', 'ALAN', 'DALA', 'SADA', 'DAL', 'SAL') },
+    { root: 'MANDAL', words: Array.of('MANDAL', 'DALMA', 'DAMLA', 'ALAN', 'DAMA', 'MANA', 'DAM') },
+    { root: 'BALKON', words: Array.of('BALKON', 'KOLAN', 'KABLO', 'BLOK', 'BALO', 'KOLA', 'BOL') },
+    { root: 'KARTON', words: Array.of('KARTON', 'AKORT', 'KORT', 'ORAK', 'NOTA', 'TON', 'KOR') },
+    { root: 'PARDON', words: Array.of('PARDON', 'ORAN', 'PANO', 'ONAR', 'DAR', 'ODA', 'MOR') },
+    { root: 'FİNCAN', words: Array.of('FİNCAN', 'İNAN', 'CANİ', 'NİDA', 'CAN', 'ANİ', 'FİN') },
+    { root: 'TARÇIN', words: Array.of('TARÇIN', 'ÇINAR', 'ÇIRA', 'ARTI', 'TANI', 'ÇAN', 'TAR') },
+    { root: 'KARMAN', words: Array.of('KARMAN', 'KARMA', 'MARKA', 'RAKAM', 'KARA', 'MANA', 'NAM') },
+    { root: 'HARMAN', words: Array.of('HARMAN', 'ARMA', 'NARA', 'HARA', 'HAM', 'HAN', 'NAR') },
+    { root: 'DERMAN', words: Array.of('DERMAN', 'MADEN', 'MERA', 'NEMA', 'DEM', 'NEM', 'DAR') },
+    { root: 'FERMAN', words: Array.of('FERMAN', 'MERA', 'NEMA', 'FENA', 'FAN', 'FEN', 'NAM') },
+    { root: 'TERAZİ', words: Array.of('TERAZİ', 'TERZİ', 'ERAT', 'TİRE', 'TEZ', 'ZAT', 'TER') },
+    { root: 'PARSEL', words: Array.of('PARSEL', 'SERP', 'APSE', 'PARE', 'SEL', 'SAP', 'PAS') },
+    { root: 'KAPSÜL', words: Array.of('KAPSÜL', 'PLAK', 'KALP', 'KÜS', 'SÜP', 'KAS', 'SAL') },
+    { root: 'LASTİK', words: Array.of('LASTİK', 'STİL', 'ASİT', 'SAİT', 'KİL', 'TİK', 'SAL') },
+    { root: 'İPTAL', words: Array.of('İPTAL', 'TALİP', 'PATİ', 'ALİ', 'PİL', 'TİP', 'ATİ') },
+    { root: 'KONSOL', words: Array.of('KONSOL', 'KLON', 'SOLO', 'OLUK', 'SON', 'SOL', 'KOL') },
+    { root: 'PASTEL', words: Array.of('PASTEL', 'PALET', 'APSE', 'TELA', 'SET', 'PAS', 'SAL') },
+    { root: 'KASTEL', words: Array.of('KASTEL', 'KALE', 'KASE', 'SELA', 'TELA', 'KAS', 'SEL') },
+    { root: 'SERHAT', words: Array.of('SERHAT', 'HASRET', 'SAHTE', 'SERA', 'TERA', 'HARS', 'TAS') },
+    { root: 'HASRET', words: Array.of('HASRET', 'SERHAT', 'SAHTE', 'HARE', 'RAST', 'SER', 'HAT') },
+    { root: 'MAHSUL', words: Array.of('MAHSUL', 'ULAM', 'SULA', 'HAL', 'MAL', 'SAL', 'SUM') },
+    { root: 'MARŞAL', words: Array.of('MARŞAL', 'ARMA', 'ALMA', 'MALA', 'ŞAL', 'MAL', 'RAM') },
+    { root: 'KORSAN', words: Array.of('KORSAN', 'SONAR', 'ORAN', 'ONAR', 'KORA', 'KOR', 'SON') },
+    { root: 'PANJUR', words: Array.of('PANJUR', 'JURNA', 'NAR', 'RUN', 'PAN', 'RUP', 'NUR') },
+    { root: 'SANCAK', words: Array.of('SANCAK', 'ANCAK', 'KASA', 'SANA', 'CANA', 'AKSA', 'CAN') },
+    { root: 'MİMARİ', words: Array.of('MİMARİ', 'MİMAR', 'AMİR', 'İMAR', 'MİRİ', 'MİR', 'İRİ') },
+    { root: 'SERİN', words: Array.of('SERİN', 'ESİR', 'REİS', 'SERİ', 'SİNİ', 'ERİN', 'SEN') },
+    { root: 'KARİNA', words: Array.of('KARİNA', 'KARİN', 'İRAN', 'RİNA', 'KARA', 'NAR', 'KAR') },
+    { root: 'MARİNA', words: Array.of('MARİNA', 'MİNA', 'AMİR', 'İMAR', 'RİNA', 'MANA', 'NAM') },
+    { root: 'GALERİ', words: Array.of('GALERİ', 'GERİ', 'ERGİ', 'LİRA', 'GALE', 'GAR', 'GİR') },
+    { root: 'KALORİ', words: Array.of('KALORİ', 'LİRA', 'KORA', 'ORAK', 'KİLO', 'KOL', 'ROL') },
+    { root: 'SENATO', words: Array.of('SENATO', 'NOTA', 'SONA', 'TON', 'SON', 'SET', 'SEN') },
+    { root: 'TEORİK', words: Array.of('TEORİ', 'TERK', 'KORT', 'TİRE', 'ERİT', 'KOR', 'TEK') },
+    { root: 'MORFİN', words: Array.of('MORFİN', 'FORM', 'NORM', 'MİR', 'FON', 'MOR', 'FİN') },
+    { root: 'KOMBİN', words: Array.of('KOMBİN', 'KOMBİ', 'BİN', 'KİM', 'KİN', 'KOMİ', 'KOM') },
+    { root: 'SİSTEM', words: Array.of('SİSTEM', 'SİTE', 'İSTEM', 'TEST', 'MEST', 'SEMT', 'SES') },
+    { root: 'KÜLTÜR', words: Array.of('KÜLTÜR', 'KÜLT', 'TÜRK', 'TÜR', 'KÜR', 'KÜL', 'LÜK') },
+    { root: 'DESTAN', words: Array.of('DESTAN', 'EDAT', 'DANE', 'SENA', 'SET', 'SEN', 'TAN') },
+    { root: 'MEKTUP', words: Array.of('MEKTUP', 'KUTUP', 'KUP', 'TEK', 'TUP', 'KUM', 'PUT') },
+    { root: 'ZEYTİN', words: Array.of('ZEYTİN', 'NİYET', 'YETİ', 'TEZ', 'YİN', 'TİN', 'NET') },
+    { root: 'PEYNİR', words: Array.of('PEYNİR', 'PERİ', 'PİRE', 'YENİ', 'İRİN', 'ERİN', 'PEY') },
+    { root: 'TARİFE', words: Array.of('TARİFE', 'TARİF', 'ARİFE', 'TİRE', 'RAF', 'TER', 'FİT') },
+    { root: 'KAFİLE', words: Array.of('KAFİLE', 'FAİL', 'ELİF', 'FİLE', 'KALE', 'AİLE', 'FİL') },
+    { root: 'HARİTA', words: Array.of('HARİTA', 'TARİH', 'HATIR', 'RAHAT', 'HATA', 'HAT', 'TAR') },
+    { root: 'SAHİFE', words: Array.of('SAHİFE', 'SAHİ', 'SEFA', 'FES', 'HAS', 'SAF', 'HİS') }
   );
+
 
 
   function upTR(str) {
@@ -92,25 +93,45 @@
     return true;
   }
 
-  function collectSubAnagrams(rootWord, fallbackWords) {
+    function isLikelyInflected(word, baseSet) {
+    if (word.length >= 5 && /[IİUÜ]$/.test(word)) {
+      const stem = word.slice(0, -1);
+      if (baseSet.has(stem)) return true;
+    }
+    return false;
+  }
+
+  function collectSubAnagrams(rootWord, preferredWords) {
     const poolMap = countLetters(rootWord);
-    const valid = new Set();
-    fallbackWords.forEach(function (w) {
+    const boardList = Array.of();
+    const boardSet = new Set();
+    const bonusSet = new Set();
+
+    preferredWords.forEach(function (w) {
       const u = upTR(w);
-      if (u.length >= 3 && u.length <= rootWord.length && canBuildFrom(u, poolMap)) {
-        valid.add(u);
+      if (u.length >= 3 && u.length <= rootWord.length && canBuildFrom(u, poolMap) && !boardSet.has(u)) {
+        boardSet.add(u);
+        boardList.push(u);
       }
     });
+
     if (window.HARICI_TDK_SOZLUK instanceof Set) {
       window.HARICI_TDK_SOZLUK.forEach(function (raw) {
         const u = upTR(raw);
-        if (u.length >= 3 && u.length <= rootWord.length && /^[A-ZÇĞİÖŞÜ]+$/.test(u) && canBuildFrom(u, poolMap)) {
-          valid.add(u);
+        if (u.length < 3 || u.length > rootWord.length || !/^[A-ZÇĞİÖŞÜ]+$/.test(u)) return;
+        if (!canBuildFrom(u, poolMap)) return;
+        bonusSet.add(u);
+        if (!boardSet.has(u) && !isLikelyInflected(u, boardSet) && !isLikelyInflected(u, bonusSet)) {
+          boardSet.add(u);
+          boardList.push(u);
         }
       });
     }
-    return Array.from(valid);
+
+    boardList.forEach(function (w) { bonusSet.delete(w); });
+    return { board: boardList, all: new Set(boardList.concat(Array.from(bonusSet))) };
   }
+
 
   function buildCrosswordLayout(candidateWords) {
     const sorted = candidateWords
@@ -424,9 +445,9 @@
     level = Math.max(1, lvl);
     localStorage.setItem(LEVEL_KEY, String(level));
     const pack = BUILTIN_SETS[(level - 1) % BUILTIN_SETS.length];
-    const subList = collectSubAnagrams(pack.root, pack.words);
-    allValidWords = new Set(subList);
-    layout = buildCrosswordLayout(subList.length >= 3 ? subList : pack.words);
+    const sub = collectSubAnagrams(pack.root, pack.words);
+    allValidWords = sub.all;
+    layout = buildCrosswordLayout(sub.board.length >= 3 ? sub.board : pack.words);
     wheelLetters = upTR(pack.root).split('').sort(function () { return Math.random() - 0.5; });
     selectedOrder = Array.of();
     revealedCells = new Set();
