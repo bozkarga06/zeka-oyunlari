@@ -91,6 +91,41 @@
       padding: 2px 10px;
       margin-bottom: 8px;
     }
+        .ss-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+    .ss-cat-btn {
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid #35547a;
+      background: #0f1f38;
+      color: #94a3b8;
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .ss-cat-btn.active {
+      background: rgba(34, 211, 238, 0.22);
+      border-color: var(--cyan);
+      color: #cffafe;
+    }
+    .ss-picker {
+      padding: 4px 6px;
+      border-radius: 8px;
+      border: 1px solid #35547a;
+      background: #0f1f38;
+      color: #fde68a;
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+      max-width: 112px;
+    }
+
     .ss-board {
       display: flex;
       flex-direction: column;
@@ -252,6 +287,13 @@
       <span id="ss-lvl" style="color:#22d3ee;">Bölüm 1</span>
       <span id="ss-err" style="color:#f87171;">Hatalar: 0/3</span>
       <span id="ss-score" style="color:#facc15;">Puan: 0</span>
+    </div>
+        <div class="ss-filter-bar">
+      <button type="button" class="ss-cat-btn active" data-cat="all">Tümü</button>
+      <button type="button" class="ss-cat-btn" data-cat="Atasözü">Atasözü</button>
+      <button type="button" class="ss-cat-btn" data-cat="Deyim">Deyim</button>
+      <button type="button" class="ss-cat-btn" data-cat="Ortak Tema">Ortak Tema</button>
+      <select id="ss-picker" class="ss-picker" aria-label="Bölüm Seç"></select>
     </div>
     <div id="ss-tag" class="ss-tag">Atasözü</div>
     <div id="ss-board" class="ss-board"></div>
