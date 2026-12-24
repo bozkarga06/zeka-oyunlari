@@ -632,7 +632,17 @@
             return { start: start, goal: goal };
           }
         }
-        return { start: 'KARA', goal: 'SILA' };
+                const fallbackList = (PUZZLES[len] && PUZZLES[len].length > 0)
+          ? PUZZLES[len]
+          : PUZZLES[4];
+        const prevPair = currentPuzzle ? (currentPuzzle.start + '>' + currentPuzzle.goal) : '';
+        const altPool = fallbackList.filter(function (p) {
+          return (p.start + '>' + p.goal) !== prevPair;
+        });
+        const pickFrom = altPool.length > 0 ? altPool : fallbackList;
+        const chosen = pickFrom[Math.floor(Math.random() * pickFrom.length)];
+        return { start: chosen.start, goal: chosen.goal };
+
       }
 
 
