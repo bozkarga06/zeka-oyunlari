@@ -2456,6 +2456,11 @@ window.BozkargaBolumSistemi = (function () {
       baslik: '❓ Çağrışım Zinciri Nasıl Oynanır?',
       metin: 'Üstteki kelimeyle anlamlı bir Türkçe öbek veya deyim oluşturan sıradaki kelimeyi tahmin et. İlk Harfi Aç ücretsizdir; sonraki tekli ve 3 harf ipuçları reklam kancasıyla çalışır.'
     },
+        harfmerdiveni: {
+      baslik: '❓ Harf Merdiveni Nasıl Oynanır?',
+      metin: 'Başlangıç kelimesinde tek bir harfe dokunup anlamlı yeni bir Türkçe kelime oluşturarak hedef kelimeye ulaş. Hamle hakkı sınırsızdır; önerilen en kısa hamlede bitirmek tam bonus kazandırır.'
+    },
+
 
     arena: {
       baslik: '❓ Bilgi Yarışması Arenası Nasıl Oynanır?',
