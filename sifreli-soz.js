@@ -199,9 +199,15 @@
   let letterToNum = {};
   let numToLetter = {};
   let givenLetters = new Set();
-  let userByNum = {};
+  let userByCoord = {};
+  let wrongCoords = new Set();
   let editableCoords = Array.of();
   let cursorIdx = 0;
+
+  function coordKey(wi, ci) {
+    return wi + '_' + ci;
+  }
+
 
   function getShuffledOrder(total) {
     try {
@@ -282,10 +288,16 @@
 
     const openTarget = Math.min(5, Math.max(3, Math.floor(unique.length / 3)));
     const shuffledUnique = unique.slice().sort(function () { return Math.random() - 0.5; });
-    givenLetters = new Set(shuffledUnique.slice(0, openTarget));
-    userByNum = {};
-    givenLetters.forEach(function (ch) {
-      userByNum[letterToNum[ch]] = ch;
+     givenLetters = new Set(shuffledUnique.slice(0, openTarget));
+    userByCoord = {};
+    wrongCoords = new Set();
+    words.forEach(function (w, wi) {
+      for (let ci = 0; ci < w.length; ci++) {
+        const ch = w.charAt(ci);
+        if (isLetterTR(ch) && givenLetters.has(ch)) {
+          userByCoord[coordKey(wi, ci)] = ch;
+        }
+      }
     });
 
     errors = 0;
@@ -293,8 +305,9 @@
     finished = false;
     rebuildEditableCoords();
     cursorIdx = 0;
-    document.getElementById('ss-msg').textContent = 'Açılışta ' + givenLetters.size + ' harf açık. Aynı rakam aynı harftir.';
+    document.getElementById('ss-msg').textContent = 'Açılışta ' + givenLetters.size + ' harf açık. Aynı rakamlara harfleri girip Kontrol Et\'e bas.';
     render();
+
   }
 
   function rebuildEditableCoords() {
@@ -310,11 +323,12 @@
     if (cursorIdx >= editableCoords.length) cursorIdx = Math.max(0, editableCoords.length - 1);
   }
 
-  function moveCursor(step) {
+    function moveCursor(step) {
     if (editableCoords.length === 0) return;
     for (let k = 1; k <= editableCoords.length; k++) {
       const idx = (cursorIdx + step * k + editableCoords.length * 4) % editableCoords.length;
-      if (!userByNum[editableCoords[idx].num]) {
+      const item = editableCoords[idx];
+      if (!userByCoord[coordKey(item.wi, item.ci)]) {
         cursorIdx = idx;
         render();
         return;
@@ -325,10 +339,11 @@
   }
 
   function isPuzzleSolved() {
-    return Object.keys(numToLetter).every(function (num) {
-      return userByNum[num] === numToLetter[num];
+    return editableCoords.every(function (e) {
+      return userByCoord[coordKey(e.wi, e.ci)] === e.ch;
     });
   }
+
     function render(shake) {
     const solvedSet = getSolvedSet();
     const isCurrentDone = solvedSet.has(currentGlobalIdx);
@@ -338,8 +353,6 @@
     document.getElementById('ss-err').textContent = 'Hatalar: ' + errors + '/' + MAX_ERR;
     document.getElementById('ss-score').textContent = 'Puan: ' + totalScore;
     document.getElementById('ss-tag').textContent = isCurrentDone ? (baseTag + ' ✓') : baseTag;
-    document.getElementById('ss-auto-btn').textContent = 'Otomatik: ' + (autoFill ? 'Açık' : 'Kapalı');
-    document.getElementById('ss-auto-btn').classList.toggle('toggle-on', autoFill);
     document.getElementById('ss-hint-btn').textContent =
       (window.REKLAM_AKTIF && hintCount >= 1) ? '🎬 Harfi Aç' : '💡 Harfi Aç';
 
@@ -361,16 +374,19 @@
           line.appendChild(p);
           continue;
         }
-        const num = letterToNum[ch];
+         const num = letterToNum[ch];
+        const cKey = coordKey(wi, ci);
         const isGiven = givenLetters.has(ch);
-        const val = userByNum[num] || '';
+        const val = userByCoord[cKey] || '';
         const slot = document.createElement('div');
         slot.className = 'ss-slot';
         if (finished) slot.classList.add('solved-cell');
         else if (isGiven) slot.classList.add('given');
         else if (activeCoord && activeCoord.wi === wi && activeCoord.ci === ci) slot.classList.add('cursor');
+        else if (wrongCoords.has(cKey)) slot.classList.add('wrong-cell');
         else if (num === activeNum) slot.classList.add('same-num');
-        if (shake && num === activeNum) slot.classList.add('shake');
+        if (shake && wrongCoords.has(cKey)) slot.classList.add('shake');
+
 
         const box = document.createElement('div');
         box.className = 'ss-box';
@@ -397,52 +413,84 @@
       board.appendChild(line);
     });
 
-    const solvedLetters = new Set(Object.values(userByNum));
-    document.querySelectorAll('.ss-key').forEach(function (btn) {
-      btn.classList.toggle('done-key', solvedLetters.has(btn.dataset.ch));
+     document.querySelectorAll('.ss-key').forEach(function (btn) {
+      btn.classList.remove('done-key');
     });
+
   }
 
-  function handleLetter(raw) {
+    function handleLetter(raw) {
     if (finished || editableCoords.length === 0) return;
     const ch = upTR(raw);
     const active = editableCoords[cursorIdx];
     if (!active) return;
+    const cKey = coordKey(active.wi, active.ci);
+    userByCoord[cKey] = ch;
+    wrongCoords.delete(cKey);
+    if (window.OyunEfekt) window.OyunEfekt.tikla();
+    moveCursor(1);
+  }
 
-    if (numToLetter[active.num] === ch) {
-      userByNum[active.num] = ch;
-      if (!autoFill) givenLetters.add(ch);
-      addHubScore(10);
-      if (isPuzzleSolved()) {
-        finished = true;
-                markCurrentSolved();
-        syncFilterUI();
-        const bonus = Math.max(40, 110 - errors * 25);
-        addHubScore(bonus);
-        if (window.OyunEfekt) window.OyunEfekt.basari();
-        document.getElementById('ss-msg').textContent = 'Şifre çözüldü! +' + bonus + ' bölüm bonusu.';
-        render();
-        setTimeout(function () { startLevel(level + 1); }, 1400);
-      } else {
-        if (window.OyunEfekt) window.OyunEfekt.tikla();
-        document.getElementById('ss-msg').textContent = active.num + ' = ' + ch + ' doğru!';
-        moveCursor(1);
+  function clearCurrentBox() {
+    if (finished || editableCoords.length === 0) return;
+    const active = editableCoords[cursorIdx];
+    if (!active) return;
+    const cKey = coordKey(active.wi, active.ci);
+    delete userByCoord[cKey];
+    wrongCoords.delete(cKey);
+    render();
+  }
+
+  function checkSolution() {
+    if (finished || editableCoords.length === 0) return;
+    const emptyCount = editableCoords.filter(function (e) {
+      return !userByCoord[coordKey(e.wi, e.ci)];
+    }).length;
+    if (emptyCount > 0) {
+      document.getElementById('ss-msg').textContent = emptyCount + ' boş kutu var, önce tüm harfleri doldur.';
+      render();
+      return;
+    }
+
+    wrongCoords = new Set();
+    editableCoords.forEach(function (e) {
+      const cKey = coordKey(e.wi, e.ci);
+      if (userByCoord[cKey] !== e.ch) {
+        wrongCoords.add(cKey);
       }
+    });
+
+    if (wrongCoords.size === 0 && isPuzzleSolved()) {
+      finished = true;
+      markCurrentSolved();
+      syncFilterUI();
+      const bonus = Math.max(40, 120 - errors * 25);
+      addHubScore(bonus);
+      if (window.OyunEfekt) window.OyunEfekt.basari();
+      document.getElementById('ss-msg').textContent = 'Tamamı doğru! +' + bonus + ' puan.';
+      render();
+      setTimeout(function () { startLevel(level + 1); }, 1400);
+      return;
+    }
+
+    errors += 1;
+    if (window.OyunEfekt) window.OyunEfekt.hata();
+    if (errors >= MAX_ERR) {
+      finished = true;
+      editableCoords.forEach(function (e) {
+        userByCoord[coordKey(e.wi, e.ci)] = e.ch;
+      });
+      wrongCoords = new Set();
+      document.getElementById('ss-msg').textContent = 'Can hakkın bitti! Doğrusu açıldı, bölüm yenileniyor...';
+      render();
+      setTimeout(function () { startLevel(level); }, 1800);
     } else {
-      errors += 1;
-      if (window.OyunEfekt) window.OyunEfekt.hata();
-      if (errors >= MAX_ERR) {
-        finished = true;
-        Object.keys(numToLetter).forEach(function (n) { userByNum[n] = numToLetter[n]; });
-        document.getElementById('ss-msg').textContent = 'Hata hakkı doldu! Yeni bölüm hazırlanıyor...';
-        render(true);
-        setTimeout(function () { startLevel(level); }, 1600);
-      } else {
-        document.getElementById('ss-msg').textContent = active.num + ' sayısı ' + ch + ' değil.';
-        render(true);
-      }
+      document.getElementById('ss-msg').textContent =
+        wrongCoords.size + ' kutu hatalı! Kalan hak: ' + (MAX_ERR - errors);
+      render(true);
     }
   }
+
 
   const kbEl = document.getElementById('ss-kb');
   KB_ROWS.forEach(function (row) {
@@ -460,10 +508,7 @@
     kbEl.appendChild(rDiv);
   });
 
-  document.getElementById('ss-auto-btn').onclick = function () {
-    autoFill = !autoFill;
-    render();
-  };
+    document.getElementById('ss-check-btn').onclick = checkSolution;
   document.getElementById('ss-prev-btn').onclick = function () { moveCursor(-1); };
   document.getElementById('ss-next-btn').onclick = function () { moveCursor(1); };
   document.getElementById('ss-hint-btn').onclick = function () {
@@ -471,19 +516,31 @@
     requestHintAd(function () {
       hintCount += 1;
       const active = editableCoords[cursorIdx];
-      if (active) handleLetter(numToLetter[active.num]);
+      if (active) {
+        userByCoord[coordKey(active.wi, active.ci)] = active.ch;
+        wrongCoords.delete(coordKey(active.wi, active.ci));
+        moveCursor(1);
+      }
     });
   };
+
 
   document.addEventListener('keydown', function (e) {
     if (finished || e.ctrlKey || e.altKey || e.metaKey) return;
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
       moveCursor(-1);
-    } else if (e.key === 'ArrowRight') {
+      } else if (e.key === 'ArrowRight') {
       e.preventDefault();
       moveCursor(1);
+    } else if (e.key === 'Backspace') {
+      e.preventDefault();
+      clearCurrentBox();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      checkSolution();
     } else if (e.key.length === 1 && /^[a-zA-ZçğıöşüÇĞİÖŞÜ]$/.test(e.key)) {
+
       e.preventDefault();
       handleLetter(e.key);
     }
