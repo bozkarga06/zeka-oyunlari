@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Harf Merdiveni - Zeka Oyunları Merkezi</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      --bg: #0b1326;
+      --panel: rgba(15, 25, 48, 0.95);
+      --accent: #38bdf8;
+      --violet: #8b5cf6;
+      --gold: #facc15;
+      --text: #f8fafc;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background: radial-gradient(circle at 50% 0%, #1b2f5c 0%, var(--bg) 72%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      padding: 10px 10px 40px;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .hub-nav {
+      order: 1 !important;
+      display: flex;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.92);
+      padding: 7px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 4px auto 8px auto !important;
+      width: 100%;
+      max-width: 520px;
+    }
+    .hub-link {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 7px 2px;
+      border-radius: 12px;
+      text-decoration: none;
+      color: #94a3b8;
+      font-weight: 700;
+      font-size: 0.72rem;
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .hm-wrap {
+      order: 3 !important;
+      width: 100%;
+      max-width: 440px;
+      background: var(--panel);
+      border: 2px solid rgba(139, 92, 246, 0.55);
+      border-radius: 22px;
+      padding: 12px;
+      text-align: center;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.52);
+    }
+    .hm-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+    .hm-top strong {
+      font-size: 0.94rem;
+      color: #c4b5fd;
+    }
+    .hm-lens {
+      display: flex;
+      gap: 4px;
+    }
+    .hm-len-btn {
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #94a3b8;
+      font-size: 0.7rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .hm-len-btn.active {
+      background: var(--violet);
+      border-color: #ddd6fe;
+      color: #fff;
+    }
+    .hm-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      background: rgba(9, 16, 33, 0.92);
+      border: 1px solid #2b3f66;
+      border-radius: 12px;
+      padding: 7px 10px;
+      margin-bottom: 9px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+    .hm-ends {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 7px 9px;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+    .hm-trail {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      margin-bottom: 9px;
+      min-height: 22px;
+    }
+    .hm-chip {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #cbd5e1;
+    }
+    .hm-chip.now {
+      background: #312e81;
+      border-color: #a78bfa;
+      color: #fff;
+    }
+    .hm-tiles {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      margin: 8px 0 10px;
+    }
+    .hm-tile {
+      width: 50px;
+      height: 54px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-size: 1.35rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.55);
+    }
+    .hm-tile.selected {
+      background: var(--violet);
+      border-color: #ede9fe;
+      color: #fff;
+      transform: translateY(-2px);
+    }
+    .hm-tile.shake { animation: hmShake 0.28s linear; }
+    @keyframes hmShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .hm-meaning {
+      background: linear-gradient(90deg, #facc15, #eab308);
+      color: #0f172a;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 9px;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.3;
+    }
+    .hm-kb {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .hm-kb-row {
+      display: flex;
+      gap: 3px;
+      justify-content: center;
+    }
+    .hm-key {
+      flex: 1;
+      height: 38px;
+      border-radius: 7px;
+      border: 1px solid #33527d;
+      background: #132847;
+      color: #f8fafc;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .hm-key:active {
+      background: var(--gold);
+      color: #0f172a;
+    }
+    .hm-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 0.75fr;
+      gap: 6px;
+    }
+    .hm-btn {
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 1px solid #facc15;
+      background: #172554;
+      color: #fef08a;
+      font-weight: 900;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .hm-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="index.html" class="hub-link"><span>🏠</span><span>Anasayfa</span></a>
+    <a href="hafiza.html" class="hub-link"><span>🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span>🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span>🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span>♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div class="hm-wrap">
+    <div class="hm-top">
+      <strong>🪜 HARF MERDİVENİ</strong>
+      <div class="hm-lens">
+        <button type="button" class="hm-len-btn active" data-len="4">4 Harf</button>
+        <button type="button" class="hm-len-btn" data-len="5">5 Harf</button>
+        <button type="button" class="hm-len-btn" data-len="6">6 Harf</button>
+      </div>
+    </div>
+
+    <div class="hm-hud">
+      <span id="hm-moves" style="color:#38bdf8;">Hamle: 0</span>
+      <span id="hm-opt" style="color:#facc15;">Önerilen: -</span>
+      <span id="hm-score" style="color:#4ade80;">Puan: 0</span>
+    </div>
+
+    <div class="hm-ends">
+      <span id="hm-start" style="color:#93c5fd;text-align:left;">-</span>
+      <span style="color:#facc15;">→</span>
+      <span id="hm-goal" style="color:#86efac;text-align:right;">-</span>
+    </div>
+
+    <div id="hm-trail" class="hm-trail"></div>
+    <div id="hm-tiles" class="hm-tiles"></div>
+    <div id="hm-meaning" class="hm-meaning">Değiştirmek istediğin harfe dokun, alttan yeni harfi seç.</div>
+    <div id="hm-kb" class="hm-kb"></div>
+
+    <div class="hm-actions">
+      <button type="button" id="hm-hint-btn" class="hm-btn">💡 İpucu</button>
+      <button type="button" id="hm-step-btn" class="hm-btn">✨ Adımı Aç</button>
+      <button type="button" id="hm-undo-btn" class="hm-btn" style="border-color:#64748b;color:#e2e8f0;">↩ Geri</button>
+    </div>
+  </div>
+
+  <script src="ortak.js?v=7"></script>
+  <script src="efektler.js"></script>
+  <script>
+    (function initHarfMerdiveni() {
+      const SCORE_KEY = 'bozkarga_harfmerdiveni_best';
+      const LEVEL_KEY = 'bozkarga_harfmerdiveni_lvl_';
+      window.REKLAM_AKTIF = Boolean(window.REKLAM_AKTIF);
+
+      // Her kelimenin kısa anlamı tutulur; geçerli adım kontrolü doğrudan bu sözlükten yapılır.
+      const DICT = {
+        4: {
+          KARA: 'Siyah renk; denizle çevrili olmayan toprak',
+          KARE: 'Dört kenarı eşit, açıları dik geometrik şekil',
+          KALE: 'Savunma için yapılan yüksek taş yapı',
+          KALA: 'Kalmak fiilinin zaman/durum kullanımı',
+          SALA: 'Bırakma, serbest kılma',
+          SILA: 'Doğup büyünen yer, memleket',
+          MALA: 'Sıva düzeltmekte kullanılan yapı aleti',
+          MASA: 'Üzerinde çalışılan veya yemek yenen mobilya',
+          KASA: 'Para ve değerli eşya saklanan sağlam kutu',
+          KISA: 'Uzunluğu az olan',
+          KIRA: 'Bir malı belirli süre kullanma bedeli',
+          SIRA: 'Art arda dizilmiş düzen; oturma mobilyası',
+          SARA: 'Sinir sistemi kaynaklı nöbet hastalığı',
+          DARA: 'Boş kabın ağırlığı',
+          PARA: 'Alışverişte kullanılan ödeme aracı',
+          PALA: 'Geniş yüzlü, eğri kısa kılıç',
+          HALA: 'Babanın kız kardeşi',
+          HALI: 'Yere serilen dokuma örtü',
+          SALI: 'Pazartesi ile çarşamba arasındaki gün',
+          SARI: 'Limon ve güneşin çağrıştırdığı sıcak renk',
+          DARI: 'Tane olarak tüketilen bir tahıl bitkisi',
+          DERİ: 'Vücudu örten koruyucu dış doku',
+          SERİ: 'Art arda gelen dizi, takım',
+          GERİ: 'Önün karşıtı olan yön',
+          VERİ: 'İşlenmeye hazır bilgi veya ölçüm',
+          BERİ: 'Konuşana daha yakın olan taraf',
+          BORU: 'Sıvı veya gaz taşıyan silindirik kanal',
+          SORU: 'Yanıt almak amacıyla yöneltilen cümle',
+          KORU: 'Bakımlı küçük ağaçlık alan',
+          KURU: 'Nemini yitirmiş, ıslak olmayan',
+          KURA: 'Ad çekerek belirleme yöntemi',
+          TURA: 'Madeni paranın yazı dışındaki yüzü'
+        },
+        5: {
+          KALEM: 'Yazı yazmaya ve çizim yapmaya yarayan araç',
+          KELAM: 'Söz, ifade, anlatım',
+          SELAM: 'Karşılaşma veya ayrılmada iyi dilek sözü',
+          SALAM: 'Baharatlı, dilimlenerek yenen et ürünü',
+          SALIM: 'Salıverme, serbest bırakma işi',
+          BAKIM: 'İyi durumda tutmak için gösterilen özen',
+          TAKIM: 'Birlikte çalışan ekip veya eşleşen parça grubu',
+          TARIM: 'Toprağı işleyip ürün yetiştirme uğraşı',
+          YARIM: 'Bir bütünün iki eşit parçasından her biri',
+          KARIM: 'Eş anlamında iyelikli kullanım',
+          KALIM: 'Süreklilik, kalıcılık durumu',
+          SALON: 'Büyük toplantı veya oturma odası',
+          BALON: 'Hava veya gazla şişirilen esnek küre',
+          TALON: 'Bazı oyun ve belgelerde kalan dip koçanı',
+          KAVUN: 'Sarı kabuklu, kokulu ve tatlı yaz meyvesi',
+          KANUN: 'Uyulması zorunlu yasa; telli Türk çalgısı',
+          SABUN: 'Temizlikte kullanılan köpüren madde',
+          TABUN: 'Kimya literatüründe geçen bileşik adı'
+        },
+        6: {
+          KARTAL: 'Geniş kanatlı, yırtıcı yüksek dağ kuşu',
+          KARTON: 'Kalın, dayanıklı kâğıt tabakası',
+          PARDON: 'Af dilerken kullanılan nezaket sözü',
+          BALKON: 'Yapıların dışa taşan korkuluklu bölümü',
+          BASKIN: 'Ansızın yapılan toplu giriş veya saldırı',
+          TASKIN: 'Suyun yatağından taşması durumu',
+          TAŞKIN: 'Ölçüyü aşan, coşkun davranış',
+          BAŞKAN: 'Bir kurul veya topluluğu yöneten kişi',
+          BAŞLIK: 'Yazının veya bölümün üstündeki tanıtıcı ad',
+          SAĞLIK: 'Beden ve ruhça esenlik içinde olma hâli',
+          VARLIK: 'Var olan her şey; maddi zenginlik',
+          DARLIK: 'Sıkıntı, geçim veya yer yetersizliği',
+          KARLIK: 'Kar biriktirilen veya soğutulan yer',
+          SARLIK: 'Sarmaşık veya yoğun otluk alan'
+        }
+      };
+
+      const PUZZLES = {
+        4: Array.of(
+          { start: 'KARA', goal: 'SILA' },
+          { start: 'MASA', goal: 'KIRA' },
+          { start: 'KALE', goal: 'SARI' },
+          { start: 'DERİ', goal: 'BERİ' },
+          { start: 'BORU', goal: 'TURA' },
+          { start: 'HALA', goal: 'DARA' }
+        ),
+        5: Array.of(
+          { start: 'KALEM', goal: 'SALAM' },
+          { start: 'SALIM', goal: 'YARIM' },
+          { start: 'SALON', goal: 'TALON' },
+          { start: 'BAKIM', goal: 'TARIM' }
+        ),
+        6: Array.of(
+          { start: 'VARLIK', goal: 'KARLIK' },
+          { start: 'BASKIN', goal: 'TAŞKIN' },
+          { start: 'DARLIK', goal: 'SARLIK' }
+        )
+      };
+
+      const KB_ROWS = Array.of(
+        Array.of('Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'Ğ', 'Ü'),
+        Array.of('A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ş', 'İ'),
+        Array.of('Z', 'X', 'C', 'V', 'B', 'N', 'M', 'Ö', 'Ç')
+      );
+      let wordLen = 4;
+      let currentPuzzle = null;
+      let path = Array.of();
+      let selectedIdx = 0;
+      let hintCount = 0;
+      let totalScore = parseInt(localStorage.getItem(SCORE_KEY) || '0', 10) || 0;
+      let solved = false;
+
+      function upTR(str) {
+        return String(str || '').trim().toLocaleUpperCase('tr-TR');
+      }
+
+      function diffCount(a, b) {
+        if (a.length !== b.length) return 99;
+        let d = 0;
+        for (let i = 0; i < a.length; i++) {
+          if (a.charAt(i) !== b.charAt(i)) d += 1;
+        }
+        return d;
+      }
+
+      function findShortestPath(len, fromWord, toWord) {
+        const vocab = Object.keys(DICT[len] || {});
+        if (fromWord === toWord) return Array.of(fromWord);
+        const queue = Array.of(Array.of(fromWord));
+        const visited = new Set([fromWord]);
+        while (queue.length > 0) {
+          const curPath = queue.shift();
+          const tail = curPath[curPath.length - 1];
+          for (let i = 0; i < vocab.length; i++) {
+            const cand = vocab[i];
+            if (visited.has(cand) || diffCount(tail, cand) !== 1) continue;
+            const nextPath = curPath.concat([cand]);
+            if (cand === toWord) return nextPath;
+            visited.add(cand);
+            queue.push(nextPath);
+          }
+        }
+        return Array.of(fromWord, toWord);
+      }
+
+      function requestRewardedAction(isFullStep, onGranted) {
+        const needsAd = isFullStep || hintCount >= 1;
+        if (!needsAd || !window.REKLAM_AKTIF || typeof window.gosterOdulluReklam !== 'function') {
+          onGranted();
+          return;
+        }
+        document.getElementById('hm-meaning').textContent = 'İpucu için kısa reklam açılıyor...';
+        window.gosterOdulluReklam(
+          function () { onGranted(); },
+          function () { document.getElementById('hm-meaning').textContent = 'Reklam tamamlanmadığı için ipucu açılmadı.'; }
+        );
+      }
+
+      function loadPuzzle(len) {
+        wordLen = len;
+        document.querySelectorAll('.hm-len-btn').forEach(function (b) {
+          b.classList.toggle('active', Number(b.dataset.len) === len);
+        });
+        const list = PUZZLES[len] || PUZZLES[4];
+        const savedIdx = parseInt(localStorage.getItem(LEVEL_KEY + len) || '0', 10) || 0;
+        currentPuzzle = list[savedIdx % list.length];
+        path = Array.of(currentPuzzle.start);
+        selectedIdx = 0;
+        hintCount = 0;
+        solved = false;
+        const startDef = (DICT[len] && DICT[len][currentPuzzle.start]) || '';
+        document.getElementById('hm-meaning').textContent = currentPuzzle.start + ': ' + startDef;
+        render();
+      }
+
+      function render(shake) {
+        const currentWord = path[path.length - 1];
+        const optimal = findShortestPath(wordLen, currentPuzzle.start, currentPuzzle.goal);
+        const optSteps = Math.max(1, optimal.length - 1);
+
+        document.getElementById('hm-moves').textContent = 'Hamle: ' + (path.length - 1);
+        document.getElementById('hm-opt').textContent = 'Önerilen: ' + optSteps + ' hamle';
+        document.getElementById('hm-score').textContent = 'Puan: ' + totalScore;
+        document.getElementById('hm-start').textContent = currentPuzzle.start;
+        document.getElementById('hm-goal').textContent = currentPuzzle.goal;
+
+        const trailEl = document.getElementById('hm-trail');
+        trailEl.innerHTML = '';
+        path.forEach(function (w, i) {
+          const chip = document.createElement('span');
+          chip.className = 'hm-chip' + (i === path.length - 1 ? ' now' : '');
+          chip.textContent = w;
+          trailEl.appendChild(chip);
+        });
+
+        const tilesEl = document.getElementById('hm-tiles');
+        tilesEl.innerHTML = '';
+        for (let i = 0; i < currentWord.length; i++) {
+          const tile = document.createElement('button');
+          tile.type = 'button';
+          tile.className = 'hm-tile' + (i === selectedIdx ? ' selected' : '') + (shake ? ' shake' : '');
+          tile.textContent = currentWord.charAt(i);
+          tile.onclick = (function (idx) {
+            return function () {
+              if (solved) return;
+              selectedIdx = idx;
+              render();
+            };
+          })(i);
+          tilesEl.appendChild(tile);
+        }
+
+        document.getElementById('hm-hint-btn').textContent =
+          (window.REKLAM_AKTIF && hintCount >= 1) ? '🎬 İpucu' : '💡 İpucu';
+        document.getElementById('hm-step-btn').textContent =
+          window.REKLAM_AKTIF ? '🎬 Adımı Aç' : '✨ Adımı Aç';
+        document.getElementById('hm-undo-btn').disabled = path.length <= 1 || solved;
+      }
+
+      function tryLetter(ch) {
+        if (solved) return;
+        const letter = upTR(ch);
+        const currentWord = path[path.length - 1];
+        if (currentWord.charAt(selectedIdx) === letter) return;
+        const candidate = currentWord.slice(0, selectedIdx) + letter + currentWord.slice(selectedIdx + 1);
+        const def = DICT[wordLen] && DICT[wordLen][candidate];
+        if (!def) {
+          if (window.OyunEfekt) window.OyunEfekt.hata();
+          document.getElementById('hm-meaning').textContent = candidate + ' sözlükte yok, başka bir harf dene.';
+          render(true);
+          return;
+        }
+        applyValidWord(candidate, def);
+      }
+      function applyValidWord(word, def) {
+        path.push(word);
+        if (word === currentPuzzle.goal) {
+          solved = true;
+          const optimal = findShortestPath(wordLen, currentPuzzle.start, currentPuzzle.goal);
+          const optSteps = Math.max(1, optimal.length - 1);
+          const usedSteps = path.length - 1;
+          const bonus = usedSteps <= optSteps ? 100 : Math.max(40, 100 - (usedSteps - optSteps) * 15);
+          totalScore += bonus;
+          localStorage.setItem(SCORE_KEY, String(totalScore));
+          if (window.ZekaSistemi && typeof window.ZekaSistemi.puanEkle === 'function') {
+            window.ZekaSistemi.puanEkle(bonus);
+          }
+          if (typeof window.bbSaveGameHighscore === 'function') {
+            window.bbSaveGameHighscore('harfmerdiveni', totalScore);
+          }
+          if (window.OyunEfekt) window.OyunEfekt.basari();
+          document.getElementById('hm-meaning').textContent = 'Ulaştın! ' + word + ' (' + def + ') +' + bonus + ' puan';
+          const curLvl = parseInt(localStorage.getItem(LEVEL_KEY + wordLen) || '0', 10) || 0;
+          localStorage.setItem(LEVEL_KEY + wordLen, String(curLvl + 1));
+          render();
+          setTimeout(function () { loadPuzzle(wordLen); }, 1400);
+        } else {
+          if (window.OyunEfekt) window.OyunEfekt.tikla();
+          document.getElementById('hm-meaning').textContent = word + ': ' + def;
+          render();
+        }
+      }
+
+      const kbEl = document.getElementById('hm-kb');
+      KB_ROWS.forEach(function (row) {
+        const rDiv = document.createElement('div');
+        rDiv.className = 'hm-kb-row';
+        row.forEach(function (k) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'hm-key';
+          btn.textContent = k;
+          btn.onclick = function () { tryLetter(k); };
+          rDiv.appendChild(btn);
+        });
+        kbEl.appendChild(rDiv);
+      });
+
+      document.querySelectorAll('.hm-len-btn').forEach(function (b) {
+        b.onclick = function () { loadPuzzle(Number(b.dataset.len)); };
+      });
+
+      document.getElementById('hm-hint-btn').onclick = function () {
+        if (solved) return;
+        requestRewardedAction(false, function () {
+          hintCount += 1;
+          const cur = path[path.length - 1];
+          const route = findShortestPath(wordLen, cur, currentPuzzle.goal);
+          const nextW = route[1] || currentPuzzle.goal;
+          const nextDef = (DICT[wordLen] && DICT[wordLen][nextW]) || '';
+          document.getElementById('hm-meaning').textContent = 'İpucu anlamı: ' + nextDef;
+          render();
+        });
+      };
+
+      document.getElementById('hm-step-btn').onclick = function () {
+        if (solved) return;
+        requestRewardedAction(true, function () {
+          const cur = path[path.length - 1];
+          const route = findShortestPath(wordLen, cur, currentPuzzle.goal);
+          const nextW = route[1];
+          if (nextW && DICT[wordLen] && DICT[wordLen][nextW]) {
+            applyValidWord(nextW, DICT[wordLen][nextW]);
+          }
+        });
+      };
+
+      document.getElementById('hm-undo-btn').onclick = function () {
+        if (path.length <= 1 || solved) return;
+        path.pop();
+        const cur = path[path.length - 1];
+        document.getElementById('hm-meaning').textContent = cur + ': ' + ((DICT[wordLen] && DICT[wordLen][cur]) || '');
+        render();
+      };
+
+      document.addEventListener('keydown', function (e) {
+        if (solved || e.ctrlKey || e.altKey || e.metaKey) return;
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          selectedIdx = (selectedIdx - 1 + wordLen) % wordLen;
+          render();
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          selectedIdx = (selectedIdx + 1) % wordLen;
+          render();
+        } else if (e.key === 'Backspace' && path.length > 1) {
+          e.preventDefault();
+          document.getElementById('hm-undo-btn').click();
+        } else if (e.key.length === 1 && /^[a-zA-ZçğıöşüÇĞİÖŞÜ]$/.test(e.key)) {
+          e.preventDefault();
+          tryLetter(e.key);
+        }
+      });
+
+      (async function checkMaintenance() {
+        setTimeout(async function () {
+          if (!window.db) return;
+          try {
+            const host = ['www', 'gstatic', 'com'].join('.');
+            const modUrl = ['https:/', host, 'firebasejs', '10.12.2', 'firebase-firestore.js'].join('/');
+            const fs = await import(modUrl);
+            const snap = await fs.getDoc(fs.doc(window.db, 'ayarlar', 'yayindaki_oyunlar'));
+            if (snap.exists() && snap.data().harfmerdiveni === false) {
+              const wrap = document.querySelector('.hm-wrap');
+              if (wrap) {
+                wrap.innerHTML =
+                  '<div style="padding:26px 12px;text-align:center;">' +
+                  '<div style="font-size:1.1rem;font-weight:900;color:#c4b5fd;margin-bottom:8px;">Harf Merdiveni Bakımda</div>' +
+                  '<a href="index.html" style="display:inline-block;padding:9px 16px;border-radius:10px;background:#8b5cf6;color:#fff;font-weight:900;text-decoration:none;">Anasayfaya Dön</a>' +
+                  '</div>';
+              }
+            }
+          } catch (e) {}
+        }, 700);
+      })();
+
+      loadPuzzle(4);
+    })();
+  </script>
+</body>
+</html>
