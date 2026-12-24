@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Anagram Çaprazı - Zeka Oyunları Merkezi</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      --bg: #081224;
+      --panel: rgba(13, 25, 48, 0.95);
+      --accent: #34d399;
+      --gold: #facc15;
+      --text: #f8fafc;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background: radial-gradient(circle at 50% 0%, #12344d 0%, var(--bg) 74%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      padding: 10px 10px 38px;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .hub-nav {
+      order: 1 !important;
+      display: flex;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.92);
+      padding: 7px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 4px auto 8px auto !important;
+      width: 100%;
+      max-width: 520px;
+    }
+    .hub-link {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 7px 2px;
+      border-radius: 12px;
+      text-decoration: none;
+      color: #94a3b8;
+      font-weight: 700;
+      font-size: 0.72rem;
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .ac-wrap {
+      order: 3 !important;
+      width: 100%;
+      max-width: 440px;
+      background: var(--panel);
+      border: 2px solid rgba(52, 211, 153, 0.45);
+      border-radius: 22px;
+      padding: 12px;
+      text-align: center;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.52);
+    }
+    .ac-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(8, 18, 36, 0.92);
+      border: 1px solid #244061;
+      border-radius: 12px;
+      padding: 7px 10px;
+      margin-bottom: 8px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    .ac-board {
+      display: grid;
+      gap: 4px;
+      justify-content: center;
+      margin: 6px auto 8px;
+      padding: 6px;
+      background: rgba(8, 18, 36, 0.72);
+      border-radius: 14px;
+      border: 1px solid #1e3a5f;
+      min-height: 205px;
+      align-content: center;
+    }
+    .ac-cell {
+      width: 31px;
+      height: 31px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.96rem;
+    }
+    .ac-cell.empty { background: transparent; }
+    .ac-cell.slot {
+      background: #172b4d;
+      border: 1.5px solid #476c9b;
+      color: transparent;
+      cursor: pointer;
+    }
+    .ac-cell.slot.pick-target {
+      border-color: var(--gold);
+      box-shadow: 0 0 8px rgba(250, 204, 21, 0.55);
+    }
+    .ac-cell.open {
+      background: linear-gradient(145deg, #4ade80, #16a34a);
+      border: 1.5px solid #bbf7d0;
+      color: #052e16;
+    }
+    .ac-preview {
+      min-height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 14px;
+      border-radius: 99px;
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 0.92rem;
+      letter-spacing: 2px;
+      margin-bottom: 4px;
+    }
+    .ac-msg {
+      min-height: 18px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    .ac-bottom {
+      display: grid;
+      grid-template-columns: 74px 1fr 74px;
+      align-items: center;
+      gap: 6px;
+    }
+    .ac-side {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ac-tool {
+      border: 1.5px solid #35547a;
+      background: #122645;
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .ac-tool.active {
+      border-color: var(--gold);
+      background: rgba(250, 204, 21, 0.18);
+      color: var(--gold);
+    }
+    .ac-wheel {
+      position: relative;
+      width: 192px;
+      height: 192px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: radial-gradient(circle, #183459 0%, #0d1f3a 74%);
+      border: 2px solid rgba(52, 211, 153, 0.45);
+      touch-action: none;
+    }
+    .ac-letter {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      margin: -22px 0 0 -22px;
+      border-radius: 50%;
+      border: 2px solid #93c5fd;
+      background: #102542;
+      color: #f8fafc;
+      font-size: 1.15rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ac-letter.picked {
+      background: var(--gold);
+      border-color: #fef08a;
+      color: #0f172a;
+      transform: scale(1.08);
+    }
+    .ac-shuffle {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 42px;
+      height: 42px;
+      margin: -21px 0 0 -21px;
+      border-radius: 50%;
+      border: 1.5px solid #476c9b;
+      background: #0b1930;
+      color: #93c5fd;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="index.html" class="hub-link"><span>🏠</span><span>Anasayfa</span></a>
+    <a href="hafiza.html" class="hub-link"><span>🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span>🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span>🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span>♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div class="ac-wrap">
+    <div class="ac-hud">
+      <span id="ac-lvl" style="color:#34d399;">Bölüm 1</span>
+      <span id="ac-found" style="color:#93c5fd;">0 / 0</span>
+      <span id="ac-score" style="color:#facc15;">Puan: 0</span>
+    </div>
+    <div id="ac-board" class="ac-board"></div>
+    <div id="ac-preview" class="ac-preview">·</div>
+    <div id="ac-msg" class="ac-msg">Çarktaki harfleri sürükleyerek veya dokunarak birleştir.</div>
+
+    <div class="ac-bottom">
+      <div class="ac-side">
+        <button type="button" id="ac-pick-btn" class="ac-tool"><span>👆</span><span>Kare Aç</span></button>
+        <button type="button" id="ac-bonus-btn" class="ac-tool"><span>⭐</span><span id="ac-bonus-txt">Bonus 0</span></button>
+      </div>
+
+      <div id="ac-wheel" class="ac-wheel">
+        <button type="button" id="ac-shuffle-btn" class="ac-shuffle" title="Karıştır">🔀</button>
+      </div>
+
+      <div class="ac-side">
+        <button type="button" id="ac-one-btn" class="ac-tool"><span>💡</span><span>Harfi Aç</span></button>
+        <button type="button" id="ac-five-btn" class="ac-tool"><span>✨</span><span>+5 Harf</span></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="ortak.js?v=7"></script>
+  <script src="efektler.js"></script>
+  <script src="sozluk.js"></script>
+  <script src="anagram-caprazi.js"></script>
+</body>
+</html>
