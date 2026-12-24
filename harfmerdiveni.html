@@ -655,18 +655,14 @@
         document.querySelectorAll('.hm-len-btn').forEach(function (b) {
           b.classList.toggle('active', Number(b.dataset.len) === len);
         });
-             const list = PUZZLES[len] || PUZZLES[4];
-        const savedIdx = parseInt(localStorage.getItem(LEVEL_KEY + len) || '0', 10) || 0;
-        let chosen = null;
-        for (let offset = 0; offset < list.length; offset++) {
-          const cand = list[(savedIdx + offset) % list.length];
-          const route = findShortestPath(len, cand.start, cand.goal);
-          if (route.length - 1 >= MIN_OPTIMAL_STEPS) {
-            chosen = cand;
-            break;
-          }
+                    const prevKey = currentPuzzle ? (currentPuzzle.start + '>' + currentPuzzle.goal) : '';
+        let nextPair = generateDeepPuzzle(len, 5, 8);
+        for (let retry = 0; retry < 5; retry++) {
+          if (nextPair.start + '>' + nextPair.goal !== prevKey) break;
+          nextPair = generateDeepPuzzle(len, 5, 8);
         }
-        currentPuzzle = chosen || generateDeepPuzzle(len, 5, 8);
+        currentPuzzle = nextPair;
+
 
         path = Array.of(currentPuzzle.start);
         selectedIdx = 0;
