@@ -60,6 +60,8 @@ const OFFLINE_ASSETS = [
   './harfmerdiveni.html',
   './anagramcaprazi.html', 
   './anagram-caprazi.js',
+  './sifrelisoz.html', 
+  './sifreli-soz.js',
   './rekor-takip.js'
 ];
 
