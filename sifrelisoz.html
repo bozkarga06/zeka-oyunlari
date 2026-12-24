@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Şifreli Söz - Zeka Oyunları Merkezi</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      --bg: #081224;
+      --panel: rgba(13, 25, 48, 0.95);
+      --cyan: #22d3ee;
+      --gold: #facc15;
+      --text: #f8fafc;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background: radial-gradient(circle at 50% 0%, #12344d 0%, var(--bg) 74%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      padding: 10px 10px 38px;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .hub-nav {
+      order: 1 !important;
+      display: flex;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.92);
+      padding: 7px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 4px auto 8px auto !important;
+      width: 100%;
+      max-width: 520px;
+    }
+    .hub-link {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 7px 2px;
+      border-radius: 12px;
+      text-decoration: none;
+      color: #94a3b8;
+      font-weight: 700;
+      font-size: 0.72rem;
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .ss-wrap {
+      order: 3 !important;
+      width: 100%;
+      max-width: 440px;
+      background: var(--panel);
+      border: 2px solid rgba(34, 211, 238, 0.45);
+      border-radius: 22px;
+      padding: 12px;
+      text-align: center;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.52);
+    }
+    .ss-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(8, 18, 36, 0.92);
+      border: 1px solid #244061;
+      border-radius: 12px;
+      padding: 7px 10px;
+      margin-bottom: 7px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    .ss-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #67e8f9;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 99px;
+      padding: 2px 10px;
+      margin-bottom: 8px;
+    }
+    .ss-board {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 6px;
+      min-height: 196px;
+      background: rgba(8, 18, 36, 0.72);
+      border: 1px solid #1e3a5f;
+      border-radius: 14px;
+      margin-bottom: 8px;
+    }
+    .ss-line {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      align-items: flex-start;
+    }
+    .ss-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .ss-box {
+      width: 30px;
+      height: 32px;
+      border-radius: 7px;
+      border: 1.5px solid #476c9b;
+      background: #132847;
+      color: #f8fafc;
+      font-size: 0.96rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ss-slot.same-num .ss-box {
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.16);
+    }
+    .ss-slot.cursor .ss-box {
+      background: var(--cyan);
+      border-color: #cffafe;
+      color: #082f49;
+    }
+    .ss-slot.given .ss-box {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+      color: #0f172a;
+    }
+    .ss-slot.solved-cell .ss-box {
+      background: linear-gradient(145deg, #4ade80, #16a34a);
+      border-color: #bbf7d0;
+      color: #052e16;
+    }
+    .ss-num {
+      font-size: 0.64rem;
+      font-weight: 800;
+      color: #94a3b8;
+      line-height: 1;
+    }
+    .ss-punct {
+      height: 32px;
+      display: flex;
+      align-items: center;
+      font-weight: 900;
+      color: #cbd5e1;
+      padding: 0 2px;
+    }
+    .ss-msg {
+      min-height: 19px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #fde68a;
+      margin-bottom: 7px;
+    }
+    .ss-kb {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 9px;
+    }
+    .ss-kb-row {
+      display: flex;
+      gap: 3px;
+      justify-content: center;
+    }
+    .ss-key {
+      flex: 1;
+      height: 37px;
+      border-radius: 7px;
+      border: 1px solid #35547a;
+      background: #122645;
+      color: #f8fafc;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .ss-key.done-key {
+      opacity: 0.34;
+    }
+    .ss-key:active {
+      background: var(--cyan);
+      color: #082f49;
+    }
+    .ss-controls {
+      display: grid;
+      grid-template-columns: 36px 1fr 1fr 36px;
+      gap: 6px;
+      align-items: center;
+    }
+    .ss-ctrl-btn {
+      height: 40px;
+      border-radius: 10px;
+      border: 1.5px solid #35547a;
+      background: #122645;
+      color: #f8fafc;
+      font-weight: 800;
+      font-size: 0.74rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 0 6px;
+    }
+    .ss-ctrl-btn.hint {
+      border-color: var(--gold);
+      color: #fef08a;
+    }
+    .ss-ctrl-btn.toggle-on {
+      border-color: var(--cyan);
+      color: #67e8f9;
+      background: rgba(34, 211, 238, 0.14);
+    }
+    .shake { animation: ssShake 0.28s linear; }
+    @keyframes ssShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="index.html" class="hub-link"><span>🏠</span><span>Anasayfa</span></a>
+    <a href="hafiza.html" class="hub-link"><span>🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span>🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span>🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span>♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div class="ss-wrap">
+    <div class="ss-hud">
+      <span id="ss-lvl" style="color:#22d3ee;">Bölüm 1</span>
+      <span id="ss-err" style="color:#f87171;">Hatalar: 0/3</span>
+      <span id="ss-score" style="color:#facc15;">Puan: 0</span>
+    </div>
+    <div id="ss-tag" class="ss-tag">Atasözü</div>
+    <div id="ss-board" class="ss-board"></div>
+    <div id="ss-msg" class="ss-msg">Aynı rakam her kutuda aynı harfi gösterir.</div>
+    <div id="ss-kb" class="ss-kb"></div>
+    <div class="ss-controls">
+      <button type="button" id="ss-prev-btn" class="ss-ctrl-btn" title="Önceki kutu">←</button>
+      <button type="button" id="ss-auto-btn" class="ss-ctrl-btn toggle-on">Otomatik: Açık</button>
+      <button type="button" id="ss-hint-btn" class="ss-ctrl-btn hint">💡 Harfi Aç</button>
+      <button type="button" id="ss-next-btn" class="ss-ctrl-btn" title="Sonraki kutu">→</button>
+    </div>
+  </div>
+
+  <script src="ortak.js?v=7"></script>
+  <script src="efektler.js"></script>
+  <script src="sifreli-soz.js"></script>
+</body>
+</html>
