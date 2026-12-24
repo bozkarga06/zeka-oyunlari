@@ -2460,6 +2460,10 @@ window.BozkargaBolumSistemi = (function () {
       baslik: '❓ Harf Merdiveni Nasıl Oynanır?',
       metin: 'Başlangıç kelimesinde tek bir harfe dokunup anlamlı yeni bir Türkçe kelime oluşturarak hedef kelimeye ulaş. Hamle hakkı sınırsızdır; önerilen en kısa hamlede bitirmek tam bonus kazandırır.'
     },
+        anagramcaprazi: {
+      baslik: '❓ Anagram Çaprazı Nasıl Oynanır?',
+      metin: 'Çarktaki harfleri sürükleyerek birleştir ve kesişen çapraz bulmacadaki tüm anagram kelimeleri aç. Takılırsan Kare Aç, Harfi Aç veya +5 Harf araçlarını kullanabilirsin.'
+    },
 
 
     arena: {
