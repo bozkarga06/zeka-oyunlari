@@ -2464,6 +2464,10 @@ window.BozkargaBolumSistemi = (function () {
       baslik: '❓ Anagram Çaprazı Nasıl Oynanır?',
       metin: 'Çarktaki harfleri sürükleyerek birleştir ve kesişen çapraz bulmacadaki tüm anagram kelimeleri aç. Takılırsan Kare Aç, Harfi Aç veya +5 Harf araçlarını kullanabilirsin.'
     },
+    sifrelisoz: {
+      baslik: '❓ Şifreli Söz Nasıl Oynanır?',
+      metin: 'Her rakam bulmaca boyunca aynı Türkçe harfi temsil eder. Açılışta verilen 3–5 ipucu harften yola çıkarak atasözü, deyim veya ortak temalı sözü çöz.'
+    },
 
 
     arena: {
