@@ -254,6 +254,35 @@
 
   <script src="ortak.js?v=7"></script>
   <script src="efektler.js"></script>
+    <script>
+    (function checkCagrisimMaintenance() {
+      async function run() {
+        if (!window.db) {
+          setTimeout(run, 500);
+          return;
+        }
+        try {
+          const host = ['www', 'gstatic', 'com'].join('.');
+          const modUrl = ['https:/', host, 'firebasejs', '10.12.2', 'firebase-firestore.js'].join('/');
+          const fs = await import(modUrl);
+          const snap = await fs.getDoc(fs.doc(window.db, 'ayarlar', 'yayindaki_oyunlar'));
+          if (snap.exists() && snap.data().cagrisim === false) {
+            const wrap = document.querySelector('.cz-wrap');
+            if (wrap) {
+              wrap.innerHTML =
+                '<div style="padding:26px 12px;text-align:center;">' +
+                '<div style="font-size:1.1rem;font-weight:900;color:#5eead4;margin-bottom:8px;">Çağrışım Zinciri Bakımda</div>' +
+                '<p style="font-size:0.84rem;color:#cbd5e1;margin-bottom:14px;">Kelime zincirleri güncelleniyor, kısa süre içinde tekrar açılacak.</p>' +
+                '<a href="index.html" style="display:inline-block;padding:9px 16px;border-radius:10px;background:#14b8a6;color:#042f2e;font-weight:900;text-decoration:none;">Anasayfaya Dön</a>' +
+                '</div>';
+            }
+          }
+        } catch (e) {}
+      }
+      run();
+    })();
+  </script>
+
   <script>
     (function initCagrisim() {
       const COLS = 8;
