@@ -362,13 +362,10 @@
         updatePreview();
         renderWheel();
       };
-      btn.onpointerenter = function () {
-        if (dragging && selectedOrder.indexOf(idx) === -1) {
-          selectedOrder.push(idx);
-          updatePreview();
-          renderWheel();
-        }
+            btn.onpointerenter = function () {
+        if (dragging) stepWheelLetter(idx);
       };
+
       wheel.appendChild(btn);
     });
   }
@@ -464,18 +461,29 @@
     submitCurrentSelection();
   });
 
+    function stepWheelLetter(idx) {
+    const len = selectedOrder.length;
+    if (len >= 2 && selectedOrder[len - 2] === idx) {
+      selectedOrder.pop();
+      updatePreview();
+      renderWheel();
+      return;
+    }
+    if (selectedOrder.indexOf(idx) === -1) {
+      selectedOrder.push(idx);
+      updatePreview();
+      renderWheel();
+    }
+  }
+
   document.getElementById('ac-wheel').addEventListener('pointermove', function (e) {
     if (!dragging) return;
     const el = document.elementFromPoint(e.clientX, e.clientY);
     if (el && el.classList.contains('ac-letter')) {
-      const idx = Number(el.dataset.idx);
-      if (selectedOrder.indexOf(idx) === -1) {
-        selectedOrder.push(idx);
-        updatePreview();
-        renderWheel();
-      }
+      stepWheelLetter(Number(el.dataset.idx));
     }
   });
+
 
   document.getElementById('ac-shuffle-btn').onclick = function () {
     wheelLetters.sort(function () { return Math.random() - 0.5; });
