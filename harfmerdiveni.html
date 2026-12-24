@@ -112,19 +112,32 @@
       font-size: 0.74rem;
       font-weight: 800;
     }
-    .hm-ends {
+        .hm-ends {
       display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      grid-template-columns: 0.9fr auto 1.35fr;
       align-items: center;
-      gap: 6px;
-      margin-bottom: 8px;
-      background: rgba(30, 41, 59, 0.72);
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 7px 9px;
-      font-size: 0.78rem;
+      gap: 8px;
+      margin-bottom: 9px;
+      background: rgba(30, 41, 59, 0.78);
+      border: 1.5px solid #475569;
+      border-radius: 14px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
       font-weight: 900;
     }
+    #hm-goal {
+      display: inline-block;
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.24), rgba(16, 185, 129, 0.36));
+      border: 2px solid #4ade80;
+      color: #dcfce7 !important;
+      font-size: 1.26rem;
+      letter-spacing: 2px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      text-align: center !important;
+      box-shadow: 0 0 14px rgba(74, 222, 128, 0.28);
+    }
+
     .hm-trail {
       display: flex;
       flex-wrap: wrap;
@@ -286,6 +299,8 @@
 
   <script src="ortak.js?v=7"></script>
   <script src="efektler.js"></script>
+  <script src="sozluk.js"></script>
+
   <script>
     (function initHarfMerdiveni() {
       const SCORE_KEY = 'bozkarga_harfmerdiveni_best';
@@ -293,7 +308,7 @@
       window.REKLAM_AKTIF = Boolean(window.REKLAM_AKTIF);
 
       // Her kelimenin kısa anlamı tutulur; geçerli adım kontrolü doğrudan bu sözlükten yapılır.
-      const DICT = {
+            const DICT = {
         4: {
           KARA: 'Siyah renk; denizle çevrili olmayan toprak',
           KARE: 'Dört kenarı eşit, açıları dik geometrik şekil',
@@ -305,7 +320,10 @@
           MASA: 'Üzerinde çalışılan veya yemek yenen mobilya',
           KASA: 'Para ve değerli eşya saklanan sağlam kutu',
           KISA: 'Uzunluğu az olan',
-          KIRA: 'Bir malı belirli süre kullanma bedeli',
+          KIRA: 'Ekili olmayan, işlenmemiş boş arazi',
+          KİRA: 'Bir malı belirli süre kullanma bedeli',
+          KARI: 'Kadın; evli kadının eşine göre durumu',
+          BORA: 'Çoğunlukla yağmurla birlikte esen sert fırtına',
           SIRA: 'Art arda dizilmiş düzen; oturma mobilyası',
           SARA: 'Sinir sistemi kaynaklı nöbet hastalığı',
           DARA: 'Boş kabın ağırlığı',
@@ -326,7 +344,40 @@
           KORU: 'Bakımlı küçük ağaçlık alan',
           KURU: 'Nemini yitirmiş, ıslak olmayan',
           KURA: 'Ad çekerek belirleme yöntemi',
-          TURA: 'Madeni paranın yazı dışındaki yüzü'
+          TURA: 'Madeni paranın yazı dışındaki yüzü',
+          ÇİNİ: 'Sırlı ve desenli duvar seramiği',
+          ÇİVİ: 'Parçaları tutturmaya yarayan sivri metal çubuk',
+          KİVİ: 'Yeşil etli, tüylü kabuklu meyve',
+          KAVİ: 'Sağlam, güçlü, dayanıklı',
+          SAVİ: 'Sözle veya savla ilgili',
+          SAVA: 'Müjde, sevinçli haber',
+          TAVA: 'Yemek kızartmaya yarayan saplı kap',
+          YAVA: 'Yavaş, ağır başlı eski kullanım',
+          YAKA: 'Giysinin boynu çevreleyen bölümü; kıyı',
+          TAKA: 'Karadeniz’e özgü küçük ahşap tekne',
+          SAKA: 'Su taşıyan görevli; ötücü bir kuş',
+          SABA: 'Gündoğusundan esen hafif rüzgâr; makam',
+          BABA: 'Çocuğu olan erkek ebeveyn',
+          KABA: 'İnce olmayan, nezaketten uzak',
+          ÇABA: 'Bir işi başarmak için harcanan güç',
+          SOPA: 'Kalın, düzgün ağaç değnek',
+          KOPA: 'Büyük maşrapa, su kabı',
+          KOVA: 'Su veya malzeme taşımaya yarayan saplı kap',
+          HAVA: 'Yeryüzünü saran gaz tabakası',
+          DEVA: 'Çare, iyileştirici ilaç',
+          NEVA: 'Ses, ahenk; klasik Türk müziği makamı',
+          REVA: 'Uygun, yakışır görülen',
+          SEMA: 'Gökyüzü; mevlevi dönüş töreni',
+          TEMA: 'Bir eserde işlenen ana konu',
+          SİMA: 'Yüz, çehre görünüşü',
+          KİMA: 'Kıymet, değer anlamında eski söz',
+          LİMA: 'Peru’nun başkenti; eğe anlamında söz',
+          SİLO: 'Tahıl saklanan yüksek depo kulesi',
+          KİLO: 'Bin gramlık kütle ölçüsü birimi',
+          FİLO: 'Aynı amaçla kullanılan gemi veya uçak topluluğu',
+          BALO: 'Danslı ve özel giysili gece toplantısı',
+          HALO: 'Işık kaynağı çevresinde görülen halka',
+          KOLO: 'Halk dansı türü; eski ölçü birimi'
         },
         5: {
           KALEM: 'Yazı yazmaya ve çizim yapmaya yarayan araç',
@@ -346,8 +397,36 @@
           KAVUN: 'Sarı kabuklu, kokulu ve tatlı yaz meyvesi',
           KANUN: 'Uyulması zorunlu yasa; telli Türk çalgısı',
           SABUN: 'Temizlikte kullanılan köpüren madde',
-          TABUN: 'Kimya literatüründe geçen bileşik adı'
+          TABUN: 'Kimya literatüründe geçen bileşik adı',
+          KARGA: 'Siyah tüylü, zeki ve gürültücü kuş',
+          KARGO: 'Taşınan eşya, gönderi paketi',
+          BARGO: 'Kıyı sularında kullanılan düz tabanlı tekne',
+          DARGA: 'Yönetici, baş sorumluyu belirten tarihi unvan',
+          SARGI: 'Yarayı örtüp koruyan bez şerit',
+          SARGİ: 'Sarılıp toplanmış bağ veya örtü',
+          SERGİ: 'Sanat eserlerinin izleyiciye sunulduğu alan',
+          VERGİ: 'Kamu hizmetleri için alınan yasal pay',
+          DERGİ: 'Belirli aralıklarla yayımlanan süreli yayın',
+          GERGİ: 'Bir yüzeyi gergin tutan düzenek',
+          MERGİ: 'Çayır, otlak anlamındaki eski kullanım',
+          BAŞAK: 'Tahıl sapının taneleri taşıyan uç bölümü',
+          KAŞAK: 'Hayvan tımarında kullanılan dişli tarak',
+          KAŞAR: 'Sert ve sarı renkli olgunlaştırılmış peynir',
+          BAŞAR: 'İşi olumlu sonuca ulaştır',
+          YAŞAR: 'Hayatını sürdürür, canlı kalır',
+          TAŞAR: 'Kabın veya yatağın sınırını aşar',
+          KAŞAR: 'Sert ve sarı renkli olgunlaştırılmış peynir',
+          PAZAR: 'Alışveriş kurulan yer; haftanın son günü',
+          YAZAR: 'Kitap, makale veya senaryo kaleme alan kişi',
+          NAZAR: 'Bakış; halk inancında kem göz etkisi',
+          HAZAR: 'Asya ile Avrupa arasındaki büyük iç deniz',
+          KAZAN: 'Büyük hacimli derin pişirme veya ısıtma kabı',
+          SAZAN: 'Tatlı sularda yaşayan iri pullu balık',
+          YAZAN: 'Yazı işini gerçekleştiren kimse',
+          BAZAN: 'Kimi zaman, ara sıra',
+          KAZAN: 'Büyük hacimli derin pişirme veya ısıtma kabı'
         },
+
         6: {
           KARTAL: 'Geniş kanatlı, yırtıcı yüksek dağ kuşu',
           KARTON: 'Kalın, dayanıklı kâğıt tabakası',
@@ -362,31 +441,75 @@
           VARLIK: 'Var olan her şey; maddi zenginlik',
           DARLIK: 'Sıkıntı, geçim veya yer yetersizliği',
           KARLIK: 'Kar biriktirilen veya soğutulan yer',
-          SARLIK: 'Sarmaşık veya yoğun otluk alan'
+          SARLIK: 'Sarmaşık veya yoğun otluk alan',
+          BARLIK: 'Var oluş, mevcudiyet anlamında söz',
+          PARLIK: 'Işıltılı, göz alıcı parlaklık',
+          HARLIK: 'Harlı yanan, yüksek ısılı durum',
+          YARLIK: 'Ferman, hükümdar buyruğu',
+          YARLIĞ: 'Buyruk, yazılı hüküm biçimi',
+          SARKIK: 'Aşağı doğru gevşeyip inmiş olan',
+          SARKIT: 'Mağara tavanından sarkan kireç taşı oluşumu',
+          SARKIM: 'Sarkma biçimi veya sarkan bölüm',
+          BARKIM: 'Ev bark, yuva bütünlüğü',
+          BAKKAL: 'Temel gıda ve ev eşyası satan dükkân',
+          ÇAKKAL: 'Tilkiye benzeyen yırtıcı memeli hayvan',
+          MANGAL: 'Üzerinde köz yakılarak pişirme yapılan araç',
+          MANDAL: 'Çamaşır tutturmaya veya kapı kilitlemeye yarayan parça',
+          SANDAL: 'Kürekli küçük deniz teknesi',
+          SANTAL: 'Hoş kokulu odunuyla bilinen tropik ağaç',
+          KANTAR: 'Ağır yükleri tartmaya yarayan terazi düzeneği',
+          MANTAR: 'Şapkalı, sporla çoğalan canlı türü',
+          PANCAR: 'Kırmızı veya şeker elde edilen etli kök bitkisi',
+          SANCAR: 'Kısa kılıç; tarihi Türkçe ad',
+          SANCAK: 'Birlik veya gemilere özgü yazılı bayrak',
+          KANCAK: 'Çengelli bağlantı ucu',
+          KARGAŞ: 'Karışıklık, düzensiz kalabalık',
+          KARMAN: 'Birbirine karışmış, düzensiz hâl',
+          HARMAN: 'Biçilmiş ekinlerin dövülüp savrulduğu yer',
+          DERMAN: 'Güç, takat, iyileştirici çare',
+          FERMAN: 'Padişahın yazılı buyruğu'
         }
       };
 
       const PUZZLES = {
         4: Array.of(
+          { start: 'ÇİNİ', goal: 'SILA' },
           { start: 'KARA', goal: 'SILA' },
           { start: 'MASA', goal: 'KIRA' },
           { start: 'KALE', goal: 'SARI' },
           { start: 'DERİ', goal: 'BERİ' },
           { start: 'BORU', goal: 'TURA' },
-          { start: 'HALA', goal: 'DARA' }
+          { start: 'HALA', goal: 'DARA' },
+          { start: 'TAVA', goal: 'TAKA' },
+          { start: 'SAKA', goal: 'ÇABA' },
+          { start: 'KOVA', goal: 'DEVA' },
+          { start: 'DEVA', goal: 'SEMA' },
+          { start: 'SİLO', goal: 'FİLO' }
         ),
         5: Array.of(
           { start: 'KALEM', goal: 'SALAM' },
           { start: 'SALIM', goal: 'YARIM' },
           { start: 'SALON', goal: 'TALON' },
-          { start: 'BAKIM', goal: 'TARIM' }
+          { start: 'BAKIM', goal: 'TARIM' },
+          { start: 'KARGA', goal: 'DARGA' },
+          { start: 'SERGİ', goal: 'DERGİ' },
+          { start: 'BAŞAK', goal: 'KAŞAR' },
+          { start: 'PAZAR', goal: 'HAZAR' },
+          { start: 'KAZAN', goal: 'SAZAN' },
+          { start: 'KAVUN', goal: 'SABUN' }
         ),
         6: Array.of(
           { start: 'VARLIK', goal: 'KARLIK' },
           { start: 'BASKIN', goal: 'TAŞKIN' },
-          { start: 'DARLIK', goal: 'SARLIK' }
+          { start: 'DARLIK', goal: 'SARLIK' },
+          { start: 'BARLIK', goal: 'HARLIK' },
+          { start: 'SARKIK', goal: 'SARKIT' },
+          { start: 'MANDAL', goal: 'SANDAL' },
+          { start: 'KANTAR', goal: 'MANTAR' },
+          { start: 'HARMAN', goal: 'FERMAN' }
         )
       };
+
 
       const KB_ROWS = Array.of(
         Array.of('Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'Ğ', 'Ü'),
@@ -644,7 +767,42 @@
           } catch (e) {}
         }, 700);
       })();
-
+      (function mergeExternalDictionary() {
+        const sources = Array.of(
+          window.SOZLUK,
+          window.sozluk,
+          window.KELIMELER,
+          window.kelimeler,
+          window.TDK_SOZLUK,
+          window.WORDS
+        );
+        sources.forEach(function (src) {
+          if (!src) return;
+          if (Array.isArray(src)) {
+            src.forEach(function (entry) {
+              const raw = typeof entry === 'string' ? entry : (entry && (entry.kelime || entry.word || entry.k));
+              const w = upTR(raw);
+              if (!w || w.length < 4 || w.length > 6 || !/^[A-ZÇĞİÖŞÜ]+$/.test(w)) return;
+              const def = (entry && typeof entry === 'object' && (entry.anlam || entry.meaning || entry.tanim))
+                ? String(entry.anlam || entry.meaning || entry.tanim).trim()
+                : 'Türkçe sözlük kelimesi';
+              if (DICT[w.length] && !DICT[w.length][w]) {
+                DICT[w.length][w] = def;
+              }
+            });
+          } else if (typeof src === 'object') {
+            Object.keys(src).forEach(function (k) {
+              const w = upTR(k);
+              if (!w || w.length < 4 || w.length > 6 || !/^[A-ZÇĞİÖŞÜ]+$/.test(w)) return;
+              const val = src[k];
+              const def = typeof val === 'string' && val.trim() ? val.trim() : 'Türkçe sözlük kelimesi';
+              if (DICT[w.length] && !DICT[w.length][w]) {
+                DICT[w.length][w] = def;
+              }
+            });
+          }
+        });
+      })();
       loadPuzzle(4);
     })();
   </script>
