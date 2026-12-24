@@ -767,8 +767,9 @@
           } catch (e) {}
         }, 700);
       })();
-      (function mergeExternalDictionary() {
+            (function mergeExternalDictionary() {
         const sources = Array.of(
+          window.HARICI_TDK_SOZLUK,
           window.SOZLUK,
           window.sozluk,
           window.KELIMELER,
@@ -778,7 +779,16 @@
         );
         sources.forEach(function (src) {
           if (!src) return;
-          if (Array.isArray(src)) {
+          if (src instanceof Set) {
+            src.forEach(function (raw) {
+              const w = upTR(raw);
+              if (!w || w.length < 4 || w.length > 6 || !/^[A-ZÇĞİÖŞÜ]+$/.test(w)) return;
+              if (DICT[w.length] && !DICT[w.length][w]) {
+                DICT[w.length][w] = 'TDK sözlük kelimesi';
+              }
+            });
+          } else if (Array.isArray(src)) {
+
             src.forEach(function (entry) {
               const raw = typeof entry === 'string' ? entry : (entry && (entry.kelime || entry.word || entry.k));
               const w = upTR(raw);
