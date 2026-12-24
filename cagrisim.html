@@ -353,94 +353,798 @@
       function formatPairTR(firstWord, secondWord) {
         return upTR(firstWord) + ' ' + addPossessiveTR(secondWord);
       }
-      const CHAINS = Array.of(
-        Array.of('ÇAY', 'BARDAK', 'TAKIM', 'ELBİSE', 'DOLAP', 'KAPAK'),
-        Array.of('TATLI', 'KAŞIK', 'SAP', 'BOY', 'ÖLÇÜ', 'BİRİM'),
-        Array.of('KAHVE', 'FİNCAN', 'ALT', 'ÇİZGİ', 'FİLM', 'ŞERİT'),
-        Array.of('SABAH', 'SPOR', 'SALON', 'OYUN', 'KURAL', 'DIŞ'),
-        Array.of('DENİZ', 'KENAR', 'TAŞ', 'DUVAR', 'SAAT', 'KAYIŞ'),
-        Array.of('ALTIN', 'YÜZÜK', 'TAŞ', 'OCAK', 'BAŞ', 'KÖŞE'),
-        Array.of('GECE', 'LAMBA', 'IŞIK', 'HIZ', 'SINIR', 'HAT'),
-        Array.of('KİTAP', 'KURT', 'SOFRA', 'BEZ', 'BEBEK', 'ARABA'),
-        Array.of('GÜNEŞ', 'GÖZLÜK', 'CAM', 'KAPI', 'KOL', 'DÜĞME'),
-        Array.of('EKMEK', 'TEKNE', 'SU', 'YOL', 'HARİTA', 'RENK'),
-        Array.of('KAR', 'TOP', 'SAHA', 'ÇİZGİ', 'ROMAN', 'KAHRAMAN'),
-        Array.of('YAĞMUR', 'BULUT', 'KÜME', 'EV', 'SAHİP', 'İMZA'),
-        Array.of('KALEM', 'TRAŞ', 'BIÇAK', 'SIRT', 'ÇANTA', 'ASKI'),
-        Array.of('SOKAK', 'KEDİ', 'GÖZ', 'BEBEK', 'ODA', 'PERDE'),
-        Array.of('BALIK', 'EKMEK', 'DİLİM', 'PEYNİR', 'TABAK', 'SET'),
-        Array.of('CEVİZ', 'KABUK', 'RENK', 'TON', 'FARK', 'ORAN'),
-        Array.of('SU', 'ŞİŞE', 'KAPAK', 'VİDA', 'DİŞ', 'FIRÇA'),
-        Array.of('KAPI', 'ZİL', 'SES', 'DALGA', 'BOY', 'FARK'),
-        Array.of('EL', 'FENER', 'PİL', 'ÖMÜR', 'BOY', 'SÜRE'),
-        Array.of('YOL', 'KENAR', 'AĞAÇ', 'GÖLGE', 'OYUN', 'ALAN'),
-        Array.of('DIŞ', 'KAPI', 'EŞİK', 'DEĞER', 'KAYIP', 'ORAN'),
-        Array.of('TAŞ', 'FIRIN', 'EKMEK', 'KOKU', 'DUYU', 'ORGAN'),
-        Array.of('SÜT', 'KAZAN', 'DİP', 'DALGA', 'KÖPÜK', 'BANYO'),
-        Array.of('SÖZ', 'KONU', 'BAŞLIK', 'SAYFA', 'NUMARA', 'PLAKA'),
-        Array.of('TAŞ', 'KÖPRÜ', 'AYAK', 'İZ', 'SÜRE', 'SON'),
-        Array.of('BUZ', 'DOLAP', 'RAF', 'DÜZEN', 'PLAN', 'AŞAMA'),
-        Array.of('GÜL', 'BAHÇE', 'DUVAR', 'BOYUT', 'ORAN', 'HESAP'),
-        Array.of('AT', 'NAL', 'İZ', 'TAKİP', 'SÜRE', 'SINIR'),
-        Array.of('KUŞ', 'YUVA', 'ÇORBA', 'TAS', 'KENAR', 'SÜS'),
-        Array.of('BAŞ', 'AĞRI', 'İLAÇ', 'KUTU', 'KAPAK', 'İZ'),
-        Array.of('SU', 'DEPO', 'VANA', 'KOL', 'SAAT', 'PİL'),
-        Array.of('GÖZ', 'BEBEK', 'SES', 'KAYIT', 'CİHAZ', 'KILIF'),
-        Array.of('YAZ', 'TATİL', 'KÖY', 'HAVA', 'DURUM', 'RAPOR'),
-        Array.of('KIŞ', 'UYKU', 'TULUM', 'FERMUAR', 'DİŞ', 'MACUN'),
-        Array.of('YILDIZ', 'TOZ', 'BULUT', 'KATMAN', 'KALIN', 'DİP'),
-        Array.of('EV', 'BAKIM', 'ÜRÜN', 'ETİKET', 'FİYAT', 'LİSTE'),
-        Array.of('SAÇ', 'TARAK', 'DİŞ', 'HEKİM', 'ODA', 'NUMARA'),
-        Array.of('DİŞ', 'MACUN', 'TÜP', 'AĞIZ', 'TAT', 'DUYU'),
-        Array.of('EL', 'YAZI', 'DEFTER', 'SAYFA', 'KENAR', 'NOT'),
-        Array.of('ANA', 'CADDE', 'LAMBA', 'DİREK', 'BAYRAK', 'TÖREN'),
-        Array.of('BAYRAM', 'ŞEKER', 'KUTU', 'OYUN', 'KURAL', 'DIŞ'),
-        Array.of('KUTU', 'OYUN', 'KURAL', 'DIŞ', 'AĞIZ', 'TAT'),
-        Array.of('AĞIZ', 'KOKU', 'SPREY', 'ŞİŞE', 'CAM', 'KIRIK'),
-        Array.of('MASA', 'ÖRTÜ', 'KENAR', 'DİKİŞ', 'İPLİK', 'YUMAK'),
-        Array.of('DUVAR', 'SAAT', 'KADRAN', 'CAM', 'BUĞU', 'LEKE'),
-        Array.of('KOL', 'SAAT', 'KAYIŞ', 'TOKA', 'DEMİR', 'HALKA'),
-        Array.of('AYAK', 'BİLEK', 'BURKULMA', 'RİSK', 'ORAN', 'TABLO'),
-        Array.of('İŞ', 'YER', 'HEKİM', 'RAPOR', 'TARİH', 'SAAT'),
-        Array.of('ŞİİR', 'KİTAP', 'KAPAK', 'TASARIM', 'ATÖLYE', 'ŞEF'),
-        Array.of('MUTFAK', 'DOLAP', 'ÇEKMECE', 'GÖZ', 'HİZA', 'NOKTA'),
-        Array.of('YÜREK', 'YARA', 'İZ', 'DERİN', 'SU', 'KAYNAK'),
-        Array.of('DAĞ', 'HAVA', 'BASINÇ', 'ÖLÇER', 'İBRE', 'UÇ'),
-        Array.of('KÖY', 'EKMEK', 'KABUK', 'RENK', 'UYUM', 'DENGE'),
-        Array.of('PEYNİR', 'BÖREK', 'TEPSİ', 'KENAR', 'BIÇAK', 'UÇ'),
-        Array.of('ZEYTİN', 'AĞAÇ', 'DAL', 'GÖLGE', 'BOY', 'ORAN'),
-        Array.of('LİMON', 'SU', 'SIKACAK', 'HAZNE', 'KAPAK', 'CONTA'),
-        Array.of('ÇİÇEK', 'SAKSI', 'TOPRAK', 'NEM', 'ORAN', 'ÖLÇÜM'),
-        Array.of('HAVA', 'ALAN', 'PİST', 'IŞIK', 'YANSIMA', 'AÇI'),
-        Array.of('DENİZ', 'FENER', 'KULE', 'MERDİVEN', 'BASAMAK', 'SAYI'),
-        Array.of('ÇADIR', 'KAMP', 'ATEŞ', 'KÖZ', 'SICAK', 'DUMAN'),
-        Array.of('RÜZGÂR', 'GÜL', 'YAPRAK', 'DAMAR', 'AĞ', 'YAPI'),
-        Array.of('TATLI', 'TABAK', 'KENAR', 'DESEN', 'ÇİZGİ', 'KALIN'),
-        Array.of('ZAMAN', 'TÜNEL', 'GİRİŞ', 'KAPI', 'ANAHTAR', 'DELİK'),
-        Array.of('İPLİK', 'YUMAK', 'UÇ', 'DÜĞÜM', 'NOKTA', 'YER'),
-        Array.of('KAT', 'KOMŞU', 'SELAM', 'SÖZ', 'BAŞ', 'TARAF'),
-        Array.of('YATAK', 'ODA', 'PERDE', 'KUMAŞ', 'DOKU', 'TÜR'),
-        Array.of('PAMUK', 'TARLA', 'İŞÇİ', 'EMEK', 'BEDEL', 'TUTAR'),
-        Array.of('OKUL', 'ÇANTA', 'ASKI', 'TOKA', 'DEMİR', 'PARÇA'),
-        Array.of('OKUL', 'BAŞKAN', 'SEÇİM', 'SANDIK', 'KİLİT', 'ANAHTAR'),
-        Array.of('SINIF', 'TAHTA', 'SİLGİ', 'TOZ', 'KATMAN', 'İZ'),
-        Array.of('DEFTER', 'KAPAK', 'KARTON', 'KUTU', 'BÖLME', 'ARALIK'),
-        Array.of('TREN', 'GAR', 'BİNA', 'ÇATI', 'KİREMİT', 'RENK'),
-        Array.of('OTOBÜS', 'DURAK', 'TABELA', 'YAZI', 'PUNTO', 'BOYUT'),
-        Array.of('BİSİKLET', 'ZİNCİR', 'YAĞ', 'LEKE', 'İZ', 'TEMİZ'),
-        Array.of('ARABA', 'LASTİK', 'HAVA', 'BASINÇ', 'DEĞER', 'SINIR'),
-        Array.of('GEMİ', 'GÜVERTE', 'KORKULUK', 'DEMİR', 'PAS', 'LEKE'),
-        Array.of('UÇAK', 'BİLET', 'FİYAT', 'TARİFE', 'LİSTE', 'SIRA'),
-        Array.of('POSTA', 'KUTU', 'ANAHTAR', 'HALKA', 'ZİNCİR', 'BAKLA'),
-        Array.of('KÜPE', 'ÇİÇEK', 'BALKON', 'DEMİR', 'BOYA', 'KUTU'),
-        Array.of('BALKON', 'KAPI', 'CAM', 'PERDE', 'RAY', 'SİSTEM'),
-        Array.of('AYNA', 'ÇERÇEVE', 'KENAR', 'ALTIN', 'VARAK', 'DESEN'),
-        Array.of('GÜMÜŞ', 'TEPSİ', 'KENAR', 'OYMA', 'DETAY', 'ÇİZGİ'),
-        Array.of('BAKIR', 'CEZVE', 'KULP', 'TAHTA', 'KAŞIK', 'SAP'),
-        Array.of('ÇORBA', 'KEPÇE', 'HAZNE', 'HACİM', 'ÖLÇÜ', 'KAP'),
-        Array.of('SALATA', 'KASE', 'TAHTA', 'KAŞIK', 'BOY', 'EBAT'),
-        Array.of('MEYVE', 'SEPET', 'ÖRGÜ', 'DESEN', 'MODEL', 'ÇEŞİT')
+            const CHAINS = Array.of(
+        Array.of(
+          { root: 'YALNIZ', guess: 'YALNIZ' },
+          { root: 'BAŞI', guess: 'BAŞINA' },
+          { root: 'BOŞ', guess: 'BOŞ' },
+          { root: 'KASET', guess: 'KASET' },
+          { root: 'KUTU', guess: 'KUTUSU' },
+          { root: 'SÜT', guess: 'SÜT' },
+          { root: 'ÇOCUĞU', guess: 'ÇOCUĞU' }
+        ),
+        Array.of(
+          { root: 'KİLİTLİ', guess: 'KİLİTLİ' },
+          { root: 'POŞET', guess: 'POŞET' },
+          { root: 'ÇAY', guess: 'ÇAY' },
+          { root: 'BARDAK', guess: 'BARDAĞI' },
+          { root: 'TAKIM', guess: 'TAKIMI' },
+          { root: 'ELBİSE', guess: 'ELBİSE' },
+          { root: 'DOLABI', guess: 'DOLABI' }
+        ),
+        Array.of(
+          { root: 'TÜRK', guess: 'TÜRK' },
+          { root: 'KAHVE', guess: 'KAHVESİ' },
+          { root: 'FİNCAN', guess: 'FİNCANI' },
+          { root: 'TAKIM', guess: 'TAKIMI' },
+          { root: 'OYUN', guess: 'OYUNU' },
+          { root: 'ALANI', guess: 'ALANI' }
+        ),
+        Array.of(
+          { root: 'SABAH', guess: 'SABAH' },
+          { root: 'SPOR', guess: 'SPORU' },
+          { root: 'SALON', guess: 'SALONU' },
+          { root: 'TAKIM', guess: 'TAKIMI' },
+          { root: 'OYUN', guess: 'OYUNU' },
+          { root: 'OYUN', guess: 'KURUCU' }
+        ),
+        Array.of(
+          { root: 'AÇIK', guess: 'AÇIK' },
+          { root: 'HAVA', guess: 'HAVA' },
+          { root: 'DURUM', guess: 'DURUMU' },
+          { root: 'RAPOR', guess: 'RAPORU' },
+          { root: 'KAĞIT', guess: 'KAĞIDI' },
+          { root: 'UÇAĞI', guess: 'UÇAĞI' }
+        ),
+        Array.of(
+          { root: 'KARA', guess: 'KARA' },
+          { root: 'TAHTA', guess: 'TAHTA' },
+          { root: 'KAŞIK', guess: 'KAŞIK' },
+          { root: 'SAP', guess: 'SAPI' },
+          { root: 'BOYU', guess: 'BOYU' }
+        ),
+        Array.of(
+          { root: 'SICAK', guess: 'SICAK' },
+          { root: 'EKMEK', guess: 'EKMEK' },
+          { root: 'TEKNE', guess: 'TEKNESİ' },
+          { root: 'TUR', guess: 'TURU' },
+          { root: 'REHBER', guess: 'REHBERİ' },
+          { root: 'KİTABI', guess: 'KİTABI' }
+        ),
+        Array.of(
+          { root: 'GÜNEŞ', guess: 'GÜNEŞ' },
+          { root: 'GÖZLÜK', guess: 'GÖZLÜĞÜ' },
+          { root: 'CAM', guess: 'CAMI' },
+          { root: 'SİLGEÇ', guess: 'SİLGİSİ' },
+          { root: 'SUYU', guess: 'SUYU' }
+        ),
+        Array.of(
+          { root: 'KÖY', guess: 'KÖY' },
+          { root: 'PEYNİR', guess: 'PEYNİRİ' },
+          { root: 'BÖREK', guess: 'BÖREĞİ' },
+          { root: 'TEPSİ', guess: 'TEPSİSİ' },
+          { root: 'FIRIN', guess: 'FIRINI' },
+          { root: 'SÜTLACI', guess: 'SÜTLACI' }
+        ),
+        Array.of(
+          { root: 'SOKAK', guess: 'SOKAK' },
+          { root: 'LAMBA', guess: 'LAMBASI' },
+          { root: 'IŞIK', guess: 'IŞIĞI' },
+          { root: 'HIZ', guess: 'HIZI' },
+          { root: 'SINIRI', guess: 'SINIRI' }
+        ),
+        Array.of(
+          { root: 'ALTIN', guess: 'ALTIN' },
+          { root: 'YÜZÜK', guess: 'YÜZÜK' },
+          { root: 'PARMAK', guess: 'PARMAĞI' },
+          { root: 'İZ', guess: 'İZİ' },
+          { root: 'TAKİBİ', guess: 'TAKİBİ' }
+        ),
+        Array.of(
+          { root: 'TATLI', guess: 'TATLI' },
+          { root: 'KAŞIK', guess: 'KAŞIĞI' },
+          { root: 'ÇATAL', guess: 'ÇATAL' },
+          { root: 'BIÇAK', guess: 'BIÇAK' },
+          { root: 'SIRTI', guess: 'SIRTI' }
+        ),
+        Array.of(
+          { root: 'DENİZ', guess: 'DENİZ' },
+          { root: 'FENER', guess: 'FENERİ' },
+          { root: 'KULE', guess: 'KULESİ' },
+          { root: 'SAAT', guess: 'SAATİ' },
+          { root: 'KAYIŞI', guess: 'KAYIŞI' }
+        ),
+        Array.of(
+          { root: 'YAZ', guess: 'YAZ' },
+          { root: 'TATİL', guess: 'TATİLİ' },
+          { root: 'KÖY', guess: 'KÖYÜ' },
+          { root: 'YOL', guess: 'YOLU' },
+          { root: 'HARİTASI', guess: 'HARİTASI' }
+        ),
+        Array.of(
+          { root: 'KIŞ', guess: 'KIŞ' },
+          { root: 'UYKU', guess: 'UYKUSU' },
+          { root: 'TULUM', guess: 'TULUMU' },
+          { root: 'CEB', guess: 'CEBİ' },
+          { root: 'DEFTERİ', guess: 'DEFTERİ' }
+        ),
+        Array.of(
+          { root: 'BALIK', guess: 'BALIK' },
+          { root: 'EKMEK', guess: 'EKMEK' },
+          { root: 'ARASI', guess: 'ARASI' },
+          { root: 'SICAK', guess: 'SICAK' },
+          { root: 'ÇİKOLATA', guess: 'ÇİKOLATA' }
+        ),
+        Array.of(
+          { root: 'PAMUK', guess: 'PAMUK' },
+          { root: 'ŞEKER', guess: 'ŞEKERİ' },
+          { root: 'KUTU', guess: 'KUTUSU' },
+          { root: 'OYUN', guess: 'OYUNU' },
+          { root: 'TAŞI', guess: 'TAŞI' }
+        ),
+        Array.of(
+          { root: 'BAKIR', guess: 'BAKIR' },
+          { root: 'CEZVE', guess: 'CEZVE' },
+          { root: 'KULP', guess: 'KULPU' },
+          { root: 'KOPUK', guess: 'KOPUK' },
+          { root: 'ZİNCİR', guess: 'ZİNCİR' }
+        ),
+        Array.of(
+          { root: 'GÜL', guess: 'GÜL' },
+          { root: 'BAHÇE', guess: 'BAHÇESİ' },
+          { root: 'DUVAR', guess: 'DUVARI' },
+          { root: 'BOYASI', guess: 'BOYASI' }
+        ),
+        Array.of(
+          { root: 'POSTA', guess: 'POSTA' },
+          { root: 'KUTU', guess: 'KUTUSU' },
+          { root: 'ANAHTAR', guess: 'ANAHTARI' },
+                   { root: 'DELİĞİ', guess: 'DELİĞİ' }
+        ),
+        Array.of(
+          { root: 'AĞIR', guess: 'AĞIR' },
+          { root: 'BAŞLI', guess: 'BAŞLI' },
+          { root: 'AÇIK', guess: 'AÇIK' },
+          { root: 'SÖZ', guess: 'SÖZLÜ' },
+          { root: 'SINAV', guess: 'SINAVI' },
+          { root: 'SALONU', guess: 'SALONU' }
+        ),
+        Array.of(
+          { root: 'KURU', guess: 'KURU' },
+          { root: 'FASULYE', guess: 'FASULYE' },
+          { root: 'PİLAV', guess: 'PİLAVI' },
+          { root: 'ÜSTÜ', guess: 'ÜSTÜ' },
+          { root: 'BAŞI', guess: 'BAŞI' },
+          { root: 'BOŞ', guess: 'BOŞ' }
+        ),
+        Array.of(
+          { root: 'EL', guess: 'EL' },
+          { root: 'EMEK', guess: 'EMEĞİ' },
+          { root: 'GÖZ', guess: 'GÖZ' },
+          { root: 'NUR', guess: 'NURU' },
+          { root: 'YÜZ', guess: 'YÜZÜ' },
+          { root: 'GÜLEÇ', guess: 'GÜLEÇ' }
+        ),
+        Array.of(
+          { root: 'GÖZ', guess: 'GÖZ' },
+          { root: 'KULAK', guess: 'KULAK' },
+          { root: 'MİSAFİR', guess: 'MİSAFİRİ' },
+          { root: 'ODA', guess: 'ODASI' },
+          { root: 'TAKIM', guess: 'TAKIMI' },
+          { root: 'ELBİSE', guess: 'ELBİSE' }
+        ),
+        Array.of(
+          { root: 'DİL', guess: 'DİL' },
+          { root: 'UÇ', guess: 'UCU' },
+          { root: 'BUCAK', guess: 'BUCAK' },
+          { root: 'YER', guess: 'YERİ' },
+          { root: 'YURT', guess: 'YURDU' },
+          { root: 'SEVGİSİ', guess: 'SEVGİSİ' }
+        ),
+        Array.of(
+          { root: 'YÜZ', guess: 'YÜZ' },
+          { root: 'AKI', guess: 'AKI' },
+          { root: 'KARA', guess: 'KARA' },
+          { root: 'GÜN', guess: 'GÜN' },
+          { root: 'DOST', guess: 'DOSTU' },
+          { root: 'MECLİSİ', guess: 'MECLİSİ' }
+        ),
+        Array.of(
+          { root: 'BAŞ', guess: 'BAŞ' },
+          { root: 'TAÇ', guess: 'TACI' },
+          { root: 'YAPRAK', guess: 'YAPRAK' },
+          { root: 'SARMA', guess: 'SARMASI' },
+          { root: 'TENCERE', guess: 'TENCERESİ' },
+          { root: 'KAPAĞI', guess: 'KAPAĞI' }
+        ),
+        Array.of(
+          { root: 'TAŞ', guess: 'TAŞ' },
+          { root: 'FIRIN', guess: 'FIRIN' },
+          { root: 'EKMEK', guess: 'EKMEĞİ' },
+          { root: 'PARASI', guess: 'PARASI' },
+          { root: 'ÜSTÜ', guess: 'ÜSTÜ' },
+          { root: 'KAPALI', guess: 'KAPALI' }
+        ),
+        Array.of(
+          { root: 'BOŞ', guess: 'BOŞ' },
+          { root: 'BOĞAZ', guess: 'BOĞAZ' },
+          { root: 'HAVASI', guess: 'HAVASI' },
+          { root: 'SOĞUK', guess: 'SOĞUK' },
+          { root: 'SU', guess: 'SU' },
+          { root: 'BARDAĞI', guess: 'BARDAĞI' }
+        ),
+        Array.of(
+          { root: 'CAN', guess: 'CAN' },
+          { root: 'DAMAR', guess: 'DAMARI' },
+          { root: 'YOL', guess: 'YOLU' },
+          { root: 'AĞZI', guess: 'AĞZI' },
+          { root: 'AÇIK', guess: 'AÇIK' },
+          { root: 'BÜFE', guess: 'BÜFE' }
+        ),
+        Array.of(
+          { root: 'GÖNÜL', guess: 'GÖNÜL' },
+          { root: 'GÖZ', guess: 'GÖZÜ' },
+          { root: 'TOK', guess: 'TOK' },
+          { root: 'SES', guess: 'SESİ' },
+          { root: 'KISIK', guess: 'KISIK' },
+          { root: 'ATEŞ', guess: 'ATEŞ' }
+        ),
+        Array.of(
+          { root: 'ATEŞ', guess: 'ATEŞ' },
+          { root: 'TOP', guess: 'TOPU' },
+          { root: 'SAHA', guess: 'SAHASI' },
+          { root: 'KENAR', guess: 'KENARI' },
+          { root: 'MAHALLE', guess: 'MAHALLESİ' },
+          { root: 'BASKISI', guess: 'BASKISI' }
+        ),
+        Array.of(
+          { root: 'İP', guess: 'İP' },
+          { root: 'UÇ', guess: 'UCU' },
+          { root: 'AÇIK', guess: 'AÇIK' },
+          { root: 'KAPI', guess: 'KAPI' },
+          { root: 'KOMŞU', guess: 'KOMŞUSU' },
+          { root: 'KIZI', guess: 'KIZI' }
+        ),
+        Array.of(
+          { root: 'YAĞ', guess: 'YAĞ' },
+          { root: 'TULUM', guess: 'TULUMU' },
+          { root: 'PEYNİR', guess: 'PEYNİRİ' },
+          { root: 'TABAĞI', guess: 'TABAĞI' },
+          { root: 'BOŞ', guess: 'BOŞ' },
+          { root: 'VAKİT', guess: 'VAKİT' }
+        ),
+        Array.of(
+          { root: 'KÖŞE', guess: 'KÖŞE' },
+          { root: 'YAZI', guess: 'YAZISI' },
+          { root: 'TAHTA', guess: 'TAHTASI' },
+          { root: 'KAŞIK', guess: 'KAŞIK' },
+          { root: 'HAVASI', guess: 'HAVASI' },
+          { root: 'YERİNDE', guess: 'YERİNDE' }
+        ),
+        Array.of(
+          { root: 'YOK', guess: 'YOK' },
+          { root: 'PAHA', guess: 'PAHASI' },
+          { root: 'AĞIR', guess: 'AĞIR' },
+          { root: 'YÜK', guess: 'YÜKÜ' },
+          { root: 'VAGON', guess: 'VAGONU' },
+          { root: 'KAPISI', guess: 'KAPISI' }
+        ),
+        Array.of(
+          { root: 'DİŞ', guess: 'DİŞ' },
+          { root: 'HEKİM', guess: 'HEKİMİ' },
+          { root: 'RAPOR', guess: 'RAPORU' },
+          { root: 'GÜN', guess: 'GÜNÜ' },
+          { root: 'BİRLİK', guess: 'BİRLİK' },
+          { root: 'BERABER', guess: 'BERABER' }
+        ),
+        Array.of(
+          { root: 'KOL', guess: 'KOL' },
+          { root: 'SAAT', guess: 'SAATİ' },
+          { root: 'KAYIŞ', guess: 'KAYIŞI' },
+          { root: 'DERİ', guess: 'DERİ' },
+          { root: 'CEKET', guess: 'CEKET' },
+          { root: 'YAKASI', guess: 'YAKASI' }
+        ),
+        Array.of(
+          { root: 'AYAK', guess: 'AYAK' },
+          { root: 'İZ', guess: 'İZİ' },
+          { root: 'TAKİP', guess: 'TAKİBİ' },
+          { root: 'YASA', guess: 'YASASI' },
+          { root: 'TASARI', guess: 'TASARISI' },
+          { root: 'METNİ', guess: 'METNİ' }
+        ),
+        Array.of(
+          { root: 'SÖZ', guess: 'SÖZ' },
+          { root: 'KONU', guess: 'KONUSU' },
+          { root: 'BAŞLIK', guess: 'BAŞLIĞI' },
+          { root: 'SAYFA', guess: 'SAYFASI' },
+          { root: 'DÜZEN', guess: 'DÜZENİ' },
+          { root: 'BOZUK', guess: 'BOZUK' }
+        ),
+        Array.of(
+          { root: 'AKIL', guess: 'AKIL' },
+          { root: 'KÜP', guess: 'KÜPÜ' },
+          { root: 'ŞEKER', guess: 'ŞEKER' },
+          { root: 'BAYRAM', guess: 'BAYRAMI' },
+          { root: 'TATİL', guess: 'TATİLİ' },
+          { root: 'BELDESİ', guess: 'BELDESİ' }
+        ),
+        Array.of(
+          { root: 'GECE', guess: 'GECE' },
+          { root: 'YARI', guess: 'YARISI' },
+          { root: 'AÇIK', guess: 'AÇIK' },
+          { root: 'DENİZ', guess: 'DENİZ' },
+          { root: 'FENER', guess: 'FENERİ' },
+          { root: 'IŞIĞI', guess: 'IŞIĞI' }
+        ),
+        Array.of(
+          { root: 'KAPI', guess: 'KAPI' },
+          { root: 'EŞİK', guess: 'EŞİĞİ' },
+          { root: 'BOYU', guess: 'BOYU' },
+          { root: 'POSU', guess: 'POSU' },
+          { root: 'YERİNDE', guess: 'YERİNDE' },
+          { root: 'SAYAR', guess: 'SAYAR' }
+        ),
+        Array.of(
+          { root: 'DUVAR', guess: 'DUVAR' },
+          { root: 'KAĞIT', guess: 'KAĞIDI' },
+          { root: 'MENDİL', guess: 'MENDİL' },
+          { root: 'KUTU', guess: 'KUTUSU' },
+          { root: 'KOLA', guess: 'KOLA' },
+          { root: 'ŞİŞESİ', guess: 'ŞİŞESİ' }
+        ),
+        Array.of(
+          { root: 'BİR', guess: 'BİR' },
+          { root: 'BAŞ', guess: 'BAŞINA' },
+          { root: 'BUYURUK', guess: 'BUYURUK' },
+          { root: 'KUL', guess: 'KULU' },
+          { root: 'HAKKI', guess: 'HAKKI' },
+          { root: 'YEMEZ', guess: 'YEMEZ' }
+        ),
+        Array.of(
+          { root: 'BUZ', guess: 'BUZ' },
+          { root: 'DOLAP', guess: 'DOLABI' },
+          { root: 'RAF', guess: 'RAFI' },
+          { root: 'ÖMÜR', guess: 'ÖMRÜ' },
+          { root: 'BOYU', guess: 'BOYU' },
+          { root: 'SÜREN', guess: 'SÜREN' }
+        ),
+        Array.of(
+          { root: 'BEYAZ', guess: 'BEYAZ' },
+          { root: 'PERDE', guess: 'PERDE' },
+          { root: 'ARKA', guess: 'ARKASI' },
+          { root: 'YARIN', guess: 'YARIN' },
+          { root: 'SABAH', guess: 'SABAH' },
+          { root: 'ERKENDEN', guess: 'ERKENDEN' }
+        ),
+        Array.of(
+          { root: 'KAR', guess: 'KAR' },
+          { root: 'TOP', guess: 'TOPU' },
+          { root: 'ARABA', guess: 'ARABASI' },
+          { root: 'LASTİK', guess: 'LASTİĞİ' },
+          { root: 'HAVA', guess: 'HAVASI' },
+          { root: 'İNİK', guess: 'İNİK' }
+        ),
+        Array.of(
+          { root: 'CEVİZ', guess: 'CEVİZ' },
+          { root: 'KABUK', guess: 'KABUĞU' },
+          { root: 'TARÇIN', guess: 'TARÇIN' },
+          { root: 'KOKU', guess: 'KOKUSU' },
+          { root: 'SİNDİ', guess: 'SİNDİ' },
+          { root: 'ÜZERİNE', guess: 'ÜZERİNE' }
+        ),
+        Array.of(
+          { root: 'LİMON', guess: 'LİMON' },
+          { root: 'TUZ', guess: 'TUZU' },
+          { root: 'BİBER', guess: 'BİBERİ' },
+          { root: 'DOLMA', guess: 'DOLMASI' },
+          { root: 'KALEM', guess: 'KALEM' },
+          { root: 'UCU', guess: 'UCU' }
+        ),
+        Array.of(
+          { root: 'SU', guess: 'SU' },
+          { root: 'YOL', guess: 'YOLU' },
+          { root: 'HARİTA', guess: 'HARİTASI' },
+          { root: 'BİLGİ', guess: 'BİLGİSİ' },
+          { root: 'YARIŞMA', guess: 'YARIŞMASI' },
+          { root: 'SUNUCUSU', guess: 'SUNUCUSU' }
+        ),
+        Array.of(
+          { root: 'ZEYTİN', guess: 'ZEYTİN' },
+          { root: 'DAL', guess: 'DALI' },
+          { root: 'BUDAK', guess: 'BUDAK' },
+          { root: 'SALAR', guess: 'SALAR' },
+          { root: 'KÖK', guess: 'KÖKÜ' },
+          { root: 'DIŞARIDA', guess: 'DIŞARIDA' }
+        ),
+        Array.of(
+          { root: 'DEMİR', guess: 'DEMİR' },
+          { root: 'KAPI', guess: 'KAPI' },
+          { root: 'KOL', guess: 'KOLU' },
+          { root: 'KUVVET', guess: 'KUVVETİ' },
+          { root: 'YERİNDE', guess: 'YERİNDE' },
+          { root: 'DURUR', guess: 'DURUR' }
+        ),
+        Array.of(
+          { root: 'MASA', guess: 'MASA' },
+          { root: 'ÖRTÜ', guess: 'ÖRTÜSÜ' },
+          { root: 'KENAR', guess: 'KENARI' },
+          { root: 'SÜS', guess: 'SÜSÜ' },
+          { root: 'BİTKİ', guess: 'BİTKİSİ' },
+          { root: 'ÖRTÜSÜ', guess: 'ÖRTÜSÜ' }
+        ),
+        Array.of(
+          { root: 'OKUL', guess: 'OKUL' },
+          { root: 'ÇANTA', guess: 'ÇANTASI' },
+          { root: 'ASKI', guess: 'ASKISI' },
+          { root: 'İP', guess: 'İPİ' },
+          { root: 'İNCE', guess: 'İNCE' },
+          { root: 'BELİ', guess: 'BELİ' }
+        ),
+        Array.of(
+          { root: 'SINIF', guess: 'SINIF' },
+          { root: 'BAŞKAN', guess: 'BAŞKANI' },
+          { root: 'SEÇİM', guess: 'SEÇİMİ' },
+          { root: 'SANDIK', guess: 'SANDIĞI' },
+          { root: 'ODA', guess: 'ODASI' },
+          { root: 'ANAHTARI', guess: 'ANAHTARI' }
+        ),
+        Array.of(
+          { root: 'TREN', guess: 'TREN' },
+          { root: 'YOL', guess: 'YOLU' },
+          { root: 'GEÇİT', guess: 'GEÇİDİ' },
+          { root: 'ÜSTÜ', guess: 'ÜSTÜ' },
+          { root: 'AÇIK', guess: 'AÇIK' },
+          { root: 'OTOBÜS', guess: 'OTOBÜS' }
+        ),
+        Array.of(
+          { root: 'UÇAK', guess: 'UÇAK' },
+          { root: 'BİLET', guess: 'BİLETİ' },
+          { root: 'FİYAT', guess: 'FİYATI' },
+          { root: 'ETİKET', guess: 'ETİKETİ' },
+          { root: 'RENGİ', guess: 'RENGİ' },
+          { root: 'SOLUK', guess: 'SOLUK' }
+        ),
+        Array.of(
+          { root: 'ÇORBA', guess: 'ÇORBA' },
+          { root: 'TAS', guess: 'TASI' },
+          { root: 'TARAK', guess: 'TARAK' },
+          { root: 'DİŞ', guess: 'DİŞİ' },
+          { root: 'MACUN', guess: 'MACUNU' },
+          { root: 'TÜPÜ', guess: 'TÜPÜ' }
+        ),
+        Array.of(
+          { root: 'MEYVE', guess: 'MEYVE' },
+          { root: 'SEPET', guess: 'SEPETİ' },
+          { root: 'ÖRGÜ', guess: 'ÖRGÜSÜ' },
+          { root: 'YÜN', guess: 'YÜN' },
+          { root: 'ÇORAP', guess: 'ÇORABI' },
+                    { root: 'TEKTİR', guess: 'TEKTİR' }
+        ),
+        Array.of(
+          { root: 'SÜT', guess: 'SÜT' },
+          { root: 'DİŞ', guess: 'DİŞİ' },
+          { root: 'HEKİM', guess: 'HEKİMİ' },
+          { root: 'KAPI', guess: 'KAPISI' },
+          { root: 'ZİL', guess: 'ZİLİ' },
+          { root: 'SESİ', guess: 'SESİ' }
+        ),
+        Array.of(
+          { root: 'BAŞ', guess: 'BAŞ' },
+          { root: 'AĞRI', guess: 'AĞRISI' },
+          { root: 'İLAÇ', guess: 'İLACI' },
+          { root: 'KUTU', guess: 'KUTUSU' },
+          { root: 'OYUN', guess: 'OYUNU' },
+          { root: 'KURUCU', guess: 'KURUCU' }
+        ),
+        Array.of(
+          { root: 'EL', guess: 'EL' },
+          { root: 'FENER', guess: 'FENERİ' },
+          { root: 'PİL', guess: 'PİLİ' },
+          { root: 'ÖMÜR', guess: 'ÖMRÜ' },
+          { root: 'BOYU', guess: 'BOYU' },
+          { root: 'BİR', guess: 'BİR' }
+        ),
+        Array.of(
+          { root: 'KAR', guess: 'KAR' },
+          { root: 'SU', guess: 'SUYU' },
+          { root: 'BÖREK', guess: 'BÖREĞİ' },
+          { root: 'TEPSİ', guess: 'TEPSİSİ' },
+          { root: 'KENAR', guess: 'KENARI' },
+          { root: 'SÜSÜ', guess: 'SÜSÜ' }
+        ),
+        Array.of(
+          { root: 'KARA', guess: 'KARA' },
+          { root: 'KEDİ', guess: 'KEDİ' },
+          { root: 'GÖZ', guess: 'GÖZÜ' },
+          { root: 'KARA', guess: 'KARA' },
+          { root: 'BAHT', guess: 'BAHTLI' },
+          { root: 'İNSAN', guess: 'İNSAN' }
+        ),
+        Array.of(
+          { root: 'YEŞİL', guess: 'YEŞİL' },
+          { root: 'ÇAY', guess: 'ÇAY' },
+          { root: 'KAŞIK', guess: 'KAŞIĞI' },
+          { root: 'SAP', guess: 'SAPI' },
+          { root: 'BOYU', guess: 'BOYU' },
+          { root: 'KISA', guess: 'KISA' }
+        ),
+        Array.of(
+          { root: 'BAL', guess: 'BAL' },
+          { root: 'KAVANOZ', guess: 'KAVANOZU' },
+          { root: 'KAPAK', guess: 'KAPAĞI' },
+          { root: 'AÇIK', guess: 'AÇIK' },
+          { root: 'KAPI', guess: 'KAPI' },
+          { root: 'KOLU', guess: 'KOLU' }
+        ),
+        Array.of(
+          { root: 'GÜMÜŞ', guess: 'GÜMÜŞ' },
+          { root: 'TEPSİ', guess: 'TEPSİ' },
+          { root: 'KULP', guess: 'KULPU' },
+          { root: 'KIRIK', guess: 'KIRIK' },
+          { root: 'KALP', guess: 'KALP' },
+          { root: 'ATIMI', guess: 'ATIMI' }
+        ),
+        Array.of(
+          { root: 'TAHTA', guess: 'TAHTA' },
+          { root: 'AT', guess: 'AT' },
+          { root: 'NAL', guess: 'NALI' },
+          { root: 'İZ', guess: 'İZİ' },
+          { root: 'TAKİP', guess: 'TAKİBİ' },
+          { root: 'SÜRECİ', guess: 'SÜRECİ' }
+        ),
+        Array.of(
+          { root: 'YÜN', guess: 'YÜN' },
+          { root: 'KAZAK', guess: 'KAZAK' },
+          { root: 'YAKA', guess: 'YAKASI' },
+          { root: 'KART', guess: 'KARTI' },
+          { root: 'OYUN', guess: 'OYUNU' },
+          { root: 'MASASI', guess: 'MASASI' }
+        ),
+        Array.of(
+          { root: 'DERİ', guess: 'DERİ' },
+          { root: 'ÇANTA', guess: 'ÇANTA' },
+          { root: 'ASKI', guess: 'ASKISI' },
+          { root: 'TOKA', guess: 'TOKASI' },
+          { root: 'DEMİR', guess: 'DEMİR' },
+          { root: 'PERDE', guess: 'PERDE' }
+        ),
+        Array.of(
+          { root: 'CAM', guess: 'CAM' },
+          { root: 'ŞİŞE', guess: 'ŞİŞE' },
+          { root: 'DİP', guess: 'DİBİ' },
+          { root: 'KÖŞE', guess: 'KÖŞESİ' },
+          { root: 'YAZI', guess: 'YAZISI' },
+          { root: 'DİZİSİ', guess: 'DİZİSİ' }
+        ),
+        Array.of(
+          { root: 'KURU', guess: 'KURU' },
+          { root: 'EKMEK', guess: 'EKMEK' },
+          { root: 'DİLİM', guess: 'DİLİMİ' },
+          { root: 'PEYNİR', guess: 'PEYNİRİ' },
+          { root: 'TABAK', guess: 'TABAĞI' },
+          { root: 'SETİ', guess: 'SETİ' }
+        ),
+        Array.of(
+          { root: 'AĞIZ', guess: 'AĞIZ' },
+          { root: 'TAT', guess: 'TADI' },
+          { root: 'TUZ', guess: 'TUZU' },
+          { root: 'BİBER', guess: 'BİBERİ' },
+          { root: 'SALÇA', guess: 'SALÇASI' },
+          { root: 'KUTUSU', guess: 'KUTUSU' }
+        ),
+        Array.of(
+          { root: 'SAÇ', guess: 'SAÇ' },
+          { root: 'TARAK', guess: 'TARAĞI' },
+          { root: 'ÇANTA', guess: 'ÇANTASI' },
+          { root: 'GÖZ', guess: 'GÖZÜ' },
+          { root: 'BEBEK', guess: 'BEBEĞİ' },
+          { root: 'GİBİ', guess: 'GİBİ' }
+        ),
+        Array.of(
+          { root: 'KÖY', guess: 'KÖY' },
+          { root: 'KAHVE', guess: 'KAHVESİ' },
+          { root: 'OCAĞ', guess: 'OCAĞI' },
+          { root: 'BAŞ', guess: 'BAŞI' },
+          { root: 'DERT', guess: 'DERTLİ' },
+          { root: 'GÖNÜL', guess: 'GÖNÜL' }
+        ),
+        Array.of(
+          { root: 'EL', guess: 'EL' },
+          { root: 'YAZI', guess: 'YAZISI' },
+          { root: 'DEFTER', guess: 'DEFTERİ' },
+          { root: 'SAYFA', guess: 'SAYFASI' },
+          { root: 'NUMARA', guess: 'NUMARASI' },
+          { root: 'PLAKA', guess: 'PLAKA' }
+        ),
+        Array.of(
+          { root: 'BALKON', guess: 'BALKON' },
+          { root: 'KAPI', guess: 'KAPISI' },
+          { root: 'CAM', guess: 'CAMI' },
+          { root: 'PERDE', guess: 'PERDESİ' },
+          { root: 'RAY', guess: 'RAYI' },
+          { root: 'HATTI', guess: 'HATTI' }
+        ),
+        Array.of(
+          { root: 'AYNA', guess: 'AYNA' },
+          { root: 'KARŞI', guess: 'KARŞISI' },
+          { root: 'SIRA', guess: 'SIRASI' },
+          { root: 'GECE', guess: 'GECESİ' },
+          { root: 'LAMBA', guess: 'LAMBASI' },
+          { root: 'IŞIĞI', guess: 'IŞIĞI' }
+        ),
+        Array.of(
+          { root: 'DAĞ', guess: 'DAĞ' },
+          { root: 'HAVA', guess: 'HAVASI' },
+          { root: 'BASINÇ', guess: 'BASINCI' },
+          { root: 'SAAT', guess: 'SAATİ' },
+          { root: 'PİL', guess: 'PİLİ' },
+          { root: 'ŞARJI', guess: 'ŞARJI' }
+        ),
+        Array.of(
+          { root: 'RÜZGÂR', guess: 'RÜZGÂR' },
+          { root: 'GÜL', guess: 'GÜLÜ' },
+          { root: 'YAPRAK', guess: 'YAPRAĞI' },
+          { root: 'DÖKÜM', guess: 'DÖKÜMÜ' },
+          { root: 'MEVSİM', guess: 'MEVSİMİ' },
+          { root: 'SONU', guess: 'SONU' }
+        ),
+        Array.of(
+          { root: 'GEMİ', guess: 'GEMİ' },
+          { root: 'GÜVERTE', guess: 'GÜVERTE' },
+          { root: 'DEMİR', guess: 'DEMİRİ' },
+          { root: 'HALKA', guess: 'HALKASI' },
+          { root: 'ZİNCİR', guess: 'ZİNCİRİ' },
+          { root: 'BAKLASI', guess: 'BAKLASI' }
+        ),
+        Array.of(
+          { root: 'OTOBÜS', guess: 'OTOBÜS' },
+          { root: 'DURAK', guess: 'DURAĞI' },
+          { root: 'TABELA', guess: 'TABELASI' },
+          { root: 'YAZI', guess: 'YAZISI' },
+          { root: 'TİP', guess: 'TİPİ' },
+          { root: 'PUNTO', guess: 'PUNTO' }
+        ),
+        Array.of(
+          { root: 'KİTAP', guess: 'KİTAP' },
+          { root: 'KURT', guess: 'KURDU' },
+          { root: 'KUŞ', guess: 'KUŞU' },
+          { root: 'YUVA', guess: 'YUVASI' },
+          { root: 'AĞAÇ', guess: 'AĞACI' },
+          { root: 'DALI', guess: 'DALI' }
+        ),
+        Array.of(
+          { root: 'YATAK', guess: 'YATAK' },
+          { root: 'ODA', guess: 'ODASI' },
+          { root: 'TAKIM', guess: 'TAKIMI' },
+          { root: 'ÇARŞAF', guess: 'ÇARŞAFI' },
+          { root: 'KENAR', guess: 'KENARI' },
+          { root: 'DİKİŞİ', guess: 'DİKİŞİ' }
+        ),
+        Array.of(
+          { root: 'DENİZ', guess: 'DENİZ' },
+          { root: 'KABUK', guess: 'KABUĞU' },
+          { root: 'KOLYE', guess: 'KOLYESİ' },
+          { root: 'İP', guess: 'İPİ' },
+          { root: 'DÜĞÜM', guess: 'DÜĞÜMÜ' },
+          { root: 'NOKTASI', guess: 'NOKTASI' }
+        ),
+        Array.of(
+          { root: 'NAR', guess: 'NAR' },
+          { root: 'EKŞİ', guess: 'EKŞİSİ' },
+          { root: 'SALATA', guess: 'SALATASI' },
+          { root: 'KASE', guess: 'KASESİ' },
+          { root: 'CAM', guess: 'CAM' },
+          { root: 'VAZO', guess: 'VAZO' }
+        ),
+        Array.of(
+          { root: 'BUZ', guess: 'BUZ' },
+          { root: 'PİST', guess: 'PİSTİ' },
+          { root: 'IŞIK', guess: 'IŞIĞI' },
+          { root: 'GÖSTERİ', guess: 'GÖSTERİ' },
+          { root: 'SALON', guess: 'SALONU' },
+          { root: 'BİLETİ', guess: 'BİLETİ' }
+        ),
+        Array.of(
+          { root: 'DÜĞÜN', guess: 'DÜĞÜN' },
+          { root: 'PASTASI', guess: 'PASTASI' },
+          { root: 'DİLİM', guess: 'DİLİMİ' },
+          { root: 'ÇATAL', guess: 'ÇATALI' },
+          { root: 'TAKIM', guess: 'TAKIMI' },
+          { root: 'KUTUSU', guess: 'KUTUSU' }
+        ),
+        Array.of(
+          { root: 'KURU', guess: 'KURU' },
+          { root: 'YEMİŞ', guess: 'YEMİŞ' },
+          { root: 'TABAĞ', guess: 'TABAĞI' },
+          { root: 'KENAR', guess: 'KENARI' },
+          { root: 'OYMA', guess: 'OYMASI' },
+          { root: 'DESENİ', guess: 'DESENİ' }
+        ),
+        Array.of(
+          { root: 'SOKAK', guess: 'SOKAK' },
+          { root: 'OYUN', guess: 'OYUNU' },
+          { root: 'KURAL', guess: 'KURALI' },
+          { root: 'DIŞ', guess: 'DIŞI' },
+          { root: 'HAREKET', guess: 'HAREKET' },
+          { root: 'ALANI', guess: 'ALANI' }
+        ),
+        Array.of(
+          { root: 'ÇİÇEK', guess: 'ÇİÇEK' },
+          { root: 'SAKSI', guess: 'SAKSISI' },
+          { root: 'TOPRAK', guess: 'TOPRAĞI' },
+          { root: 'KOKU', guess: 'KOKUSU' },
+          { root: 'YAYDI', guess: 'YAYDI' },
+          { root: 'ETRAFA', guess: 'ETRAFA' }
+        ),
+        Array.of(
+          { root: 'İPLİK', guess: 'İPLİK' },
+          { root: 'YUMAK', guess: 'YUMAĞI' },
+          { root: 'SEPET', guess: 'SEPETİ' },
+          { root: 'ÖRGÜ', guess: 'ÖRGÜSÜ' },
+          { root: 'ŞİŞ', guess: 'ŞİŞİ' },
+          { root: 'UCU', guess: 'UCU' }
+        ),
+        Array.of(
+          { root: 'BAYRAM', guess: 'BAYRAM' },
+          { root: 'SABAH', guess: 'SABAHI' },
+          { root: 'KAHVE', guess: 'KAHVESİ' },
+          { root: 'FİNCAN', guess: 'FİNCANI' },
+          { root: 'TAKIM', guess: 'TAKIMI' },
+          { root: 'RAFI', guess: 'RAFI' }
+        ),
+        Array.of(
+          { root: 'YAĞMUR', guess: 'YAĞMUR' },
+          { root: 'BULUT', guess: 'BULUTU' },
+          { root: 'GÖLGE', guess: 'GÖLGESİ' },
+          { root: 'SERİN', guess: 'SERİN' },
+          { root: 'AKŞAM', guess: 'AKŞAM' },
+          { root: 'ÜSTÜ', guess: 'ÜSTÜ' }
+        ),
+        Array.of(
+          { root: 'ZAMAN', guess: 'ZAMAN' },
+          { root: 'TÜNEL', guess: 'TÜNELİ' },
+          { root: 'GİRİŞ', guess: 'GİRİŞİ' },
+          { root: 'KAPI', guess: 'KAPISI' },
+          { root: 'BEKÇİ', guess: 'BEKÇİSİ' },
+          { root: 'KULÜBESİ', guess: 'KULÜBESİ' }
+        ),
+        Array.of(
+          { root: 'GÜNEŞ', guess: 'GÜNEŞ' },
+          { root: 'KREM', guess: 'KREMİ' },
+          { root: 'TÜP', guess: 'TÜPÜ' },
+          { root: 'KAPAK', guess: 'KAPAĞI' },
+          { root: 'VİDA', guess: 'VİDASI' },
+          { root: 'DİŞİ', guess: 'DİŞİ' }
+        ),
+        Array.of(
+          { root: 'PAZAR', guess: 'PAZAR' },
+          { root: 'FİLE', guess: 'FİLESİ' },
+          { root: 'AĞ', guess: 'AĞI' },
+          { root: 'İP', guess: 'İPİ' },
+          { root: 'BOYU', guess: 'BOYU' },
+          { root: 'ÖLÇÜSÜ', guess: 'ÖLÇÜSÜ' }
+        ),
+        Array.of(
+          { root: 'ŞİİR', guess: 'ŞİİR' },
+          { root: 'KİTAP', guess: 'KİTABI' },
+          { root: 'KAPAK', guess: 'KAPAĞI' },
+          { root: 'RESİM', guess: 'RESMİ' },
+          { root: 'SERGİ', guess: 'SERGİSİ' },
+          { root: 'SALONU', guess: 'SALONU' }
+        ),
+        Array.of(
+          { root: 'ARABA', guess: 'ARABA' },
+          { root: 'ANAHTAR', guess: 'ANAHTARI' },
+          { root: 'HALKA', guess: 'HALKASI' },
+          { root: 'KİLİT', guess: 'KİLİDİ' },
+          { root: 'DİL', guess: 'DİLİ' },
+          { root: 'BOZUK', guess: 'BOZUK' }
+        )
       );
+
+
+
 
       const KB_ROWS = Array.of(
         Array.of('Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'Ğ', 'Ü'),
@@ -474,15 +1178,17 @@
         return arr;
       }
 
-      function pickChainForLevel(lvl) {
-        const source = (Array.isArray(window.SOZLUK_OBEK) && window.SOZLUK_OBEK.length >= 6)
-          ? window.SOZLUK_OBEK
-          : CHAINS;
-        const order = getShuffledOrder(source.length);
-        const slot = (lvl - 1) % source.length;
-        const pickedIdx = order[slot];
-        return source[pickedIdx].map(function (w) { return upTR(w).slice(0, COLS); });
+            function pickChainForLevel(lvl) {
+        const order = getShuffledOrder(CHAINS.length);
+        const slot = (lvl - 1) % CHAINS.length;
+        return CHAINS[order[slot]].map(function (item) {
+          return {
+            root: upTR(item.root).slice(0, COLS),
+            guess: upTR(item.guess).slice(0, COLS)
+          };
+        });
       }
+
 
       function requestRewardedHint(hintType, onGranted) {
         const needsAd = hintType === 'three' || (hintType === 'one' && singleHintCount >= 1);
@@ -516,10 +1222,16 @@
         }
       }
 
-      function getTargetWord(rowIdx) {
-        const base = words[rowIdx] || '';
-        return rowIdx > 0 ? addPossessiveTR(base) : base;
+        function getTargetWord(rowIdx) {
+        const entry = words[rowIdx];
+        return entry ? entry.guess : '';
       }
+
+      function getRootWord(rowIdx) {
+        const entry = words[rowIdx];
+        return entry ? entry.root : '';
+      }
+
 
       function setupRow(rowIdx) {
         const target = getTargetWord(rowIdx);
@@ -565,11 +1277,12 @@
         grid.innerHTML = '';
 
         for (let r = 0; r < words.length; r++) {
-          const solvedNow = r < activeRow || finished;
+          const isBottomAnchor = r === words.length - 1;
+          const solvedNow = r < activeRow || isBottomAnchor || finished;
           const targetW = getTargetWord(r);
-          // Doğru bilindikten sonra sonraki satır açılınca iyelik eki düşer ve yalın kök kalır.
-          const displayW = solvedNow ? words[r] : targetW;
+          const displayW = solvedNow ? getRootWord(r) : targetW;
           const rowCols = Math.max(COLS, displayW.length);
+
 
           const wrap = document.createElement('div');
           wrap.className = 'cz-row-wrap';
@@ -692,8 +1405,8 @@
         if (guess === target) {
           if (window.OyunEfekt) window.OyunEfekt.basari();
           awardPoints(20);
-          activeRow += 1;
-          if (activeRow >= words.length) {
+           activeRow += 1;
+          if (activeRow >= words.length - 1) {
             finished = true;
             const bonus = Math.max(30, 100 - errors * 12);
             awardPoints(bonus);
@@ -702,11 +1415,15 @@
             setTimeout(function () { startLevel(level + 1); }, 1100);
           } else {
             setupRow(activeRow);
+            const prevRoot = getRootWord(activeRow - 1);
+            const prevGuess = getTargetWord(activeRow - 1);
             const prevPair = activeRow >= 2
-              ? formatPairTR(words[activeRow - 2], words[activeRow - 1]) + ' ✓ — '
+              ? getRootWord(activeRow - 2) + ' ' + prevGuess + ' ✓ — '
               : '';
-            document.getElementById('cz-msg').textContent = prevPair + words[activeRow - 1] + ' ile devam eden kelimeyi bul.';
+            document.getElementById('cz-msg').textContent = prevPair + prevRoot + ' ile devam eden kelimeyi bul.';
             render();
+          }
+
           }
         } else {
           errors += 1;
