@@ -1,0 +1,361 @@
+(function initSifreliSoz() {
+  const GAME_ID = 'sifrelisoz';
+  const LEVEL_KEY = 'bozkarga_sifrelisoz_level';
+  const SCORE_KEY = 'bozkarga_sifrelisoz_best';
+  const ORDER_KEY = 'bozkarga_sifrelisoz_order';
+  const MAX_ERR = 3;
+  window.REKLAM_AKTIF = Boolean(window.REKLAM_AKTIF);
+
+  const PUZZLES = Array.of(
+    { tur: 'Atasözü', metin: 'DAMLAYA DAMLAYA GÖL OLUR.' },
+    { tur: 'Atasözü', metin: 'SAKLAMANI SAMAN GELİR ZAMANI.' },
+    { tur: 'Atasözü', metin: 'ACELE İŞE ŞEYTAN KARIŞIR.' },
+    { tur: 'Atasözü', metin: 'BİR ELİN NESİ VAR İKİ ELİN SESİ VAR.' },
+    { tur: 'Atasözü', metin: 'TATLI DİL YILANI DELİĞİNDEN ÇIKARIR.' },
+    { tur: 'Atasözü', metin: 'İŞLEYEN DEMİR PAS TUTMAZ.' },
+    { tur: 'Atasözü', metin: 'GÜNEŞ GİRMEYEN EVE DOKTOR GİRER.' },
+    { tur: 'Atasözü', metin: 'AZICIK AŞIM KAYGISIZ BAŞIM.' },
+    { tur: 'Atasözü', metin: 'AYAĞINI YORGANINA GÖRE UZAT.' },
+    { tur: 'Atasözü', metin: 'BAKIŞI GÜZEL SÖZÜ BALDAN TATLI.' },
+    { tur: 'Deyim', metin: 'GÖZÜ DÖRT AÇIP ETRAFI KOLLAMAK.' },
+    { tur: 'Deyim', metin: 'KULAĞINA KÜPE OLACAK BİR SÖZ.' },
+    { tur: 'Deyim', metin: 'AĞZI KULAKLARINA VARMAK.' },
+    { tur: 'Deyim', metin: 'İĞNE İLE KUYU KAZMAK.' },
+    { tur: 'Deyim', metin: 'TAŞ ÜSTÜNDE TAŞ BIRAKMAMAK.' },
+    { tur: 'Deyim', metin: 'SÜTTEN AĞZI YANAN YOĞURDU ÜFLER.' },
+    { tur: 'Deyim', metin: 'BİR TAŞLA İKİ KUŞ VURMAK.' },
+    { tur: 'Deyim', metin: 'DİLİNE DOLANMIŞ ESKİ TÜRKÜ.' },
+    { tur: 'Deyim', metin: 'ELİ AYAĞI BİRBİRİNE DOLAŞMAK.' },
+    { tur: 'Deyim', metin: 'GÖNLÜ FERAH YÜZÜ GÜLEÇ.' },
+    { tur: 'Ortak Tema: Kahvaltı', metin: 'SICAK SİMİT TAZE ÇAY PEYNİR ZEYTİN.' },
+    { tur: 'Ortak Tema: Deniz', metin: 'DALGA SESİ MARTI FENER LİMAN.' },
+    { tur: 'Ortak Tema: Kitaplık', metin: 'ROMAN ŞİİR DEFTER AYRAÇ KALEM.' },
+    { tur: 'Ortak Tema: Mevsim', metin: 'İLKBAHAR YAZ SONBAHAR KIŞ.' },
+    { tur: 'Ortak Tema: Gökyüzü', metin: 'YILDIZ BULUT GÜNEŞ AY GEZEGEN.' },
+    { tur: 'Ortak Tema: Mutfak', metin: 'TENCERE TAVA KEPÇE KAŞIK SÜZGEÇ.' },
+    { tur: 'Ortak Tema: Müzik', metin: 'KEMAN GİTAR PİYANO NEY BAĞLAMA.' },
+    { tur: 'Ortak Tema: Yolculuk', metin: 'BİLET VALİZ HARİTA PUSULA DURAK.' },
+    { tur: 'Ortak Tema: Doğa', metin: 'ORMAN DERE YAYLA VADİ ŞELALE.' },
+    { tur: 'Ortak Tema: Spor', metin: 'KOŞU YÜZME SATRANÇ TENİS KÜREK.' }
+  );
+
+  const KB_ROWS = Array.of(
+    Array.of('Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'Ğ', 'Ü'),
+    Array.of('A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ş', 'İ'),
+    Array.of('Z', 'X', 'C', 'V', 'B', 'N', 'M', 'Ö', 'Ç')
+  );
+
+  function upTR(str) {
+    return String(str || '').trim().toLocaleUpperCase('tr-TR');
+  }
+
+  function isLetterTR(ch) {
+    return /^[A-ZÇĞİÖŞÜ]$/.test(ch);
+  }
+  let level = parseInt(localStorage.getItem(LEVEL_KEY) || '1', 10) || 1;
+  let totalScore = parseInt(localStorage.getItem(SCORE_KEY) || '0', 10) || 0;
+  let autoFill = true;
+  let errors = 0;
+  let hintCount = 0;
+  let finished = false;
+  let currentItem = null;
+  let words = Array.of();
+  let letterToNum = {};
+  let numToLetter = {};
+  let givenLetters = new Set();
+  let userByNum = {};
+  let editableCoords = Array.of();
+  let cursorIdx = 0;
+
+  function getShuffledOrder(total) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(ORDER_KEY) || 'null');
+      if (Array.isArray(saved) && saved.length === total) return saved;
+    } catch (e) {}
+    const arr = Array.from({ length: total }, function (_, i) { return i; });
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    localStorage.setItem(ORDER_KEY, JSON.stringify(arr));
+    return arr;
+  }
+
+  function addHubScore(pts) {
+    totalScore += pts;
+    localStorage.setItem(SCORE_KEY, String(totalScore));
+    if (window.ZekaSistemi && typeof window.ZekaSistemi.puanEkle === 'function') {
+      window.ZekaSistemi.puanEkle(pts);
+    }
+    if (typeof window.bbSaveGameHighscore === 'function') {
+      window.bbSaveGameHighscore(GAME_ID, totalScore);
+    }
+  }
+
+  function requestHintAd(onGranted) {
+    if (hintCount < 1 || !window.REKLAM_AKTIF || typeof window.gosterOdulluReklam !== 'function') {
+      onGranted();
+      return;
+    }
+    document.getElementById('ss-msg').textContent = 'İpucu için kısa reklam açılıyor...';
+    window.gosterOdulluReklam(onGranted, function () {
+      document.getElementById('ss-msg').textContent = 'Reklam tamamlanmadığı için harf açılmadı.';
+    });
+  }
+
+  function startLevel(lvl) {
+    level = Math.max(1, lvl);
+    localStorage.setItem(LEVEL_KEY, String(level));
+    const order = getShuffledOrder(PUZZLES.length);
+    currentItem = PUZZLES[order[(level - 1) % PUZZLES.length]];
+    const fullText = upTR(currentItem.metin);
+    words = fullText.split(/\s+/);
+
+    const unique = Array.of();
+    for (let i = 0; i < fullText.length; i++) {
+      const ch = fullText.charAt(i);
+      if (isLetterTR(ch) && unique.indexOf(ch) === -1) unique.push(ch);
+    }
+
+    const nums = Array.from({ length: unique.length }, function (_, i) { return i + 1; });
+    for (let i = nums.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = nums[i];
+      nums[i] = nums[j];
+      nums[j] = tmp;
+    }
+
+    letterToNum = {};
+    numToLetter = {};
+    unique.forEach(function (ch, idx) {
+      letterToNum[ch] = nums[idx];
+      numToLetter[nums[idx]] = ch;
+    });
+
+    const openTarget = Math.min(5, Math.max(3, Math.floor(unique.length / 3)));
+    const shuffledUnique = unique.slice().sort(function () { return Math.random() - 0.5; });
+    givenLetters = new Set(shuffledUnique.slice(0, openTarget));
+    userByNum = {};
+    givenLetters.forEach(function (ch) {
+      userByNum[letterToNum[ch]] = ch;
+    });
+
+    errors = 0;
+    hintCount = 0;
+    finished = false;
+    rebuildEditableCoords();
+    cursorIdx = 0;
+    document.getElementById('ss-msg').textContent = 'Açılışta ' + givenLetters.size + ' harf açık. Aynı rakam aynı harftir.';
+    render();
+  }
+
+  function rebuildEditableCoords() {
+    editableCoords = Array.of();
+    words.forEach(function (w, wi) {
+      for (let ci = 0; ci < w.length; ci++) {
+        const ch = w.charAt(ci);
+        if (isLetterTR(ch) && !givenLetters.has(ch)) {
+          editableCoords.push({ wi: wi, ci: ci, ch: ch, num: letterToNum[ch] });
+        }
+      }
+    });
+    if (cursorIdx >= editableCoords.length) cursorIdx = Math.max(0, editableCoords.length - 1);
+  }
+
+  function moveCursor(step) {
+    if (editableCoords.length === 0) return;
+    for (let k = 1; k <= editableCoords.length; k++) {
+      const idx = (cursorIdx + step * k + editableCoords.length * 4) % editableCoords.length;
+      if (!userByNum[editableCoords[idx].num]) {
+        cursorIdx = idx;
+        render();
+        return;
+      }
+    }
+    cursorIdx = (cursorIdx + step + editableCoords.length) % editableCoords.length;
+    render();
+  }
+
+  function isPuzzleSolved() {
+    return Object.keys(numToLetter).every(function (num) {
+      return userByNum[num] === numToLetter[num];
+    });
+  }
+  function render(shake) {
+    document.getElementById('ss-lvl').textContent = 'Bölüm ' + level;
+    document.getElementById('ss-err').textContent = 'Hatalar: ' + errors + '/' + MAX_ERR;
+    document.getElementById('ss-score').textContent = 'Puan: ' + totalScore;
+    document.getElementById('ss-tag').textContent = currentItem ? currentItem.tur : 'Şifreli Söz';
+    document.getElementById('ss-auto-btn').textContent = 'Otomatik: ' + (autoFill ? 'Açık' : 'Kapalı');
+    document.getElementById('ss-auto-btn').classList.toggle('toggle-on', autoFill);
+    document.getElementById('ss-hint-btn').textContent =
+      (window.REKLAM_AKTIF && hintCount >= 1) ? '🎬 Harfi Aç' : '💡 Harfi Aç';
+
+    const activeCoord = editableCoords[cursorIdx] || null;
+    const activeNum = activeCoord ? activeCoord.num : -1;
+
+    const board = document.getElementById('ss-board');
+    board.innerHTML = '';
+
+    words.forEach(function (w, wi) {
+      const line = document.createElement('div');
+      line.className = 'ss-line';
+      for (let ci = 0; ci < w.length; ci++) {
+        const ch = w.charAt(ci);
+        if (!isLetterTR(ch)) {
+          const p = document.createElement('span');
+          p.className = 'ss-punct';
+          p.textContent = ch;
+          line.appendChild(p);
+          continue;
+        }
+        const num = letterToNum[ch];
+        const isGiven = givenLetters.has(ch);
+        const val = userByNum[num] || '';
+        const slot = document.createElement('div');
+        slot.className = 'ss-slot';
+        if (finished) slot.classList.add('solved-cell');
+        else if (isGiven) slot.classList.add('given');
+        else if (activeCoord && activeCoord.wi === wi && activeCoord.ci === ci) slot.classList.add('cursor');
+        else if (num === activeNum) slot.classList.add('same-num');
+        if (shake && num === activeNum) slot.classList.add('shake');
+
+        const box = document.createElement('div');
+        box.className = 'ss-box';
+        box.textContent = val;
+
+        const code = document.createElement('span');
+        code.className = 'ss-num';
+        code.textContent = String(num);
+
+        slot.appendChild(box);
+        slot.appendChild(code);
+
+        if (!isGiven && !finished) {
+          slot.onclick = function () {
+            const found = editableCoords.findIndex(function (e) { return e.wi === wi && e.ci === ci; });
+            if (found !== -1) {
+              cursorIdx = found;
+              render();
+            }
+          };
+        }
+        line.appendChild(slot);
+      }
+      board.appendChild(line);
+    });
+
+    const solvedLetters = new Set(Object.values(userByNum));
+    document.querySelectorAll('.ss-key').forEach(function (btn) {
+      btn.classList.toggle('done-key', solvedLetters.has(btn.dataset.ch));
+    });
+  }
+
+  function handleLetter(raw) {
+    if (finished || editableCoords.length === 0) return;
+    const ch = upTR(raw);
+    const active = editableCoords[cursorIdx];
+    if (!active) return;
+
+    if (numToLetter[active.num] === ch) {
+      userByNum[active.num] = ch;
+      if (!autoFill) givenLetters.add(ch);
+      addHubScore(10);
+      if (isPuzzleSolved()) {
+        finished = true;
+        const bonus = Math.max(40, 110 - errors * 25);
+        addHubScore(bonus);
+        if (window.OyunEfekt) window.OyunEfekt.basari();
+        document.getElementById('ss-msg').textContent = 'Şifre çözüldü! +' + bonus + ' bölüm bonusu.';
+        render();
+        setTimeout(function () { startLevel(level + 1); }, 1400);
+      } else {
+        if (window.OyunEfekt) window.OyunEfekt.tikla();
+        document.getElementById('ss-msg').textContent = active.num + ' = ' + ch + ' doğru!';
+        moveCursor(1);
+      }
+    } else {
+      errors += 1;
+      if (window.OyunEfekt) window.OyunEfekt.hata();
+      if (errors >= MAX_ERR) {
+        finished = true;
+        Object.keys(numToLetter).forEach(function (n) { userByNum[n] = numToLetter[n]; });
+        document.getElementById('ss-msg').textContent = 'Hata hakkı doldu! Yeni bölüm hazırlanıyor...';
+        render(true);
+        setTimeout(function () { startLevel(level); }, 1600);
+      } else {
+        document.getElementById('ss-msg').textContent = active.num + ' sayısı ' + ch + ' değil.';
+        render(true);
+      }
+    }
+  }
+
+  const kbEl = document.getElementById('ss-kb');
+  KB_ROWS.forEach(function (row) {
+    const rDiv = document.createElement('div');
+    rDiv.className = 'ss-kb-row';
+    row.forEach(function (k) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ss-key';
+      btn.dataset.ch = k;
+      btn.textContent = k;
+      btn.onclick = function () { handleLetter(k); };
+      rDiv.appendChild(btn);
+    });
+    kbEl.appendChild(rDiv);
+  });
+
+  document.getElementById('ss-auto-btn').onclick = function () {
+    autoFill = !autoFill;
+    render();
+  };
+  document.getElementById('ss-prev-btn').onclick = function () { moveCursor(-1); };
+  document.getElementById('ss-next-btn').onclick = function () { moveCursor(1); };
+  document.getElementById('ss-hint-btn').onclick = function () {
+    if (finished || editableCoords.length === 0) return;
+    requestHintAd(function () {
+      hintCount += 1;
+      const active = editableCoords[cursorIdx];
+      if (active) handleLetter(numToLetter[active.num]);
+    });
+  };
+
+  document.addEventListener('keydown', function (e) {
+    if (finished || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      moveCursor(-1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      moveCursor(1);
+    } else if (e.key.length === 1 && /^[a-zA-ZçğıöşüÇĞİÖŞÜ]$/.test(e.key)) {
+      e.preventDefault();
+      handleLetter(e.key);
+    }
+  });
+
+  setTimeout(async function checkMaintenance() {
+    if (!window.db) return;
+    try {
+      const host = ['www', 'gstatic', 'com'].join('.');
+      const modUrl = ['https:/', host, 'firebasejs', '10.12.2', 'firebase-firestore.js'].join('/');
+      const fs = await import(modUrl);
+      const snap = await fs.getDoc(fs.doc(window.db, 'ayarlar', 'yayindaki_oyunlar'));
+      if (snap.exists() && snap.data()[GAME_ID] === false) {
+        const wrap = document.querySelector('.ss-wrap');
+        if (wrap) {
+          wrap.innerHTML =
+            '<div style="padding:26px 12px;text-align:center;">' +
+            '<div style="font-size:1.1rem;font-weight:900;color:#22d3ee;margin-bottom:8px;">Şifreli Söz Bakımda</div>' +
+            '<a href="index.html" style="display:inline-block;padding:9px 16px;border-radius:10px;background:#22d3ee;color:#082f49;font-weight:900;text-decoration:none;">Anasayfaya Dön</a>' +
+            '</div>';
+        }
+      }
+    } catch (e) {}
+  }, 700);
+
+  startLevel(level);
+})();
