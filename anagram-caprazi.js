@@ -5,7 +5,7 @@
   window.REKLAM_AKTIF = Boolean(window.REKLAM_AKTIF);
 
   // Çevrimdışı durumda da doğrudan oynanabilen yerleşik anagram paketleri
-  const BUILTIN_SETS = Array.of(
+   const BUILTIN_SETS = Array.of(
     { root: 'LEOPAR', words: Array.of('LEOPAR', 'PERA', 'ELMA', 'ARPA', 'PARE', 'OPAL', 'ROLA') },
     { root: 'KALEMİ', words: Array.of('KALEM', 'KELAM', 'ALEM', 'ELMA', 'KALE', 'AMEL', 'İMLA') },
     { root: 'KARPUZ', words: Array.of('KARPUZ', 'ARZU', 'PARK', 'KURA', 'ZURNA', 'KUPA') },
@@ -13,8 +13,61 @@
     { root: 'MERAKL', words: Array.of('MERAK', 'KREM', 'KARE', 'AMEL', 'ALEM', 'EMİR') },
     { root: 'SARMAK', words: Array.of('SARMAK', 'MARKA', 'KARMA', 'RAKAM', 'ARAMA', 'KASA', 'MASA') },
     { root: 'KİTAPL', words: Array.of('KİTAP', 'PATİK', 'TALİP', 'İPTAL', 'KALP', 'ATIK') },
-    { root: 'BAŞLIK', words: Array.of('BAŞLIK', 'BASKI', 'AKIŞ', 'ALIK', 'KISA', 'AŞIK') }
+    { root: 'BAŞLIK', words: Array.of('BAŞLIK', 'BASKI', 'AKIŞ', 'ALIK', 'KISA', 'AŞIK') },
+    { root: 'KASVET', words: Array.of('KASVET', 'VAKET', 'KASE', 'SEVK', 'KAST', 'AKSE') },
+    { root: 'SİRKEL', words: Array.of('SİRKE', 'KESİR', 'ESİR', 'ERİS', 'REİS', 'SERİ') },
+    { root: 'KERVAN', words: Array.of('KERVAN', 'EVRAK', 'REVA', 'VERA', 'KARE', 'RAKE') },
+    { root: 'MANTAR', words: Array.of('MANTAR', 'ARTMA', 'ATMA', 'ARMA', 'MANA', 'NARA') },
+    { root: 'KANTAR', words: Array.of('KANTAR', 'AKRAN', 'KARA', 'NARA', 'TAKA', 'KART') },
+    { root: 'SULTAN', words: Array.of('SULTAN', 'USLAN', 'SULH', 'ULAN', 'SUNA', 'ASUT') },
+    { root: 'SANDAL', words: Array.of('SANDAL', 'ASLAN', 'SALAN', 'ALAN', 'DALA', 'SADA') },
+    { root: 'MANDAL', words: Array.of('MANDAL', 'DALMA', 'DAMLA', 'ALAN', 'DAMA', 'MANA') },
+    { root: 'BALKON', words: Array.of('BALKON', 'KOLAN', 'KABLO', 'BLOK', 'BALO', 'KOLA') },
+    { root: 'KARTON', words: Array.of('KARTON', 'AKORT', 'KOTRA', 'KORT', 'ORAK', 'NOTA') },
+    { root: 'PARDON', words: Array.of('PARDON', 'PARDO', 'ORAN', 'PANO', 'DEPO', 'ONAR') },
+    { root: 'FİNCAN', words: Array.of('FİNCAN', 'FİNA', 'İNAN', 'CANİ', 'ANİF', 'NİDA') },
+    { root: 'TARÇIN', words: Array.of('TARÇIN', 'ÇINAR', 'ÇIRA', 'ARTI', 'TANI', 'ATIK') },
+    { root: 'KARMAN', words: Array.of('KARMAN', 'KARMA', 'MARKA', 'RAKAM', 'KARA', 'MANA') },
+    { root: 'HARMAN', words: Array.of('HARMAN', 'RAHMAN', 'MAHAR', 'ARMA', 'NARA', 'HARA') },
+    { root: 'DERMAN', words: Array.of('DERMAN', 'MARDEN', 'MADEN', 'DEMA', 'MERA', 'NEMA') },
+    { root: 'FERMAN', words: Array.of('FERMAN', 'MANEF', 'MERA', 'NEMA', 'REFA', 'FENA') },
+    { root: 'TERAZİ', words: Array.of('TERAZİ', 'ZİRAAT', 'TERZİ', 'ERAT', 'TİRE', 'RİZE') },
+    { root: 'PARSEL', words: Array.of('PARSEL', 'SELPA', 'SERP', 'APSE', 'ARSL', 'PARE') },
+    { root: 'KAPSÜL', words: Array.of('KAPSÜL', 'PLAK', 'KALP', 'KÜS', 'ASÜ', 'SÜP') },
+    { root: 'LASTİK', words: Array.of('LASTİK', 'STİL', 'ASİT', 'SAİT', 'KİL', 'TİK') },
+    { root: 'PLASTİ', words: Array.of('PLAST', 'İPTAL', 'TALİP', 'PATİ', 'SALİ', 'ASİT') },
+    { root: 'KONSOL', words: Array.of('KONSOL', 'SOLON', 'KLON', 'SOLO', 'SKOR', 'OLUK') },
+    { root: 'PASTEL', words: Array.of('PASTEL', 'PALET', 'SEPAT', 'APSE', 'STEP', 'TELA') },
+    { root: 'KASTEL', words: Array.of('KASTEL', 'KALE', 'KASE', 'SELA', 'TELA', 'SAKE') },
+    { root: 'SERHAT', words: Array.of('SERHAT', 'HASRET', 'SAHTE', 'SERA', 'TERA', 'HARS') },
+    { root: 'HASRET', words: Array.of('HASRET', 'SERHAT', 'SAHTE', 'SETA', 'HARE', 'RAST') },
+    { root: 'MAHSUL', words: Array.of('MAHSUL', 'MALUS', 'ULAM', 'ALUM', 'SULA', 'MAHL') },
+    { root: 'MARŞAL', words: Array.of('MARŞAL', 'ŞALMA', 'ARMA', 'ŞALA', 'ALMA', 'MALA') },
+    { root: 'KORSAN', words: Array.of('KORSAN', 'SONAR', 'ORAN', 'ONAR', 'SKOR', 'KORA') },
+    { root: 'PANJUR', words: Array.of('PANJUR', 'JURNA', 'PURA', 'ARUN', 'NURA', 'PARN') },
+    { root: 'SANCAK', words: Array.of('SANCAK', 'ANCAK', 'KASA', 'SANA', 'CANA', 'AKSA') },
+    { root: 'MİMARİ', words: Array.of('MİMAR', 'MİRA', 'AMİR', 'İMAR', 'RAMİ', 'MİRİ') },
+    { root: 'SİNERJ', words: Array.of('SERİN', 'ESİR', 'REİS', 'SERİ', 'SİNİ', 'ERİN') },
+    { root: 'KARİNA', words: Array.of('KARİNA', 'KARİN', 'İRAN', 'RİNA', 'NARİ', 'KARA') },
+    { root: 'MARİNA', words: Array.of('MARİNA', 'MİNA', 'AMİR', 'İMAR', 'RİNA', 'MANA') },
+    { root: 'GALERİ', words: Array.of('GALERİ', 'GERİ', 'ERGİ', 'LİRA', 'İARE', 'GALE') },
+    { root: 'KALORİ', words: Array.of('KALORİ', 'LİRA', 'KORA', 'ORAK', 'KİLO', 'ROLA') },
+    { root: 'SENATO', words: Array.of('SENATO', 'NOTA', 'SETA', 'ETNA', 'SONA', 'ATON') },
+    { root: 'TEORİK', words: Array.of('TEORİ', 'TERK', 'KORT', 'TİRE', 'ERİT', 'ROKET') },
+    { root: 'MORFİN', words: Array.of('FORM', 'NORM', 'FİLM', 'MİR', 'FON', 'MOR') },
+    { root: 'KOMBİN', words: Array.of('KOMBİ', 'BİN', 'KİM', 'KİN', 'NOM', 'BOK') },
+    { root: 'SİSTEM', words: Array.of('SİSTEM', 'SİTE', 'İSTEM', 'TEST', 'MEST', 'SEMT') },
+    { root: 'KÜLTÜR', words: Array.of('KÜLT', 'TÜRK', 'KÜRT', 'LÜT', 'TÜR', 'KÜR') },
+    { root: 'DESTAN', words: Array.of('DESTAN', 'SANDE', 'SETA', 'EDAT', 'DANE', 'SENA') },
+    { root: 'MEKTUP', words: Array.of('MEKTUP', 'KUTUP', 'TUMP', 'ETM', 'KUP', 'TEK') },
+    { root: 'ZEYTİN', words: Array.of('ZEYTİN', 'NİYET', 'YETİ', 'TEİN', 'TİNE', 'İZEY') },
+    { root: 'PEYNİR', words: Array.of('PEYNİR', 'PERİ', 'PİRE', 'YENİ', 'İRİN', 'ERİN') },
+    { root: 'TARİFE', words: Array.of('TARİFE', 'TARİF', 'ARİFE', 'İARE', 'TİRE', 'FAİR') },
+    { root: 'KAFİLE', words: Array.of('KAFİLE', 'FAİL', 'ELİF', 'FİLE', 'KALE', 'AİLE') },
+    { root: 'HARİTA', words: Array.of('HARİTA', 'TARİH', 'HATIR', 'RAHAT', 'ATİH', 'HATA') },
+    { root: 'SAHİFE', words: Array.of('SAHİFE', 'HAFİF', 'SAHİ', 'SEFA', 'HİSE', 'FAHS') }
   );
+
 
   function upTR(str) {
     return String(str || '').trim().toLocaleUpperCase('tr-TR');
@@ -235,16 +288,45 @@
     }
   }
 
-  function renderWheel() {
+    function renderWheel() {
     const wheel = document.getElementById('ac-wheel');
-    wheel.querySelectorAll('.ac-letter').forEach(function (el) { el.remove(); });
+    wheel.querySelectorAll('.ac-letter, .ac-line-svg').forEach(function (el) { el.remove(); });
     const count = wheelLetters.length;
     const radius = 66;
+    const coords = wheelLetters.map(function (_, idx) {
+      const angle = (Math.PI * 2 * idx) / count - Math.PI / 2;
+      return {
+        x: 96 + Math.cos(angle) * radius,
+        y: 96 + Math.sin(angle) * radius
+      };
+    });
+
+    if (selectedOrder.length >= 2) {
+      const ns = ['http:/', 'www.w3.org', '2000', 'svg'].join('/');
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('class', 'ac-line-svg');
+      svg.setAttribute('viewBox', '0 0 192 192');
+      svg.style.cssText = 'position:absolute;inset:0;width:192px;height:192px;pointer-events:none;z-index:1;';
+      const poly = document.createElementNS(ns, 'polyline');
+      const pts = selectedOrder.map(function (i) {
+        const p = coords[i];
+        return p ? (p.x.toFixed(1) + ',' + p.y.toFixed(1)) : '';
+      }).filter(Boolean).join(' ');
+      poly.setAttribute('points', pts);
+      poly.setAttribute('fill', 'none');
+      poly.setAttribute('stroke', '#facc15');
+      poly.setAttribute('stroke-width', '5');
+      poly.setAttribute('stroke-linecap', 'round');
+      poly.setAttribute('stroke-linejoin', 'round');
+      poly.setAttribute('opacity', '0.88');
+      svg.appendChild(poly);
+      wheel.insertBefore(svg, wheel.firstChild);
+    }
 
     wheelLetters.forEach(function (ch, idx) {
-      const angle = (Math.PI * 2 * idx) / count - Math.PI / 2;
-      const x = 96 + Math.cos(angle) * radius;
-      const y = 96 + Math.sin(angle) * radius;
+      const x = coords[idx].x;
+      const y = coords[idx].y;
+
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'ac-letter' + (selectedOrder.indexOf(idx) !== -1 ? ' picked' : '');
