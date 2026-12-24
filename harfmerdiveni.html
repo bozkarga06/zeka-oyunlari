@@ -596,17 +596,22 @@
         return Array.of();
       }
 
-      function generateDeepPuzzle(len, minSteps, maxSteps) {
+            function generateDeepPuzzle(len, minSteps, maxSteps) {
         const vocab = Object.keys(DICT[len] || {});
-        for (let attempt = 0; attempt < 60; attempt++) {
+        if (vocab.length === 0) return { start: 'ÇİNİ', goal: 'SILA' };
+
+        for (let attempt = 0; attempt < 80; attempt++) {
           const start = vocab[Math.floor(Math.random() * vocab.length)];
-          if (!start || getNeighbors(len, start).length < 2) continue;
+          const startNbs = getNeighbors(len, start);
+          if (startNbs.length < 1 || startNbs.length > 6) continue;
+
           const dist = {};
           dist[start] = 0;
           const queue = Array.of(start);
           const candidates = Array.of();
           let head = 0;
-          while (head < queue.length && head < 2500) {
+
+          while (head < queue.length && head < 20000) {
             const cur = queue[head++];
             const d = dist[cur];
             if (d >= maxSteps) continue;
@@ -621,13 +626,15 @@
               }
             }
           }
+
           if (candidates.length > 0) {
             const goal = candidates[Math.floor(Math.random() * candidates.length)];
             return { start: start, goal: goal };
           }
         }
-        return { start: 'ÇİNİ', goal: 'SILA' };
+        return { start: 'KARA', goal: 'SILA' };
       }
+
 
 
       function requestRewardedAction(isFullStep, onGranted) {
@@ -895,6 +902,10 @@
             });
           }
         });
+        delete patternCache[4];
+        delete patternCache[5];
+        delete patternCache[6];
+       
       })();
       loadPuzzle(4);
     })();
