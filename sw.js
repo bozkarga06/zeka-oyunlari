@@ -58,6 +58,8 @@ const OFFLINE_ASSETS = [
   './milyon-sorular.js',
   './cagrisim.html',
   './harfmerdiveni.html',
+  './anagramcaprazi.html', 
+  './anagram-caprazi.js',
   './rekor-takip.js'
 ];
 
