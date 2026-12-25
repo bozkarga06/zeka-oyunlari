@@ -474,15 +474,31 @@
     });
 
 
-    const modalRandomBtn = document.getElementById('modalRandomBtn');
+        const modalRandomBtn = document.getElementById('modalRandomBtn');
     if (modalRandomBtn) {
       modalRandomBtn.addEventListener('click', () => {
         winModal.classList.remove('show');
         const others = Array.from(themeSelect.options).filter(o => o.value !== themeSelect.value);
-        if (others.length > 0) themeSelect.value = others[Math.floor(Math.random() * others.length)].value;
+        const nextTheme = others.length > 0
+          ? others[Math.floor(Math.random() * others.length)].value
+          : themeSelect.value;
+
+        if (window._isOnlineMatchActive) {
+          if (window._myOnlinePlayerNum !== 1) {
+            return;
+          }
+          themeSelect.value = nextTheme;
+          if (typeof window.requestOnlineRematch === 'function') {
+            window.requestOnlineRematch(nextTheme);
+          }
+          return;
+        }
+
+        themeSelect.value = nextTheme;
         initGame();
       });
     }
+
     function initGame() {
       clearInterval(timerInterval);
       window._memTimerStarted = false;
