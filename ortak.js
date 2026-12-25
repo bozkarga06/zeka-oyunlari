@@ -2452,26 +2452,28 @@ window.BozkargaBolumSistemi = (function () {
       baslik: '❓ Milyon Yolu Nasıl Oynanır?',
       metin: '15 soruluk ödül merdiveninde 50:50, Seyirci, Uzman ve Değiştir jokerlerini kullanarak 1.000.000 hedefine ulaş. 5. ve 10. sorular barajdır; istediğin an Çekil düğmesiyle kazandığın ödülü alabilirsin.'
     },
-        cagrisim: {
+            cagrisim: {
       baslik: '❓ Çağrışım Zinciri Nasıl Oynanır?',
-      metin: 'Üstteki kelimeyle anlamlı bir Türkçe öbek veya deyim oluşturan sıradaki kelimeyi tahmin et. İlk Harfi Aç ücretsizdir; sonraki tekli ve 3 harf ipuçları reklam kancasıyla çalışır.'
+      metin: 'En üst ve en alt kelime açık gelir; ara satırlarda üstteki kelimeyle anlamlı tamlama veya deyim kuran kelimeyi ekli hâliyle yaz. Doğru bildiğinde bir sonraki satıra geçerken kökü ekranda kalır. İlk Harfi Aç ücretsizdir; sonraki tekli ve 3 Harf Aç ipuçları reklam kancasıyla çalışır.'
     },
-        harfmerdiveni: {
+    harfmerdiveni: {
       baslik: '❓ Harf Merdiveni Nasıl Oynanır?',
-      metin: 'Başlangıç kelimesinde tek bir harfe dokunup anlamlı yeni bir Türkçe kelime oluşturarak hedef kelimeye ulaş. Hamle hakkı sınırsızdır; önerilen en kısa hamlede bitirmek tam bonus kazandırır.'
+      metin: '4, 5 veya 6 harfli başlangıç kelimesinde tek bir harfe dokunup anlamlı yeni bir Türkçe kelime oluşturarak büyük yeşil kutudaki hedef kelimeye ulaş. Hamle hakkı sınırsızdır; önerilen en kısa hamlede (5–8 adım) bitirmek tam bonus kazandırır. İlk İpucu ücretsizdir; sonraki İpucu ve Adımı Aç reklam kancasıyla çalışır.'
     },
-        anagramcaprazi: {
+    anagramcaprazi: {
       baslik: '❓ Anagram Çaprazı Nasıl Oynanır?',
-      metin: 'Çarktaki harfleri sürükleyerek birleştir ve kesişen çapraz bulmacadaki tüm anagram kelimeleri aç. Takılırsan Kare Aç, Harfi Aç veya +5 Harf araçlarını kullanabilirsin.'
+      metin: 'Çarktaki harfleri sürükleyerek birleştir ve kesişen çapraz bulmacadaki tüm anagram kelimeleri aç; sürüklerken önceki harfe geri dönerek son seçtiğin harfi bırakabilirsin. Bulmaca dışı geçerli kelimeler Bonus sayacına eklenir. Kare Aç, ilk Harfi Aç ücretsizdir; sonraki tekli ve +5 Harf ipuçları reklam kancasıyla çalışır.'
     },
     sifrelisoz: {
       baslik: '❓ Şifreli Söz Nasıl Oynanır?',
-      metin: 'Her rakam bulmaca boyunca aynı Türkçe harfi temsil eder. Açılışta verilen 3–5 ipucu harften yola çıkarak atasözü, deyim veya ortak temalı sözü çöz.'
+      metin: 'Kategori filtresi (Tümü, Atasözü, Deyim, Ortak Tema) veya bölüm seçiciyle bulmacanı aç. Her rakam bulmaca boyunca aynı Türkçe harfi temsil eder; açılışta 3–5 harf verilir. Tüm kutuları elle doldurup Kontrol Et düğmesine bas; 3 hata hakkın vardır ve çözülen bölümler ✓ ile işaretlenir.'
     },
-        bilgicarki: {
+
+            bilgicarki: {
       baslik: '❓ Bilgi Çarkı Nasıl Oynanır?',
-      metin: 'Çarkı çevir ve ibrenin durduğu kategoriden gelen soruyu 25 saniyede yanıtla. 2X ve Şans dilimleri avantaj sağlar; doğru bildiğin kategorilerin tacı çark üzerinde altın kenarlıkla yanar ve 16 tacın tamamını topladığında +150 bonus puan kazanırsın.'
+      metin: 'Çarkı çevir ve ibrenin durduğu kategoriden gelen soruyu 25 saniyede yanıtla. 2X ve Şans dilimleri avantaj sağlar; doğru bildiğin kategorilerin tacı çark üzerinde altın kenarlıkla yanar. Kategorilerin yarısını tamamladığında +100, tamamını topladığında +300 büyük ödül puanı kazanırsın; canın azaldığında üstteki Can etiketine dokunarak +1 can alabilirsin.'
     },
+
 
 
 
