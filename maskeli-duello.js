@@ -151,6 +151,9 @@
   let oppId = 'bot_anon';
   let matchQuestions = Array.of();
   let answered = false;
+  let matchEnded = false;
+  let liveRoomUnsub = null;
+
 
   async function ensureFs() {
     if (fsMod) return fsMod;
@@ -198,6 +201,29 @@
     oppSets = 0;
     mySetPts = 0;
     oppSetPts = 0;
+        matchEnded = false;
+    if (liveRoomUnsub) { liveRoomUnsub(); liveRoomUnsub = null; }
+    if (!isBotMatch && roomId) {
+      ensureFs().then(function (fs) {
+        if (!fs) return;
+        liveRoomUnsub = fs.onSnapshot(fs.doc(window.db, ROOM_COL, roomId), function (docSnap) {
+          if (!docSnap.exists() || matchEnded) return;
+          const d = docSnap.data();
+          if (d.setPts && oppId && typeof d.setPts[setNumber + '_' + oppId] === 'number') {
+            oppSetPts = d.setPts[setNumber + '_' + oppId];
+          }
+          if (d.sets && oppId && typeof d.sets[oppId] === 'number') {
+            oppSets = d.sets[oppId];
+          }
+          if (d.winnerUid && d.winnerUid !== myUid) {
+            finishMatch(false);
+            return;
+          }
+          syncHud();
+        });
+      });
+    }
+
     showCurrentQuestion();
   }
 
@@ -255,9 +281,21 @@
       if (window.OyunEfekt) window.OyunEfekt.hata();
     }
 
-    const oppRight = Math.random() < 0.62;
-    oppSetPts += oppRight ? (10 + Math.floor(Math.random() * 8)) * mult : 0;
+        if (isBotMatch) {
+      const oppRight = Math.random() < 0.62;
+      oppSetPts += oppRight ? (10 + Math.floor(Math.random() * 8)) * mult : 0;
+    } else if (roomId) {
+      const key = 'setPts.' + setNumber + '_' + myUid;
+      const patch = {};
+      patch[key] = mySetPts;
+      ensureFs().then(function (fs) {
+        if (fs) {
+          fs.updateDoc(fs.doc(window.db, ROOM_COL, roomId), patch).catch(function () {});
+        }
+      });
+    }
     syncHud();
+
 
      if (stepTimer) clearTimeout(stepTimer);
     stepTimer = setTimeout(advanceStep, 750);
@@ -281,6 +319,20 @@
     }
     syncHud();
 
+        if (!isBotMatch && roomId) {
+      const setPatch = {};
+      setPatch['sets.' + myUid] = mySets;
+      if (mySets >= 2) {
+        setPatch.winnerUid = myUid;
+        setPatch.winnerName = getMyName();
+      }
+      ensureFs().then(function (fs) {
+        if (fs) {
+          fs.updateDoc(fs.doc(window.db, ROOM_COL, roomId), setPatch).catch(function () {});
+        }
+      });
+    }
+
     if (mySets >= 2) {
       finishMatch(true);
       return;
@@ -290,6 +342,7 @@
       return;
     }
 
+
     setNumber += 1;
     qInSet = 0;
     mySetPts = 0;
@@ -297,8 +350,12 @@
     stepTimer = setTimeout(showCurrentQuestion, 850);
   }
 
-    function finishMatch(didWin) {
+      function finishMatch(didWin) {
+    if (matchEnded) return;
+    matchEnded = true;
+    if (liveRoomUnsub) { liveRoomUnsub(); liveRoomUnsub = null; }
     stopTimers();
+
     document.getElementById('md-qcard').classList.remove('open');
     const card = document.getElementById('md-result-card');
     card.classList.add('open');
