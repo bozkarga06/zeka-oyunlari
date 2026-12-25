@@ -2474,6 +2474,10 @@ window.BozkargaBolumSistemi = (function () {
       metin: 'Çarkı çevir ve ibrenin durduğu kategoriden gelen soruyu 25 saniyede yanıtla. 2X ve Şans dilimleri avantaj sağlar; doğru bildiğin kategorilerin tacı çark üzerinde altın kenarlıkla yanar. Kategorilerin yarısını tamamladığında +100, tamamını topladığında +300 büyük ödül puanı kazanırsın; canın azaldığında üstteki Can etiketine dokunarak +1 can alabilirsin.'
     },
 
+    maskeliduello: {
+      baslik: '❓ Maskeli Düello Nasıl Oynanır?',
+      metin: 'Anonim rakibinle 3 set üzerinden yarış; her sette başkent, plaka ve hızlı genel kültür soruları gelir. 2 seti kazanan rakibin kimliğini görür ve 80 karakterlik kısa mesaj gönderebilir. Engelle düğmesi yalnızca oyun içi sohbeti kapatır, yeniden oynamanızı engellemez.'
+    },
 
 
 
