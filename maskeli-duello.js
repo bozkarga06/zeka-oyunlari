@@ -422,13 +422,15 @@
       if (chatUnlocked) {
         const row = document.createElement('div');
         row.className = 'md-msg-row';
-        const input = document.createElement('input');
+       const input = document.createElement('input');
         input.type = 'text';
+        input.enterKeyHint = 'send';
         input.maxLength = MAX_MSG_LEN;
         input.placeholder = didWin
           ? 'Mesaj yaz (en fazla 80 karakter)'
           : 'Yanıt yaz (en fazla 80 karakter)';
         input.className = 'md-input';
+
 
         const sendBtn = document.createElement('button');
         sendBtn.type = 'button';
@@ -464,13 +466,22 @@
           }
         }
 
-        sendBtn.onclick = sendChatMessage;
+                function submitAndRefocus() {
+          sendChatMessage();
+          setTimeout(function () {
+            const nextInput = chatSection.querySelector('.md-input');
+            if (nextInput) nextInput.focus();
+          }, 0);
+        }
+
+        sendBtn.onclick = submitAndRefocus;
         input.onkeydown = function (e) {
-          if (e.key === 'Enter') {
+          if (e.key === 'Enter' || e.keyCode === 13) {
             e.preventDefault();
-            sendChatMessage();
+            submitAndRefocus();
           }
         };
+
 
         row.appendChild(input);
         row.appendChild(sendBtn);
