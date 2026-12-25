@@ -84,34 +84,84 @@
     return { ok: true, text: clean };
   }
 
+    function normalizeEasyMediumQuestions(raw) {
+    const collected = Array.of();
+    if (!raw) return collected;
+
+    if (Array.isArray(raw)) {
+      raw.forEach(function (item) {
+        if (!item || typeof item !== 'object') return;
+        const lvl = String(item.zorluk || item.level || item.seviye || '').toLocaleLowerCase('tr-TR');
+        const tier = Number(item.kademe || item.tier || item.difficulty || 0);
+        const isHard =
+          lvl.indexOf('zor') !== -1 ||
+          lvl.indexOf('hard') !== -1 ||
+          tier >= 3;
+        if (!isHard) collected.push(item);
+      });
+      return collected;
+    }
+
+    if (typeof raw === 'object') {
+      Object.keys(raw).forEach(function (key) {
+        const k = key.toLocaleLowerCase('tr-TR');
+        if (k.indexOf('zor') !== -1 || k.indexOf('hard') !== -1) return;
+        if (Array.isArray(raw[key])) {
+          collected.push.apply(collected, raw[key]);
+        }
+      });
+    }
+    return collected;
+  }
+
   function buildFastPool() {
     const out = Array.of();
     const seen = new Set();
-    const source = Array.isArray(window.ARENA_SORULARI) ? window.ARENA_SORULARI : [];
 
-    source.forEach(function (item) {
+    function tryPush(item) {
       if (!item || typeof item !== 'object') return;
-      const qText = String(item.q || '').trim();
-      const catText = String(item.cat || '').toLocaleLowerCase('tr-TR');
+      const qText = String(item.q || item.soru || item.question || '').trim();
+      const opts = item.opts || item.secenekler || item.siklar || item.options;
+      let ans = item.a;
+      if (ans === undefined) ans = item.dogru;
+      if (ans === undefined) ans = item.cevap;
+      if (typeof ans === 'string') {
+        const letterIdx = ['A', 'B', 'C', 'D'].indexOf(ans.trim().toUpperCase());
+        ans = letterIdx !== -1 ? letterIdx : (Array.isArray(opts) ? opts.indexOf(ans) : -1);
+      }
       if (!qText || qText.length > 105 || seen.has(qText)) return;
+      if (!Array.isArray(opts) || opts.length < 4 || typeof ans !== 'number' || ans < 0 || ans >= 4) return;
+      seen.add(qText);
+      out.push({ q: qText, opts: opts.slice(0, 4).map(String), a: ans });
+    }
+
+    const milyonSources = Array.of(
+      window.MILYON_SORULARI,
+      window.MILYON_SORULAR,
+      window.milyonSorular,
+      window.SORU_HAVUZU
+    );
+    milyonSources.forEach(function (src) {
+      normalizeEasyMediumQuestions(src).forEach(tryPush);
+    });
+
+    const arenaSource = Array.isArray(window.ARENA_SORULARI) ? window.ARENA_SORULARI : [];
+    arenaSource.forEach(function (item) {
+      if (!item || typeof item !== 'object') return;
+      const qText = String(item.q || '').toLocaleLowerCase('tr-TR');
+      const catText = String(item.cat || '').toLocaleLowerCase('tr-TR');
       const isQuickTopic =
-        qText.toLocaleLowerCase('tr-TR').indexOf('başkent') !== -1 ||
-        qText.toLocaleLowerCase('tr-TR').indexOf('plaka') !== -1 ||
+        qText.indexOf('başkent') !== -1 ||
+        qText.indexOf('plaka') !== -1 ||
         catText.indexOf('coğ') !== -1 ||
         catText.indexOf('genel') !== -1;
-      if (!isQuickTopic || !Array.isArray(item.opts) || item.opts.length < 4 || typeof item.a !== 'number') return;
-      seen.add(qText);
-      out.push({ q: qText, opts: item.opts.slice(0, 4).map(String), a: item.a });
+      if (isQuickTopic) tryPush(item);
     });
 
-    FALLBACK_BANK.forEach(function (item) {
-      if (!seen.has(item.q)) {
-        seen.add(item.q);
-        out.push(item);
-      }
-    });
+    FALLBACK_BANK.forEach(tryPush);
     return out;
   }
+
 
   function sampleMatchQuestions(pool) {
     const shuffled = pool.slice().sort(function () { return Math.random() - 0.5; });
