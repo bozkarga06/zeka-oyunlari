@@ -112,22 +112,24 @@
       ctx.moveTo(half, half);
       ctx.arc(half, half, r, startA, endA);
       ctx.closePath();
+       const isWonCat = slice.type === 'cat' && crowns.has(slice.id);
       ctx.fillStyle = slice.color;
       ctx.fill();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = 'rgba(248, 250, 252, 0.48)';
+      ctx.lineWidth = isWonCat ? 6 : 4;
+      ctx.strokeStyle = isWonCat ? '#facc15' : 'rgba(248, 250, 252, 0.48)';
       ctx.stroke();
 
       ctx.save();
       ctx.translate(half, half);
       ctx.rotate(startA + step / 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 16px Segoe UI, sans-serif';
+      ctx.fillStyle = isWonCat ? '#fef08a' : '#ffffff';
+      ctx.font = '900 15px Segoe UI, sans-serif';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
-      ctx.fillText(slice.short, r - 20, 0);
+      ctx.fillText((isWonCat ? '👑 ' : '') + slice.short, r - 18, 0);
       ctx.restore();
     }
+
 
     // Dış çerçevede sırayla parlayan 20 sahne ışığı
     for (let b = 0; b < 20; b++) {
@@ -140,6 +142,17 @@
       ctx.fillStyle = lit ? '#fef08a' : 'rgba(148, 163, 184, 0.45)';
       ctx.fill();
     }
+        for (let s = sparks.length - 1; s >= 0; s--) {
+      const p = sparks[s];
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.fill();
+      ctx.restore();
+    }
+
   }
   const usedQuestions = new Set();
   let totalScore = parseInt(localStorage.getItem(SCORE_KEY) || '0', 10) || 0;
@@ -155,6 +168,48 @@
   let qTimer = null;
   let timeLeft = QUESTION_SECONDS;
   let audioCtx = null;
+  const sparks = Array.of();
+  let sparkLoopRunning = false;
+
+  function spawnSparks(count, originX, originY) {
+    const colors = Array.of('#fef08a', '#facc15', '#38bdf8', '#4ade80', '#ffffff');
+    const ox = originX !== undefined ? originX : canvas.width / 2;
+    const oy = originY !== undefined ? originY : 34;
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 1.6 + Math.random() * 4.6;
+      sparks.push({
+        x: ox,
+        y: oy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 1.2,
+        r: 2.6 + Math.random() * 3.4,
+        life: 1,
+        color: colors[i % colors.length]
+      });
+    }
+    if (!sparkLoopRunning) {
+      sparkLoopRunning = true;
+      requestAnimationFrame(stepSparks);
+    }
+  }
+
+  function stepSparks() {
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.14;
+      p.life -= 0.028;
+      if (p.life <= 0) sparks.splice(i, 1);
+    }
+    drawWheel();
+    if (sparks.length > 0) {
+      requestAnimationFrame(stepSparks);
+    } else {
+      sparkLoopRunning = false;
+    }
+  }
 
   function playWheelTick() {
     const pointer = document.getElementById('bc-pointer');
@@ -215,15 +270,13 @@
       'Seri: ' + streak + (doubleNext ? ' • 2X' : '');
     document.getElementById('bc-score').textContent = 'Puan: ' + totalScore;
 
-    const crownsEl = document.getElementById('bc-crowns');
-    crownsEl.innerHTML = '';
-    CAT_IDS.forEach(function (id) {
-      const tag = document.createElement('span');
-      const won = crowns.has(id);
-      tag.className = 'bc-crown' + (won ? ' won' : '');
-      tag.textContent = (won ? '👑 ' : '') + id;
-      crownsEl.appendChild(tag);
-    });
+        const crownsEl = document.getElementById('bc-crowns');
+    if (crownsEl) {
+      crownsEl.innerHTML =
+        '<span class="bc-crown won">👑 Taç: ' + crowns.size + ' / ' + CAT_IDS.length + '</span>';
+    }
+    drawWheel();
+
 
     document.getElementById('bc-spin-btn').disabled = spinning || questionOpen;
   }
@@ -390,6 +443,7 @@
       syncHud();
       return;
     }
+          spawnSparks(28, canvas.width / 2, 34);
     document.getElementById('bc-msg').textContent = slice.label + ' geldi!';
     openCategoryQuestion(slice.id);
   }
