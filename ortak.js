@@ -432,7 +432,7 @@ function getRankBadgeText(pts) {
     const ok =
       (qId === 'q1' && state.klasikWins >= 1) ||
       (qId === 'q2' && state.wordLogicWins >= 1) ||
-      (qId === 'q3' && state.dailyPts >= 500);
+      (qId === 'q3' && state.dailyPts >= 700);
     if (!ok) return;
     state.claimed[qId] = true;
     localStorage.setItem(STORAGE_QUESTS, JSON.stringify(state));
@@ -524,7 +524,8 @@ function getRankBadgeText(pts) {
     const quests = [
       { id: 'q1', text: `Klasik oyun tamamla (${Math.min(1, state.klasikWins)}/1)`, bonus: 100, ready: state.klasikWins >= 1, done: state.claimed.q1 },
       { id: 'q2', text: `Kelime veya Mantık oyunu çöz (${Math.min(1, state.wordLogicWins)}/1)`, bonus: 150, ready: state.wordLogicWins >= 1, done: state.claimed.q2 },
-      { id: 'q3', text: `Bugün 500 puan topla (${Math.min(500, state.dailyPts)}/500)`, bonus: 200, ready: state.dailyPts >= 500, done: state.claimed.q3 }
+      { id: 'q3', text: `Bugün 700 puan topla (${Math.min(700, state.dailyPts)}/700)`, bonus: 200, ready: state.dailyPts >= 700, done: state.claimed.q3 }
+
     ];
     const readyCount = quests.filter(q => q.ready && !q.done).length;
     const nextText = next ? `Sonraki: ${next.icon} ${next.title} (${next.min.toLocaleString('tr-TR')})` : 'En Üst Rütbe!';
