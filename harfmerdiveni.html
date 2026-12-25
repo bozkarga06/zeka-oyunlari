@@ -885,14 +885,17 @@
             });
           } else if (Array.isArray(src)) {
 
-            src.forEach(function (entry) {
+                        src.forEach(function (entry) {
               const raw = typeof entry === 'string' ? entry : (entry && (entry.kelime || entry.word || entry.k));
               const w = upTR(raw);
               if (!w || w.length < 4 || w.length > 6 || !/^[A-ZÇĞİÖŞÜ]+$/.test(w)) return;
               const def = (entry && typeof entry === 'object' && (entry.anlam || entry.meaning || entry.tanim))
                 ? String(entry.anlam || entry.meaning || entry.tanim).trim()
-                : 'Türkçe sözlük kelimesi';
-              if (DICT[w.length] && !DICT[w.length][w]) {
+                : 'Sözlükte varolan bir kelime';
+              if (
+                DICT[w.length] &&
+                (!DICT[w.length][w] || DICT[w.length][w] === 'TDK sözlük kelimesi' || DICT[w.length][w] === 'Sözlükte varolan bir kelime')
+              ) {
                 DICT[w.length][w] = def;
               }
             });
@@ -901,13 +904,17 @@
               const w = upTR(k);
               if (!w || w.length < 4 || w.length > 6 || !/^[A-ZÇĞİÖŞÜ]+$/.test(w)) return;
               const val = src[k];
-                            const def = typeof val === 'string' && val.trim() ? val.trim() : 'Sözlükte varolan bir kelime';
-              if (DICT[w.length] && !DICT[w.length][w]) {
+              const def = typeof val === 'string' && val.trim() ? val.trim() : 'Sözlükte varolan bir kelime';
+              if (
+                DICT[w.length] &&
+                (!DICT[w.length][w] || DICT[w.length][w] === 'TDK sözlük kelimesi' || DICT[w.length][w] === 'Sözlükte varolan bir kelime')
+              ) {
                 DICT[w.length][w] = def;
               }
             });
           }
         });
+
         delete patternCache[4];
         delete patternCache[5];
         delete patternCache[6];
