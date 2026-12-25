@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Maskeli Düello - Zeka Oyunları Merkezi</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      --bg: #071120;
+      --panel: rgba(13, 24, 46, 0.95);
+      --rose: #fb7185;
+      --gold: #facc15;
+      --cyan: #38bdf8;
+      --text: #f8fafc;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background: radial-gradient(circle at 50% 0%, #2a193f 0%, var(--bg) 74%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      padding: 10px 10px 40px;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .hub-nav {
+      order: 1 !important;
+      display: flex;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.92);
+      padding: 7px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 4px auto 8px auto !important;
+      width: 100%;
+      max-width: 520px;
+    }
+    .hub-link {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 7px 2px;
+      border-radius: 12px;
+      text-decoration: none;
+      color: #94a3b8;
+      font-weight: 700;
+      font-size: 0.72rem;
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .md-wrap {
+      order: 3 !important;
+      width: 100%;
+      max-width: 440px;
+      background: var(--panel);
+      border: 2px solid rgba(251, 113, 133, 0.5);
+      border-radius: 22px;
+      padding: 12px;
+      text-align: center;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.54);
+    }
+    .md-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #fecdd3;
+    }
+    .md-hud {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 6px;
+      background: rgba(7, 17, 32, 0.92);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 9px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+    .md-status {
+      min-height: 20px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #fde68a;
+      margin-bottom: 8px;
+    }
+    .md-primary {
+      width: 100%;
+      padding: 11px;
+      border-radius: 12px;
+      border: 1.5px solid #fda4af;
+      background: linear-gradient(135deg, #e11d48, #9f1239);
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .md-card {
+      display: none;
+      text-align: left;
+      background: rgba(7, 17, 32, 0.92);
+      border: 1.5px solid #334155;
+      border-radius: 14px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+    .md-card.open { display: block; }
+    .md-qhead {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+    .md-qtext {
+      font-size: 0.88rem;
+      font-weight: 800;
+      line-height: 1.38;
+      margin-bottom: 9px;
+    }
+    .md-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .md-opt {
+      width: 100%;
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1.5px solid #35547a;
+      background: #122645;
+      color: #f8fafc;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .md-opt.correct { background: #16a34a; border-color: #86efac; color: #052e16; }
+    .md-opt.wrong { background: #dc2626; border-color: #fca5a5; color: #fff; }
+    .md-opt:disabled { opacity: 0.5; cursor: not-allowed; }
+    .md-msg-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .md-input {
+      flex: 1;
+      padding: 8px 9px;
+      border-radius: 9px;
+      border: 1.5px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.78rem;
+      user-select: text;
+    }
+    .md-small-btn {
+      padding: 7px 9px;
+      border-radius: 9px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 0.71rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .md-bubble {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      font-size: 0.78rem;
+      color: #e0f2fe;
+      word-break: break-word;
+    }
+    .md-mod-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="index.html" class="hub-link"><span>🏠</span><span>Anasayfa</span></a>
+    <a href="hafiza.html" class="hub-link"><span>🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span>🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span>🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span>♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div class="md-wrap">
+    <div class="md-top">
+      <span>🎭 MASKELİ DÜELLO</span>
+      <span id="md-best" style="color:#facc15;font-size:0.76rem;">Puan: 0</span>
+    </div>
+
+    <div class="md-hud">
+      <div style="text-align:left;">
+        <div style="color:#4ade80;">Sen</div>
+        <div id="md-my-sets">Set: 0/2 • 0 p</div>
+      </div>
+      <div id="md-set-badge" style="color:#facc15;">BO3</div>
+      <div style="text-align:right;">
+        <div id="md-opp-alias" style="color:#fda4af;">Gizli Rakip</div>
+        <div id="md-opp-sets">Set: 0/2 • 0 p</div>
+      </div>
+    </div>
+
+    <div id="md-status" class="md-status">3 setten 2'sini kazan, rakibin kimliğini ve mesaj hakkını aç.</div>
+    <button type="button" id="md-find-btn" class="md-primary">🎭 Anonim Rakip Bul</button>
+
+    <div id="md-qcard" class="md-card">
+      <div class="md-qhead">
+        <span id="md-qstep">Set 1 • Soru 1/5</span>
+        <span id="md-qtimer" style="color:#facc15;">⏱ 10s</span>
+      </div>
+      <div id="md-qtext" class="md-qtext"></div>
+      <div id="md-opts" class="md-opts"></div>
+    </div>
+
+    <div id="md-result-card" class="md-card"></div>
+  </div>
+
+  <script src="ortak.js?v=7"></script>
+  <script src="efektler.js"></script>
+  <script src="sorular.js"></script>
+  <script src="maskeli-duello.js"></script>
+</body>
+</html>
