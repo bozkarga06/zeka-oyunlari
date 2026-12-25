@@ -1,0 +1,509 @@
+(function initBilgiCarki() {
+  const GAME_ID = 'bilgicarki';
+  const SCORE_KEY = 'bozkarga_bilgicarki_best';
+  const QUESTION_SECONDS = 25;
+  window.REKLAM_AKTIF = Boolean(window.REKLAM_AKTIF);
+
+  const SLICES = Array.of(
+    { id: 'Coğrafya', label: 'Coğrafya', short: 'COĞRAFYA', color: '#0284c7', type: 'cat' },
+    { id: 'Tarih', label: 'Tarih', short: 'TARİH', color: '#b45309', type: 'cat' },
+    { id: 'Bilim', label: 'Bilim', short: 'BİLİM', color: '#059669', type: 'cat' },
+    { id: '2X', label: '2X Puan', short: '⚡ 2X', color: '#ca8a04', type: 'double' },
+    { id: 'Edebiyat', label: 'Edebiyat', short: 'EDEBİYAT', color: '#7c3aed', type: 'cat' },
+    { id: 'Sanat', label: 'Sanat', short: 'SANAT', color: '#be185d', type: 'cat' },
+    { id: 'Spor', label: 'Spor', short: 'SPOR', color: '#15803d', type: 'cat' },
+    { id: 'SANS', label: 'Şans', short: '🎁 ŞANS', color: '#0f766e', type: 'bonus' },
+    { id: 'Genel Kültür', label: 'Genel Kültür', short: 'KÜLTÜR', color: '#4338ca', type: 'cat' },
+    { id: 'Teknoloji', label: 'Teknoloji', short: 'TEKNOLOJİ', color: '#0369a1', type: 'cat' }
+  );
+
+  const CAT_IDS = SLICES.filter(function (s) { return s.type === 'cat'; }).map(function (s) { return s.id; });
+
+  // Çevrimdışı veya sorular.js içinde bir kategori eksikse devreye giren yedek sorular
+  const FALLBACK_QUESTIONS = Array.of(
+    { kategori: 'Coğrafya', q: 'Türkiye’de yüz ölçümü en büyük il hangisidir?', opts: ['Konya', 'Sivas', 'Ankara', 'Erzurum'], a: 0 },
+    { kategori: 'Tarih', q: 'İstanbul hangi yıl fethedilmiştir?', opts: ['1453', '1071', '1299', '1517'], a: 0 },
+    { kategori: 'Bilim', q: 'Suyun kimyasal formülü aşağıdakilerden hangisidir?', opts: ['H2O', 'CO2', 'O2', 'NaCl'], a: 0 },
+    { kategori: 'Edebiyat', q: 'İnce Memed romanının yazarı kimdir?', opts: ['Yaşar Kemal', 'Orhan Kemal', 'Kemal Tahir', 'Sabahattin Ali'], a: 0 },
+    { kategori: 'Sanat', q: 'Mona Lisa tablosu hangi ressama aittir?', opts: ['Leonardo da Vinci', 'Raphael', 'Michelangelo', 'Botticelli'], a: 0 },
+    { kategori: 'Spor', q: 'Bir futbol takımında sahada aynı anda kaç oyuncu bulunur?', opts: ['11', '9', '10', '12'], a: 0 },
+    { kategori: 'Genel Kültür', q: 'Bir yılda kaç mevsim vardır?', opts: ['4', '3', '5', '6'], a: 0 },
+    { kategori: 'Teknoloji', q: 'Web sayfalarının temel işaretleme dilinin kısaltması nedir?', opts: ['HTML', 'USB', 'PNG', 'MP3'], a: 0 }
+  );
+
+  function normalizeCategory(raw) {
+    const t = String(raw || '').trim().toLocaleLowerCase('tr-TR');
+    for (let i = 0; i < CAT_IDS.length; i++) {
+      if (t === CAT_IDS[i].toLocaleLowerCase('tr-TR')) return CAT_IDS[i];
+    }
+    if (t.indexOf('coğ') !== -1 || t.indexOf('cog') !== -1) return 'Coğrafya';
+    if (t.indexOf('tar') !== -1) return 'Tarih';
+    if (t.indexOf('bil') !== -1 || t.indexOf('fen') !== -1) return 'Bilim';
+    if (t.indexOf('edeb') !== -1) return 'Edebiyat';
+    if (t.indexOf('sanat') !== -1 || t.indexOf('müz') !== -1) return 'Sanat';
+    if (t.indexOf('spor') !== -1) return 'Spor';
+    if (t.indexOf('tek') !== -1) return 'Teknoloji';
+    return 'Genel Kültür';
+  }
+
+  function extractQuestionArray(src) {
+    const out = Array.of();
+    if (!src) return out;
+    if (Array.isArray(src)) {
+      src.forEach(function (item) {
+        if (item && typeof item === 'object') out.push(item);
+      });
+    } else if (typeof src === 'object') {
+      Object.keys(src).forEach(function (key) {
+        const val = src[key];
+        if (Array.isArray(val)) {
+          val.forEach(function (item) {
+            if (item && typeof item === 'object') {
+              out.push(Object.assign({ kategori: item.kategori || key }, item));
+            }
+          });
+        }
+      });
+    }
+    return out;
+  }
+
+  function buildQuestionPools() {
+    const pools = {};
+    CAT_IDS.forEach(function (id) { pools[id] = Array.of(); });
+
+    const rawCandidates = Array.of()
+      .concat(extractQuestionArray(window.SORULAR))
+      .concat(extractQuestionArray(window.sorular))
+      .concat(extractQuestionArray(window.SORU_HAVUZU))
+      .concat(extractQuestionArray(window.MILYON_SORULARI))
+      .concat(FALLBACK_QUESTIONS);
+
+    const seen = new Set();
+    rawCandidates.forEach(function (item) {
+      const qText = String(item.q || item.soru || item.question || '').trim();
+      const opts = item.opts || item.secenekler || item.siklar || item.options;
+      if (!qText || !Array.isArray(opts) || opts.length < 4 || seen.has(qText)) return;
+      let ans = item.a;
+      if (ans === undefined) ans = item.dogru;
+      if (ans === undefined) ans = item.cevap;
+      if (ans === undefined) ans = item.answer;
+      if (typeof ans === 'string') {
+        const letterIdx = ['A', 'B', 'C', 'D'].indexOf(ans.trim().toUpperCase());
+        ans = letterIdx !== -1 ? letterIdx : opts.indexOf(ans);
+      }
+      if (typeof ans !== 'number' || ans < 0 || ans >= opts.length) return;
+      seen.add(qText);
+      const cat = normalizeCategory(item.kategori || item.category || item.konu);
+      pools[cat].push({
+        kategori: cat,
+        q: qText,
+        opts: opts.slice(0, 4).map(String),
+        a: ans
+      });
+    });
+
+    return pools;
+  }
+
+  const canvas = document.getElementById('bc-canvas');
+  const ctx = canvas.getContext('2d');
+  let wheelAngle = 0;
+  let rimPhase = 0;
+
+  function drawWheel() {
+    const size = canvas.width;
+    const half = size / 2;
+    const r = half - 22;
+    const step = (Math.PI * 2) / SLICES.length;
+
+    ctx.clearRect(0, 0, size, size);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(half, half, half - 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.restore();
+
+    for (let i = 0; i < SLICES.length; i++) {
+      const startA = wheelAngle + i * step - Math.PI / 2;
+      const endA = startA + step;
+      const slice = SLICES[i];
+
+      ctx.beginPath();
+      ctx.moveTo(half, half);
+      ctx.arc(half, half, r, startA, endA);
+      ctx.closePath();
+      ctx.fillStyle = slice.color;
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(248, 250, 252, 0.48)';
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(half, half);
+      ctx.rotate(startA + step / 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 21px Segoe UI, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(slice.short, r - 20, 0);
+      ctx.restore();
+    }
+
+    // Dış çerçevede sırayla parlayan 20 sahne ışığı
+    for (let b = 0; b < 20; b++) {
+      const a = (Math.PI * 2 * b) / 20;
+      const bx = half + Math.cos(a) * (half - 11);
+      const by = half + Math.sin(a) * (half - 11);
+      const lit = (b + rimPhase) % 2 === 0;
+      ctx.beginPath();
+      ctx.arc(bx, by, lit ? 5 : 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = lit ? '#fef08a' : 'rgba(148, 163, 184, 0.45)';
+      ctx.fill();
+    }
+  }
+  const pools = buildQuestionPools();
+  const usedQuestions = new Set();
+  let totalScore = parseInt(localStorage.getItem(SCORE_KEY) || '0', 10) || 0;
+  let lives = 3;
+  let streak = 0;
+  let doubleNext = false;
+  let freeHalfBonus = 0;
+  let halfUsedCount = 0;
+  let crowns = new Set();
+  let spinning = false;
+  let questionOpen = false;
+  let currentQ = null;
+  let qTimer = null;
+  let timeLeft = QUESTION_SECONDS;
+  let audioCtx = null;
+
+  function playWheelTick() {
+    const pointer = document.getElementById('bc-pointer');
+    if (pointer) {
+      pointer.classList.add('tick');
+      setTimeout(function () { pointer.classList.remove('tick'); }, 55);
+    }
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = 640;
+      gain.gain.value = 0.04;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.025);
+    } catch (e) {}
+  }
+
+  function addHubScore(pts) {
+    totalScore += pts;
+    localStorage.setItem(SCORE_KEY, String(totalScore));
+    if (window.ZekaSistemi && typeof window.ZekaSistemi.puanEkle === 'function') {
+      window.ZekaSistemi.puanEkle(pts);
+    }
+    if (typeof window.bbSaveGameHighscore === 'function') {
+      window.bbSaveGameHighscore(GAME_ID, totalScore);
+    }
+  }
+
+  function requestRewardedJoker(needsAd, onGranted) {
+    if (!needsAd || !window.REKLAM_AKTIF || typeof window.gosterOdulluReklam !== 'function') {
+      onGranted();
+      return;
+    }
+    document.getElementById('bc-msg').textContent = 'Joker için kısa reklam açılıyor...';
+    window.gosterOdulluReklam(onGranted, function () {
+      document.getElementById('bc-msg').textContent = 'Reklam tamamlanmadığı için joker açılmadı.';
+    });
+  }
+
+  function stopTimer() {
+    if (qTimer) {
+      clearInterval(qTimer);
+      qTimer = null;
+    }
+  }
+
+  function syncHud() {
+    const hearts = lives > 0 ? '❤️'.repeat(lives) : '0';
+    document.getElementById('bc-lives').textContent = 'Can: ' + hearts;
+    document.getElementById('bc-streak').textContent =
+      'Seri: ' + streak + (doubleNext ? ' • 2X' : '');
+    document.getElementById('bc-score').textContent = 'Puan: ' + totalScore;
+
+    const crownsEl = document.getElementById('bc-crowns');
+    crownsEl.innerHTML = '';
+    CAT_IDS.forEach(function (id) {
+      const tag = document.createElement('span');
+      const won = crowns.has(id);
+      tag.className = 'bc-crown' + (won ? ' won' : '');
+      tag.textContent = (won ? '👑 ' : '') + id;
+      crownsEl.appendChild(tag);
+    });
+
+    document.getElementById('bc-spin-btn').disabled = spinning || questionOpen;
+  }
+
+  function pickQuestionForCategory(cat) {
+    const list = pools[cat] && pools[cat].length > 0 ? pools[cat] : FALLBACK_QUESTIONS;
+    const fresh = list.filter(function (item) { return !usedQuestions.has(item.q); });
+    const source = fresh.length > 0 ? fresh : list;
+    const raw = source[Math.floor(Math.random() * source.length)];
+    usedQuestions.add(raw.q);
+
+    const order = Array.of(0, 1, 2, 3);
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = order[i];
+      order[i] = order[j];
+      order[j] = tmp;
+    }
+    return {
+      kategori: cat,
+      q: raw.q,
+      opts: order.map(function (idx) { return raw.opts[idx]; }),
+      a: order.indexOf(raw.a)
+    };
+  }
+
+  function openCategoryQuestion(cat) {
+    questionOpen = true;
+    currentQ = pickQuestionForCategory(cat);
+    timeLeft = QUESTION_SECONDS;
+
+    const box = document.getElementById('bc-qbox');
+    box.classList.add('open');
+    document.getElementById('bc-qcat').textContent =
+      cat + (doubleNext ? ' • ⚡ 2X Puan Aktif' : '');
+    document.getElementById('bc-qtimer').textContent = '⏱ ' + timeLeft + 's';
+    document.getElementById('bc-qtimer').style.color = '#facc15';
+    document.getElementById('bc-qtext').textContent = currentQ.q;
+
+    const optsEl = document.getElementById('bc-opts');
+    optsEl.innerHTML = '';
+    const letters = Array.of('A', 'B', 'C', 'D');
+    currentQ.opts.forEach(function (optText, idx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'bc-opt';
+      btn.dataset.idx = String(idx);
+      btn.textContent = letters[idx] + ') ' + optText;
+      btn.onclick = function () { answerQuestion(idx, btn); };
+      optsEl.appendChild(btn);
+    });
+
+    const halfBtn = document.getElementById('bc-half-btn');
+    halfBtn.disabled = false;
+    halfBtn.textContent =
+      (window.REKLAM_AKTIF && halfUsedCount >= 1 && freeHalfBonus <= 0)
+        ? '🎬 %50 Ele'
+        : '💡 %50 Ele';
+    document.getElementById('bc-time-btn').disabled = false;
+    document.getElementById('bc-time-btn').textContent =
+      window.REKLAM_AKTIF ? '🎬 +10 sn' : '⏱ +10 sn';
+
+    syncHud();
+    stopTimer();
+    qTimer = setInterval(function () {
+      if (!questionOpen) return;
+      timeLeft -= 1;
+      const tEl = document.getElementById('bc-qtimer');
+      tEl.textContent = '⏱ ' + timeLeft + 's';
+      tEl.style.color = timeLeft <= 5 ? '#f87171' : '#facc15';
+      if (timeLeft <= 0) {
+        stopTimer();
+        handleWrongOutcome('Süre doldu!');
+      }
+    }, 1000);
+  }
+  function handleWrongOutcome(reasonText) {
+    const btns = document.querySelectorAll('.bc-opt');
+    btns.forEach(function (b) { b.disabled = true; });
+    if (currentQ && btns[currentQ.a]) {
+      btns[currentQ.a].classList.add('correct');
+    }
+    streak = 0;
+    doubleNext = false;
+    lives -= 1;
+    if (window.OyunEfekt) window.OyunEfekt.hata();
+
+    if (lives <= 0) {
+      document.getElementById('bc-msg').textContent = reasonText + ' Can bitti, yeni tur başlıyor.';
+      setTimeout(function () {
+        lives = 3;
+        crowns = new Set();
+        questionOpen = false;
+        document.getElementById('bc-qbox').classList.remove('open');
+        syncHud();
+      }, 2200);
+    } else {
+      document.getElementById('bc-msg').textContent = reasonText + ' Çarkı tekrar çevirebilirsin.';
+      setTimeout(function () {
+        questionOpen = false;
+        document.getElementById('bc-qbox').classList.remove('open');
+        syncHud();
+      }, 2200);
+    }
+    syncHud();
+  }
+
+  function answerQuestion(idx, clickedBtn) {
+    if (!questionOpen || !currentQ) return;
+    stopTimer();
+    const btns = document.querySelectorAll('.bc-opt');
+    btns.forEach(function (b) { b.disabled = true; });
+    document.getElementById('bc-half-btn').disabled = true;
+    document.getElementById('bc-time-btn').disabled = true;
+
+    if (idx === currentQ.a) {
+      clickedBtn.classList.add('correct');
+      streak += 1;
+      const basePts = 25 + Math.min(25, (streak - 1) * 5);
+      const earned = doubleNext ? basePts * 2 : basePts;
+      doubleNext = false;
+      crowns.add(currentQ.kategori);
+      addHubScore(earned);
+      if (window.OyunEfekt) window.OyunEfekt.basari();
+
+      if (crowns.size === CAT_IDS.length) {
+        addHubScore(150);
+        crowns = new Set();
+        document.getElementById('bc-msg').textContent =
+          '8/8 Kategori Tacı tamamlandı! +' + (earned + 150) + ' puan.';
+      } else {
+        document.getElementById('bc-msg').textContent =
+          'Doğru! +' + earned + ' puan. Çarkı tekrar çevir.';
+      }
+
+      setTimeout(function () {
+        questionOpen = false;
+        document.getElementById('bc-qbox').classList.remove('open');
+        syncHud();
+      }, 1050);
+    } else {
+      clickedBtn.classList.add('wrong');
+      handleWrongOutcome('Yanlış cevap!');
+    }
+  }
+
+  function resolveSlice(slice) {
+    if (slice.type === 'double') {
+      doubleNext = true;
+      if (window.OyunEfekt) window.OyunEfekt.basari();
+      document.getElementById('bc-msg').textContent = '⚡ 2X Puan aktif! Sıradaki soru çift puan, tekrar çevir.';
+      syncHud();
+      return;
+    }
+    if (slice.type === 'bonus') {
+      if (window.OyunEfekt) window.OyunEfekt.basari();
+      if (lives < 3) {
+        lives += 1;
+        document.getElementById('bc-msg').textContent = '🎁 Şans Dilimi: +1 Can kazandın! Tekrar çevir.';
+      } else {
+        freeHalfBonus += 1;
+        document.getElementById('bc-msg').textContent = '🎁 Şans Dilimi: +1 ücretsiz %50 jokeri kazandın! Tekrar çevir.';
+      }
+      syncHud();
+      return;
+    }
+    document.getElementById('bc-msg').textContent = slice.label + ' geldi!';
+    openCategoryQuestion(slice.id);
+  }
+
+  function spinWheel() {
+    if (spinning || questionOpen) return;
+    spinning = true;
+    syncHud();
+    document.getElementById('bc-msg').textContent = 'Çark dönüyor...';
+
+    const step = (Math.PI * 2) / SLICES.length;
+    const targetIdx = Math.floor(Math.random() * SLICES.length);
+    const desiredMod = (Math.PI * 2 - (targetIdx * step + step / 2)) % (Math.PI * 2);
+    const currentMod = ((wheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const deltaMod = (desiredMod - currentMod + Math.PI * 2) % (Math.PI * 2);
+    const startAngle = wheelAngle;
+    const totalDelta = Math.PI * 2 * (5 + Math.floor(Math.random() * 2)) + deltaMod;
+    const duration = 3100;
+    const startTime = performance.now();
+    let lastTickBucket = Math.floor(wheelAngle / step);
+
+    function frame(now) {
+      const t = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      wheelAngle = startAngle + totalDelta * eased;
+
+      const tickBucket = Math.floor(wheelAngle / step);
+      if (tickBucket !== lastTickBucket) {
+        lastTickBucket = tickBucket;
+        rimPhase += 1;
+        playWheelTick();
+      }
+      drawWheel();
+
+      if (t < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        spinning = false;
+        resolveSlice(SLICES[targetIdx]);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  document.getElementById('bc-spin-btn').onclick = spinWheel;
+  document.getElementById('bc-half-btn').onclick = function () {
+    if (!questionOpen || !currentQ) return;
+    const needsAd = halfUsedCount >= 1 && freeHalfBonus <= 0;
+    requestRewardedJoker(needsAd, function () {
+      if (freeHalfBonus > 0) freeHalfBonus -= 1;
+      else halfUsedCount += 1;
+      const wrongBtns = Array.from(document.querySelectorAll('.bc-opt')).filter(function (b) {
+        return Number(b.dataset.idx) !== currentQ.a && !b.disabled;
+      });
+      wrongBtns.sort(function () { return Math.random() - 0.5; }).slice(0, 2).forEach(function (b) {
+        b.disabled = true;
+        b.style.visibility = 'hidden';
+      });
+      document.getElementById('bc-half-btn').disabled = true;
+    });
+  };
+  document.getElementById('bc-time-btn').onclick = function () {
+    if (!questionOpen) return;
+    requestRewardedJoker(true, function () {
+      timeLeft += 10;
+      document.getElementById('bc-qtimer').textContent = '⏱ ' + timeLeft + 's';
+      document.getElementById('bc-time-btn').disabled = true;
+    });
+  };
+
+  setTimeout(async function checkMaintenance() {
+    if (!window.db) return;
+    try {
+      const host = ['www', 'gstatic', 'com'].join('.');
+      const modUrl = ['https:/', host, 'firebasejs', '10.12.2', 'firebase-firestore.js'].join('/');
+      const fs = await import(modUrl);
+      const snap = await fs.getDoc(fs.doc(window.db, 'ayarlar', 'yayindaki_oyunlar'));
+      if (snap.exists() && snap.data()[GAME_ID] === false) {
+        const wrap = document.querySelector('.bc-wrap');
+        if (wrap) {
+          wrap.innerHTML =
+            '<div style="padding:26px 12px;text-align:center;">' +
+            '<div style="font-size:1.1rem;font-weight:900;color:#facc15;margin-bottom:8px;">Bilgi Çarkı Bakımda</div>' +
+            '<a href="index.html" style="display:inline-block;padding:9px 16px;border-radius:10px;background:#facc15;color:#0f172a;font-weight:900;text-decoration:none;">Anasayfaya Dön</a>' +
+            '</div>';
+        }
+      }
+    } catch (e) {}
+  }, 700);
+
+  drawWheel();
+  syncHud();
+})();
