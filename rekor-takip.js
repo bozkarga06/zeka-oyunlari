@@ -68,6 +68,7 @@
     cu: 'Çini Ustası',
     gt: 'Gölge Terzisi',
     kt: 'Kervan Terazisi',
+    kervanterazisi: 'Kervan Terazisi',
     rg: 'Rüzgâr Gülü',
     yo: 'Yankı Odası'
   };
@@ -178,6 +179,11 @@
   window.bbSaveGameHighscore = async function (gameKey, scoreVal) {
     const cleanKey = String(gameKey || '').trim().toLowerCase();
     const num = Math.floor(Number(scoreVal || 0));
+        const mineKey = 'bb_my_best_score_' + cleanKey;
+    if (num > parsePositiveInt(localStorage.getItem(mineKey))) {
+      localStorage.setItem(mineKey, String(num));
+    }
+
     if (!cleanKey || num <= 0 || !window.db) return;
     if (num <= (lastSent[cleanKey] || 0)) return;
     lastSent[cleanKey] = num;
