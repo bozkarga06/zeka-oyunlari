@@ -2782,3 +2782,164 @@ window.BozkargaBolumSistemi = (function () {
   s.src = 'rekor-takip.js?v=1';
   document.head.appendChild(s);
 })();
+(function initGlobalQuestionReport() {
+  const SELECTORS = [
+    '#bc-qtext',
+    '#arena-question',
+    '#q-text',
+    '#question-text',
+    '#milyon-q',
+    '#duel-q',
+    '.bc-qtext',
+    '.question-text',
+    '.soru-metni',
+    '[id*="qtext"]',
+    '[id*="soru-text"]'
+  ];
+
+  const REASONS = [
+    'Yanlış cevap',
+    'Yazım hatası',
+    'Hatalı şık',
+    'Soru anlamsız'
+  ];
+
+  const sentSet = new Set();
+
+  function getActiveGameId() {
+    const file = (location.pathname.split('/').pop() || 'genel')
+      .replace(/\.html$/i, '')
+      .toLowerCase();
+    return file || 'genel';
+  }
+
+  async function saveReport(payload) {
+    const dedupKey = payload.oyun + '|' + payload.soru + '|' + payload.sebep;
+    if (sentSet.has(dedupKey)) return true;
+    sentSet.add(dedupKey);
+
+    try {
+      const localList = JSON.parse(localStorage.getItem('bb_soru_hatalari') || '[]');
+      localList.push(payload);
+      localStorage.setItem('bb_soru_hatalari', JSON.stringify(localList.slice(-100)));
+    } catch (e) {}
+
+    if (window.db) {
+      try {
+        const host = ['www', 'gstatic', 'com'].join('.');
+        const modUrl = ['https:/', host, 'firebasejs', '10.12.2', 'firebase-firestore.js'].join('/');
+        const fs = await import(modUrl);
+        await fs.addDoc(fs.collection(window.db, 'soru_hatalari'), payload);
+      } catch (e) {}
+    }
+    return true;
+  }
+
+  function openReportPopover(anchorBtn, questionText) {
+    const old = document.getElementById('bb-report-popover');
+    if (old) {
+      old.remove();
+      return;
+    }
+
+    const pop = document.createElement('div');
+    pop.id = 'bb-report-popover';
+    pop.style.cssText =
+      'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99999;' +
+      'width:min(90vw,310px);background:#0f172a;border:1.5px solid #f59e0b;border-radius:14px;' +
+      'padding:12px;color:#f8fafc;box-shadow:0 18px 40px rgba(0,0,0,0.68);font-size:0.78rem;';
+
+    const title = document.createElement('div');
+    title.style.cssText = 'font-weight:900;color:#fde68a;margin-bottom:6px;';
+    title.textContent = '🚩 Soru Hatası Bildir';
+    pop.appendChild(title);
+
+    const preview = document.createElement('div');
+    preview.style.cssText =
+      'font-size:0.72rem;color:#cbd5e1;background:rgba(30,41,59,0.8);padding:6px 8px;' +
+      'border-radius:8px;margin-bottom:8px;max-height:54px;overflow:hidden;';
+    preview.textContent = questionText.slice(0, 120);
+    pop.appendChild(preview);
+
+    const list = document.createElement('div');
+    list.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;';
+
+    REASONS.forEach(function (reason) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = reason;
+      b.style.cssText =
+        'padding:7px 6px;border-radius:8px;border:1px solid #334155;background:#1e293b;' +
+        'color:#f8fafc;font-weight:800;font-size:0.72rem;cursor:pointer;';
+      b.onclick = async function () {
+        b.disabled = true;
+        await saveReport({
+          oyun: getActiveGameId(),
+          soru: questionText,
+          sebep: reason,
+          oyuncu: (localStorage.getItem('zeka_oyuncu_adi') || localStorage.getItem('zeka_kullanici_adi') || 'Oyuncu').trim(),
+          createdAt: Date.now()
+        });
+        anchorBtn.textContent = '✓ Bildirildi';
+        anchorBtn.style.borderColor = '#4ade80';
+        anchorBtn.style.color = '#86efac';
+        pop.remove();
+      };
+      list.appendChild(b);
+    });
+    pop.appendChild(list);
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.textContent = 'Vazgeç';
+    closeBtn.style.cssText =
+      'width:100%;padding:6px;border-radius:8px;border:1px solid #475569;' +
+      'background:transparent;color:#94a3b8;font-weight:700;font-size:0.72rem;cursor:pointer;';
+    closeBtn.onclick = function () { pop.remove(); };
+    pop.appendChild(closeBtn);
+
+    document.body.appendChild(pop);
+  }
+
+  function attachReportButtons() {
+    SELECTORS.forEach(function (sel) {
+      document.querySelectorAll(sel).forEach(function (el) {
+        const text = (el.textContent || '').trim();
+        if (text.length < 8) return;
+
+        let btn = el.parentElement && el.parentElement.querySelector(':scope > .bb-q-report-btn');
+        if (!btn) {
+          btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'bb-q-report-btn';
+          btn.style.cssText =
+            'display:inline-flex;align-items:center;gap:3px;margin:4px 0 6px auto;float:right;' +
+            'padding:2px 7px;border-radius:99px;border:1px solid rgba(245,158,11,0.45);' +
+            'background:rgba(15,23,42,0.85);color:#fde68a;font-size:0.64rem;font-weight:800;cursor:pointer;';
+          el.insertAdjacentElement('afterend', btn);
+        }
+
+        if (btn.dataset.qText !== text) {
+          btn.dataset.qText = text;
+          btn.textContent = '🚩 Hata Bildir';
+          btn.style.borderColor = 'rgba(245,158,11,0.45)';
+          btn.style.color = '#fde68a';
+          btn.onclick = function () {
+            openReportPopover(btn, text);
+          };
+        }
+      });
+    });
+  }
+
+  const obs = new MutationObserver(attachReportButtons);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      attachReportButtons();
+      obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+    });
+  } else {
+    attachReportButtons();
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+})();
