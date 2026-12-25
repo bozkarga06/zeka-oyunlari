@@ -141,6 +141,20 @@
       ctx.fill();
     }
   }
+  const usedQuestions = new Set();
+  let totalScore = parseInt(localStorage.getItem(SCORE_KEY) || '0', 10) || 0;
+  let lives = 3;
+  let streak = 0;
+  let doubleNext = false;
+  let freeHalfBonus = 0;
+  let halfUsedCount = 0;
+  let crowns = new Set();
+  let spinning = false;
+  let questionOpen = false;
+  let currentQ = null;
+  let qTimer = null;
+  let timeLeft = QUESTION_SECONDS;
+  let audioCtx = null;
 
   function playWheelTick() {
     const pointer = document.getElementById('bc-pointer');
