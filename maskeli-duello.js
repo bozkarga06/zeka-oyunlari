@@ -136,6 +136,7 @@
   let unsubRoom = null;
   let waitTimer = null;
   let qTimer = null;
+  let stepTimer = null;
   let timeLeft = Q_SECONDS;
   let isBotMatch = false;
   let myRole = 'host';
@@ -171,10 +172,12 @@
     }
   }
 
-  function stopTimers() {
+    function stopTimers() {
     if (qTimer) { clearInterval(qTimer); qTimer = null; }
     if (waitTimer) { clearTimeout(waitTimer); waitTimer = null; }
+    if (stepTimer) { clearTimeout(stepTimer); stepTimer = null; }
   }
+
 
   function syncHud() {
     document.getElementById('md-best').textContent = 'Puan: ' + totalScore;
@@ -256,10 +259,12 @@
     oppSetPts += oppRight ? (10 + Math.floor(Math.random() * 8)) * mult : 0;
     syncHud();
 
-    setTimeout(advanceStep, 850);
+     if (stepTimer) clearTimeout(stepTimer);
+    stepTimer = setTimeout(advanceStep, 750);
   }
 
   function advanceStep() {
+    stepTimer = null;
     qInSet += 1;
     if (qInSet < QUESTIONS_PER_SET) {
       showCurrentQuestion();
@@ -269,14 +274,19 @@
     if (mySetPts >= oppSetPts) {
       mySets += 1;
       addHubScore(30);
-      document.getElementById('md-status').textContent = 'Set ' + setNumber + ' senin! Yeni sete geçiliyor...';
+      document.getElementById('md-status').textContent = 'Set ' + setNumber + ' senin!';
     } else {
       oppSets += 1;
-      document.getElementById('md-status').textContent = 'Set ' + setNumber + ' rakibin! Yeni sete geçiliyor...';
+      document.getElementById('md-status').textContent = 'Set ' + setNumber + ' rakibin!';
     }
+    syncHud();
 
-    if (mySets >= 2 || oppSets >= 2 || setNumber >= 3) {
-      finishMatch(mySets >= oppSets);
+    if (mySets >= 2) {
+      finishMatch(true);
+      return;
+    }
+    if (oppSets >= 2 || setNumber >= 3) {
+      finishMatch(mySets > oppSets);
       return;
     }
 
@@ -284,8 +294,9 @@
     qInSet = 0;
     mySetPts = 0;
     oppSetPts = 0;
-    setTimeout(showCurrentQuestion, 900);
+    stepTimer = setTimeout(showCurrentQuestion, 850);
   }
+
   function finishMatch(didWin) {
     stopTimers();
     document.getElementById('md-qcard').classList.remove('open');
@@ -293,9 +304,15 @@
     card.classList.add('open');
     card.innerHTML = '';
 
-    if (didWin) addHubScore(60);
+        if (didWin) {
+      addHubScore(60);
+      oppAlias = oppRealName;
+      document.getElementById('md-status').textContent =
+        'Kimlik açıldı! ' + oppRealName + ' için kısa mesaj gönderebilirsin.';
+    }
 
     const heading = document.createElement('div');
+
     heading.style.cssText = 'font-weight:900;font-size:0.94rem;color:' + (didWin ? '#4ade80' : '#fda4af') + ';margin-bottom:6px;';
     heading.textContent = didWin
       ? '🏆 Maçı Kazandın! Rakip Kimliği: ' + oppRealName
