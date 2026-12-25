@@ -45,6 +45,7 @@
     patibahce: 'Pati Bahçesi',
     queens: 'Queens',
     renkkoprusu: 'Renk Köprüsü',
+    bilgicarki: 'Bilgi Çarkı',
     ruzgargulu: 'Rüzgâr Gülü',
     sayiesles: 'Sayı Eşleştirme',
     sevimlihuni: 'Sevimli Huni',
