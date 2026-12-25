@@ -297,39 +297,44 @@
     stepTimer = setTimeout(showCurrentQuestion, 850);
   }
 
-  function finishMatch(didWin) {
+    function finishMatch(didWin) {
     stopTimers();
     document.getElementById('md-qcard').classList.remove('open');
     const card = document.getElementById('md-result-card');
     card.classList.add('open');
     card.innerHTML = '';
 
-        if (didWin) {
+    if (didWin) {
       addHubScore(60);
       oppAlias = oppRealName;
       document.getElementById('md-status').textContent =
-        'Kimlik açıldı! ' + oppRealName + ' için kısa mesaj gönderebilirsin.';
+        'Kimlik açıldı! ' + oppRealName + ' ile mesajlaşabilirsin.';
+    } else {
+      document.getElementById('md-status').textContent =
+        'Maç bitti. Kazanan ilk mesajı yazdığında yanıt verebilirsin.';
     }
 
     const heading = document.createElement('div');
-
-    heading.style.cssText = 'font-weight:900;font-size:0.94rem;color:' + (didWin ? '#4ade80' : '#fda4af') + ';margin-bottom:6px;';
+    heading.style.cssText =
+      'font-weight:900;font-size:0.94rem;color:' + (didWin ? '#4ade80' : '#fda4af') + ';margin-bottom:6px;';
     heading.textContent = didWin
       ? '🏆 Maçı Kazandın! Rakip Kimliği: ' + oppRealName
       : 'Maç Bitti (' + mySets + '-' + oppSets + ') • Kimlik gizli kaldı';
     card.appendChild(heading);
 
-    const isChatBlocked = getChatBlockedIds().has(oppId);
-    const msgContainer = document.createElement('div');
-    card.appendChild(msgContainer);
+    const chatSection = document.createElement('div');
+    card.appendChild(chatSection);
 
-    function renderChatSection() {
-      msgContainer.innerHTML = '';
+    let chatList = Array.of();
+    let chatUnlocked = didWin;
+
+    function renderChatUI() {
+      chatSection.innerHTML = '';
       if (getChatBlockedIds().has(oppId)) {
         const notice = document.createElement('div');
         notice.className = 'md-bubble';
         notice.textContent = 'Bu oyuncunun mesajları yalnızca oyun içi sohbette engelli. Yeniden eşleşip oynayabilirsiniz.';
-        msgContainer.appendChild(notice);
+        chatSection.appendChild(notice);
 
         const unblockBtn = document.createElement('button');
         unblockBtn.type = 'button';
@@ -338,53 +343,81 @@
         unblockBtn.textContent = 'Sohbet Engelini Kaldır';
         unblockBtn.onclick = function () {
           unblockOpponentChatOnly(oppId);
-          renderChatSection();
+          renderChatUI();
         };
-        msgContainer.appendChild(unblockBtn);
+        chatSection.appendChild(unblockBtn);
         return;
       }
 
-      if (didWin) {
+      const logEl = document.createElement('div');
+      logEl.style.cssText = 'display:flex;flex-direction:column;gap:5px;max-height:140px;overflow-y:auto;';
+      chatList.forEach(function (m) {
+        if (!m || !m.text) return;
+        const bubble = document.createElement('div');
+        bubble.className = 'md-bubble';
+        bubble.style.marginTop = '0';
+        const isMine = m.uid === myUid;
+        bubble.textContent = (isMine ? 'Sen' : (m.sender || 'Rakip')) + ': ' + m.text;
+        logEl.appendChild(bubble);
+      });
+      chatSection.appendChild(logEl);
+
+      if (chatUnlocked) {
         const row = document.createElement('div');
         row.className = 'md-msg-row';
         const input = document.createElement('input');
         input.type = 'text';
         input.maxLength = MAX_MSG_LEN;
-        input.placeholder = 'Kısa tebrik mesajı (en fazla 80 karakter)';
+        input.placeholder = didWin
+          ? 'Mesaj yaz (en fazla 80 karakter)'
+          : 'Yanıt yaz (en fazla 80 karakter)';
         input.className = 'md-input';
 
         const sendBtn = document.createElement('button');
         sendBtn.type = 'button';
         sendBtn.className = 'md-small-btn';
         sendBtn.textContent = 'Gönder';
-        sendBtn.onclick = async function () {
+
+        async function sendChatMessage() {
           const check = sanitizeMessage(input.value);
           if (!check.ok) {
             document.getElementById('md-status').textContent = check.reason;
             return;
           }
-          sendBtn.disabled = true;
+          input.value = '';
+          const entry = {
+            uid: myUid,
+            sender: getMyName(),
+            text: check.text,
+            t: Date.now()
+          };
+          const nextChat = chatList.concat([entry]).slice(-20);
+          chatList = nextChat;
+          renderChatUI();
+
           if (!isBotMatch && roomId) {
             const fs = await ensureFs();
             if (fs) {
               try {
                 await fs.updateDoc(fs.doc(window.db, ROOM_COL, roomId), {
-                  winnerMsg: check.text,
-                  winnerName: getMyName(),
-                  winnerUid: myUid
+                  chat: nextChat
                 });
               } catch (e) {}
             }
           }
-          const bubble = document.createElement('div');
-          bubble.className = 'md-bubble';
-          bubble.textContent = 'Gönderildi: ' + check.text;
-          msgContainer.appendChild(bubble);
-          input.value = '';
+        }
+
+        sendBtn.onclick = sendChatMessage;
+        input.onkeydown = function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            sendChatMessage();
+          }
         };
+
         row.appendChild(input);
         row.appendChild(sendBtn);
-        msgContainer.appendChild(row);
+        chatSection.appendChild(row);
       }
 
       const modRow = document.createElement('div');
@@ -396,7 +429,7 @@
       blockBtn.textContent = '🚫 Sohbette Engelle';
       blockBtn.onclick = function () {
         blockOpponentChatOnly(oppId);
-        renderChatSection();
+        renderChatUI();
       };
 
       const reportBtn = document.createElement('button');
@@ -422,25 +455,28 @@
 
       modRow.appendChild(blockBtn);
       modRow.appendChild(reportBtn);
-      msgContainer.appendChild(modRow);
+      chatSection.appendChild(modRow);
     }
 
-    renderChatSection();
-    if (!didWin && !isBotMatch && roomId) {
+    renderChatUI();
+
+    if (!isBotMatch && roomId) {
       ensureFs().then(function (fs) {
         if (!fs) return;
-        let shownWinnerMsg = '';
         if (unsubRoom) { unsubRoom(); unsubRoom = null; }
         unsubRoom = fs.onSnapshot(fs.doc(window.db, ROOM_COL, roomId), function (docSnap) {
           if (!docSnap.exists()) return;
           const d = docSnap.data();
-          if (!d.winnerMsg || d.winnerUid === myUid || d.winnerMsg === shownWinnerMsg) return;
-          if (getChatBlockedIds().has(oppId)) return;
-          shownWinnerMsg = d.winnerMsg;
-          const incoming = document.createElement('div');
-          incoming.className = 'md-bubble';
-          incoming.textContent = (d.winnerName || 'Kazanan') + ': ' + d.winnerMsg;
-          msgContainer.insertBefore(incoming, msgContainer.firstChild);
+          const incoming = Array.isArray(d.chat) ? d.chat : Array.of();
+          if (incoming.length === 0) return;
+          chatList = incoming;
+          if (!didWin) {
+            chatUnlocked = true;
+            if (d.winnerName) {
+              heading.textContent = 'Maç Bitti • Mesaj Gönderen: ' + d.winnerName;
+            }
+          }
+          renderChatUI();
         });
       });
     }
@@ -453,11 +489,9 @@
     againBtn.onclick = findOpponent;
     card.appendChild(againBtn);
 
-    if (isChatBlocked) {
-      document.getElementById('md-status').textContent = 'Maç tamamlandı (sohbet engeli aktif).';
-    }
     syncHud();
   }
+
 
   async function findOpponent() {
     stopTimers();
