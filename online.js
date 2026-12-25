@@ -277,13 +277,11 @@
       }
 
 
-      const docRound = Number(data.round || 1);
+           const docRound = Number(data.round || 1);
       const localRound = Number(window._bbCurrentRound || 1);
       if (docRound > localRound && Array.isArray(data.deck) && data.deck.length > 0) {
         window._bbCurrentRound = docRound;
-        lastHandledFlipCount = 0;
-        if (typeof window.startOnlineBoardFromDeck === 'function') {
-                  lastHandledFlipCount = Array.isArray(data.flips) ? data.flips.length : 0;
+        lastHandledFlipCount = Array.isArray(data.flips) ? data.flips.length : 0;
         if (typeof window.startOnlineBoardFromDeck === 'function') {
           window.startOnlineBoardFromDeck(data.deck, data.cardCount || 16, data.theme);
         }
@@ -292,10 +290,10 @@
           ? themeEl.selectedOptions[0].textContent
           : (data.theme || '');
         setStatus(`🔁 Yeni tur (#${docRound}) başladı • ${themeLabel}`);
-
       }
     });
   }
+
 
   // Yerel oyuncu kendi sırasında kart açtığında Firebase'e gönder
   window.sendOnlineCardFlip = async function (cardIndex) {
