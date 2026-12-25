@@ -1080,10 +1080,18 @@ Object.assign(window.OZEL_ANLAMLAR, {
   "ÖREK": "Halk ağzında ve eski/yerel kullanımlarda en yaygın olarak duvar.",
   "EREK": "Ulaşmak istenen hedef, amaç veya gaye.",
   "ERİK": "Çekirdekli bir meyve.",
-  "EĞİK": "Eğilmiş olan."
-
-
+  "EĞİK": "Eğilmiş olan.",
+  "HİŞT": "Hey, bana bak, sana söylüyorum anlamındaki seslenme ünlemi.",
+  "HİNT": "Hindistan halkından veya bu halkın soyundan olan kimse.",
+  "HANT": "Hant hant ötmek kalıbında geçen ses taklidi (bir şeye aşırı istek duymak, durmadan istemek).",
+  "HART": "Birden ve sert bir biçimde (ısırmak, yemek).",
+  "FART": "Vücuttan gaz çıkarma, yellenme.",
+  "FERT": "Birey.",
+  "SERT": "Çizilmesi, kırılması, buruşması, kesilmesi veya çiğnenmesi güç olan; katı, esnekliği az; mecazen kırıcı, öfkeli ya da sıkı."
 });
+
+
+
 // ==================== ORTAK SÖZLÜK BİRLEŞTİRME & FİLTRE MOTORU ====================
 (function initUnifiedDictionary() {
   const anaHavuz = Object.assign({}, window.ACIK_KAYNAK_SOZLUK || {});
