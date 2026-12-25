@@ -901,7 +901,7 @@
               const w = upTR(k);
               if (!w || w.length < 4 || w.length > 6 || !/^[A-ZÇĞİÖŞÜ]+$/.test(w)) return;
               const val = src[k];
-              const def = typeof val === 'string' && val.trim() ? val.trim() : 'Türkçe sözlük kelimesi';
+                            const def = typeof val === 'string' && val.trim() ? val.trim() : 'Sözlükte varolan bir kelime';
               if (DICT[w.length] && !DICT[w.length][w]) {
                 DICT[w.length][w] = def;
               }
