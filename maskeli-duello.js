@@ -84,66 +84,25 @@
     return { ok: true, text: clean };
   }
 
-    function normalizeEasyMediumQuestions(raw) {
-    const collected = Array.of();
-    if (!raw) return collected;
-
-    if (Array.isArray(raw)) {
-      raw.forEach(function (item) {
-        if (!item || typeof item !== 'object') return;
-        const lvl = String(item.zorluk || item.level || item.seviye || '').toLocaleLowerCase('tr-TR');
-        const tier = Number(item.kademe || item.tier || item.difficulty || 0);
-        const isHard =
-          lvl.indexOf('zor') !== -1 ||
-          lvl.indexOf('hard') !== -1 ||
-          tier >= 3;
-        if (!isHard) collected.push(item);
-      });
-      return collected;
-    }
-
-    if (typeof raw === 'object') {
-      Object.keys(raw).forEach(function (key) {
-        const k = key.toLocaleLowerCase('tr-TR');
-        if (k.indexOf('zor') !== -1 || k.indexOf('hard') !== -1) return;
-        if (Array.isArray(raw[key])) {
-          collected.push.apply(collected, raw[key]);
-        }
-      });
-    }
-    return collected;
-  }
-
-  function buildFastPool() {
+      function buildFastPool() {
     const out = Array.of();
     const seen = new Set();
 
     function tryPush(item) {
       if (!item || typeof item !== 'object') return;
-      const qText = String(item.q || item.soru || item.question || '').trim();
-      const opts = item.opts || item.secenekler || item.siklar || item.options;
-      let ans = item.a;
-      if (ans === undefined) ans = item.dogru;
-      if (ans === undefined) ans = item.cevap;
-      if (typeof ans === 'string') {
-        const letterIdx = ['A', 'B', 'C', 'D'].indexOf(ans.trim().toUpperCase());
-        ans = letterIdx !== -1 ? letterIdx : (Array.isArray(opts) ? opts.indexOf(ans) : -1);
-      }
+      const qText = String(item.q || '').trim();
       if (!qText || qText.length > 105 || seen.has(qText)) return;
-      if (!Array.isArray(opts) || opts.length < 4 || typeof ans !== 'number' || ans < 0 || ans >= 4) return;
+      if (!Array.isArray(item.opts) || item.opts.length < 4) return;
+      if (typeof item.a !== 'number' || item.a < 0 || item.a >= 4) return;
       seen.add(qText);
-      out.push({ q: qText, opts: opts.slice(0, 4).map(String), a: ans });
+      out.push({ q: qText, opts: item.opts.slice(0, 4).map(String), a: item.a });
     }
 
-    const milyonSources = Array.of(
-      window.MILYON_SORULARI,
-      window.MILYON_SORULAR,
-      window.milyonSorular,
-      window.SORU_HAVUZU
-    );
-    milyonSources.forEach(function (src) {
-      normalizeEasyMediumQuestions(src).forEach(tryPush);
-    });
+    const milyon = window.MILYON_SORULARI;
+    if (milyon && typeof milyon === 'object') {
+      if (Array.isArray(milyon.kolay)) milyon.kolay.forEach(tryPush);
+      if (Array.isArray(milyon.orta)) milyon.orta.forEach(tryPush);
+    }
 
     const arenaSource = Array.isArray(window.ARENA_SORULARI) ? window.ARENA_SORULARI : [];
     arenaSource.forEach(function (item) {
@@ -161,6 +120,7 @@
     FALLBACK_BANK.forEach(tryPush);
     return out;
   }
+
 
 
   function sampleMatchQuestions(pool) {
