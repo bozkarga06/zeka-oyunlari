@@ -2468,6 +2468,10 @@ window.BozkargaBolumSistemi = (function () {
       baslik: '❓ Şifreli Söz Nasıl Oynanır?',
       metin: 'Her rakam bulmaca boyunca aynı Türkçe harfi temsil eder. Açılışta verilen 3–5 ipucu harften yola çıkarak atasözü, deyim veya ortak temalı sözü çöz.'
     },
+    bilgicarki: {
+      baslik: '❓ Bilgi Çarkı Nasıl Oynanır?',
+      metin: 'Çarkı çevir ve ibrenin durduğu kategoriden gelen soruyu 25 saniyede yanıtla. 2X ve Şans dilimleri avantaj sağlar; 8 kategori tacını tamamladığında +150 bonus puan kazanırsın.'
+    },
 
 
     arena: {
