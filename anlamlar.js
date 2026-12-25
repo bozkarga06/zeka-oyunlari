@@ -1073,7 +1073,16 @@ Object.assign(window.OZEL_ANLAMLAR, {
   "ORTAK": "Bir işte payı veya çıkarı bulunan kimse",
   "ROKET": "Uzaya araç göndermekte kullanılan itkili hava taşıtı",
   "AKORT": "Müzik aletlerinin tellerini doğru sese ayarlama işi",
-  "KORA": "Kor haline gelmiş ateş"
+    "KORA": "Kor haline gelmiş ateş",
+  "TRÜK": "Sinema veya tiyatroda gerçek duygusu ya da şaşırtıcı bir etki yaratmak için teknik ustalıkla yapılan gösteri, numara ya da hiledir.",
+  "TROK": "Değişim (özellikle mal değişimi, takas veya trampa).",
+  "ÖRÜK": "Kendi ipiyle onarılmış veya örülmüş kısım ile halk ağzında saç örgüsü.",
+  "ÖREK": "Halk ağzında ve eski/yerel kullanımlarda en yaygın olarak duvar.",
+  "EREK": "Ulaşmak istenen hedef, amaç veya gaye.",
+  "ERİK": "Çekirdekli bir meyve.",
+  "EĞİK": "Eğilmiş olan."
+
+
 });
 // ==================== ORTAK SÖZLÜK BİRLEŞTİRME & FİLTRE MOTORU ====================
 (function initUnifiedDictionary() {
