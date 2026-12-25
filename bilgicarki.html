@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bilgi Çarkı - Zeka Oyunları Merkezi</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      --bg: #071120;
+      --panel: rgba(13, 24, 46, 0.95);
+      --gold: #facc15;
+      --cyan: #38bdf8;
+      --text: #f8fafc;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background: radial-gradient(circle at 50% 0%, #172b52 0%, var(--bg) 74%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      padding: 10px 10px 40px;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .hub-nav {
+      order: 1 !important;
+      display: flex;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.92);
+      padding: 7px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 4px auto 8px auto !important;
+      width: 100%;
+      max-width: 520px;
+    }
+    .hub-link {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 7px 2px;
+      border-radius: 12px;
+      text-decoration: none;
+      color: #94a3b8;
+      font-weight: 700;
+      font-size: 0.72rem;
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .bc-wrap {
+      order: 3 !important;
+      width: 100%;
+      max-width: 440px;
+      background: var(--panel);
+      border: 2px solid rgba(250, 204, 21, 0.45);
+      border-radius: 22px;
+      padding: 12px;
+      text-align: center;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.54);
+    }
+    .bc-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      background: rgba(7, 17, 32, 0.92);
+      border: 1px solid #264166;
+      border-radius: 12px;
+      padding: 7px 10px;
+      margin-bottom: 8px;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+    .bc-crowns {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+    .bc-crown {
+      font-size: 0.63rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 99px;
+      background: #0f1e36;
+      border: 1px solid #334155;
+      color: #64748b;
+    }
+    .bc-crown.won {
+      background: rgba(250, 204, 21, 0.2);
+      border-color: var(--gold);
+      color: #fef08a;
+    }
+    .bc-stage {
+      position: relative;
+      width: 286px;
+      height: 286px;
+      margin: 4px auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .bc-pointer {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      width: 0;
+      height: 0;
+      margin-left: -12px;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 26px solid var(--gold);
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.65));
+      transform-origin: 50% 4px;
+      z-index: 6;
+      transition: transform 0.06s ease-out;
+    }
+    .bc-pointer.tick { transform: rotate(-16deg); }
+    #bc-canvas {
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.24), inset 0 0 0 4px rgba(250, 204, 21, 0.45);
+    }
+    .bc-spin-btn {
+      position: absolute;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 3px solid #fef08a;
+      background: radial-gradient(circle at 35% 30%, #facc15, #ca8a04);
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 0.78rem;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      z-index: 5;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    }
+    .bc-spin-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .bc-msg {
+      min-height: 20px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #fde68a;
+      margin-bottom: 6px;
+    }
+    .bc-qbox {
+      display: none;
+      text-align: left;
+      background: rgba(7, 17, 32, 0.92);
+      border: 1.5px solid #35547a;
+      border-radius: 14px;
+      padding: 10px;
+    }
+    .bc-qbox.open { display: block; }
+    .bc-qhead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--cyan);
+    }
+    .bc-qtext {
+      font-size: 0.88rem;
+      font-weight: 800;
+      line-height: 1.38;
+      margin-bottom: 9px;
+      color: #f8fafc;
+    }
+    .bc-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .bc-opt {
+      width: 100%;
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1.5px solid #35547a;
+      background: #122645;
+      color: #f8fafc;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .bc-opt.correct {
+      background: #16a34a;
+      border-color: #86efac;
+      color: #052e16;
+    }
+    .bc-opt.wrong {
+      background: #dc2626;
+      border-color: #fca5a5;
+      color: #fff;
+    }
+    .bc-opt:disabled { opacity: 0.45; cursor: not-allowed; }
+    .bc-tools {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .bc-tool {
+      padding: 8px 6px;
+      border-radius: 9px;
+      border: 1px solid var(--gold);
+      background: #172554;
+      color: #fef08a;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .bc-tool:disabled { opacity: 0.4; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="index.html" class="hub-link"><span>🏠</span><span>Anasayfa</span></a>
+    <a href="hafiza.html" class="hub-link"><span>🧠</span><span>Eşleştirme</span></a>
+    <a href="kelime.html" class="hub-link"><span>🔤</span><span>Kelime</span></a>
+    <a href="klasik.html" class="hub-link"><span>🎮</span><span>Klasik</span></a>
+    <a href="satranc.html" class="hub-link"><span>♟️</span><span>Satranç</span></a>
+  </nav>
+
+  <div class="bc-wrap">
+    <div class="bc-hud">
+      <span id="bc-lives" style="color:#f87171;">Can: ❤️❤️❤️</span>
+      <span id="bc-streak" style="color:#38bdf8;">Seri: 0</span>
+      <span id="bc-score" style="color:#facc15;">Puan: 0</span>
+    </div>
+
+    <div id="bc-crowns" class="bc-crowns"></div>
+
+    <div class="bc-stage">
+      <div id="bc-pointer" class="bc-pointer"></div>
+      <canvas id="bc-canvas" width="560" height="560"></canvas>
+      <button type="button" id="bc-spin-btn" class="bc-spin-btn">ÇEVİR</button>
+    </div>
+
+    <div id="bc-msg" class="bc-msg">Çarkı çevir, gelen kategorideki soruyu yanıtla.</div>
+
+    <div id="bc-qbox" class="bc-qbox">
+      <div class="bc-qhead">
+        <span id="bc-qcat">Kategori</span>
+        <span id="bc-qtimer" style="color:#facc15;">⏱ 25s</span>
+      </div>
+      <div id="bc-qtext" class="bc-qtext"></div>
+      <div id="bc-opts" class="bc-opts"></div>
+      <div class="bc-tools">
+        <button type="button" id="bc-half-btn" class="bc-tool">💡 %50 Ele</button>
+        <button type="button" id="bc-time-btn" class="bc-tool">⏱ +10 sn</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="ortak.js?v=7"></script>
+  <script src="efektler.js"></script>
+  <script src="sorular.js"></script>
+  <script src="bilgi-carki.js"></script>
+</body>
+</html>
