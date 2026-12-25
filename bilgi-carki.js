@@ -4,107 +4,84 @@
   const QUESTION_SECONDS = 25;
   window.REKLAM_AKTIF = Boolean(window.REKLAM_AKTIF);
 
-  const SLICES = Array.of(
-    { id: 'Coğrafya', label: 'Coğrafya', short: 'COĞRAFYA', color: '#0284c7', type: 'cat' },
-    { id: 'Tarih', label: 'Tarih', short: 'TARİH', color: '#b45309', type: 'cat' },
-    { id: 'Bilim', label: 'Bilim', short: 'BİLİM', color: '#059669', type: 'cat' },
-    { id: '2X', label: '2X Puan', short: '⚡ 2X', color: '#ca8a04', type: 'double' },
-    { id: 'Edebiyat', label: 'Edebiyat', short: 'EDEBİYAT', color: '#7c3aed', type: 'cat' },
-    { id: 'Sanat', label: 'Sanat', short: 'SANAT', color: '#be185d', type: 'cat' },
-    { id: 'Spor', label: 'Spor', short: 'SPOR', color: '#15803d', type: 'cat' },
-    { id: 'SANS', label: 'Şans', short: '🎁 ŞANS', color: '#0f766e', type: 'bonus' },
-    { id: 'Genel Kültür', label: 'Genel Kültür', short: 'KÜLTÜR', color: '#4338ca', type: 'cat' },
-    { id: 'Teknoloji', label: 'Teknoloji', short: 'TEKNOLOJİ', color: '#0369a1', type: 'cat' }
+    const SLICE_PALETTE = Array.of(
+    '#0284c7', '#b45309', '#059669', '#7c3aed', '#be185d',
+    '#15803d', '#4338ca', '#0369a1', '#0f766e', '#c2410c',
+    '#6d28d9', '#0e7490', '#a21caf'
   );
 
-  const CAT_IDS = SLICES.filter(function (s) { return s.type === 'cat'; }).map(function (s) { return s.id; });
-
-  // Çevrimdışı veya sorular.js içinde bir kategori eksikse devreye giren yedek sorular
+  // Çevrimdışı veya sorular.js yüklenemezse devreye giren yedek havuz
   const FALLBACK_QUESTIONS = Array.of(
-    { kategori: 'Coğrafya', q: 'Türkiye’de yüz ölçümü en büyük il hangisidir?', opts: ['Konya', 'Sivas', 'Ankara', 'Erzurum'], a: 0 },
-    { kategori: 'Tarih', q: 'İstanbul hangi yıl fethedilmiştir?', opts: ['1453', '1071', '1299', '1517'], a: 0 },
-    { kategori: 'Bilim', q: 'Suyun kimyasal formülü aşağıdakilerden hangisidir?', opts: ['H2O', 'CO2', 'O2', 'NaCl'], a: 0 },
-    { kategori: 'Edebiyat', q: 'İnce Memed romanının yazarı kimdir?', opts: ['Yaşar Kemal', 'Orhan Kemal', 'Kemal Tahir', 'Sabahattin Ali'], a: 0 },
-    { kategori: 'Sanat', q: 'Mona Lisa tablosu hangi ressama aittir?', opts: ['Leonardo da Vinci', 'Raphael', 'Michelangelo', 'Botticelli'], a: 0 },
-    { kategori: 'Spor', q: 'Bir futbol takımında sahada aynı anda kaç oyuncu bulunur?', opts: ['11', '9', '10', '12'], a: 0 },
-    { kategori: 'Genel Kültür', q: 'Bir yılda kaç mevsim vardır?', opts: ['4', '3', '5', '6'], a: 0 },
-    { kategori: 'Teknoloji', q: 'Web sayfalarının temel işaretleme dilinin kısaltması nedir?', opts: ['HTML', 'USB', 'PNG', 'MP3'], a: 0 }
+    { cat: '🌍 Coğrafya', q: 'Türkiye’de yüz ölçümü en büyük il hangisidir?', opts: ['Konya', 'Sivas', 'Ankara', 'Erzurum'], a: 0 },
+    { cat: '📜 Tarih', q: 'İstanbul hangi yıl fethedilmiştir?', opts: ['1453', '1071', '1299', '1517'], a: 0 },
+    { cat: '🔬 Bilim', q: 'Suyun kimyasal formülü aşağıdakilerden hangisidir?', opts: ['H2O', 'CO2', 'O2', 'NaCl'], a: 0 },
+    { cat: '📚 Edebiyat', q: 'İnce Memed romanının yazarı kimdir?', opts: ['Yaşar Kemal', 'Orhan Kemal', 'Kemal Tahir', 'Sabahattin Ali'], a: 0 },
+    { cat: '🎨 Sanat', q: 'Mona Lisa tablosu hangi ressama aittir?', opts: ['Leonardo da Vinci', 'Raphael', 'Michelangelo', 'Botticelli'], a: 0 },
+    { cat: '⚽ Spor', q: 'Bir futbol takımında sahada aynı anda kaç oyuncu bulunur?', opts: ['11', '9', '10', '12'], a: 0 },
+    { cat: '💡 Genel Kültür', q: 'Bir yılda kaç mevsim vardır?', opts: ['4', '3', '5', '6'], a: 0 },
+    { cat: '💻 Teknoloji', q: 'Web sayfalarının temel işaretleme dilinin kısaltması nedir?', opts: ['HTML', 'USB', 'PNG', 'MP3'], a: 0 }
   );
 
-  function normalizeCategory(raw) {
-    const t = String(raw || '').trim().toLocaleLowerCase('tr-TR');
-    for (let i = 0; i < CAT_IDS.length; i++) {
-      if (t === CAT_IDS[i].toLocaleLowerCase('tr-TR')) return CAT_IDS[i];
-    }
-    if (t.indexOf('coğ') !== -1 || t.indexOf('cog') !== -1) return 'Coğrafya';
-    if (t.indexOf('tar') !== -1) return 'Tarih';
-    if (t.indexOf('bil') !== -1 || t.indexOf('fen') !== -1) return 'Bilim';
-    if (t.indexOf('edeb') !== -1) return 'Edebiyat';
-    if (t.indexOf('sanat') !== -1 || t.indexOf('müz') !== -1) return 'Sanat';
-    if (t.indexOf('spor') !== -1) return 'Spor';
-    if (t.indexOf('tek') !== -1) return 'Teknoloji';
-    return 'Genel Kültür';
+  function cleanCategoryLabel(raw) {
+    const cleaned = String(raw || '')
+      .replace(/^[^\p{L}\p{N}]+/gu, '')
+      .trim();
+    return cleaned || 'Genel Kültür';
   }
 
-  function extractQuestionArray(src) {
-    const out = Array.of();
-    if (!src) return out;
-    if (Array.isArray(src)) {
-      src.forEach(function (item) {
-        if (item && typeof item === 'object') out.push(item);
-      });
-    } else if (typeof src === 'object') {
-      Object.keys(src).forEach(function (key) {
-        const val = src[key];
-        if (Array.isArray(val)) {
-          val.forEach(function (item) {
-            if (item && typeof item === 'object') {
-              out.push(Object.assign({ kategori: item.kategori || key }, item));
-            }
-          });
-        }
-      });
-    }
-    return out;
+  function makeShortLabel(label) {
+    const firstWord = label.split(/\s+/)[0] || label;
+    const upper = firstWord.toLocaleUpperCase('tr-TR');
+    return upper.length > 9 ? upper.slice(0, 8) + '.' : upper;
   }
 
   function buildQuestionPools() {
     const pools = {};
-    CAT_IDS.forEach(function (id) { pools[id] = Array.of(); });
-
-    const rawCandidates = Array.of()
-      .concat(extractQuestionArray(window.SORULAR))
-      .concat(extractQuestionArray(window.sorular))
-      .concat(extractQuestionArray(window.SORU_HAVUZU))
-      .concat(extractQuestionArray(window.MILYON_SORULARI))
-      .concat(FALLBACK_QUESTIONS);
+    const arenaList = Array.isArray(window.ARENA_SORULARI) && window.ARENA_SORULARI.length > 0
+      ? window.ARENA_SORULARI
+      : FALLBACK_QUESTIONS;
 
     const seen = new Set();
-    rawCandidates.forEach(function (item) {
-      const qText = String(item.q || item.soru || item.question || '').trim();
-      const opts = item.opts || item.secenekler || item.siklar || item.options;
+    arenaList.forEach(function (item) {
+      if (!item || typeof item !== 'object') return;
+      const qText = String(item.q || item.soru || '').trim();
+      const opts = item.opts || item.secenekler || item.siklar;
       if (!qText || !Array.isArray(opts) || opts.length < 4 || seen.has(qText)) return;
-      let ans = item.a;
-      if (ans === undefined) ans = item.dogru;
-      if (ans === undefined) ans = item.cevap;
-      if (ans === undefined) ans = item.answer;
-      if (typeof ans === 'string') {
-        const letterIdx = ['A', 'B', 'C', 'D'].indexOf(ans.trim().toUpperCase());
-        ans = letterIdx !== -1 ? letterIdx : opts.indexOf(ans);
-      }
-      if (typeof ans !== 'number' || ans < 0 || ans >= opts.length) return;
+      if (typeof item.a !== 'number' || item.a < 0 || item.a >= opts.length) return;
       seen.add(qText);
-      const cat = normalizeCategory(item.kategori || item.category || item.konu);
-      pools[cat].push({
-        kategori: cat,
+      const catName = cleanCategoryLabel(item.cat || item.kategori || item.category);
+      if (!pools[catName]) pools[catName] = Array.of();
+      pools[catName].push({
+        kategori: catName,
         q: qText,
         opts: opts.slice(0, 4).map(String),
-        a: ans
+        a: item.a
       });
     });
 
     return pools;
   }
+
+  const pools = buildQuestionPools();
+  const CAT_IDS = Object.keys(pools);
+  const SLICES = Array.of();
+
+  CAT_IDS.forEach(function (catName, idx) {
+    SLICES.push({
+      id: catName,
+      label: catName,
+      short: makeShortLabel(catName),
+      color: SLICE_PALETTE[idx % SLICE_PALETTE.length],
+      type: 'cat'
+    });
+    if (idx === Math.floor(CAT_IDS.length / 3)) {
+      SLICES.push({ id: '2X', label: '2X Puan', short: '⚡ 2X', color: '#ca8a04', type: 'double' });
+    }
+    if (idx === Math.floor((CAT_IDS.length * 2) / 3)) {
+      SLICES.push({ id: 'SANS', label: 'Şans', short: '🎁 ŞANS', color: '#0f766e', type: 'bonus' });
+    }
+  });
+
 
   const canvas = document.getElementById('bc-canvas');
   const ctx = canvas.getContext('2d');
