@@ -169,6 +169,19 @@
   let halfUsedCount = 0;
   let crowns = new Set();
   let spinning = false;
+  let halfCrownRewarded = false;
+
+  function claimLifeWithAd() {
+    if (lives >= 3) return;
+    requestRewardedJoker(true, function () {
+      lives = Math.min(3, lives + 1);
+      if (window.OyunEfekt) window.OyunEfekt.basari();
+      spawnSparks(22, canvas.width / 2, 34);
+      document.getElementById('bc-msg').textContent = '❤️ +1 Can eklendi! Çarkı çevirebilirsin.';
+      syncHud();
+    });
+  }
+
   let questionOpen = false;
   let currentQ = null;
   let qTimer = null;
@@ -270,8 +283,13 @@
   }
 
   function syncHud() {
+   const livesEl = document.getElementById('bc-lives');
     const hearts = lives > 0 ? '❤️'.repeat(lives) : '0';
-    document.getElementById('bc-lives').textContent = 'Can: ' + hearts;
+    const adBadge = (lives < 3 && window.REKLAM_AKTIF) ? ' 🎬+1' : '';
+    livesEl.textContent = 'Can: ' + hearts + adBadge;
+    livesEl.style.cursor = lives < 3 ? 'pointer' : 'default';
+    livesEl.title = lives < 3 ? 'Can kazanmak için dokun' : '';
+    livesEl.onclick = lives < 3 ? claimLifeWithAd : null;
     document.getElementById('bc-streak').textContent =
       'Seri: ' + streak + (doubleNext ? ' • 2X' : '');
     document.getElementById('bc-score').textContent = 'Puan: ' + totalScore;
@@ -370,16 +388,26 @@
     lives -= 1;
     if (window.OyunEfekt) window.OyunEfekt.hata();
 
-    if (lives <= 0) {
+        if (lives <= 0) {
+      if (window.REKLAM_AKTIF && typeof window.gosterOdulluReklam === 'function') {
+        document.getElementById('bc-msg').textContent =
+          reasonText + ' Can bitti! Üstteki Can yazısına dokunup +1 can alabilirsin.';
+        questionOpen = false;
+        document.getElementById('bc-qbox').classList.remove('open');
+        syncHud();
+        return;
+      }
       document.getElementById('bc-msg').textContent = reasonText + ' Can bitti, yeni tur başlıyor.';
       setTimeout(function () {
         lives = 3;
         crowns = new Set();
+        halfCrownRewarded = false;
         questionOpen = false;
         document.getElementById('bc-qbox').classList.remove('open');
         syncHud();
       }, 2200);
     } else {
+
       document.getElementById('bc-msg').textContent = reasonText + ' Çarkı tekrar çevirebilirsin.';
       setTimeout(function () {
         questionOpen = false;
@@ -408,15 +436,25 @@
       addHubScore(earned);
       if (window.OyunEfekt) window.OyunEfekt.basari();
 
+            const halfGoal = Math.ceil(CAT_IDS.length / 2);
       if (crowns.size === CAT_IDS.length) {
-        addHubScore(150);
+        addHubScore(300);
         crowns = new Set();
+        halfCrownRewarded = false;
+        spawnSparks(48, canvas.width / 2, canvas.height / 2);
         document.getElementById('bc-msg').textContent =
-         CAT_IDS.length + '/' + CAT_IDS.length + ' Kategori Tacı tamamlandı! +' + (earned + 150) + ' puan.';
+          CAT_IDS.length + '/' + CAT_IDS.length + ' Büyük Taç Ödülü! +' + (earned + 300) + ' puan.';
+      } else if (!halfCrownRewarded && crowns.size >= halfGoal) {
+        halfCrownRewarded = true;
+        addHubScore(100);
+        spawnSparks(36, canvas.width / 2, 34);
+        document.getElementById('bc-msg').textContent =
+          halfGoal + '/' + CAT_IDS.length + ' Yarı Taç Ödülü! +' + (earned + 100) + ' puan.';
       } else {
         document.getElementById('bc-msg').textContent =
           'Doğru! +' + earned + ' puan. Çarkı tekrar çevir.';
       }
+
 
       setTimeout(function () {
         questionOpen = false;
