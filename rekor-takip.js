@@ -58,6 +58,7 @@
     milyonyolu: 'Milyon Yolu',
     anagramcaprazi: 'Anagram Çaprazı',
     harfmerdiveni: 'Harf Merdiveni',
+    maskeliduello: 'Maskeli Düello',
     sifrelisoz: 'Şifreli Söz',
     zip: 'Zip',
     ol: 'Ok Labirenti',
