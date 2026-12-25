@@ -32,6 +32,8 @@ const OFFLINE_ASSETS = [
   './labirent.html',
   './mahjong.html',
   './mangala.html',
+  './maskeli-duello.js',
+  './maskeliduello.html',
   './matkare.html',
   './milyon-sorular.js',
   './milyonyolu.html',
