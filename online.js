@@ -275,9 +275,16 @@
         window._bbCurrentRound = docRound;
         lastHandledFlipCount = 0;
         if (typeof window.startOnlineBoardFromDeck === 'function') {
-          window.startOnlineBoardFromDeck(data.deck, data.cardCount || 16);
+                  lastHandledFlipCount = Array.isArray(data.flips) ? data.flips.length : 0;
+        if (typeof window.startOnlineBoardFromDeck === 'function') {
+          window.startOnlineBoardFromDeck(data.deck, data.cardCount || 16, data.theme);
         }
-        setStatus(`🔁 Yeni tur (#${docRound}) başladı • Aynı kategori korundu`);
+        const themeEl = document.getElementById('themeSelect');
+        const themeLabel = (themeEl && themeEl.selectedOptions && themeEl.selectedOptions[0])
+          ? themeEl.selectedOptions[0].textContent
+          : (data.theme || '');
+        setStatus(`🔁 Yeni tur (#${docRound}) başladı • ${themeLabel}`);
+
       }
     });
   }
