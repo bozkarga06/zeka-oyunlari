@@ -715,15 +715,33 @@
      window.initGame = initGame;
     window.handleCardClick = handleCardClick;
 
-    window.startOnlineBoardFromDeck = function(deckData, cardCount) {
-      clearInterval(timerInterval); winModal.classList.remove('show');
-      totalPairs = deckData.length / 2; matchedPairs = 0; flippedCards = []; lockBoard = false;
-      moves = 0; currentPlayer = 1; scores = { 1: 0, 2: 0 };
-      gameBoard.className = `game-board grid-${cardCount}`; gameBoard.innerHTML = '';
-      cards = deckData;
+        window.startOnlineBoardFromDeck = function(deckData, cardCount, themeKey) {
+      clearInterval(timerInterval);
+      window._memTimerStarted = true;
+      winModal.classList.remove('show');
+      stopConfetti();
+      if (themeKey && themeSelect && Array.from(themeSelect.options).some(o => o.value === themeKey)) {
+        themeSelect.value = themeKey;
+      }
+      const resolvedCount = cardCount || deckData.length;
+      totalPairs = deckData.length / 2;
+      matchedPairs = 0;
+      flippedCards = [];
+      lockBoard = false;
+      moves = 0;
+      currentPlayer = 1;
+      scores = { 1: 0, 2: 0 };
+      comboStreak = 0;
+      maxCombo = 0;
+      gameBoard.className = `game-board grid-${resolvedCount}`;
+      gameBoard.innerHTML = '';
+      cards = deckData.slice();
+      window._currentCardsSnapshot = cards;
       cards.forEach((item, index) => {
         const cardEl = document.createElement('div');
-        cardEl.className = 'card'; cardEl.dataset.index = index; cardEl.dataset.pairId = item.pairId;
+        cardEl.className = 'card';
+        cardEl.dataset.index = index;
+        cardEl.dataset.pairId = item.pairId;
         const frontHtml = item.type === 'flag'
           ? `<img class="flag-img" src="${getFlagSvgUrl(item.code)}" alt="${item.name}" onerror="handleFlagError(this, '${item.code}')"><span class="flag-label">${item.name}</span>`
           : getEmojiSvgHtml(item.emoji);
@@ -731,6 +749,10 @@
         cardEl.addEventListener('click', () => handleCardClick(cardEl, index));
         gameBoard.appendChild(cardEl);
       });
+      updateStatusBar();
+      startTimer();
+    };
+
       updateStatusBar(); startTimer();
     };
 
