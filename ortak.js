@@ -2947,3 +2947,94 @@ window.BozkargaBolumSistemi = (function () {
     obs.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 })();
+(function initCentralHintManager() {
+  const FREE_HINTS_PER_SESSION = 3;
+  const HINT_BTN_SELECTORS = [
+    '#cz-one-btn',
+    '#cz-three-btn',
+    '#hm-hint-btn',
+    '#hm-step-btn',
+    '#ac-one-btn',
+    '#ac-five-btn',
+    '#ss-hint-btn',
+    '#bc-half-btn',
+    '#bc-time-btn',
+    '[id*="hint"]',
+    '[id*="ipucu"]',
+    '.hint-btn'
+  ].join(',');
+
+  const usedByGame = {};
+
+  function getGameKey() {
+    return (location.pathname.split('/').pop() || 'genel')
+      .replace(/\.html$/i, '')
+      .toLowerCase();
+  }
+
+  function getUsedCount() {
+    const key = getGameKey();
+    return usedByGame[key] || 0;
+  }
+
+  function incUsedCount() {
+    const key = getGameKey();
+    usedByGame[key] = getUsedCount() + 1;
+    return usedByGame[key];
+  }
+
+  // Yeni oyunların kendi içinden çağırabileceği ortak yardımcı
+  window.bbConsumeHintWithQuota = function (onGranted, onCancel) {
+    const used = getUsedCount();
+    if (used < FREE_HINTS_PER_SESSION) {
+      incUsedCount();
+      if (typeof onGranted === 'function') onGranted();
+      return;
+    }
+
+    if (!window.REKLAM_AKTIF || typeof window.gosterOdulluReklam !== 'function') {
+      incUsedCount();
+      if (typeof onGranted === 'function') onGranted();
+      return;
+    }
+
+    window.gosterOdulluReklam(
+      function onReward() {
+        incUsedCount();
+        if (typeof onGranted === 'function') onGranted();
+      },
+      function onAbort() {
+        if (typeof onCancel === 'function') onCancel();
+      }
+    );
+  };
+
+  // Eski oyunlardaki ipucu düğmelerini capture fazında tek merkezden yakalar
+  document.addEventListener('click', function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest(HINT_BTN_SELECTORS) : null;
+    if (!btn || btn.disabled) return;
+
+    if (btn.dataset.bbHintPass === '1') {
+      delete btn.dataset.bbHintPass;
+      return;
+    }
+
+    const used = getUsedCount();
+    if (used < FREE_HINTS_PER_SESSION || !window.REKLAM_AKTIF || typeof window.gosterOdulluReklam !== 'function') {
+      incUsedCount();
+      return;
+    }
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    window.gosterOdulluReklam(
+      function onReward() {
+        incUsedCount();
+        btn.dataset.bbHintPass = '1';
+        btn.click();
+      },
+      function onAbort() {}
+    );
+  }, true);
+})();
