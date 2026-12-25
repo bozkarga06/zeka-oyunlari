@@ -742,7 +742,7 @@
     }
 
     answeredThisQ = false;
-    qStartTime = Date.now();
+   qStartTime = Date.now();
     const item = quizList[qIndex];
 
     document.getElementById('arena-q-count').textContent = `Soru ${qIndex + 1} / 10`;
@@ -794,7 +794,7 @@
       });
     }
 
-    let left = 12;
+    let left = 20;
     const timerEl = document.getElementById('arena-timer');
     timerEl.textContent = `⏱️ ${left}s`;
 
