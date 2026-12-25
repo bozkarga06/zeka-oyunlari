@@ -122,7 +122,7 @@
       ctx.translate(half, half);
       ctx.rotate(startA + step / 2);
       ctx.fillStyle = '#ffffff';
-      ctx.font = '900 21px Segoe UI, sans-serif';
+      ctx.font = '900 16px Segoe UI, sans-serif';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       ctx.fillText(slice.short, r - 20, 0);
@@ -141,21 +141,6 @@
       ctx.fill();
     }
   }
-  const pools = buildQuestionPools();
-  const usedQuestions = new Set();
-  let totalScore = parseInt(localStorage.getItem(SCORE_KEY) || '0', 10) || 0;
-  let lives = 3;
-  let streak = 0;
-  let doubleNext = false;
-  let freeHalfBonus = 0;
-  let halfUsedCount = 0;
-  let crowns = new Set();
-  let spinning = false;
-  let questionOpen = false;
-  let currentQ = null;
-  let qTimer = null;
-  let timeLeft = QUESTION_SECONDS;
-  let audioCtx = null;
 
   function playWheelTick() {
     const pointer = document.getElementById('bc-pointer');
@@ -354,7 +339,7 @@
         addHubScore(150);
         crowns = new Set();
         document.getElementById('bc-msg').textContent =
-          '8/8 Kategori Tacı tamamlandı! +' + (earned + 150) + ' puan.';
+         CAT_IDS.length + '/' + CAT_IDS.length + ' Kategori Tacı tamamlandı! +' + (earned + 150) + ' puan.';
       } else {
         document.getElementById('bc-msg').textContent =
           'Doğru! +' + earned + ' puan. Çarkı tekrar çevir.';
