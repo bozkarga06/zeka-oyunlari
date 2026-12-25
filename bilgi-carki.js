@@ -29,11 +29,17 @@
     return cleaned || 'Genel Kültür';
   }
 
-  function makeShortLabel(label) {
-    const firstWord = label.split(/\s+/)[0] || label;
-    const upper = firstWord.toLocaleUpperCase('tr-TR');
-    return upper.length > 9 ? upper.slice(0, 8) + '.' : upper;
+    function makeShortLabel(label) {
+    const words = String(label || '').trim().split(/\s+/).filter(Boolean);
+    const w1 = (words[0] || '').toLocaleUpperCase('tr-TR');
+    const w2 = (words[1] || '').replace(/[^A-ZÇĞİÖŞÜ]/g, '').toLocaleUpperCase('tr-TR');
+    if ((w1 === 'TÜRK' || w1 === 'DÜNYA') && w2) {
+      const cut = w2.length > 4 ? w2.slice(0, 4) + '.' : w2;
+      return w1 + ' ' + cut;
+    }
+    return w1.length > 9 ? w1.slice(0, 8) + '.' : w1;
   }
+
 
   function buildQuestionPools() {
     const pools = {};
