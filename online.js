@@ -254,20 +254,28 @@
       }
 
 
-      // Rakibin yaptığı yeni kart açma hamlelerini uygula
+            // Rakibin yaptığı yeni kart açma hamlelerini uygula
       const flips = Array.isArray(data.flips) ? data.flips : [];
+      if (flips.length < lastHandledFlipCount) {
+        lastHandledFlipCount = 0;
+      }
       if (flips.length > lastHandledFlipCount) {
-        for (let i = lastHandledFlipCount; i < flips.length; i++) {
+        const startIdx = lastHandledFlipCount;
+        lastHandledFlipCount = flips.length;
+        for (let i = startIdx; i < flips.length; i++) {
           const move = flips[i];
-          if (move.player !== window._myOnlinePlayerNum) {
-            const cardEl = document.querySelector(`#gameBoard .card[data-index="${move.index}"]`);
-            if (cardEl && typeof window.handleCardClick === 'function') {
-              window.handleCardClick(cardEl, move.index, true);
-            }
+          if (move && move.player !== window._myOnlinePlayerNum) {
+            const delayMs = (i - startIdx) * 220;
+            setTimeout(function () {
+              const cardEl = document.querySelector(`#gameBoard .card[data-index="${move.index}"]`);
+              if (cardEl && typeof window.handleCardClick === 'function') {
+                window.handleCardClick(cardEl, move.index, true);
+              }
+            }, delayMs);
           }
         }
-               lastHandledFlipCount = flips.length;
       }
+
 
       const docRound = Number(data.round || 1);
       const localRound = Number(window._bbCurrentRound || 1);
