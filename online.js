@@ -296,7 +296,7 @@
     } catch (e) {}
   };
 
-  window.requestOnlineRematch = async function () {
+    window.requestOnlineRematch = async function (nextTheme) {
     if (!currentRoomId) return;
     try {
       const ref = doc(db, "online_rooms", currentRoomId);
@@ -305,7 +305,8 @@
       const cur = snap.data();
       const themeEl = document.getElementById('themeSelect');
       const countEl = document.getElementById('cardCountSelect');
-      if (themeEl && cur.theme) themeEl.value = cur.theme;
+      const chosenTheme = nextTheme || cur.theme || (themeEl ? themeEl.value : '');
+      if (themeEl && chosenTheme) themeEl.value = chosenTheme;
       if (countEl && cur.cardCount) countEl.value = String(cur.cardCount);
       if (typeof window.initGame === 'function') window.initGame();
       const nextDeck = (window._currentCardsSnapshot || []).map(c => ({
@@ -314,6 +315,7 @@
       const nextRound = Number(cur.round || 1) + 1;
       await updateDoc(ref, {
         status: 'playing',
+        theme: chosenTheme,
         round: nextRound,
         turn: 1,
         deck: nextDeck,
@@ -323,6 +325,7 @@
       setStatus('⚠️ Rövanş başlatılamadı: ' + e.message);
     }
   };
+
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', injectOnlineLobby);
