@@ -135,7 +135,7 @@
       ctx.translate(half, half);
       ctx.rotate(startA + step / 2);
       const labelText = (isWonCat ? '👑 ' : '') + slice.short;
-      ctx.font = '900 19px Segoe UI, sans-serif';
+       ctx.font = '900 16px Segoe UI, sans-serif';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       ctx.lineWidth = 3.5;
