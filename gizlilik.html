@@ -53,6 +53,13 @@
       padding-left: 20px;
       margin-bottom: 12px;
     }
+    code {
+      background: rgba(15, 23, 42, 0.75);
+      color: #bae6fd;
+      padding: 1px 5px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+    }
     .back-btn {
       display: inline-block;
       margin-top: 20px;
@@ -69,7 +76,7 @@
 <body>
   <div class="container">
     <h1>Gizlilik Politikası</h1>
-    <div class="updated">Son Güncelleme: 3 Aralık 2026 • Uygulama: BrainBox TR</div>
+    <div class="updated">Son Güncelleme: 26 Aralık 2026 • Uygulama: BrainBox TR</div>
 
     <p>
       <strong>BrainBox TR</strong> ("Uygulama"), kullanıcılarının gizliliğine saygı duyar ve kişisel verilerin korunmasını önceliklendirir. Bu Gizlilik Politikası, Uygulamayı kullandığınızda hangi bilgilerin işlendiğini ve nasıl korunduğunu açıklar.
@@ -77,41 +84,54 @@
 
     <h2>1. Toplanan ve Saklanan Veriler</h2>
     <p>
-      Uygulamamız kullanıcılarından ad, soyad, e-posta adresi, telefon numarası, konum bilgisi veya resmi kimlik bilgisi gibi hassas kişisel verileri <strong>toplamaz</strong>.
+      Uygulamamız kullanıcılarından ad, soyad, e-posta adresi, telefon numarası, konum bilgisi veya resmi kimlik bilgisi gibi hassas kişisel verileri <strong>toplamaz</strong>. Hesap veya şifre oluşturma zorunluluğu yoktur.
     </p>
     <ul>
-      <li><strong>Cihaz İçi Oyun Verileri (Local Storage):</strong> Seçtiğiniz oyuncu takma adı, kazanılan oyun puanları, rütbe ilerlemesi, açılan bölüm kilitleri, kişisel rekorlar ve ses tercihleri cihazınızın yerel hafızasında (<code>localStorage</code>) saklanır.</li>
-      <li><strong>Çevrimiçi Liderlik Tablosu Verileri (Firebase):</strong> Günlük, haftalık, aylık ve genel puan sıralamalarının oluşturulabilmesi amacıyla yalnızca sizin belirlediğiniz <strong>oyuncu takma adı</strong>, cihazınıza atanan <strong>anonim rastgele kimlik</strong> ve <strong>oyun puanlarınız</strong> güvenli Google Firebase Firestore bulut veritabanına kaydedilir ve sıralama listesinde diğer oyunculara gösterilir.</li>
+      <li><strong>Cihaz İçi Oyun Verileri (Local Storage):</strong> Seçtiğiniz oyuncu takma adı, kazanılan oyun puanları, rütbe ilerlemesi, açılan bölüm kilitleri, kişisel rekorlar, ses/titreşim tercihleri ve sohbet engelleme listesi cihazınızın yerel hafızasında (<code>localStorage</code>) saklanır.</li>
+      <li><strong>Çevrimiçi Liderlik Tablosu ve Maç Odası Verileri (Firebase):</strong> Günlük, haftalık, aylık ve genel puan sıralamalarının, oyun rekorlarının ve çok oyunculu eşleşme odalarının çalışması amacıyla yalnızca belirlediğiniz <strong>oyuncu takma adı</strong>, cihazınıza atanan <strong>anonim rastgele kimlik</strong> ve <strong>oyun puanları / hamle kayıtları</strong> şifreli bağlantı (HTTPS) üzerinden Google Firebase Firestore veritabanında işlenir ve üçüncü taraflarla paylaşılmaz.</li>
     </ul>
 
-    <h2>2. Üçüncü Taraf Hizmetler ve İçerik Sunumu</h2>
+    <h2>2. Maskeli Düello Mesajlaşma, Şikâyet ve Sohbet Engelleme</h2>
     <p>
-      Uygulama, oyun içeriklerinin sunulması için GitHub Pages altyapısını ve canlı skor sıralaması için Google Firebase hizmetlerini kullanır. Bu servisler, standart ağ güvenliği ve bağlantı yönetimi kapsamında temel teknik erişim kayıtlarını (IP adresi ve cihaz/tarayıcı bilgisi gibi) kendi gizlilik standartları çerçevesinde işleyebilir.
+      Maskeli Düello modunda oyuncular maç boyunca geçici bir takma adla anonim olarak eşleşir. Üç setten ikisini kazanan oyuncu, maç sonunda rakibin görünen takma adını görebilir ve en fazla 80 karakterle sınırlı kısa mesajlaşma alanını başlatabilir. Gönderilen mesajlar aktarım sırasında şifrelenerek (HTTPS) yalnızca ilgili maç odasının işleyişi için Firebase Firestore üzerinde tutulur ve üçüncü taraflarla paylaşılmaz.
+    </p>
+    <p>
+      Mesajlarda bağlantılar ve uygunsuz ifadeler otomatik filtreden geçirilir. Kullanıcılar, oyun içi sonuç ekranındaki <strong>Şikâyet Et</strong> düğmesiyle uygunsuz davranışları bildirebilir; bu bildirimler inceleme amacıyla <code>sikayetler</code> kaydına iletilir. <strong>Sohbette Engelle</strong> düğmesi ise seçilen oyuncunun mesajlarını cihazda yerel olarak gizler ve mesajlaşma kutusunu kapatır; bu engel yalnızca oyun içi sohbet için geçerlidir ve aynı oyuncuyla diğer oyunlarda eşleşmeyi engellemez.
     </p>
 
-    <h2>3. Reklam ve Analitik Araçları</h2>
+    <h2>3. Hatalı Soru ve İçerik Bildirimleri</h2>
     <p>
-      Uygulamamızda üçüncü taraf reklam ağları veya kullanıcı davranışı izleme (tracking) yazılımları bulunmamaktadır.
+      Bilgi yarışması ve soru tabanlı oyunlarda yer alan <strong>Hata Bildir</strong> düğmesi kullanıldığında; yalnızca ilgili oyunun adı, bildirilen soru metni, seçilen hata nedeni (yanlış cevap, yazım hatası, hatalı şık veya soru anlamsız), oyuncunun görünen takma adı ve bildirim zamanı soru kalitesini iyileştirmek amacıyla şifreli bağlantı (HTTPS) üzerinden <code>soru_hatalari</code> kaydına iletilir.
     </p>
 
-    <h2>4. Çocukların Gizliliği</h2>
+    <h2>4. Üçüncü Taraf Hizmetler ve İçerik Sunumu</h2>
     <p>
-      Uygulamamız tüm yaş gruplarına uygun eğitici zeka ve klasik bulmaca oyunları sunar. 13 yaşın altındaki çocuklardan bilerek herhangi bir kişisel kimlik bilgisi toplanmamaktadır.
+      Uygulama, oyun içeriklerinin sunulması için GitHub Pages altyapısını ve canlı skor sıralaması, çok oyunculu odalar, kısa mesajlaşma ve hata bildirimleri için Google Firebase hizmetlerini kullanır. Bu servisler, standart ağ güvenliği ve bağlantı yönetimi kapsamında temel teknik erişim kayıtlarını (IP adresi ve cihaz/tarayıcı bilgisi gibi) kendi gizlilik standartları çerçevesinde işleyebilir.
     </p>
 
-    <h2>5. Verilerin Silinmesi ve Kullanıcı Kontrolü</h2>
+    <h2>5. Reklam ve Analitik Araçları</h2>
     <p>
-      Cihazınızda saklanan tüm yerel oyun verilerini istediğiniz zaman cihazınızın <em>Ayarlar &gt; Uygulamalar &gt; BrainBox TR &gt; Depolama &gt; Verileri Temizle</em> seçeneğini kullanarak silebilirsiniz. Çevrimiçi liderlik tablosundaki takma ad ve skor kaydınızın silinmesini talep etmek için aşağıdaki e-posta adresinden bize ulaşabilirsiniz.
+      Mevcut sürümde üçüncü taraf reklam ağları veya kullanıcı davranışı izleme (tracking) yazılımları etkin değildir. İlerleyen sürümlerde isteğe bağlı ödüllü reklam özellikleri eklenmesi hâlinde bu politika ve mağaza beyanları yayın öncesinde güncellenecektir.
     </p>
 
-    <h2>6. Politika Değişiklikleri</h2>
+    <h2>6. Çocukların Gizliliği</h2>
+    <p>
+      Uygulamamız eğitici zeka, kelime ve klasik bulmaca oyunları sunar. 13 yaşın altındaki çocuklardan bilerek herhangi bir kişisel kimlik bilgisi toplanmamaktadır.
+    </p>
+
+    <h2>7. Verilerin Silinmesi ve Kullanıcı Kontrolü</h2>
+    <p>
+      Cihazınızda saklanan tüm yerel oyun verilerini ve sohbet engelleme listesini istediğiniz zaman cihazınızın <em>Ayarlar &gt; Uygulamalar &gt; BrainBox TR &gt; Depolama &gt; Verileri Temizle</em> seçeneğini kullanarak silebilirsiniz. Çevrimiçi liderlik tablosundaki takma ad, skor, mesaj veya bildirim kayıtlarınızın silinmesini talep etmek için aşağıdaki e-posta adresinden bize ulaşabilirsiniz.
+    </p>
+
+    <h2>8. Politika Değişiklikleri</h2>
     <p>
       Uygulamaya yeni özellikler eklenmesi durumunda bu Gizlilik Politikası güncellenecek ve güncel sürüm bu sayfada yayınlanacaktır.
     </p>
 
-    <h2>7. İletişim</h2>
+    <h2>9. İletişim</h2>
     <p>
-      Gizlilik Politikamız ile ilgili her türlü soru ve veri silme talebiniz için bizimle iletişime geçebilirsiniz:<br>
+      Gizlilik Politikamız ile ilgili her türlü soru, şikâyet ve veri silme talebiniz için bizimle iletişime geçebilirsiniz:<br>
       <strong>E-posta:</strong> nesrinaydin0835@gmail.com
     </p>
 
