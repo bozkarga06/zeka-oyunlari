@@ -1319,18 +1319,26 @@
     return order;
   }
 
-  function getChainForLevel(lvlNum, chainList) {
+    function getChainForLevel(lvlNum, chainList) {
+    const num = Math.max(1, Number(lvlNum) || 1);
     const order = getShuffledChainOrder(chainList.length);
-    const slot = ((Math.max(1, Number(lvlNum)) - 1) % order.length);
+    const slot = (num - 1) % order.length;
+    renderChainLevelBar(num, chainList.length);
     return chainList[order[slot]];
   }
 
   function renderChainLevelBar(activeLvl, total) {
     const bar = document.getElementById('cz-levels');
     if (!bar) return;
+    const cur = Math.max(1, Number(activeLvl) || 1);
     const done = loadDoneChains();
-    const maxUnlocked = Math.min(total, Math.max(activeLvl, done.size + 1));
+    let highestDone = 0;
+    done.forEach(function (d) {
+      if (Number(d) > highestDone) highestDone = Number(d);
+    });
+    const maxUnlocked = Math.min(total, Math.max(cur, highestDone + 1));
     bar.innerHTML = '';
+
 
     for (let n = 1; n <= total; n++) {
       const isDone = done.has(n);
