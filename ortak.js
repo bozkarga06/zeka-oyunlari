@@ -1006,18 +1006,20 @@ function getRankBadgeText(pts) {
     modal.id = 'hub-privacy-modal';
     modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.88);z-index:100006;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);';
     modal.innerHTML =
-      '<div style="background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid #38bdf8;border-radius:20px;padding:20px 16px;max-width:500px;width:100%;max-height:82vh;display:flex;flex-direction:column;">' +
+        '<div style="background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid #38bdf8;border-radius:20px;padding:20px 16px;max-width:500px;width:100%;max-height:82vh;display:flex;flex-direction:column;">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.12);padding-bottom:8px;">' +
           '<h3 style="color:#facc15;font-size:1.1rem;font-weight:900;margin:0;">🔒 Gizlilik Politikası & Kullanım Koşulları</h3>' +
           '<button id="close-privacy-modal" type="button" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:5px 10px;font-weight:800;cursor:pointer;">✖ Kapat</button>' +
         '</div>' +
         '<div style="overflow-y:auto;text-align:left;color:#cbd5e1;font-size:0.82rem;line-height:1.55;">' +
-          '<p style="margin-bottom:8px;"><strong>1. Toplanan Veriler:</strong> Yalnızca belirlediğiniz takma ad, oyun puanları ve sıralama verileri işlenir.</p>' +
-          '<p style="margin-bottom:8px;"><strong>2. Yerel Depolama:</strong> Ses/titreşim tercihleri, 7 günlük giriş serisi, rütbeler ve bölüm ilerlemesi cihazınızda saklanır.</p>' +
-          '<p style="margin-bottom:8px;"><strong>3. Çevrimiçi Odalar:</strong> Online 1v1 ve Arena odaları anlık eşleşme için geçici olarak bulutta tutulur.</p>' +
-          '<p style="margin:0;color:#94a3b8;font-size:0.76rem;">Sürüm: 1.7 • Tüm hakları saklıdır.</p>' +
+          '<p style="margin-bottom:8px;"><strong>1. Toplanan Veriler:</strong> Yalnızca belirlediğiniz takma ad, anonim cihaz kimliği, oyun puanları ve sıralama verileri HTTPS üzerinden işlenir.</p>' +
+          '<p style="margin-bottom:8px;"><strong>2. Yerel Depolama:</strong> Ses/titreşim tercihleri, 7 günlük giriş serisi, rütbeler, bölüm ilerlemesi ve sohbet engelleme listesi cihazınızda saklanır.</p>' +
+          '<p style="margin-bottom:8px;"><strong>3. Çevrimiçi Odalar ve Kısa Mesaj:</strong> Online 1v1, Arena ve Maskeli Düello odaları bulutta tutulur. Maskeli Düello mesajları en fazla 80 karakterdir ve filtrelenir; <strong>Şikâyet Et</strong> bildirimi kaydeder, <strong>Sohbette Engelle</strong> yalnızca oyun içi sohbeti kapatır.</p>' +
+          '<p style="margin-bottom:8px;"><strong>4. Soru Hata Bildirimi:</strong> Hata Bildir seçildiğinde oyun adı, soru metni ve hata nedeni kalite iyileştirmesi için iletilir.</p>' +
+          '<p style="margin:0;color:#94a3b8;font-size:0.76rem;">Sürüm: 1.9 • Tüm hakları saklıdır. • <a href="gizlilik.html" style="color:#38bdf8;font-weight:700;">Tam Gizlilik Politikası</a></p>' +
         '</div>' +
       '</div>';
+
     document.body.appendChild(modal);
     document.getElementById('close-privacy-modal').onclick = () => modal.remove();
     modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
