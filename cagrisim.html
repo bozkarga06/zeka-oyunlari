@@ -238,12 +238,11 @@
       <button type="button" id="cz-new-btn" class="cz-btn" style="padding:4px 9px;font-size:0.7rem;">Yenile</button>
     </div>
     <div class="cz-hud">
-      <span id="cz-lvl" style="color:#5eead4;">Bölüm 1</span>
+       <select id="cz-lvl" aria-label="Bölüm seç" style="background:#0f172a;color:#5eead4;border:1px solid #334155;border-radius:8px;padding:3px 6px;font-size:0.74rem;font-weight:800;cursor:pointer;"></select>
       <span id="cz-err" style="color:#f87171;">Hata: 0/6</span>
       <span id="cz-score" style="color:#fde047;">Puan: 0</span>
     </div>
     <div id="cz-grid" class="cz-grid"></div>
-    <div id="cz-levels" style="display:flex;gap:5px;overflow-x:auto;padding:4px 2px 6px;margin-bottom:6px;"></div>
     <div id="cz-msg" class="cz-msg">Üstteki kelimeyle anlamlı öbek kuran sıradaki kelimeyi yaz.</div>
     <div id="cz-kb" class="cz-kb"></div>
     <div class="cz-actions">
@@ -1329,9 +1328,9 @@
     return chainList[order[slot]];
   }
 
-  function renderChainLevelBar(activeLvl, total) {
-    const bar = document.getElementById('cz-levels');
-    if (!bar) return;
+   function renderChainLevelBar(activeLvl, total) {
+    const sel = document.getElementById('cz-lvl');
+    if (!sel) return;
     const cur = Math.max(1, Number(activeLvl) || 1);
     const done = loadDoneChains();
     let highestDone = 0;
@@ -1339,28 +1338,31 @@
       if (Number(d) > highestDone) highestDone = Number(d);
     });
     const maxUnlocked = Math.min(total, Math.max(cur, highestDone + 1));
-    bar.innerHTML = '';
 
-
+    sel.innerHTML = '';
     for (let n = 1; n <= total; n++) {
       const isDone = done.has(n);
       const isOpen = n <= maxUnlocked || isDone;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.disabled = !isOpen;
-      btn.textContent = isDone ? (n + ' ✓') : (isOpen ? String(n) : ('🔒' + n));
-      btn.style.cssText =
-        'flex:0 0 auto;min-width:38px;padding:5px 7px;border-radius:9px;font-size:0.72rem;font-weight:800;' +
-        'border:1px solid ' + (n === activeLvl ? '#facc15' : (isDone ? '#22c55e' : '#334155')) + ';' +
-        'background:' + (n === activeLvl ? '#1e3a8a' : (isDone ? 'rgba(22,163,74,0.22)' : '#0f172a')) + ';' +
-        'color:' + (isOpen ? '#f8fafc' : '#64748b') + ';' +
-        'cursor:' + (isOpen ? 'pointer' : 'not-allowed') + ';';
-      if (isOpen) {
-        btn.onclick = function () { startLevel(n); };
+      const opt = document.createElement('option');
+      opt.value = String(n);
+      opt.disabled = !isOpen;
+      if (isDone) {
+        opt.textContent = 'Bölüm ' + n + ' / ' + total + ' ✓';
+      } else if (isOpen) {
+        opt.textContent = 'Bölüm ' + n + ' / ' + total;
+      } else {
+        opt.textContent = '🔒 Bölüm ' + n;
       }
-      bar.appendChild(btn);
+      if (n === cur) opt.selected = true;
+      sel.appendChild(opt);
     }
+
+    sel.onchange = function () {
+      const chosen = parseInt(sel.value, 10);
+      if (chosen >= 1) startLevel(chosen);
+    };
   }
+
 
       function startLevel(lvl) {
         level = Math.max(1, lvl);
