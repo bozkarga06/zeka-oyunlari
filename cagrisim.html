@@ -1213,9 +1213,10 @@
         return arr;
       }
 
-            function pickChainForLevel(lvl) {
+                 function pickChainForLevel(lvl) {
         const order = getShuffledOrder(CHAINS.length);
         const slot = (lvl - 1) % CHAINS.length;
+        renderChainLevelBar(lvl, CHAINS.length);
         return CHAINS[order[slot]].map(function (item) {
           return {
             root: upTR(item.root).slice(0, COLS),
@@ -1223,6 +1224,7 @@
           };
         });
       }
+
 
 
       function requestRewardedHint(hintType, onGranted) {
