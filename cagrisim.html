@@ -1379,7 +1379,7 @@
       }
 
       function render(shakeRow) {
-        document.getElementById('cz-lvl').textContent = 'Bölüm ' + level;
+        renderChainLevelBar(level, CHAINS.length);
         document.getElementById('cz-err').textContent = 'Hata: ' + errors + '/' + MAX_ERR;
         document.getElementById('cz-score').textContent = 'Puan: ' + totalScore;
 
