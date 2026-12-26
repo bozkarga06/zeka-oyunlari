@@ -29,16 +29,21 @@
     return cleaned || 'Genel Kültür';
   }
 
-      function makeShortLabel(label) {
+        function makeShortLabel(label) {
     const words = String(label || '').trim().split(/\s+/).filter(Boolean);
     const w1 = (words[0] || '').toLocaleUpperCase('tr-TR');
     const w2 = (words[1] || '').replace(/[^A-ZÇĞİÖŞÜ]/g, '').toLocaleUpperCase('tr-TR');
+    if (w1 === 'TÜRK' && w2.indexOf('MUTF') === 0) return 'TÜRK MUTF.';
+    if (w1 === 'TÜRK' && w2.indexOf('EDEB') === 0) return 'TÜRK EDEB.';
+    if (w1 === 'DÜNYA' && w2.indexOf('BAŞK') === 0) return 'DÜNYA BAŞK.';
+    if (w1 === 'DÜNYA' && w2.indexOf('SAN') === 0) return 'DÜNYA SAN.';
     if ((w1 === 'TÜRK' || w1 === 'DÜNYA') && w2) {
-      const cut = w2.length > 5 ? w2.slice(0, 5) + '.' : w2;
+      const cut = w2.length > 6 ? w2.slice(0, 5) + '.' : w2;
       return w1 + ' ' + cut;
     }
-    return w1.length > 9 ? w1.slice(0, 8) + '.' : w1;
+    return w1.length > 10 ? w1.slice(0, 9) + '.' : w1;
   }
+
 
 
 
