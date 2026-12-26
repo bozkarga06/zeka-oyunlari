@@ -29,16 +29,17 @@
     return cleaned || 'Genel Kültür';
   }
 
-    function makeShortLabel(label) {
+      function makeShortLabel(label) {
     const words = String(label || '').trim().split(/\s+/).filter(Boolean);
     const w1 = (words[0] || '').toLocaleUpperCase('tr-TR');
     const w2 = (words[1] || '').replace(/[^A-ZÇĞİÖŞÜ]/g, '').toLocaleUpperCase('tr-TR');
     if ((w1 === 'TÜRK' || w1 === 'DÜNYA') && w2) {
-      const cut = w2.length > 4 ? w2.slice(0, 4) + '.' : w2;
+      const cut = w2.length > 5 ? w2.slice(0, 5) + '.' : w2;
       return w1 + ' ' + cut;
     }
     return w1.length > 9 ? w1.slice(0, 8) + '.' : w1;
   }
+
 
 
   function buildQuestionPools() {
@@ -128,11 +129,15 @@
       ctx.save();
       ctx.translate(half, half);
       ctx.rotate(startA + step / 2);
-      ctx.fillStyle = isWonCat ? '#fef08a' : '#ffffff';
-      ctx.font = '900 15px Segoe UI, sans-serif';
+      const labelText = (isWonCat ? '👑 ' : '') + slice.short;
+      ctx.font = '900 19px Segoe UI, sans-serif';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
-      ctx.fillText((isWonCat ? '👑 ' : '') + slice.short, r - 18, 0);
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = 'rgba(7, 17, 32, 0.78)';
+      ctx.strokeText(labelText, r - 12, 0);
+      ctx.fillStyle = isWonCat ? '#fef08a' : '#ffffff';
+      ctx.fillText(labelText, r - 12, 0);
       ctx.restore();
     }
 
