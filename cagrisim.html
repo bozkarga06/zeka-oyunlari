@@ -1431,10 +1431,10 @@
           render(true);
           return;
         }
-        if (guess === target) {
+             if (guess === target) {
           if (window.OyunEfekt) window.OyunEfekt.basari();
           awardPoints(20);
-           activeRow += 1;
+          activeRow += 1;
           if (activeRow >= words.length - 1) {
             finished = true;
             const bonus = Math.max(30, 100 - errors * 12);
@@ -1452,8 +1452,6 @@
             document.getElementById('cz-msg').textContent = prevPair + prevRoot + ' ile devam eden kelimeyi bul.';
             render();
           }
-
-          }
         } else {
           errors += 1;
           if (window.OyunEfekt) window.OyunEfekt.hata();
@@ -1468,6 +1466,7 @@
           }
         }
       }
+
 
       const kbEl = document.getElementById('cz-kb');
       KB_ROWS.forEach(function (row) {
