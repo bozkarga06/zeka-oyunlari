@@ -1506,6 +1506,8 @@
           activeRow += 1;
           if (activeRow >= words.length - 1) {
             finished = true;
+            markChainDone(level);
+          renderChainLevelBar(level, CHAINS.length);
             const bonus = Math.max(30, 100 - errors * 12);
             awardPoints(bonus);
             document.getElementById('cz-msg').textContent = 'Zincir tamamlandı! +' + bonus + ' bölüm bonusu.';
