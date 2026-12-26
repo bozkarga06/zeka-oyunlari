@@ -29,20 +29,39 @@
     return cleaned || 'Genel Kültür';
   }
 
-        function makeShortLabel(label) {
-    const words = String(label || '').trim().split(/\s+/).filter(Boolean);
-    const w1 = (words[0] || '').toLocaleUpperCase('tr-TR');
-    const w2 = (words[1] || '').replace(/[^A-ZÇĞİÖŞÜ]/g, '').toLocaleUpperCase('tr-TR');
+         function makeShortLabel(label) {
+    const clean = String(label || '').trim();
+    const upperFull = clean.toLocaleUpperCase('tr-TR');
+    const words = upperFull
+      .split(/[\s\-/&+,]+/)
+      .map(function (w) { return w.replace(/[^A-ZÇĞİÖŞÜ]/g, ''); })
+      .filter(function (w) { return w && w !== 'VE' && w !== 'İLE'; });
+
+    const w1 = words[0] || '';
+    const w2 = words[1] || '';
+
     if (w1 === 'TÜRK' && w2.indexOf('MUTF') === 0) return 'TÜRK MUTF.';
     if (w1 === 'TÜRK' && w2.indexOf('EDEB') === 0) return 'TÜRK EDEB.';
+    if (w1 === 'TÜRK' && w2.indexOf('TAR') === 0) return 'TÜRK TAR.';
     if (w1 === 'DÜNYA' && w2.indexOf('BAŞK') === 0) return 'DÜNYA BAŞK.';
     if (w1 === 'DÜNYA' && w2.indexOf('SAN') === 0) return 'DÜNYA SAN.';
-    if ((w1 === 'TÜRK' || w1 === 'DÜNYA') && w2) {
-      const cut = w2.length > 6 ? w2.slice(0, 5) + '.' : w2;
-      return w1 + ' ' + cut;
+    if (w1 === 'DÜNYA' && w2.indexOf('TAR') === 0) return 'DÜNYA TAR.';
+    if (w1 === 'UZAY' || w2 === 'UZAY') return 'UZAY TEKN.';
+    if (w1 === 'İSLAM') return w2 ? ('İSLAM ' + (w2.length > 5 ? w2.slice(0, 4) + '.' : w2)) : 'İSLAM';
+    if (w1 === 'GENEL' && w2.indexOf('KÜLT') === 0) return 'GENEL KÜLT.';
+    if (w1 === 'SİNEMA') return w2 ? ('SİNEMA ' + (w2.length > 4 ? w2.slice(0, 4) + '.' : w2)) : 'SİNEMA';
+    if (w1 === 'BİLİM' && w2) return 'BİLİM ' + (w2.length > 5 ? w2.slice(0, 4) + '.' : w2);
+    if (w1 === 'SANAT' && w2) return 'SANAT ' + (w2.length > 5 ? w2.slice(0, 4) + '.' : w2);
+    if (w1 === 'DOĞA' && w2) return 'DOĞA ' + (w2.length > 5 ? w2.slice(0, 4) + '.' : w2);
+
+    if (w1 && w2) {
+      const left = w1.length > 5 ? w1.slice(0, 5) + '.' : w1;
+      const right = w2.length > 5 ? w2.slice(0, 4) + '.' : w2;
+      return left + ' ' + right;
     }
     return w1.length > 10 ? w1.slice(0, 9) + '.' : w1;
   }
+
 
 
 
@@ -135,7 +154,7 @@
       ctx.translate(half, half);
       ctx.rotate(startA + step / 2);
       const labelText = (isWonCat ? '👑 ' : '') + slice.short;
-       ctx.font = '900 16px Segoe UI, sans-serif';
+       ctx.font = '900 19px Segoe UI, sans-serif';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       ctx.lineWidth = 3.5;
