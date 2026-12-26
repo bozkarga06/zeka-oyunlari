@@ -118,5 +118,45 @@
       if (typeof window.initChessGame === 'function') window.initChessGame('panel-chess');
     });
   </script>
+    <script>
+    (function openRequestedBoardTab() {
+      const target = (new URLSearchParams(location.search).get('oyun') || '').toLowerCase();
+      const labelMap = {
+        dama: 'Dama',
+        tavla: 'Tavla',
+        amiral: 'Amiral',
+        satranc: 'Satranç'
+      };
+      const needle = labelMap[target];
+      if (!needle) return;
+
+      function tryClickTab() {
+        const candidates = document.querySelectorAll('button, [role="tab"]');
+        for (let i = 0; i < candidates.length; i++) {
+          const btn = candidates[i];
+          const text = (btn.textContent || '').trim();
+          const dataKey = (btn.dataset.game || btn.dataset.tab || btn.dataset.oyun || btn.id || '').toLowerCase();
+          if (dataKey.indexOf(target) !== -1 || text.indexOf(needle) !== -1) {
+            btn.click();
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function run() {
+        if (!tryClickTab()) {
+          setTimeout(tryClickTab, 250);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', run);
+      } else {
+        run();
+      }
+    })();
+  </script>
+
 </body>
 </html>
