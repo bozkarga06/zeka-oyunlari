@@ -243,6 +243,7 @@
       <span id="cz-score" style="color:#fde047;">Puan: 0</span>
     </div>
     <div id="cz-grid" class="cz-grid"></div>
+    <div id="cz-levels" style="display:flex;gap:5px;overflow-x:auto;padding:4px 2px 6px;margin-bottom:6px;"></div>
     <div id="cz-msg" class="cz-msg">Üstteki kelimeyle anlamlı öbek kuran sıradaki kelimeyi yaz.</div>
     <div id="cz-kb" class="cz-kb"></div>
     <div class="cz-actions">
@@ -1287,6 +1288,69 @@
           }
         }
       }
+  const CZ_DONE_KEY = 'bb_cagrisim_done';
+
+  function loadDoneChains() {
+    try {
+      const list = JSON.parse(localStorage.getItem(CZ_DONE_KEY) || '[]');
+      return new Set(Array.isArray(list) ? list : []);
+    } catch (e) {
+      return new Set();
+    }
+  }
+
+  function markChainDone(lvlNum) {
+    const done = loadDoneChains();
+    done.add(Number(lvlNum));
+    localStorage.setItem(CZ_DONE_KEY, JSON.stringify(Array.from(done)));
+  }
+
+  function getShuffledChainOrder(total) {
+    const order = Array.of();
+    for (let i = 0; i < total; i++) order.push(i);
+    let seed = 20261226;
+    for (let i = order.length - 1; i > 0; i--) {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      const j = seed % (i + 1);
+      const tmp = order[i];
+      order[i] = order[j];
+      order[j] = tmp;
+    }
+    return order;
+  }
+
+  function getChainForLevel(lvlNum, chainList) {
+    const order = getShuffledChainOrder(chainList.length);
+    const slot = ((Math.max(1, Number(lvlNum)) - 1) % order.length);
+    return chainList[order[slot]];
+  }
+
+  function renderChainLevelBar(activeLvl, total) {
+    const bar = document.getElementById('cz-levels');
+    if (!bar) return;
+    const done = loadDoneChains();
+    const maxUnlocked = Math.min(total, Math.max(activeLvl, done.size + 1));
+    bar.innerHTML = '';
+
+    for (let n = 1; n <= total; n++) {
+      const isDone = done.has(n);
+      const isOpen = n <= maxUnlocked || isDone;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.disabled = !isOpen;
+      btn.textContent = isDone ? (n + ' ✓') : (isOpen ? String(n) : ('🔒' + n));
+      btn.style.cssText =
+        'flex:0 0 auto;min-width:38px;padding:5px 7px;border-radius:9px;font-size:0.72rem;font-weight:800;' +
+        'border:1px solid ' + (n === activeLvl ? '#facc15' : (isDone ? '#22c55e' : '#334155')) + ';' +
+        'background:' + (n === activeLvl ? '#1e3a8a' : (isDone ? 'rgba(22,163,74,0.22)' : '#0f172a')) + ';' +
+        'color:' + (isOpen ? '#f8fafc' : '#64748b') + ';' +
+        'cursor:' + (isOpen ? 'pointer' : 'not-allowed') + ';';
+      if (isOpen) {
+        btn.onclick = function () { startLevel(n); };
+      }
+      bar.appendChild(btn);
+    }
+  }
 
       function startLevel(lvl) {
         level = Math.max(1, lvl);
