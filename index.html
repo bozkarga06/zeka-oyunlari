@@ -567,6 +567,21 @@
     }
   })();
 </script>
+  <script>
+    (function hideDuplicatePrivacyOnIndex() {
+      const obs = new MutationObserver(function () {
+        document.querySelectorAll('button').forEach(function (btn) {
+          if (btn.id === 'close-privacy-modal') return;
+          const txt = (btn.textContent || '').trim();
+          const row = btn.parentElement;
+          if (txt.indexOf('Gizlilik Politikası') !== -1 && row && row.textContent.indexOf('Titreşim') !== -1) {
+            btn.style.display = 'none';
+          }
+        });
+      });
+      obs.observe(document.body, { childList: true, subtree: true });
+    })();
+  </script>
 
 </body>
 </html>
