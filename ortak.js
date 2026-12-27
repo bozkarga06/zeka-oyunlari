@@ -2568,18 +2568,25 @@ window.BozkargaBolumSistemi = (function () {
     const conn = await loadFirestore();
     if (!conn) return clean;
 
+        const currentLower = getCurrentName().trim().toLocaleLowerCase('tr-TR');
+    const cleanLower = clean.toLocaleLowerCase('tr-TR');
+    if (cleanLower === currentLower) return clean;
+
     const taken = new Set();
     try {
       const snaps = await conn.fs.getDocs(conn.fs.collection(conn.db, 'leaderboard'));
       snaps.forEach(function (d) {
-        if (d.id === uid) return;
         const data = d.data() || {};
-        const existing = String(data.name || data.ad || data.username || '').trim().toLowerCase();
-        if (existing) taken.add(existing);
+        if (d.id === uid || data.uid === uid) return;
+        const existing = String(data.name || data.ad || data.username || '').trim().toLocaleLowerCase('tr-TR');
+        if (!existing) return;
+        if (currentLower === cleanLower + '1' && existing === cleanLower) return;
+        taken.add(existing);
       });
     } catch (e) {
       return clean;
     }
+
 
     if (!taken.has(clean.toLowerCase())) return clean;
 
