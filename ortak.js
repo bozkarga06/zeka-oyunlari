@@ -1250,26 +1250,28 @@ function getRankBadgeText(pts) {
     }
     if (!window.db) return;
 
-    let sessionUid = sessionStorage.getItem('hub_live_uid');
-    if (!sessionUid) {
-      sessionUid = 'u_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now();
-      sessionStorage.setItem('hub_live_uid', sessionUid);
+     let deviceUid = localStorage.getItem('bb_player_uid');
+    if (!deviceUid) {
+      deviceUid = 'user_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      localStorage.setItem('bb_player_uid', deviceUid);
     }
 
     try {
       const modUrl = 'https://' + ['www', 'gstatic', 'com'].join('.') + '/firebasejs/10.12.2/firebase-firestore.js';
-      const { doc, setDoc, deleteDoc, collection, query, where, onSnapshot } = await import(modUrl);
-      const myRef = doc(window.db, 'online_presence', sessionUid);
+      const { doc, setDoc, collection, query, where, onSnapshot } = await import(modUrl);
+      const myRef = doc(window.db, 'online_presence', deviceUid);
 
       const ping = () => {
-        if (navigator.onLine) setDoc(myRef, { lastSeen: Date.now() }, { merge: true }).catch(() => {});
+        if (navigator.onLine) {
+          setDoc(myRef, { uid: deviceUid, lastSeen: Date.now() }, { merge: true }).catch(() => {});
+        }
       };
       ping();
       const hb = setInterval(ping, 45000);
       window.addEventListener('beforeunload', () => {
         clearInterval(hb);
-        deleteDoc(myRef).catch(() => {});
       });
+
 
       const q = query(collection(window.db, 'online_presence'), where('lastSeen', '>=', Date.now() - 120000));
       onSnapshot(q, (snap) => {
