@@ -2482,6 +2482,10 @@ window.BozkargaBolumSistemi = (function () {
       metin: 'Anonim rakibinle 3 set üzerinden yarış; her sette başkent, plaka ve hızlı genel kültür soruları gelir. 2 seti kazanan rakibin kimliğini görür ve 80 karakterlik kısa mesaj gönderebilir. Engelle düğmesi yalnızca oyun içi sohbeti kapatır, yeniden oynamanızı engellemez.'
     },
 
+    naravcisi: {
+      baslik: '❓ Nar Avcısı Nasıl Oynanır?',
+      metin: 'Ok tuşları, WASD, ekran kaydırma veya alt yön düğmeleriyle Nar Canı’nı hareket ettirip tüm taneleri topla. Köz, Sis, Yosun ve Poyraz devriyelerinden kaç; köşelerdeki güç tohumunu yediğinde kısa süreliğine onları yakalayabilirsin. Bölüm içinde süreli çıkan Altın Arı (+250), Zümrüt Kurbağa (+400) ve Yakut Kelebek (+600) ekstra puan kazandırır.'
+    },
 
 
     arena: {
