@@ -60,6 +60,7 @@ const OFFLINE_ASSETS = [
   './sozluk.js',
   './sozluk_veri.js',
   './susiralama.html',
+  './naravcisi.html',
   './tangram.html',
   './tavla.js',
   './tekcizgi.html',
