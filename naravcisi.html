@@ -501,7 +501,7 @@
           }
         }
 
-        const baseGuardSpeed = 3.2 + Math.min(2.6, level * 0.022);
+        const baseGuardSpeed = 2.7 + Math.min(2.2, level * 0.018);
         guards.forEach(function (g) {
           const dist = Math.hypot(g.x - player.x, g.y - player.y);
           const spd = frightSec > 0 ? baseGuardSpeed * 0.62 : (g.mode === 'dash' && dist > 5 ? baseGuardSpeed * 1.18 : baseGuardSpeed);
