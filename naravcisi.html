@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Nar Avcısı (120 Bölüm)</title>
+const NA_MAX = 120, NA_W = 15, NA_H = 17, NA_CELL = 26;
+const NA_BONUS = [
+  { label: 'Altın Arı', pts: 250, sec: 10, color: '#facc15', sym: '🐝' },
+  { label: 'Zümrüt Kurbağa', pts: 400, sec: 9, color: '#34d399', sym: '🐸' },
+  { label: 'Yakut Kelebek', pts: 600, sec: 8, color: '#fb7185', sym: '🦋' }
+];
+function bindSwipe(el, onDir) {
+  let sx = 0, sy = 0;
+  el.ontouchstart = (e) => { const t = e.touches.item(0); if (t) { sx = t.clientX; sy = t.clientY; } };
+  el.ontouchend = (e) => { const t = e.changedTouches.item(0); if (t) onDir(t.clientX - sx, t.clientY - sy); };
+}
