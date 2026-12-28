@@ -548,7 +548,70 @@
       }
     }
 
-    window.addEventListener("DOMContentLoaded", function() { modSec("tr"); });
+        (function () {
+      var aktifSekmeMod = "tr";
+      var baslaKutusu = document.createElement("div");
+      baslaKutusu.id = "harita-basla-kutu";
+      baslaKutusu.style.cssText =
+        "margin:12px auto;max-width:420px;padding:16px;border-radius:14px;" +
+        "background:#0f172a;border:1px solid #facc15;text-align:center;color:#f8fafc;";
+
+      var baslaYazi = document.createElement("div");
+      baslaYazi.id = "harita-basla-yazi";
+      baslaYazi.textContent = "Mod seçildi. Hazır olduğunda Başla tuşuna bas.";
+      baslaYazi.style.cssText = "font-size:13px;color:#cbd5e1;margin-bottom:12px;";
+
+      var baslaBtn = document.createElement("button");
+      baslaBtn.type = "button";
+      baslaBtn.id = "harita-basla-btn";
+      baslaBtn.textContent = "▶ Başla";
+      baslaBtn.style.cssText =
+        "background:linear-gradient(135deg,#facc15,#38bdf8);color:#071120;border:none;" +
+        "border-radius:10px;padding:10px 24px;font-size:14px;font-weight:900;cursor:pointer;";
+
+      baslaKutusu.appendChild(baslaYazi);
+      baslaKutusu.appendChild(baslaBtn);
+
+      function beklemeDurumunaAl(modKodu, etiket) {
+        aktifSekmeMod = modKodu || aktifSekmeMod || "tr";
+        if (typeof timer !== "undefined" && timer) clearInterval(timer);
+        if (typeof sayac !== "undefined" && sayac) clearInterval(sayac);
+        if (typeof zamanlayici !== "undefined" && zamanlayici) clearInterval(zamanlayici);
+
+        var geri = document.getElementById("geri-bildirim");
+        if (geri && geri.parentNode && !document.getElementById("harita-basla-kutu")) {
+          geri.parentNode.insertBefore(baslaKutusu, geri);
+        } else if (!document.getElementById("harita-basla-kutu")) {
+          document.body.appendChild(baslaKutusu);
+        }
+
+        baslaYazi.textContent = (etiket ? etiket + " sekmesi hazır. " : "") + "Başlamak için tuşa bas.";
+        baslaKutusu.style.display = "block";
+      }
+
+      var orijinalModSec = window.modSec;
+      if (typeof orijinalModSec === "function") {
+        window.modSec = function (modKodu) {
+          aktifSekmeMod = modKodu;
+          beklemeDurumunaAl(modKodu, "");
+        };
+      }
+
+      baslaBtn.addEventListener("click", function () {
+        baslaKutusu.style.display = "none";
+        if (window.OyunEfekt && typeof window.OyunEfekt.tikla === "function") {
+          window.OyunEfekt.tikla();
+        }
+        if (typeof orijinalModSec === "function") {
+          orijinalModSec(aktifSekmeMod);
+        }
+      });
+
+      window.addEventListener("DOMContentLoaded", function () {
+        beklemeDurumunaAl("tr", "Türkiye");
+      });
+    })();
+
   </script>
 </body>
 </html>
