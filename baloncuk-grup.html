@@ -529,6 +529,17 @@
             { id: "fj", name: "Fiji", d: "M272 34 L298 34 L298 50 L272 50 Z", items: ["Suva", "Nadi", "Lautoka", "Labasa"] }
           ]
         }
+                ,{
+          continent: "Türkiye",
+          isTurkey: true,
+          countries: [
+            { id: "tr_ege", name: "Ege Bölgesi", d: "M58 46 L112 44 L110 86 L54 84 Z", items: ["İzmir", "Aydın", "Muğla", "Manisa"] },
+            { id: "tr_marmara", name: "Marmara Bölgesi", d: "M48 18 L128 18 L126 42 L48 42 Z", items: ["İstanbul", "Bursa", "Edirne", "Balıkesir"] },
+            { id: "tr_icanadolu", name: "İç Anadolu Bölgesi", d: "M128 38 L212 38 L208 82 L126 80 Z", items: ["Ankara", "Konya", "Kayseri", "Eskişehir"] },
+            { id: "tr_karadeniz", name: "Karadeniz Bölgesi", d: "M134 14 L296 14 L292 36 L132 36 Z", items: ["Trabzon", "Samsun", "Rize", "Artvin"] }
+          ]
+        }
+
       ];
 
       var MIXED_STAGES = [
@@ -609,6 +620,28 @@
       var mapWrap = document.getElementById("mapWrap");
                   var GH = "https://raw." + "githubusercontent" + ".com/";
       var URL_DUNYA = GH + "johan/world.geo.json/master/countries.geo.json";
+      var URL_TR = GH + "cihadturhan/tr-geojson/master/geo/tr-cities-utf8.json";
+      var trGeoCache = null;
+      var trGeoLoading = false;
+
+      function ensureTrGeo() {
+        if (trGeoCache || trGeoLoading) return;
+        trGeoLoading = true;
+        fetch(URL_TR)
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            trGeoCache = (data && data.features) ? data.features : null;
+            trGeoLoading = false;
+            updateHeader();
+          })
+          .catch(function () {
+            trGeoLoading = false;
+          });
+      }
+
+      function normalizeTrCity(name) {
+        return String(name || "").trim().toLocaleUpperCase("tr-TR");
+      }
 
       var ISO3_MAP = {
         de: "DEU", it: "ITA", nl: "NLD", gb: "GBR",
@@ -623,6 +656,8 @@
         "Amerika":   { minLon: -142, maxLon: -33, minLat: -56, maxLat: 72 },
         "Afrika":    { minLon: -18, maxLon: 52,  minLat: -36, maxLat: 38 },
         "Okyanusya": { minLon: 110, maxLon: 180, minLat: -48, maxLat: 0 }
+        "Türkiye":   { minLon: 25.5, maxLon: 45.0, minLat: 35.6, maxLat: 42.3 }
+
       };
       var worldGeoCache = null;
       var worldGeoLoading = false;
@@ -819,6 +854,34 @@
             ensureWorldGeo();
             var mapCont = CONTINENT_LEVELS[continentIdx];
             var box = CONTINENT_BOUNDS[mapCont.continent];
+                        if (mapCont.isTurkey) {
+              ensureTrGeo();
+              if (trGeoCache && box) {
+                var trBg = "";
+                var trFg = "";
+                var activeCities = (mapCont.countries[activeCountryIdx].items || []).map(normalizeTrCity);
+                var doneCities = [];
+                for (var dc = 0; dc < activeCountryIdx; dc++) {
+                  doneCities = doneCities.concat((mapCont.countries[dc].items || []).map(normalizeTrCity));
+                }
+                for (var tf = 0; tf < trGeoCache.length; tf++) {
+                  var tFeat = trGeoCache[tf];
+                  var tName = normalizeTrCity(tFeat.properties && (tFeat.properties.name || tFeat.properties.NAME_1 || tFeat.properties.il));
+                  var tPath = geoFeatureToPath(tFeat, box);
+                  if (!tPath) continue;
+                  if (activeCities.indexOf(tName) !== -1) {
+                    trFg += "<path class=\"map-country is-active\" d=\"" + tPath + "\"><title>" + tName + "</title></path>";
+                  } else if (doneCities.indexOf(tName) !== -1) {
+                    trFg += "<path class=\"map-country is-done\" d=\"" + tPath + "\"><title>" + tName + "</title></path>";
+                  } else {
+                    trBg += "<path class=\"map-land-bg\" d=\"" + tPath + "\"></path>";
+                  }
+                }
+                mapWrap.innerHTML = "<svg class=\"bb-continent-svg\" viewBox=\"0 0 360 116\">" + trBg + trFg + "</svg>";
+                return;
+              }
+            }
+
             if (worldGeoCache && box) {
               var bgPaths = "";
               for (var f = 0; f < worldGeoCache.length; f++) {
