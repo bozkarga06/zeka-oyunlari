@@ -2488,6 +2488,16 @@ window.BozkargaBolumSistemi = (function () {
       baslik: '❓ Nar Avcısı Nasıl Oynanır?',
       metin: 'Ok tuşları, WASD, ekran kaydırma veya alt yön düğmeleriyle Nar Canı’nı hareket ettirip tüm taneleri topla. Köz, Sis, Yosun ve Poyraz devriyelerinden kaç; köşelerdeki güç tohumunu yediğinde kısa süreliğine onları yakalayabilirsin. Bölüm içinde süreli çıkan Altın Arı (+250), Zümrüt Kurbağa (+400) ve Yakut Kelebek (+600) ekstra puan kazandırır.'
     },
+  baloncuk_grup: {
+    baslik: 'Baloncuk Grup Birleştirme Nasıl Oynanır?',
+    maddeler: [
+      'Ülke & Şehirler modunda haritada yeşil yanan ülkeye ait 4 şehri birleştir.',
+      'Aynı gruptaki iki baloncuğu sürükleyip üst üste bırak veya sırayla dokun; baloncuklar iç içe geçip büyür (1/4 -> 2/4 -> 3/4).',
+      'Dördüncü baloncuk eklendiğinde grup patlar ve +40 Zeka Puanı kazanırsın.',
+      'Bir kıtadaki 4 ülkeyi veya Karışık 4\'lemelerdeki bir seriyi tamamladığında ekstra +100 Bonus Puan alırsın.',
+      'Karışık 4\'lemeler modunda Gök Cisimleri, Çiçekler, Aile, Yemek, Bilim, Spor, Müzik ve Coğrafya gruplarını istediğin sırayla birleştir.'
+    ]
+  },
 
 
     arena: {
