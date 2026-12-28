@@ -170,19 +170,28 @@
       display: none;
     }
 
-    .bb-continent-svg {
+        .bb-continent-svg {
       width: 100%;
-      max-width: 440px;
-      height: 112px;
+      max-width: 460px;
+      height: 126px;
       display: block;
     }
 
+    .map-land-bg {
+      fill: rgba(148, 163, 184, 0.2);
+      stroke: rgba(56, 189, 248, 0.35);
+      stroke-width: 1.5;
+      stroke-linejoin: round;
+    }
+
     .map-country {
-      fill: #f1f5f9;
+      fill: #cbd5e1;
       stroke: #071120;
-      stroke-width: 2;
+      stroke-width: 1.8;
+      stroke-linejoin: round;
       transition: fill 0.25s ease, filter 0.25s ease;
     }
+
 
     .map-country.is-done {
       fill: #38bdf8;
@@ -287,11 +296,13 @@
       box-shadow: 0 0 22px rgba(239, 68, 68, 0.65);
     }
 
-    .bubble-main {
-      font-size: 13px;
-      word-break: break-word;
+      .bubble-main {
+      font-size: 12px;
+      word-break: normal;
+      overflow-wrap: normal;
       pointer-events: none;
     }
+
 
     .bubble.is-merged .bubble-main {
       font-size: 11px;
@@ -700,7 +711,16 @@
               }
               paths += "<path class=\"" + cls + "\" d=\"" + country.d + "\"><title>" + country.name + "</title></path>";
             }
-            mapWrap.innerHTML = "<svg class=\"bb-continent-svg\" viewBox=\"0 0 360 116\">" + paths + "</svg>";
+                        var continentSilhouettes = {
+              "Avrupa": "M64 88 L72 62 L96 42 L112 18 L156 14 L212 12 L274 22 L292 58 L268 88 L226 108 L184 96 L138 92 L92 104 Z",
+              "Asya": "M54 54 L106 24 L204 12 L316 24 L328 66 L284 96 L202 108 L138 86 L62 82 Z",
+              "Amerika": "M72 10 L248 10 L232 46 L176 58 L194 68 L268 74 L234 112 L188 112 L172 72 L134 64 L96 44 Z",
+              "Afrika": "M108 14 L234 14 L268 48 L244 92 L198 112 L164 106 L146 66 L104 52 Z",
+              "Okyanusya": "M98 28 L224 14 L312 32 L288 102 L236 102 L224 88 L112 92 Z"
+            };
+            var bgPath = continentSilhouettes[mapCont.continent] || "";
+            mapWrap.innerHTML = "<svg class=\"bb-continent-svg\" viewBox=\"0 0 360 116\"><path class=\"map-land-bg\" d=\"" + bgPath + "\"></path>" + paths + "</svg>";
+
           } else {
             mapWrap.classList.add("is-hidden");
             mapWrap.innerHTML = "";
@@ -719,11 +739,12 @@
         }
       }
 
-      function getRadiusForCount(count) {
+        function getRadiusForCount(count) {
         var compact = arena.clientWidth < 520;
-        var base = compact ? 37 : 44;
+        var base = compact ? 42 : 51;
         return base + (count - 1) * (compact ? 11 : 13);
       }
+
 
       function createBubbleElement(b) {
         var el = document.createElement("div");
