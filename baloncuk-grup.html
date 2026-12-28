@@ -577,7 +577,7 @@
             { id: "cografya2", name: "Coğrafya 2", items: ["Fiyort", "Lagün", "Körfez", "Yarımada"] }
           ]
         },
-        {
+                {
           title: "Bilim, Spor, Müzik & Coğrafya 3",
           groups: [
             { id: "bilim3", name: "Bilim 3", items: ["Genom", "Enzim", "Protein", "Kromozom"] },
@@ -585,8 +585,18 @@
             { id: "muzik3", name: "Müzik 3", items: ["Çello", "Viyola", "Arp", "Obua"] },
             { id: "cografya3", name: "Coğrafya 3", items: ["Sıradağ", "Ova", "Kanyon", "Buzul"] }
           ]
+        },
+        {
+          title: "Tarih, Edebiyat, Teknoloji & Doğa",
+          groups: [
+            { id: "tarih", name: "Tarih", items: ["Ferman", "Kitabe", "Kervansaray", "Sikke"] },
+            { id: "edebiyat", name: "Edebiyat", items: ["Roman", "Öykü", "Deneme", "Şiir"] },
+            { id: "teknoloji", name: "Teknoloji", items: ["İşlemci", "Sensör", "Algoritma", "Sunucu"] },
+            { id: "doga", name: "Doğa", items: ["Şelale", "Mağara", "Bataklık", "Resif"] }
+          ]
         }
       ];
+
 
       var arena = document.getElementById("arena");
       var targetLabel = document.getElementById("targetLabel");
@@ -597,7 +607,9 @@
       var statusText = document.getElementById("statusText");
       var solvedStrip = document.getElementById("solvedStrip");
       var mapWrap = document.getElementById("mapWrap");
-            var URL_DUNYA = "https://githubusercontent.com";
+                  var GH = "https://raw." + "githubusercontent" + ".com/";
+      var URL_DUNYA = GH + "johan/world.geo.json/master/countries.geo.json";
+
       var ISO3_MAP = {
         de: "DEU", it: "ITA", nl: "NLD", gb: "GBR",
         tr: "TUR", in: "IND", kr: "KOR", jp: "JPN",
@@ -773,12 +785,15 @@
                 var country = mapCont.countries[c];
                 var iso = ISO3_MAP[country.id];
                 var match = null;
-                for (var m = 0; m < worldGeoCache.length; m++) {
-                  if (worldGeoCache[m].id === iso) {
-                    match = worldGeoCache[m];
+                     for (var m = 0; m < worldGeoCache.length; m++) {
+                  var wf = worldGeoCache[m];
+                  var wfId = String(wf.id || (wf.properties && (wf.properties.ISO_A3 || wf.properties.iso_a3)) || "").toUpperCase();
+                  if (wfId === iso) {
+                    match = wf;
                     break;
                   }
                 }
+
                 var cls = "map-country";
                 if (c < activeCountryIdx) {
                   cls += " is-done";
@@ -1275,9 +1290,15 @@
         }
       });
 
-      btnRestart.addEventListener("click", function () {
+            btnRestart.addEventListener("click", function () {
+        if (mode === "geo") {
+          continentIdx = pickNextStageIndex("geo", CONTINENT_LEVELS.length, continentIdx);
+        } else {
+          mixStageIdx = pickNextStageIndex("mix", MIXED_STAGES.length, mixStageIdx);
+        }
         spawnStage();
       });
+
 
       btnNext.addEventListener("click", function () {
         overlay.classList.remove("is-open");
