@@ -433,6 +433,7 @@
         <div class="bb-stats">
           <span class="bb-pill" id="stagePill">Avrupa • 1/4</span>
           <span class="bb-pill gold" id="scorePill">Puan: 0</span>
+          <span class="bb-pill gold" id="comboPill">Kombo: x0</span>
           <span class="bb-pill" id="bestPill">Rekor: 0</span>
         </div>
       </div>
@@ -547,7 +548,7 @@
             { id: "sinema", name: "Sinema Türleri", items: ["Komedi", "Dram", "Bilim Kurgu", "Belgesel"] }
           ]
         },
-        {
+               {
           title: "Bilim, Spor, Müzik & Coğrafya",
           groups: [
             { id: "bilim", name: "Bilim", items: ["Atom", "Molekül", "Hücre", "Nöron"] },
@@ -555,13 +556,33 @@
             { id: "muzik", name: "Müzik", items: ["Bağlama", "Keman", "Piyano", "Flüt"] },
             { id: "cografya", name: "Coğrafya", items: ["Vadi", "Plato", "Delta", "Boğaz"] }
           ]
+        },
+        {
+          title: "Bilim, Spor, Müzik & Coğrafya 2",
+          groups: [
+            { id: "bilim2", name: "Bilim 2", items: ["Proton", "Nötron", "Elektron", "Foton"] },
+            { id: "spor2", name: "Spor 2", items: ["Atletizm", "Okçuluk", "Eskrim", "Kürek"] },
+            { id: "muzik2", name: "Müzik 2", items: ["Ud", "Kanun", "Ney", "Tambur"] },
+            { id: "cografya2", name: "Coğrafya 2", items: ["Fiyort", "Lagün", "Körfez", "Yarımada"] }
+          ]
+        },
+        {
+          title: "Bilim, Spor, Müzik & Coğrafya 3",
+          groups: [
+            { id: "bilim3", name: "Bilim 3", items: ["Genom", "Enzim", "Protein", "Kromozom"] },
+            { id: "spor3", name: "Spor 3", items: ["Hentbol", "Badminton", "Masa Tenisi", "Jimnastik"] },
+            { id: "muzik3", name: "Müzik 3", items: ["Çello", "Viyola", "Arp", "Obua"] },
+            { id: "cografya3", name: "Coğrafya 3", items: ["Sıradağ", "Ova", "Kanyon", "Buzul"] }
+          ]
         }
       ];
+
       var arena = document.getElementById("arena");
       var targetLabel = document.getElementById("targetLabel");
       var stagePill = document.getElementById("stagePill");
       var scorePill = document.getElementById("scorePill");
       var bestPill = document.getElementById("bestPill");
+      var comboPill = document.getElementById("comboPill");
       var statusText = document.getElementById("statusText");
       var solvedStrip = document.getElementById("solvedStrip");
       var mapWrap = document.getElementById("mapWrap");
@@ -587,6 +608,8 @@
       var rafId = null;
       var nextUid = 1;
       var pendingAction = null;
+      var comboCount = 0;
+
 
       function trUpper(str) {
         return String(str || "").toLocaleUpperCase("tr-TR");
@@ -647,6 +670,10 @@
       function updateHeader() {
         bestPill.textContent = "Rekor: " + bestScore;
         scorePill.textContent = "Puan: " + score;
+                if (comboPill) {
+          comboPill.textContent = "Kombo: x" + comboCount;
+        }
+
         if (mode === "geo") {
           var cont = CONTINENT_LEVELS[continentIdx];
           var targetCountry = cont.countries[activeCountryIdx] || cont.countries[0];
@@ -838,6 +865,11 @@
 
       function flashReject(a, b) {
         playFx("hata");
+                comboCount = 0;
+        if (comboPill) {
+          comboPill.textContent = "Kombo: x0";
+        }
+
         var dx = b.x - a.x || 1;
         var dy = b.y - a.y || 1;
         var len = Math.hypot(dx, dy) || 1;
@@ -890,6 +922,14 @@
         selectedId = a.id;
         syncBubbleVisual(a);
         playFx("hamle");
+        comboCount += 1;
+        var comboBonus = comboCount >= 2 ? (comboCount - 1) * 10 : 0;
+        if (comboPill) {
+          comboPill.textContent = "Kombo: x" + comboCount;
+        }
+        if (comboBonus > 0) {
+          addHubPoints(comboBonus);
+        }
 
         if (a.words.length >= 4) {
           var popX = a.x;
@@ -916,7 +956,8 @@
             onGroupCleared();
           }, 180);
         } else {
-          statusText.textContent = a.groupName + " grubu büyüyor (" + a.words.length + "/4). Kalanları ekle!";
+      statusText.textContent = a.groupName + " grubu büyüyor (" + a.words.length + "/4)." + (comboBonus > 0 ? " Kombo x" + comboCount + " (+" + comboBonus + " Puan)!" : " Kalanları ekle!");
+
         }
 
         return true;
