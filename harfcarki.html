@@ -153,9 +153,47 @@
   <script src="ortak.js?v=4"></script>
   <script src="online.js"></script>
   <script src="efektler.js"></script>
+  <script src="sozluk.js"></script>
+  <script src="anlamlar.js"></script>
 
-  <script>
+      <script>
     (function initHarfCarkiGame() {
+      const hcUpTR = (s) => String(s || '').trim().toLocaleUpperCase('tr-TR');
+
+      const hcBonusSozluk = (function buildHarfCarkiDict() {
+        const havuz = new Set([
+          'SALA', 'SALI', 'HALI', 'EKİP', 'ALIM', 'ASLI', 'HALA',
+          'İPEK', 'KİPE', 'PİKE', 'SİLA', 'ALIŞ', 'HİS', 'SAL', 'HAL'
+        ]);
+
+        if (window.HARICI_TDK_SOZLUK && typeof window.HARICI_TDK_SOZLUK.forEach === 'function') {
+          window.HARICI_TDK_SOZLUK.forEach((kelime) => {
+            const w = hcUpTR(kelime);
+            if (w.length >= 3) havuz.add(w);
+          });
+        }
+
+        if (window.OZEL_ANLAMLAR && typeof window.OZEL_ANLAMLAR === 'object') {
+          Object.keys(window.OZEL_ANLAMLAR).forEach((k) => {
+            const val = window.OZEL_ANLAMLAR[k];
+            if (val === null) {
+              havuz.delete(hcUpTR(k));
+              return;
+            }
+            const w = hcUpTR(k);
+            if (w.length >= 3) havuz.add(w);
+          });
+        }
+
+        return havuz;
+      })();
+
+      function isValidHarfCarkiBonus(rawWord) {
+        const w = hcUpTR(rawWord);
+        return w.length >= 3 && hcBonusSozluk.has(w);
+      }
+
+  
                   const PRESET_SETS = [
         { letters: ['K','A','R','G','A'], words: ['KAR','GAR','ARK','KARA','KARGA'] },
         { letters: ['K','İ','T','A','P'], words: ['KİT','TİP','PAT','PİK','KATİP','KİTAP'] },
