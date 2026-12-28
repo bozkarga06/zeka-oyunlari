@@ -689,6 +689,54 @@
       var nextUid = 1;
       var pendingAction = null;
       var comboCount = 0;
+            var SEEN_GEO_KEY = "bb_seen_geo_" + GAME_ID;
+      var SEEN_MIX_KEY = "bb_seen_mix_" + GAME_ID;
+
+      function readSeenList(key, total) {
+        try {
+          var raw = JSON.parse(localStorage.getItem(key) || "[]");
+          if (!Array.isArray(raw)) return [];
+          return raw.filter(function (idx) {
+            return Number.isInteger(idx) && idx >= 0 && idx < total;
+          });
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function writeSeenList(key, list) {
+        try {
+          localStorage.setItem(key, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      function pickNextStageIndex(kind, total, excludeIdx) {
+        if (total <= 1) return 0;
+        var key = kind === "geo" ? SEEN_GEO_KEY : SEEN_MIX_KEY;
+        var seen = readSeenList(key, total);
+        var unseen = [];
+        for (var i = 0; i < total; i++) {
+          if (seen.indexOf(i) === -1) {
+            unseen.push(i);
+          }
+        }
+        if (unseen.length === 0) {
+          seen = [];
+          for (var j = 0; j < total; j++) {
+            if (j !== excludeIdx) {
+              unseen.push(j);
+            }
+          }
+          if (unseen.length === 0) {
+            unseen.push(0);
+          }
+        }
+        var chosen = unseen[Math.floor(Math.random() * unseen.length)];
+        seen.push(chosen);
+        writeSeenList(key, seen);
+        return chosen;
+      }
+
 
 
       function trUpper(str) {
@@ -1085,7 +1133,7 @@
             updateHeader();
           } else {
             addHubPoints(100);
-            var nextContIdx = (continentIdx + 1) % CONTINENT_LEVELS.length;
+            var nextContIdx = pickNextStageIndex("geo", CONTINENT_LEVELS.length, continentIdx);
             var nextContName = CONTINENT_LEVELS[nextContIdx].continent;
             statusText.textContent = trUpper(cont.continent) + " kıtası bitti! +100 Bonus Puan";
             modalTitle.textContent = cont.continent + " Kıtası Tamamlandı! (+100 Bonus)";
@@ -1101,7 +1149,7 @@
           updateHeader();
           if (solvedGroups.length >= 4) {
             addHubPoints(100);
-            var nextMix = (mixStageIdx + 1) % MIXED_STAGES.length;
+            var nextMix = pickNextStageIndex("mix", MIXED_STAGES.length, mixStageIdx);
             statusText.textContent = "Karışık seri tamamlandı! +100 Bonus Puan";
             modalTitle.textContent = "Harika Seri! (+100 Bonus)";
             modalDesc.textContent = "Dört grubun tamamını birleştirip patlattın ve +100 seri bonusu kazandın. Yeni karışık havuz hazır.";
@@ -1258,10 +1306,11 @@
         rafId = requestAnimationFrame(tickPhysics);
       }
 
-      btnModeGeo.addEventListener("click", function () {
+            btnModeGeo.addEventListener("click", function () {
         mode = "geo";
         btnModeGeo.classList.add("is-active");
         btnModeMix.classList.remove("is-active");
+        continentIdx = pickNextStageIndex("geo", CONTINENT_LEVELS.length, continentIdx);
         spawnStage();
       });
 
@@ -1269,8 +1318,10 @@
         mode = "mix";
         btnModeMix.classList.add("is-active");
         btnModeGeo.classList.remove("is-active");
+        mixStageIdx = pickNextStageIndex("mix", MIXED_STAGES.length, mixStageIdx);
         spawnStage();
       });
+
 
       btnHint.addEventListener("click", function () {
         var targetId = mode === "geo"
@@ -1316,7 +1367,7 @@
           syncBubbleVisual(bubbles[i]);
         }
       });
-
+      continentIdx = pickNextStageIndex("geo", CONTINENT_LEVELS.length, -1);
       spawnStage();
       if (!rafId) {
         rafId = requestAnimationFrame(tickPhysics);
