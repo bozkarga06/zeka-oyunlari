@@ -154,7 +154,8 @@
     .bb-target-label span {
       color: var(--gold);
     }
-        .bb-map-wrap {
+
+    .bb-map-wrap {
       margin-top: 10px;
       padding: 8px 10px;
       border-radius: 12px;
@@ -230,7 +231,6 @@
       box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.55), 0 18px 36px rgba(0, 0, 0, 0.4);
       touch-action: none;
     }
-
     .bubble {
       position: absolute;
       left: 0;
@@ -436,9 +436,9 @@
           <span class="bb-pill" id="bestPill">Rekor: 0</span>
         </div>
       </div>
-    </section>
-          <div class="bb-map-wrap" id="mapWrap" aria-label="Aktif kıta ve ülke haritası"></div>
 
+      <div class="bb-map-wrap" id="mapWrap" aria-label="Aktif kıta ve ülke haritası"></div>
+    </section>
 
     <section class="bb-arena" id="arena">
       <div class="bb-overlay" id="overlay">
@@ -447,7 +447,7 @@
           <p id="modalDesc">Tüm gruplar birleştirilip patlatıldı.</p>
           <div class="bb-modal-actions">
             <button type="button" class="bb-btn is-active" id="btnNext">Devam Et</button>
-            <a href="index.html" class="bb-btn">← Ana Sayfaya Dön</a>
+            <a href="index.html" class="bb-btn" style="text-decoration:none;display:inline-flex;align-items:center;">← Ana Sayfaya Dön</a>
           </div>
         </div>
       </div>
@@ -464,6 +464,349 @@
   <script src="efektler.js"></script>
   <script src="ortak.js"></script>
   <script src="rekor-takip.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var GAME_ID = "baloncuk_grup";
+      var BEST_KEY = "bb_best_" + GAME_ID;
+
+      var CONTINENT_LEVELS = [
+        {
+          continent: "Avrupa",
+          countries: [
+            { id: "de", name: "Almanya", d: "M176 34 L214 32 L218 68 L178 70 Z", items: ["Berlin", "Münih", "Hamburg", "Frankfurt"] },
+            { id: "it", name: "İtalya", d: "M186 74 L212 72 L228 102 L208 105 L196 86 Z", items: ["Roma", "Milano", "Venedik", "Floransa"] },
+            { id: "nl", name: "Hollanda", d: "M148 36 L174 36 L172 58 L146 56 Z", items: ["Amsterdam", "Rotterdam", "Lahey", "Utrecht"] },
+            { id: "gb", name: "Birleşik Krallık", d: "M108 24 L136 26 L138 66 L104 64 Z", items: ["Londra", "Manchester", "Birmingham", "Edinburg"] }
+          ]
+        },
+        {
+          continent: "Asya",
+          countries: [
+            { id: "tr", name: "Türkiye", d: "M82 52 L148 50 L146 74 L84 74 Z", items: ["İzmir", "Ankara", "İstanbul", "Bursa"] },
+            { id: "in", name: "Hindistan", d: "M162 56 L206 54 L194 102 L176 102 Z", items: ["Yeni Delhi", "Mumbai", "Bangalore", "Kalküta"] },
+            { id: "kr", name: "Güney Kore", d: "M242 46 L266 46 L264 76 L244 76 Z", items: ["Seul", "Busan", "İncheon", "Daegu"] },
+            { id: "jp", name: "Japonya", d: "M278 28 L302 24 L308 82 L282 86 Z", items: ["Tokyo", "Osaka", "Kyoto", "Nagoya"] }
+          ]
+        },
+        {
+          continent: "Amerika",
+          countries: [
+            { id: "ca", name: "Kanada", d: "M96 14 L224 14 L216 40 L102 40 Z", items: ["Toronto", "Montreal", "Vancouver", "Ottawa"] },
+            { id: "us", name: "ABD", d: "M104 42 L218 42 L212 66 L112 66 Z", items: ["New York", "Chicago", "Boston", "Seattle"] },
+            { id: "br", name: "Brezilya", d: "M196 68 L256 72 L244 96 L194 92 Z", items: ["Rio", "Sao Paulo", "Brasilia", "Salvador"] },
+            { id: "ar", name: "Arjantin", d: "M194 94 L228 96 L216 110 L196 110 Z", items: ["Buenos Aires", "Cordoba", "Rosario", "Mendoza"] }
+          ]
+        },
+        {
+          continent: "Afrika",
+          countries: [
+            { id: "ma", name: "Fas", d: "M128 18 L168 18 L164 42 L124 44 Z", items: ["Rabat", "Kazablanka", "Marakeş", "Fes"] },
+            { id: "eg", name: "Mısır", d: "M172 18 L218 18 L218 46 L172 46 Z", items: ["Kahire", "İskenderiye", "Luksor", "Asvan"] },
+            { id: "ke", name: "Kenya", d: "M214 52 L248 52 L246 80 L214 80 Z", items: ["Nairobi", "Mombasa", "Kisumu", "Nakuru"] },
+            { id: "za", name: "Güney Afrika", d: "M166 82 L214 82 L208 106 L172 106 Z", items: ["Cape Town", "Johannesburg", "Durban", "Pretoria"] }
+          ]
+        },
+        {
+          continent: "Okyanusya",
+          countries: [
+            { id: "au", name: "Avustralya", d: "M118 32 L214 28 L220 84 L122 86 Z", items: ["Sidney", "Melbourne", "Brisbane", "Perth"] },
+            { id: "nz", name: "Yeni Zelanda", d: "M244 56 L266 52 L272 96 L248 98 Z", items: ["Auckland", "Wellington", "Christchurch", "Queenstown"] },
+            { id: "pg", name: "Papua Yeni Gine", d: "M186 12 L236 14 L232 28 L184 26 Z", items: ["Port Moresby", "Lae", "Madang", "Goroka"] },
+            { id: "fj", name: "Fiji", d: "M272 34 L298 34 L298 50 L272 50 Z", items: ["Suva", "Nadi", "Lautoka", "Labasa"] }
+          ]
+        }
+      ];
+
+      var MIXED_STAGES = [
+        {
+          title: "Karışık Seri 1",
+          groups: [
+            { id: "gok", name: "Gök Cisimleri", items: ["Güneş", "Ay", "Yıldız", "Gezegen"] },
+            { id: "cicek", name: "Çiçekler", items: ["Lale", "Zambak", "Şakayık", "Papatya"] },
+            { id: "aile", name: "Aile Bireyleri", items: ["Anne", "Baba", "Abla", "Teyze"] },
+            { id: "zaman", name: "Zaman Birimleri", items: ["Gün", "Hafta", "Ay Takvimi", "Yıl"] }
+          ]
+        },
+        {
+          title: "Karışık Seri 2",
+          groups: [
+            { id: "makarna", name: "Hamur & Makarna", items: ["Makarna", "Mantı", "Lazanya", "Erişte"] },
+            { id: "et", name: "Et Yemekleri", items: ["Biftek", "Pirzola", "Kavurma", "Köfte"] },
+            { id: "sebze", name: "Sebzeler", items: ["Ispanak", "Havuç", "Bezelye", "Domates"] },
+            { id: "mutfak", name: "Mutfak Gereçleri", items: ["Çatal", "Tencere", "Kaşık", "Süzgeç"] }
+          ]
+        },
+        {
+          title: "Karışık Seri 3",
+          groups: [
+            { id: "ev", name: "Ev Eşyaları", items: ["Masa", "Sandalye", "Yatak", "Koltuk"] },
+            { id: "hayvan", name: "Evcil Hayvanlar", items: ["Kedi", "Köpek", "Hamster", "Muhabbet"] },
+            { id: "kitap", name: "Okuma & Kağıt", items: ["Kitap", "Sayfa", "Ayraç", "Kağıt"] },
+            { id: "sinema", name: "Sinema Türleri", items: ["Komedi", "Dram", "Bilim Kurgu", "Belgesel"] }
+          ]
+        },
+        {
+          title: "Bilim, Spor, Müzik & Coğrafya",
+          groups: [
+            { id: "bilim", name: "Bilim", items: ["Atom", "Molekül", "Hücre", "Nöron"] },
+            { id: "spor", name: "Spor", items: ["Voleybol", "Basketbol", "Tenis", "Yüzme"] },
+            { id: "muzik", name: "Müzik", items: ["Bağlama", "Keman", "Piyano", "Flüt"] },
+            { id: "cografya", name: "Coğrafya", items: ["Vadi", "Plato", "Delta", "Boğaz"] }
+          ]
+        }
+      ];
+      var arena = document.getElementById("arena");
+      var targetLabel = document.getElementById("targetLabel");
+      var stagePill = document.getElementById("stagePill");
+      var scorePill = document.getElementById("scorePill");
+      var bestPill = document.getElementById("bestPill");
+      var statusText = document.getElementById("statusText");
+      var solvedStrip = document.getElementById("solvedStrip");
+      var mapWrap = document.getElementById("mapWrap");
+      var overlay = document.getElementById("overlay");
+      var modalTitle = document.getElementById("modalTitle");
+      var modalDesc = document.getElementById("modalDesc");
+      var btnNext = document.getElementById("btnNext");
+      var btnModeGeo = document.getElementById("btnModeGeo");
+      var btnModeMix = document.getElementById("btnModeMix");
+      var btnHint = document.getElementById("btnHint");
+      var btnRestart = document.getElementById("btnRestart");
+
+      var mode = "geo";
+      var continentIdx = 0;
+      var activeCountryIdx = 0;
+      var mixStageIdx = 0;
+      var score = 0;
+      var bestScore = Number(localStorage.getItem(BEST_KEY) || 0);
+      var bubbles = [];
+      var solvedGroups = [];
+      var selectedId = null;
+      var dragState = null;
+      var rafId = null;
+      var nextUid = 1;
+      var pendingAction = null;
+
+      function trUpper(str) {
+        return String(str || "").toLocaleUpperCase("tr-TR");
+      }
+
+      function playFx(name) {
+        try {
+          if (window.OyunEfekt && typeof window.OyunEfekt[name] === "function") {
+            window.OyunEfekt[name]();
+          }
+        } catch (e) {}
+      }
+
+      function addHubPoints(delta) {
+        score += delta;
+        scorePill.textContent = "Puan: " + score;
+        if (score > bestScore) {
+          bestScore = score;
+          try {
+            localStorage.setItem(BEST_KEY, String(bestScore));
+          } catch (e) {}
+          bestPill.textContent = "Rekor: " + bestScore;
+        }
+        try {
+          if (window.ZekaSistemi && typeof window.ZekaSistemi.puanEkle === "function") {
+            window.ZekaSistemi.puanEkle(delta);
+          }
+        } catch (e) {}
+        try {
+          if (typeof window.bbSaveGameHighscore === "function") {
+            window.bbSaveGameHighscore(GAME_ID, score);
+          }
+        } catch (e) {}
+      }
+
+      function shuffle(list) {
+        var arr = list.slice();
+        for (var i = arr.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr;
+      }
+
+      function clearBubblesDom() {
+        for (var i = 0; i < bubbles.length; i++) {
+          if (bubbles[i].el && bubbles[i].el.parentNode) {
+            bubbles[i].el.parentNode.removeChild(bubbles[i].el);
+          }
+        }
+        bubbles = [];
+        selectedId = null;
+        dragState = null;
+      }
+
+      function updateHeader() {
+        bestPill.textContent = "Rekor: " + bestScore;
+        scorePill.textContent = "Puan: " + score;
+        if (mode === "geo") {
+          var cont = CONTINENT_LEVELS[continentIdx];
+          var targetCountry = cont.countries[activeCountryIdx] || cont.countries[0];
+          targetLabel.innerHTML = "Biliyor musun: <span>" + targetCountry.name + "</span> (" + cont.continent + ")";
+          stagePill.textContent = cont.continent + " • " + (activeCountryIdx + 1) + "/" + cont.countries.length;
+        } else {
+          var st = MIXED_STAGES[mixStageIdx];
+          targetLabel.innerHTML = "İlgili baloncukları birleştir: <span>" + st.title + "</span>";
+          stagePill.textContent = "Seri " + (mixStageIdx + 1) + "/" + MIXED_STAGES.length + " • Kalan: " + (4 - solvedGroups.length);
+        }
+
+        if (mapWrap) {
+          if (mode === "geo") {
+            mapWrap.classList.remove("is-hidden");
+            var mapCont = CONTINENT_LEVELS[continentIdx];
+            var paths = "";
+            for (var c = 0; c < mapCont.countries.length; c++) {
+              var country = mapCont.countries[c];
+              var cls = "map-country";
+              if (c < activeCountryIdx) {
+                cls += " is-done";
+              } else if (c === activeCountryIdx) {
+                cls += " is-active";
+              }
+              paths += "<path class=\"" + cls + "\" d=\"" + country.d + "\"><title>" + country.name + "</title></path>";
+            }
+            mapWrap.innerHTML = "<svg class=\"bb-continent-svg\" viewBox=\"0 0 360 116\">" + paths + "</svg>";
+          } else {
+            mapWrap.classList.add("is-hidden");
+            mapWrap.innerHTML = "";
+          }
+        }
+      }
+
+      function renderSolvedStrip() {
+        solvedStrip.innerHTML = "";
+        for (var i = 0; i < solvedGroups.length; i++) {
+          var g = solvedGroups[i];
+          var chip = document.createElement("span");
+          chip.className = "bb-solved-tag";
+          chip.textContent = "✓ " + g.name + ": " + g.items.join(" • ");
+          solvedStrip.appendChild(chip);
+        }
+      }
+
+      function getRadiusForCount(count) {
+        var compact = arena.clientWidth < 520;
+        var base = compact ? 37 : 44;
+        return base + (count - 1) * (compact ? 11 : 13);
+      }
+
+      function createBubbleElement(b) {
+        var el = document.createElement("div");
+        el.className = "bubble";
+        el.dataset.id = String(b.id);
+
+        var main = document.createElement("div");
+        main.className = "bubble-main";
+        el.appendChild(main);
+
+        var badge = document.createElement("div");
+        badge.className = "bubble-count";
+        el.appendChild(badge);
+
+        b.el = el;
+        b.mainEl = main;
+        b.badgeEl = badge;
+        syncBubbleVisual(b);
+
+        el.addEventListener("pointerdown", function (ev) {
+          onBubblePointerDown(ev, b);
+        });
+
+        arena.appendChild(el);
+      }
+
+      function syncBubbleVisual(b) {
+        b.r = getRadiusForCount(b.words.length);
+        var d = b.r * 2;
+        b.el.style.width = d + "px";
+        b.el.style.height = d + "px";
+        b.mainEl.textContent = b.words.join(" • ");
+        if (b.words.length > 1) {
+          b.el.classList.add("is-merged");
+          b.badgeEl.style.display = "inline-block";
+          b.badgeEl.textContent = b.words.length + "/4";
+        } else {
+          b.el.classList.remove("is-merged");
+          b.badgeEl.style.display = "none";
+        }
+        if (selectedId === b.id) {
+          b.el.classList.add("is-selected");
+        } else {
+          b.el.classList.remove("is-selected");
+        }
+        b.el.style.transform = "translate3d(" + (b.x - b.r) + "px," + (b.y - b.r) + "px,0) scale(" + b.scale + ")";
+      }
+
+      function spawnStage() {
+        overlay.classList.remove("is-open");
+        clearBubblesDom();
+        solvedGroups = [];
+        renderSolvedStrip();
+
+        var groups = mode === "geo"
+          ? CONTINENT_LEVELS[continentIdx].countries
+          : MIXED_STAGES[mixStageIdx].groups;
+
+        activeCountryIdx = 0;
+        var cards = [];
+        for (var g = 0; g < groups.length; g++) {
+          for (var k = 0; k < groups[g].items.length; k++) {
+            cards.push({
+              groupId: groups[g].id,
+              groupName: groups[g].name,
+              allItems: groups[g].items,
+              word: groups[g].items[k]
+            });
+          }
+        }
+        cards = shuffle(cards);
+
+        var w = Math.max(300, arena.clientWidth);
+        var h = Math.max(380, arena.clientHeight);
+        var cols = 4;
+        var rows = 4;
+        var cellW = w / cols;
+        var cellH = h / rows;
+
+        for (var i = 0; i < cards.length; i++) {
+          var col = i % cols;
+          var row = Math.floor(i / cols);
+          var r = getRadiusForCount(1);
+          var jitterX = (Math.random() - 0.5) * 14;
+          var jitterY = (Math.random() - 0.5) * 14;
+          var x = Math.min(w - r - 6, Math.max(r + 6, cellW * (col + 0.5) + jitterX));
+          var y = Math.min(h - r - 6, Math.max(r + 6, cellH * (row + 0.5) + jitterY));
+
+          var b = {
+            id: nextUid++,
+            groupId: cards[i].groupId,
+            groupName: cards[i].groupName,
+            allItems: cards[i].allItems,
+            words: [cards[i].word],
+            x: x,
+            y: y,
+            vx: (Math.random() - 0.5) * 0.45,
+            vy: (Math.random() - 0.5) * 0.45,
+            r: r,
+            scale: 1,
+            el: null,
+            mainEl: null,
+            badgeEl: null
+          };
+          createBubbleElement(b);
+          bubbles.push(b);
+        }
+
+        updateHeader();
+      }
       function spawnPopBurst(x, y, color) {
         var colors = [color || "#facc15", "#38bdf8", "#4ade80", "#f8fafc"];
         for (var i = 0; i < 18; i++) {
@@ -586,10 +929,12 @@
             activeCountryIdx += 1;
             updateHeader();
           } else {
+            addHubPoints(100);
             var nextContIdx = (continentIdx + 1) % CONTINENT_LEVELS.length;
             var nextContName = CONTINENT_LEVELS[nextContIdx].continent;
-            modalTitle.textContent = cont.continent + " Kıtası Tamamlandı!";
-            modalDesc.textContent = "Tüm ülke şehirlerini 4'leyip patlattın. Sıradaki kıta: " + nextContName + ".";
+            statusText.textContent = trUpper(cont.continent) + " kıtası bitti! +100 Bonus Puan";
+            modalTitle.textContent = cont.continent + " Kıtası Tamamlandı! (+100 Bonus)";
+            modalDesc.textContent = "Tüm ülke şehirlerini 4'leyip patlattın ve +100 kıta bonusu kazandın. Sıradaki kıta: " + nextContName + ".";
             btnNext.textContent = nextContName + " Kıtasına Geç";
             pendingAction = function () {
               continentIdx = nextContIdx;
@@ -600,9 +945,11 @@
         } else {
           updateHeader();
           if (solvedGroups.length >= 4) {
+            addHubPoints(100);
             var nextMix = (mixStageIdx + 1) % MIXED_STAGES.length;
-            modalTitle.textContent = "Harika Seri!";
-            modalDesc.textContent = "Dört grubun tamamını birleştirip patlattın. Yeni karışık havuz hazır.";
+            statusText.textContent = "Karışık seri tamamlandı! +100 Bonus Puan";
+            modalTitle.textContent = "Harika Seri! (+100 Bonus)";
+            modalDesc.textContent = "Dört grubun tamamını birleştirip patlattın ve +100 seri bonusu kazandın. Yeni karışık havuz hazır.";
             btnNext.textContent = "Sonraki Seriye Geç";
             pendingAction = function () {
               mixStageIdx = nextMix;
@@ -755,6 +1102,7 @@
         }
         rafId = requestAnimationFrame(tickPhysics);
       }
+
       btnModeGeo.addEventListener("click", function () {
         mode = "geo";
         btnModeGeo.classList.add("is-active");
