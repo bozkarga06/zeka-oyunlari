@@ -597,6 +597,63 @@
       var statusText = document.getElementById("statusText");
       var solvedStrip = document.getElementById("solvedStrip");
       var mapWrap = document.getElementById("mapWrap");
+            var URL_DUNYA = "https://githubusercontent.com";
+      var ISO3_MAP = {
+        de: "DEU", it: "ITA", nl: "NLD", gb: "GBR",
+        tr: "TUR", in: "IND", kr: "KOR", jp: "JPN",
+        ca: "CAN", us: "USA", br: "BRA", ar: "ARG",
+        ma: "MAR", eg: "EGY", ke: "KEN", za: "ZAF",
+        au: "AUS", nz: "NZL", pg: "PNG", fj: "FJI"
+      };
+      var CONTINENT_BOUNDS = {
+        "Avrupa":    { minLon: -12, maxLon: 22,  minLat: 35,  maxLat: 61 },
+        "Asya":      { minLon: 25,  maxLon: 147, minLat: 6,   maxLat: 46 },
+        "Amerika":   { minLon: -142, maxLon: -33, minLat: -56, maxLat: 72 },
+        "Afrika":    { minLon: -18, maxLon: 52,  minLat: -36, maxLat: 38 },
+        "Okyanusya": { minLon: 110, maxLon: 180, minLat: -48, maxLat: 0 }
+      };
+      var worldGeoCache = null;
+      var worldGeoLoading = false;
+
+      function ensureWorldGeo() {
+        if (worldGeoCache || worldGeoLoading) return;
+        worldGeoLoading = true;
+        fetch(URL_DUNYA)
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            worldGeoCache = (data && data.features) ? data.features : null;
+            worldGeoLoading = false;
+            updateHeader();
+          })
+          .catch(function () {
+            worldGeoLoading = false;
+          });
+      }
+
+      function geoFeatureToPath(feature, box) {
+        if (!feature || !feature.geometry) return "";
+        var g = feature.geometry;
+        var polys = g.type === "Polygon" ? [g.coordinates] : (g.type === "MultiPolygon" ? g.coordinates : []);
+        var spanLon = box.maxLon - box.minLon;
+        var spanLat = box.maxLat - box.minLat;
+        var d = "";
+        for (var p = 0; p < polys.length; p++) {
+          for (var r = 0; r < polys[p].length; r++) {
+            var ring = polys[p][r];
+            for (var i = 0; i < ring.length; i++) {
+              var lon = ring[i][0];
+              var lat = ring[i][1];
+              if (lon < -170 && box.minLon > 0) lon += 360;
+              var x = (((lon - box.minLon) / spanLon) * 340 + 10).toFixed(1);
+              var y = (((box.maxLat - lat) / spanLat) * 100 + 8).toFixed(1);
+              d += (i === 0 ? "M" : "L") + x + " " + y + " ";
+            }
+            d += "Z ";
+          }
+        }
+        return d;
+      }
+
       var overlay = document.getElementById("overlay");
       var modalTitle = document.getElementById("modalTitle");
       var modalDesc = document.getElementById("modalDesc");
@@ -696,36 +753,57 @@
           stagePill.textContent = "Seri " + (mixStageIdx + 1) + "/" + MIXED_STAGES.length + " • Kalan: " + (4 - solvedGroups.length);
         }
 
-        if (mapWrap) {
+                if (mapWrap) {
           if (mode === "geo") {
             mapWrap.classList.remove("is-hidden");
+            ensureWorldGeo();
             var mapCont = CONTINENT_LEVELS[continentIdx];
-            var paths = "";
-            for (var c = 0; c < mapCont.countries.length; c++) {
-              var country = mapCont.countries[c];
-              var cls = "map-country";
-              if (c < activeCountryIdx) {
-                cls += " is-done";
-              } else if (c === activeCountryIdx) {
-                cls += " is-active";
+            var box = CONTINENT_BOUNDS[mapCont.continent];
+            if (worldGeoCache && box) {
+              var bgPaths = "";
+              for (var f = 0; f < worldGeoCache.length; f++) {
+                var feat = worldGeoCache[f];
+                var dBg = geoFeatureToPath(feat, box);
+                if (dBg) {
+                  bgPaths += "<path class=\"map-land-bg\" d=\"" + dBg + "\"></path>";
+                }
               }
-              paths += "<path class=\"" + cls + "\" d=\"" + country.d + "\"><title>" + country.name + "</title></path>";
+              var fgPaths = "";
+              for (var c = 0; c < mapCont.countries.length; c++) {
+                var country = mapCont.countries[c];
+                var iso = ISO3_MAP[country.id];
+                var match = null;
+                for (var m = 0; m < worldGeoCache.length; m++) {
+                  if (worldGeoCache[m].id === iso) {
+                    match = worldGeoCache[m];
+                    break;
+                  }
+                }
+                var cls = "map-country";
+                if (c < activeCountryIdx) {
+                  cls += " is-done";
+                } else if (c === activeCountryIdx) {
+                  cls += " is-active";
+                }
+                var dCountry = match ? geoFeatureToPath(match, box) : country.d;
+                fgPaths += "<path class=\"" + cls + "\" d=\"" + dCountry + "\"><title>" + country.name + "</title></path>";
+              }
+              mapWrap.innerHTML = "<svg class=\"bb-continent-svg\" viewBox=\"0 0 360 116\">" + bgPaths + fgPaths + "</svg>";
+            } else {
+              var fallbackPaths = "";
+              for (var k = 0; k < mapCont.countries.length; k++) {
+                var fc = mapCont.countries[k];
+                var fCls = "map-country" + (k < activeCountryIdx ? " is-done" : (k === activeCountryIdx ? " is-active" : ""));
+                fallbackPaths += "<path class=\"" + fCls + "\" d=\"" + fc.d + "\"><title>" + fc.name + "</title></path>";
+              }
+              mapWrap.innerHTML = "<svg class=\"bb-continent-svg\" viewBox=\"0 0 360 116\">" + fallbackPaths + "</svg>";
             }
-                        var continentSilhouettes = {
-              "Avrupa": "M64 88 L72 62 L96 42 L112 18 L156 14 L212 12 L274 22 L292 58 L268 88 L226 108 L184 96 L138 92 L92 104 Z",
-              "Asya": "M54 54 L106 24 L204 12 L316 24 L328 66 L284 96 L202 108 L138 86 L62 82 Z",
-              "Amerika": "M72 10 L248 10 L232 46 L176 58 L194 68 L268 74 L234 112 L188 112 L172 72 L134 64 L96 44 Z",
-              "Afrika": "M108 14 L234 14 L268 48 L244 92 L198 112 L164 106 L146 66 L104 52 Z",
-              "Okyanusya": "M98 28 L224 14 L312 32 L288 102 L236 102 L224 88 L112 92 Z"
-            };
-            var bgPath = continentSilhouettes[mapCont.continent] || "";
-            mapWrap.innerHTML = "<svg class=\"bb-continent-svg\" viewBox=\"0 0 360 116\"><path class=\"map-land-bg\" d=\"" + bgPath + "\"></path>" + paths + "</svg>";
-
           } else {
             mapWrap.classList.add("is-hidden");
             mapWrap.innerHTML = "";
           }
         }
+
       }
 
       function renderSolvedStrip() {
