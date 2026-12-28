@@ -5,6 +5,7 @@
     blok: 'Blok Kırma',
     bricks: 'Blok Kırma',
     balon: 'Balon Patlatma',
+    baloncuk_grup: 'Baloncuk Grup Birleştirme',
     bubbles: 'Top Patlatma',
     top: 'Zıplayan Top',
     bounce: 'Zıplayan Top',
