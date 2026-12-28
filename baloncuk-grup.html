@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Baloncuk Grup — BrainBox TR</title>
+  <style>
+    :root {
+      --bg-deep: #071120;
+      --bg-panel: #0f172a;
+      --bg-card: #132238;
+      --gold: #facc15;
+      --cyan: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-soft: rgba(56, 189, 248, 0.22);
+      --ok: #22c55e;
+      --err: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 20% 10%, #102544 0%, var(--bg-deep) 58%, #040a14 100%);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .hub-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px;
+      background: rgba(7, 17, 32, 0.94);
+      border-bottom: 1px solid var(--border-soft);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(8px);
+    }
+
+    .hub-nav a {
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      transition: transform 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .hub-nav a:hover,
+    .hub-nav a.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    #zeka-profil-bar {
+      max-width: 960px;
+      margin: 8px auto 0;
+      padding: 0 12px;
+    }
+
+    .bb-wrap {
+      max-width: 960px;
+      margin: 10px auto 28px;
+      padding: 0 12px;
+    }
+
+    .bb-header {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(19, 34, 56, 0.92));
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36);
+    }
+
+    .bb-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .bb-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      color: var(--gold);
+    }
+
+    .bb-modes {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .bb-btn {
+      border: 1px solid var(--border-soft);
+      background: #0b1629;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .bb-btn:active {
+      transform: scale(0.96);
+    }
+
+    .bb-btn.is-active {
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.2), rgba(56, 189, 248, 0.2));
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .bb-target-banner {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(7, 17, 32, 0.85);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .bb-target-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .bb-target-label span {
+      color: var(--gold);
+    }
+    .bb-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .bb-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: var(--cyan);
+    }
+
+    .bb-pill.gold {
+      background: rgba(250, 204, 21, 0.12);
+      border-color: rgba(250, 204, 21, 0.35);
+      color: var(--gold);
+    }
+
+    .bb-arena {
+      position: relative;
+      margin-top: 12px;
+      width: 100%;
+      height: 520px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border-soft);
+      background:
+        radial-gradient(circle at 18% 22%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 82% 76%, rgba(250, 204, 21, 0.12), transparent 38%),
+        radial-gradient(circle at 50% 50%, #0d1d35 0%, #060f1d 100%);
+      box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.55), 0 18px 36px rgba(0, 0, 0, 0.4);
+      touch-action: none;
+    }
+
+    .bubble {
+      position: absolute;
+      left: 0;
+      top: 0;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px;
+      cursor: grab;
+      color: #f8fafc;
+      font-weight: 800;
+      line-height: 1.15;
+      background:
+        radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.12) 26%, rgba(56, 189, 248, 0.24) 68%, rgba(15, 23, 42, 0.86) 100%);
+      border: 2px solid rgba(186, 230, 253, 0.62);
+      box-shadow:
+        inset -8px -12px 20px rgba(7, 17, 32, 0.55),
+        inset 6px 8px 14px rgba(255, 255, 255, 0.25),
+        0 10px 22px rgba(0, 0, 0, 0.4);
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
+      will-change: transform, width, height;
+      transition: box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .bubble.is-merged {
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.58) 0%, rgba(250, 204, 21, 0.26) 36%, rgba(56, 189, 248, 0.34) 72%, rgba(15, 23, 42, 0.9) 100%);
+      border-color: var(--gold);
+      box-shadow:
+        0 0 24px rgba(250, 204, 21, 0.42),
+        inset -8px -12px 20px rgba(7, 17, 32, 0.55),
+        inset 6px 8px 14px rgba(255, 255, 255, 0.32);
+    }
+
+    .bubble.is-selected {
+      border-color: var(--gold);
+      box-shadow:
+        0 0 0 4px rgba(250, 204, 21, 0.34),
+        0 0 28px rgba(56, 189, 248, 0.65);
+      z-index: 25;
+    }
+
+    .bubble.is-dragging {
+      cursor: grabbing;
+      z-index: 30;
+      border-color: #fde047;
+    }
+
+    .bubble.is-shake {
+      border-color: var(--err);
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.65);
+    }
+
+    .bubble-main {
+      font-size: 13px;
+      word-break: break-word;
+      pointer-events: none;
+    }
+
+    .bubble.is-merged .bubble-main {
+      font-size: 11px;
+      line-height: 1.22;
+      max-width: 92%;
+    }
+
+    .bubble-count {
+      margin-top: 3px;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(7, 17, 32, 0.8);
+      color: var(--gold);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      pointer-events: none;
+    }
+
+    .pop-particle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 35;
+    }
+
+    .bb-footer {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .bb-solved-strip {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .bb-solved-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #86efac;
+    }
+
+    .bb-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 17, 32, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 45;
+      backdrop-filter: blur(5px);
+    }
+
+    .bb-overlay.is-open {
+      display: flex;
+    }
+
+    .bb-modal {
+      width: 100%;
+      max-width: 380px;
+      background: var(--bg-panel);
+      border: 1px solid var(--gold);
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6);
+    }
+
+    .bb-modal h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      color: var(--gold);
+    }
+
+    .bb-modal p {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .bb-modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 600px) {
+      .bb-arena {
+        height: 460px;
+      }
+      .bubble-main {
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="index.html">🏠 Ana Sayfa</a>
+    <a href="index.html#eslestirme" class="active">🧠 Eşleştirme</a>
+    <a href="index.html#kelime">🔤 Kelime</a>
+    <a href="index.html#klasik">🎮 Klasik</a>
+    <a href="satranc.html">♟ Satranç</a>
+  </nav>
+
+  <div id="zeka-profil-bar"></div>
+
+  <main class="bb-wrap">
+    <section class="bb-header">
+      <div class="bb-top-row">
+        <h1 class="bb-title">🫧 Baloncuk Grup Birleştirme</h1>
+        <div class="bb-modes">
+          <button type="button" class="bb-btn is-active" id="btnModeGeo">🌍 Ülke &amp; Şehirler</button>
+          <button type="button" class="bb-btn" id="btnModeMix">🧩 Karışık 4'lemeler</button>
+          <button type="button" class="bb-btn" id="btnHint">💡 İpucu</button>
+          <button type="button" class="bb-btn" id="btnRestart">↻ Yenile</button>
+        </div>
+      </div>
+
+      <div class="bb-target-banner">
+        <div class="bb-target-label" id="targetLabel">Biliyor musun: <span>Almanya</span></div>
+        <div class="bb-stats">
+          <span class="bb-pill" id="stagePill">Avrupa • 1/4</span>
+          <span class="bb-pill gold" id="scorePill">Puan: 0</span>
+          <span class="bb-pill" id="bestPill">Rekor: 0</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="bb-arena" id="arena">
+      <div class="bb-overlay" id="overlay">
+        <div class="bb-modal">
+          <h2 id="modalTitle">Harika!</h2>
+          <p id="modalDesc">Tüm gruplar birleştirilip patlatıldı.</p>
+          <div class="bb-modal-actions">
+            <button type="button" class="bb-btn is-active" id="btnNext">Devam Et</button>
+            <a href="index.html" class="bb-btn">← Ana Sayfaya Dön</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="bb-footer">
+      <span id="statusText">Aynı gruba ait baloncukları sürükleyip üst üste bırak veya sırayla dokun. 4'lü olunca büyüyüp patlar!</span>
+      <span>Hedef: Her grupta 4 baloncuk</span>
+    </div>
+
+    <div class="bb-solved-strip" id="solvedStrip"></div>
+  </main>
+
+  <script src="efektler.js"></script>
+  <script src="ortak.js"></script>
+  <script src="rekor-takip.js"></script>
+      function spawnPopBurst(x, y, color) {
+        var colors = [color || "#facc15", "#38bdf8", "#4ade80", "#f8fafc"];
+        for (var i = 0; i < 18; i++) {
+          (function (idx) {
+            var p = document.createElement("div");
+            p.className = "pop-particle";
+            p.style.left = (x - 5) + "px";
+            p.style.top = (y - 5) + "px";
+            p.style.background = colors[idx % colors.length];
+            arena.appendChild(p);
+
+            var angle = (Math.PI * 2 * idx) / 18 + Math.random() * 0.2;
+            var dist = 36 + Math.random() * 76;
+            var dx = Math.cos(angle) * dist;
+            var dy = Math.sin(angle) * dist;
+
+            p.animate(
+              [
+                { transform: "translate3d(0,0,0) scale(1)", opacity: 1 },
+                { transform: "translate3d(" + dx + "px," + dy + "px,0) scale(0.15)", opacity: 0 }
+              ],
+              { duration: 520 + Math.random() * 180, easing: "cubic-bezier(.16,.84,.44,1)" }
+            ).onfinish = function () {
+              if (p.parentNode) p.parentNode.removeChild(p);
+            };
+          })(i);
+        }
+      }
+
+      function flashReject(a, b) {
+        playFx("hata");
+        var dx = b.x - a.x || 1;
+        var dy = b.y - a.y || 1;
+        var len = Math.hypot(dx, dy) || 1;
+        a.vx -= (dx / len) * 2.2;
+        a.vy -= (dy / len) * 2.2;
+        b.vx += (dx / len) * 2.2;
+        b.vy += (dy / len) * 2.2;
+        a.el.classList.add("is-shake");
+        b.el.classList.add("is-shake");
+        setTimeout(function () {
+          if (a.el) a.el.classList.remove("is-shake");
+          if (b.el) b.el.classList.remove("is-shake");
+        }, 320);
+      }
+
+      function tryMerge(a, b) {
+        if (!a || !b || a.id === b.id) return false;
+
+        if (mode === "geo") {
+          var expectedCountry = CONTINENT_LEVELS[continentIdx].countries[activeCountryIdx];
+          if (a.groupId !== expectedCountry.id || b.groupId !== expectedCountry.id) {
+            statusText.textContent = "Önce üstte gösterilen ülke olan " + expectedCountry.name + " şehirlerini birleştir!";
+            flashReject(a, b);
+            return false;
+          }
+        }
+
+        if (a.groupId !== b.groupId) {
+          statusText.textContent = "Bu iki baloncuk aynı gruba ait değil.";
+          flashReject(a, b);
+          return false;
+        }
+
+        for (var i = 0; i < b.words.length; i++) {
+          if (a.words.indexOf(b.words[i]) === -1) {
+            a.words.push(b.words[i]);
+          }
+        }
+        a.x = (a.x + b.x) / 2;
+        a.y = (a.y + b.y) / 2;
+        a.scale = 1.24;
+
+        if (b.el && b.el.parentNode) {
+          b.el.parentNode.removeChild(b.el);
+        }
+        bubbles = bubbles.filter(function (item) {
+          return item.id !== b.id;
+        });
+
+        selectedId = a.id;
+        syncBubbleVisual(a);
+        playFx("hamle");
+
+        if (a.words.length >= 4) {
+          var popX = a.x;
+          var popY = a.y;
+          var gName = a.groupName;
+          var gItems = a.allItems.slice();
+
+          setTimeout(function () {
+            spawnPopBurst(popX, popY, "#facc15");
+            playFx("basari");
+            if (a.el && a.el.parentNode) {
+              a.el.parentNode.removeChild(a.el);
+            }
+            bubbles = bubbles.filter(function (item) {
+              return item.id !== a.id;
+            });
+            selectedId = null;
+
+            solvedGroups.push({ name: gName, items: gItems });
+            renderSolvedStrip();
+            addHubPoints(40);
+            statusText.textContent = trUpper(gName) + " 4'lüsü büyüyüp patladı! +40 Puan";
+
+            onGroupCleared();
+          }, 180);
+        } else {
+          statusText.textContent = a.groupName + " grubu büyüyor (" + a.words.length + "/4). Kalanları ekle!";
+        }
+
+        return true;
+      }
+
+      function onGroupCleared() {
+        if (mode === "geo") {
+          var cont = CONTINENT_LEVELS[continentIdx];
+          if (activeCountryIdx + 1 < cont.countries.length) {
+            activeCountryIdx += 1;
+            updateHeader();
+          } else {
+            var nextContIdx = (continentIdx + 1) % CONTINENT_LEVELS.length;
+            var nextContName = CONTINENT_LEVELS[nextContIdx].continent;
+            modalTitle.textContent = cont.continent + " Kıtası Tamamlandı!";
+            modalDesc.textContent = "Tüm ülke şehirlerini 4'leyip patlattın. Sıradaki kıta: " + nextContName + ".";
+            btnNext.textContent = nextContName + " Kıtasına Geç";
+            pendingAction = function () {
+              continentIdx = nextContIdx;
+              spawnStage();
+            };
+            overlay.classList.add("is-open");
+          }
+        } else {
+          updateHeader();
+          if (solvedGroups.length >= 4) {
+            var nextMix = (mixStageIdx + 1) % MIXED_STAGES.length;
+            modalTitle.textContent = "Harika Seri!";
+            modalDesc.textContent = "Dört grubun tamamını birleştirip patlattın. Yeni karışık havuz hazır.";
+            btnNext.textContent = "Sonraki Seriye Geç";
+            pendingAction = function () {
+              mixStageIdx = nextMix;
+              spawnStage();
+            };
+            overlay.classList.add("is-open");
+          }
+        }
+      }
+      function onBubblePointerDown(ev, b) {
+        if (overlay.classList.contains("is-open")) return;
+        ev.preventDefault();
+        playFx("tikla");
+
+        var rect = arena.getBoundingClientRect();
+        dragState = {
+          bubble: b,
+          pointerId: ev.pointerId,
+          startX: ev.clientX,
+          startY: ev.clientY,
+          offsetX: ev.clientX - rect.left - b.x,
+          offsetY: ev.clientY - rect.top - b.y,
+          moved: false
+        };
+        b.el.classList.add("is-dragging");
+        if (b.el.setPointerCapture) {
+          try {
+            b.el.setPointerCapture(ev.pointerId);
+          } catch (e) {}
+        }
+      }
+
+      window.addEventListener("pointermove", function (ev) {
+        if (!dragState || ev.pointerId !== dragState.pointerId) return;
+        var b = dragState.bubble;
+        var rect = arena.getBoundingClientRect();
+        var distMoved = Math.hypot(ev.clientX - dragState.startX, ev.clientY - dragState.startY);
+        if (distMoved > 6) dragState.moved = true;
+
+        b.x = Math.min(rect.width - b.r - 4, Math.max(b.r + 4, ev.clientX - rect.left - dragState.offsetX));
+        b.y = Math.min(rect.height - b.r - 4, Math.max(b.r + 4, ev.clientY - rect.top - dragState.offsetY));
+        b.vx = 0;
+        b.vy = 0;
+        syncBubbleVisual(b);
+      });
+
+      window.addEventListener("pointerup", function (ev) {
+        if (!dragState || ev.pointerId !== dragState.pointerId) return;
+        var b = dragState.bubble;
+        var wasMoved = dragState.moved;
+        b.el.classList.remove("is-dragging");
+        dragState = null;
+
+        if (wasMoved) {
+          var target = null;
+          var bestOverlap = 0;
+          for (var i = 0; i < bubbles.length; i++) {
+            var other = bubbles[i];
+            if (other.id === b.id) continue;
+            var d = Math.hypot(other.x - b.x, other.y - b.y);
+            var threshold = (b.r + other.r) * 0.86;
+            if (d < threshold && threshold - d > bestOverlap) {
+              bestOverlap = threshold - d;
+              target = other;
+            }
+          }
+          if (target) {
+            tryMerge(target, b);
+          }
+          return;
+        }
+
+        if (selectedId === null) {
+          selectedId = b.id;
+          syncBubbleVisual(b);
+        } else if (selectedId === b.id) {
+          selectedId = null;
+          syncBubbleVisual(b);
+        } else {
+          var first = null;
+          for (var j = 0; j < bubbles.length; j++) {
+            if (bubbles[j].id === selectedId) {
+              first = bubbles[j];
+              break;
+            }
+          }
+          selectedId = null;
+          if (first) {
+            syncBubbleVisual(first);
+            tryMerge(first, b);
+          }
+        }
+      });
+
+      function tickPhysics() {
+        var w = arena.clientWidth;
+        var h = arena.clientHeight;
+        if (w > 0 && h > 0) {
+          for (var i = 0; i < bubbles.length; i++) {
+            var a = bubbles[i];
+            var isDragged = dragState && dragState.bubble.id === a.id;
+
+            a.scale += (1 - a.scale) * 0.14;
+
+            if (!isDragged) {
+              a.x += a.vx;
+              a.y += a.vy;
+              a.vx *= 0.992;
+              a.vy *= 0.992;
+
+              if (a.x < a.r + 6) {
+                a.x = a.r + 6;
+                a.vx = Math.abs(a.vx) * 0.85 + 0.15;
+              } else if (a.x > w - a.r - 6) {
+                a.x = w - a.r - 6;
+                a.vx = -Math.abs(a.vx) * 0.85 - 0.15;
+              }
+              if (a.y < a.r + 6) {
+                a.y = a.r + 6;
+                a.vy = Math.abs(a.vy) * 0.85 + 0.15;
+              } else if (a.y > h - a.r - 6) {
+                a.y = h - a.r - 6;
+                a.vy = -Math.abs(a.vy) * 0.85 - 0.15;
+              }
+            }
+
+            for (var j = i + 1; j < bubbles.length; j++) {
+              var b = bubbles[j];
+              var dx = b.x - a.x;
+              var dy = b.y - a.y;
+              var dist = Math.hypot(dx, dy) || 0.01;
+              var minDist = a.r + b.r + 6;
+              if (dist < minDist) {
+                var push = (minDist - dist) * 0.08;
+                var nx = dx / dist;
+                var ny = dy / dist;
+                if (!isDragged) {
+                  a.x -= nx * push;
+                  a.y -= ny * push;
+                }
+                if (!(dragState && dragState.bubble.id === b.id)) {
+                  b.x += nx * push;
+                  b.y += ny * push;
+                }
+              }
+            }
+
+            syncBubbleVisual(a);
+          }
+        }
+        rafId = requestAnimationFrame(tickPhysics);
+      }
+      btnModeGeo.addEventListener("click", function () {
+        mode = "geo";
+        btnModeGeo.classList.add("is-active");
+        btnModeMix.classList.remove("is-active");
+        spawnStage();
+      });
+
+      btnModeMix.addEventListener("click", function () {
+        mode = "mix";
+        btnModeMix.classList.add("is-active");
+        btnModeGeo.classList.remove("is-active");
+        spawnStage();
+      });
+
+      btnHint.addEventListener("click", function () {
+        var targetId = mode === "geo"
+          ? CONTINENT_LEVELS[continentIdx].countries[activeCountryIdx].id
+          : (bubbles.length > 0 ? bubbles[0].groupId : null);
+        var pair = bubbles.filter(function (item) {
+          return item.groupId === targetId;
+        });
+        if (pair.length >= 2) {
+          pair[0].scale = 1.2;
+          pair[1].scale = 1.2;
+          selectedId = pair[0].id;
+          syncBubbleVisual(pair[0]);
+          syncBubbleVisual(pair[1]);
+          statusText.textContent = "İpucu: \"" + pair[0].words[0] + "\" ile \"" + pair[1].words[0] + "\" aynı grupta!";
+          playFx("tikla");
+        }
+      });
+
+      btnRestart.addEventListener("click", function () {
+        spawnStage();
+      });
+
+      btnNext.addEventListener("click", function () {
+        overlay.classList.remove("is-open");
+        if (typeof pendingAction === "function") {
+          var fn = pendingAction;
+          pendingAction = null;
+          fn();
+        } else {
+          spawnStage();
+        }
+      });
+
+      window.addEventListener("resize", function () {
+        for (var i = 0; i < bubbles.length; i++) {
+          syncBubbleVisual(bubbles[i]);
+        }
+      });
+
+      spawnStage();
+      if (!rafId) {
+        rafId = requestAnimationFrame(tickPhysics);
+      }
+    })();
+  </script>
+</body>
+</html>
