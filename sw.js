@@ -9,6 +9,7 @@ const OFFLINE_ASSETS = [
   './anlamlar.js',
   './arena.html',
   './arena.js',
+ './baloncuk-grup.html',
   './bilgi-carki.js',
   './bilgicarki.html',
   './blok.html',
