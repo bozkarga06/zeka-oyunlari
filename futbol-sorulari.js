@@ -282,7 +282,7 @@ window.FUTBOL_HALKA_SORULARI = {
     { kat: "Futbolcu", s: "Türk futbolunda 'Taçsız Kral' lakabıyla anılan efsane golcü?", c: "Metin Oktay", alt: ["Oktay"] },
     { kat: "Gelenek", s: "Hat-trick yapan oyuncuya maç sonunda geleneksel olarak hediye edilen nesne?", c: "Maç Topu", alt: ["Top"] },
     { kat: "Futbolcu", s: "FIFA Dünya Kupası tarihinin 16 golle en golcü Alman futbolcusu?", c: "Miroslav Klose", alt: ["Klose"] },
-    { kat: "Futbolcu", s: "Trabzonspor'un 2021-2022 şampiyon kadrosunda yer alan Napoli efsanesi Slovak orta saha?", c: "Marek Hamšík", alt: ["Hamsik", "Hamşik"] },
+    { kat: "Futbolcu", s: "Trabzonspor'un 2021-2022 şampiyon kadrosunda yer alan Napoli efsanesi Slovak orta saha?", c: "Marek Hamšík", alt: ["Hamsik","Marek", "Hamşik"] },
     { kat: "Teknik Direktör", s: "Dünya Kupası'nı hem futbolcu hem teknik direktör olarak kazanan tarihteki ilk isim?", c: "Mário Zagallo", alt: ["Zagallo", "Mario Zagallo"] },
     { kat: "Futbolcu", s: "Galatasaray'ın 2000 UEFA Süper Kupa finalinde Real Madrid'e iki golünü de atan Brezilyalı golcüsü?", c: "Mário Jardel", alt: ["Jardel", "Mario Jardel"] },
     { kat: "Teknik Direktör", s: "Galatasaray'ın 1988-1989 Şampiyon Kulüpler Kupası yarı finalindeki teknik direktörü?", c: "Mustafa Denizli", alt: ["Denizli"] },
