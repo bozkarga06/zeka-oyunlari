@@ -1193,23 +1193,15 @@ function getRankBadgeText(pts) {
       if (navigator.vibrate) navigator.vibrate(pattern);
     };
   }
-    if (document.head && !document.querySelector('link[rel*="icon"]')) {
+        if (document.head) {
+      document.querySelectorAll('link[rel*="icon"]').forEach(function (el) { el.remove(); });
       const fav = document.createElement('link');
       fav.rel = 'icon';
       fav.type = 'image/svg+xml';
-            const svgNs = 'http://' + ['www', 'w3', 'org'].join('.') + '/2000/svg';
-      fav.href = 'data:image/svg+xml,' + encodeURIComponent(
-        '<svg xmlns="' + svgNs + '" viewBox="0 0 64 64">' +
-        '<rect width="64" height="64" rx="16" fill="#071120"/>' +
-        '<rect x="5" y="5" width="54" height="54" rx="14" fill="none" stroke="#38bdf8" stroke-width="3.5"/>' +
-        '<path d="M32 13c-9.4 0-17 7.3-17 16.4 0 5.8 3 10.7 7.8 13.7 1.3.8 2.2 2.2 2.2 3.8V49h14v-2.1c0-1.6.9-3 2.2-3.8 4.8-3 7.8-7.9 7.8-13.7C49 20.3 41.4 13 32 13z" fill="#facc15" fill-opacity="0.2" stroke="#facc15" stroke-width="3.2" stroke-linejoin="round"/>' +
-        '<path d="M32 18v22M26 24c-3 0-4.5 2-4.5 4.2 0 1.9 1.4 3.4 3.3 3.7M38 24c3 0 4.5 2 4.5 4.2 0 1.9-1.4 3.4-3.3 3.7M25 34.5c2 1.8 4.5 2.5 7 2.5s5-.7 7-2.5" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>' +
-        '<rect x="26" y="51" width="12" height="3.5" rx="1.7" fill="#f8fafc"/>' +
-        '</svg>'
-      );
-
+      fav.href = './favicon.svg?v=1';
       document.head.appendChild(fav);
     }
+
 
   function setupNetworkBanner() {
     if (document.getElementById('hub-network-banner')) return;
