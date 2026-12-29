@@ -3275,3 +3275,81 @@ window.BozkargaBolumSistemi = (function () {
     }
   };
 })();
+(function () {
+  "use strict";
+
+  var KLASIK_OYUNLAR = [
+    "klasik", "2048", "o2048", "mayin", "sayitahmin", "blok", "bricks",
+    "balon", "bubbles", "yilan", "tetris", "bounce", "galaksi", "dino", "xox",
+    "naravcisi", "bozkarga", "oklabirenti", "susiralama", "renkkoprusu",
+    "tekcizgi", "labirent"
+  ];
+
+  var KELIME_MANTIK_OYUNLAR = [
+    "kelime", "anagram", "anagramcaprazi", "harfmerdiveni", "cagrisim",
+    "sifrelisoz", "kelimeara", "harfcarki", "isimsehir", "adamasmaca",
+    "adam", "hafiza", "baloncuk-grup", "baloncuk_grup", "sudoku",
+    "sifrekirma", "sifre", "hanoi", "simon", "refleks", "isiklarisondur",
+    "kaydirmalisayi", "queens", "sayiyolu", "satranc", "dama", "tavla",
+    "amiral", "mangala", "sos", "patibahce", "vidasomun", "sevimlihuni",
+    "kervanterazisi", "ruzgargulu", "yankiodasi", "carpan", "mahjong",
+    "okpuzzle", "matkare", "sayiesles", "nonogram", "othello", "tangram",
+    "bilgicarki", "futbol-halkasi", "futbol_halkasi", "milyonyolu",
+    "plaka", "harita", "haritalar"
+  ];
+
+  function detectPlayedCategory() {
+    var params = new URLSearchParams(location.search || "");
+    var qGame = String(params.get("oyun") || "").trim().toLowerCase();
+    var file = (location.pathname.split("/").pop() || "").replace(/\.html?$/i, "").toLowerCase();
+    var token = qGame || file;
+
+    if (KLASIK_OYUNLAR.indexOf(token) !== -1 || file === "klasik") {
+      return "klasik";
+    }
+    if (KELIME_MANTIK_OYUNLAR.indexOf(token) !== -1 || file === "kelime") {
+      return "kelime";
+    }
+    return "";
+  }
+
+  function markCategoryMissionDone() {
+    var cat = detectPlayedCategory();
+    if (!cat) return;
+    try {
+      var d = new Date();
+      var today = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      var key = "bb_daily_cat_done_" + today;
+      var data = JSON.parse(localStorage.getItem(key) || "{}");
+      data[cat] = true;
+      localStorage.setItem(key, JSON.stringify(data));
+      window.dispatchEvent(new CustomEvent("bb:kategori-gorev-tamam", { detail: { kategori: cat, gun: today } }));
+    } catch (e) {}
+  }
+
+  function wrapPointAdder() {
+    if (!window.ZekaSistemi || typeof window.ZekaSistemi.puanEkle !== "function") return false;
+    if (window.ZekaSistemi.puanEkle._catWrapped) return true;
+    var orig = window.ZekaSistemi.puanEkle;
+        var wrapped = function (puan, kaynak) {
+      var cat = detectPlayedCategory();
+      var etkinKaynak = kaynak;
+      if (!etkinKaynak && cat === "klasik") {
+        etkinKaynak = "xox";
+      } else if (!etkinKaynak && cat === "kelime") {
+        etkinKaynak = "kelime";
+      }
+      var res = orig.call(this, puan, etkinKaynak);
+      markCategoryMissionDone();
+      return res;
+    };
+
+    wrapped._catWrapped = true;
+    window.ZekaSistemi.puanEkle = wrapped;
+    return true;
+  }
+
+  if (!wrapPointAdder()) {
+    setTimeout(wrapPointAdder, 600);
+  }
+})();
