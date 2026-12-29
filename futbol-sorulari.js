@@ -115,7 +115,7 @@ window.FUTBOL_HALKA_SORULARI = {
     { kat: "Futbolcu", s: "Hırvatistan'ın 1998 Dünya Kupası gol kralı forveti?", c: "Davor Šuker", alt: ["Suker", "Şuker"] },
     { kat: "Futbolcu", s: "Hollanda ve Arsenal'in tek vuruş ustası efsane forveti?", c: "Dennis Bergkamp", alt: ["Bergkamp"] },
     { kat: "Futbolcu", s: "İtalya ve Roma'nın uzun yıllar orta sahasında oynayan kaptanı?", c: "Daniele De Rossi", alt: ["De Rossi"] },
-    { kat: "Futbolcu", s: "Galatasaray ve A Milli Takım'da oynayan eski stoper ve sol kanat oyuncusu?", c: "Dries Mertens", alt: ["Mertens"] },
+     { kat: "Futbolcu", s: "Galatasaray ve Napoli formalarıyla tanınan Belçikalı hücum oyuncusu?", c: "Dries Mertens", alt: ["Mertens"] },
     { kat: "Futbolcu", s: "Beşiktaş'ta forma giyen Senegalli forvet?", c: "Demba Ba", alt: ["Ba"] },
     { kat: "Futbolcu", s: "Uruguaylı forvet Diego'nun 2010 Dünya Kupası'nda Altın Top kazanan tam adı?", c: "Diego Forlán", alt: ["Forlan", "Forlán"] },
     { kat: "Futbolcu", s: "Atletico Madrid ve Uruguay'ın uzun yıllar kaptanlığını yapan stoper?", c: "Diego Godín", alt: ["Godin", "Godín"] },
@@ -126,8 +126,6 @@ window.FUTBOL_HALKA_SORULARI = {
     { kat: "Kulüp", s: "Ukrayna'nın başkentini temsil eden mavi-beyazlı köklü kulüp?", c: "Dinamo Kiev", alt: ["Dynamo Kyiv"] },
     { kat: "Kulüp", s: "Denizli'nin yeşil-siyahlı köklü futbol kulübü?", c: "Denizlispor", alt: ["Denizli"] },
     { kat: "Turnuva", s: "FIFA tarafından dört yılda bir düzenlenen en büyük milli takımlar turnuvası?", c: "Dünya Kupası", alt: ["FIFA Dünya Kupası"] }
-
-
   ],
   "E": [
     { kat: "Kural", s: "Kaleci hariç oyuncuların topa kol veya elle müdahale ettiği kural ihlali?", c: "Elle Oynama", alt: ["El", "Handball"] },
@@ -140,12 +138,10 @@ window.FUTBOL_HALKA_SORULARI = {
     { kat: "Teknik Direktör", s: "Trabzonspor'un 2020 Türkiye Kupası zaferinde takımın başında olan teknik direktör?", c: "Eddie Newton", alt: ["Newton"] },
     { kat: "Teknik Direktör", s: "Fenerbahçe'nin 2013-2014 sezonunda Nisan ayında şampiyon olduğu teknik direktör?", c: "Ersun Yanal", alt: ["Yanal"] },
     { kat: "Futbolcu", s: "İngiltere Premier Lig'de 38 maçlık sezonda 36 golle rekor kıran Norveçli golcü?", c: "Erling Haaland", alt: ["Haaland"] },
-    { kat: "Futbolcu", s: "Trabzonspor'un 2010-2011 sezonunda sağ kanatta oynayıp Galatasaray'a transfer olan milli futbolcu?", c: "Engin Baytar", alt: ["Baytar","Engin"] },
+    { kat: "Futbolcu", s: "Trabzonspor'un 2010-2011 sezonunda sağ kanatta oynayıp Galatasaray'a transfer olan milli futbolcu?", c: "Engin Baytar", alt: ["Baytar", "Engin"] },
     { kat: "Futbolcu", s: "Trabzonspor'un 2010-2011 sezonunda sadece 23 gol yediği savunmanın göbeğindeki milli stoperi?", c: "Egemen Korkmaz", alt: ["Egemen"] },
     { kat: "Futbolcu", s: "Adana Demirspor'un 2022-2023 sezonunda ligi 4. bitirip Avrupa'ya gittiği kadrodaki milli kalecisi?", c: "Ertaç Özbir", alt: ["Ertaç"] },
-    { kat: "Kulüp", s: "Shota Arveladze'nin Trabzonspor formasıyla tek maçta 5 gol attığı unutulmaz maçtaki rakip?", c: "Eskişehirspor", alt: ["Es-Es", "Eskişehir"] },
-
-
+    { kat: "Kulüp", s: "Shota Arveladze'nin Trabzonspor formasıyla tek maçta 5 gol attığı unutulmaz maçtaki rakip?", c: "Eskişehirspor", alt: ["Es-Es", "Eskişehir"] }
   ],
   "F": [
     { kat: "Teknik Direktör", s: "Türkiye'nin EURO 2008'de yarı finale yükseldiği turnuvadaki teknik direktörü?", c: "Fatih Terim", alt: ["Terim"] },
@@ -154,10 +150,7 @@ window.FUTBOL_HALKA_SORULARI = {
     { kat: "Kulüp", s: "Sarı-lacivert renkleriyle Kadıköy'de mücadele eden Türk kulübü?", c: "Fenerbahçe" },
     { kat: "Kural", s: "Oyuncunun rakibine kural dışı müdahalesi sonucu çalınan düdük?", c: "Faul" },
     { kat: "Futbolcu", s: "Eskişehirspor'un 1970-1971'de Sevilla'yı 3-1 yendiği maçta hat-trick yapan efsane golcüsü?", c: "Fethi Heper", alt: ["Heper"] },
-    { kat: "Futbolcu", s: "1974 Dünya Kupası şampiyonu Batı Almanya'nın 'İmparator' lakaplı efsane libero kaptanı?", c: "Franz Beckenbauer", alt: ["Beckenbauer","Bekenbaur"] }
-
-
-
+    { kat: "Futbolcu", s: "1974 Dünya Kupası şampiyonu Batı Almanya'nın 'İmparator' lakaplı efsane libero kaptanı?", c: "Franz Beckenbauer", alt: ["Beckenbauer", "Bekenbaur"] }
   ],
   "G": [
     { kat: "Kulüp", s: "2000 yılında UEFA Kupası ve UEFA Süper Kupa'yı kazanan Türk kulübü?", c: "Galatasaray", alt: ["GS", "Cimbom"] },
@@ -165,15 +158,11 @@ window.FUTBOL_HALKA_SORULARI = {
     { kat: "Besteci", s: "UEFA Şampiyonlar Ligi müziğinin uyarlandığı 'Zadok the Priest' eserinin bestecisi?", c: "George Frideric Handel", alt: ["Handel", "Händel"] },
     { kat: "Teknik Direktör", s: "Beşiktaş'ın 1991-1992 sezonunda namağlup Süper Lig şampiyonu olduğu teknik direktör?", c: "Gordon Milne", alt: ["Milne"] },
     { kat: "Futbolcu", s: "Trabzonspor'un 2010-2011 sezonunda 82 puan topladığı kadronun Arjantinli orta sahası?", c: "Gustavo Colman", alt: ["Colman"] },
-    { kat: "Kulüp", s: "Sarı-kırmızı renkleriyle Süper Lig'de en çok şampiyon olan kulüp?", c: "Galatasaray" },
     { kat: "Kulüp", s: "İzmir'in sarı-kırmızılı köklü kulübü?", c: "Göztepe" },
     { kat: "Futbolcu", s: "Galatasaray'ın 1996-2000 yılları arasındaki UEFA Kupası ve lig zaferlerinin Rumen 10 numarası?", c: "Gheorghe Hagi", alt: ["Hagi"] },
     { kat: "Futbolcu", s: "Ballon d'Or (Altın Top) ödülünü kazanan tarihteki ilk ve tek Afrikalı Liberyalı efsane?", c: "George Weah", alt: ["Weah"] },
     { kat: "Futbolcu", s: "Fenerbahçe'nin 2007-2008 Şampiyonlar Ligi'nde Kadıköy'de 5'te 5 yaptığı sezonun milli sağ beki?", c: "Gökhan Gönül", alt: ["Gönül"] },
     { kat: "Futbolcu", s: "1962 Dünya Kupası'nda sakatlanan Pelé'nin yokluğunda Brezilya'yı şampiyonluğa taşıyan sağ açık?", c: "Garrincha", alt: ["Garinça"] }
-
-
-
   ],
   "H": [
     { kat: "Başarı", s: "Bir futbolcunun aynı maçta 3 gol atmasına verilen ad?", c: "Hat-Trick", alt: ["Hattrick", "Hatrik"] },
