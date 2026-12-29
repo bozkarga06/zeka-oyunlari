@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Futbol Harf Halkası — BrainBox TR</title>
+  <style>
+    :root {
+      --bg-deep: #071120;
+      --bg-panel: #0f172a;
+      --gold: #facc15;
+      --cyan: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --line: rgba(56, 189, 248, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 12%, #0d2b2a 0%, var(--bg-deep) 58%, #040914 100%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .hub-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px;
+      background: rgba(7, 17, 32, 0.94);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .hub-nav a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    .hub-nav a.active,
+    .hub-nav a:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    #zeka-profil-bar {
+      max-width: 920px;
+      margin: 8px auto 0;
+      padding: 0 12px;
+    }
+
+    .fh-wrap {
+      max-width: 920px;
+      margin: 10px auto 28px;
+      padding: 0 12px;
+    }
+
+    .fh-top {
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .fh-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .fh-pills {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .fh-pill {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--cyan);
+    }
+
+    .fh-pill.gold {
+      background: rgba(250, 204, 21, 0.14);
+      border-color: rgba(250, 204, 21, 0.45);
+      color: var(--gold);
+    }
+
+    .fh-pill.green {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+
+    .fh-stage {
+      margin-top: 12px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
+    }
+
+    .fh-ring {
+      position: relative;
+      width: 340px;
+      height: 340px;
+      max-width: 100%;
+      margin: 4px auto 12px;
+    }
+
+    .fh-letter {
+      position: absolute;
+      width: 32px;
+      height: 32px;
+      margin-left: -16px;
+      margin-top: -16px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      background: radial-gradient(circle at 30% 25%, #38bdf8, #1d4ed8 72%);
+      color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .fh-letter.is-current {
+      transform: scale(1.28);
+      border-color: var(--gold);
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.85);
+      z-index: 6;
+    }
+
+    .fh-letter.is-ok {
+      background: radial-gradient(circle at 30% 25%, #4ade80, #15803d 75%);
+      border-color: #bbf7d0;
+    }
+
+    .fh-letter.is-bad {
+      background: radial-gradient(circle at 30% 25%, #f87171, #b91c1c 75%);
+      border-color: #fecaca;
+    }
+
+    .fh-letter.is-pass {
+      background: radial-gradient(circle at 30% 25%, #fde047, #ca8a04 78%);
+      color: #071120;
+      border-color: #fef08a;
+    }
+
+    .fh-center {
+      position: absolute;
+      inset: 46px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 35%, #122645, #071120 82%);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .fh-cat {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+
+    .fh-q {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+      max-height: 120px;
+      overflow-y: auto;
+    }
+
+    .fh-hint {
+      margin-top: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold);
+      min-height: 16px;
+    }
+
+    .fh-controls {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .fh-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .fh-input {
+      flex: 1;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #071120;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 11px 13px;
+      outline: none;
+    }
+
+    .fh-input:focus {
+      border-color: var(--gold);
+    }
+
+    .fh-btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .fh-btn {
+      border: 1px solid var(--line);
+      background: #0b192f;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 9px 14px;
+      border-radius: 11px;
+      cursor: pointer;
+    }
+
+    .fh-btn.primary {
+      background: linear-gradient(135deg, #facc15, #38bdf8);
+      color: #071120;
+      border: none;
+    }
+
+    .fh-btn.pass {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .fh-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .fh-feed {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 20px;
+      color: var(--muted);
+    }
+
+    .fh-start-box {
+      max-width: 520px;
+      margin: 8px auto;
+      padding: 16px;
+      border-radius: 16px;
+      background: #071120;
+      border: 1px solid var(--gold);
+      text-align: center;
+    }
+
+    .fh-start-box h2 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      color: var(--gold);
+    }
+
+    .fh-start-box p {
+      margin: 0 0 12px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav">
+    <a href="index.html">🏠 Ana Sayfa</a>
+    <a href="index.html#eslestirme">🧠 Eşleştirme</a>
+    <a href="index.html#kelime" class="active">🔤 Kelime</a>
+    <a href="index.html#klasik">🎮 Klasik</a>
+    <a href="satranc.html">♟ Satranç</a>
+  </nav>
+
+  <div id="zeka-profil-bar"></div>
+
+  <main class="fh-wrap">
+    <section class="fh-top">
+      <h1 class="fh-title">⚽ Futbol Harf Halkası</h1>
+      <div class="fh-pills">
+        <span class="fh-pill gold" id="timerPill">Süre: 90 sn</span>
+        <span class="fh-pill green" id="scorePill">Puan: 0</span>
+        <span class="fh-pill" id="bestPill">Rekor: 0</span>
+        <span class="fh-pill" id="streakPill">Seri: 0</span>
+      </div>
+    </section>
+
+    <section class="fh-stage">
+      <div class="fh-start-box" id="startBox">
+        <h2>Santra Öncesi Ayarlar</h2>
+        <p>Her harf için o harfle başlayan futbol sorusunu bil. Pas geçtiklerin ilk tur bitince sarı halkadan tekrar gelir. 3 doğru üst üste Hat-Trick (+25 Puan) verir.</p>
+        <div class="fh-btn-row" style="margin-bottom:12px;">
+          <button type="button" class="fh-btn primary" id="dur90">90 Saniye</button>
+          <button type="button" class="fh-btn" id="dur120">120 Saniye</button>
+        </div>
+        <button type="button" class="fh-btn primary" id="btnStart">Oyuna Başla</button>
+      </div>
+
+      <div id="gameArea" class="is-hidden">
+        <div class="fh-ring" id="ring">
+          <div class="fh-center">
+            <div class="fh-cat" id="catLabel">Futbol</div>
+            <div class="fh-q" id="qLabel">Soru yükleniyor...</div>
+            <div class="fh-hint" id="hintLabel"></div>
+          </div>
+        </div>
+
+        <div class="fh-controls">
+          <div class="fh-input-row">
+            <input type="text" class="fh-input" id="answerInput" placeholder="Cevabını yaz ve Enter'a bas..." autocomplete="off" />
+            <button type="button" class="fh-btn primary" id="btnSubmit">Gönder</button>
+          </div>
+          <div class="fh-btn-row">
+            <button type="button" class="fh-btn pass" id="btnPass">Pas (Sarı)</button>
+            <button type="button" class="fh-btn" id="btnVar">VAR İpucu (2)</button>
+            <button type="button" class="fh-btn" id="btnReport">Hata Bildir</button>
+            <button type="button" class="fh-btn" id="btnRestart">Yeni Maç</button>
+          </div>
+          <div class="fh-feed" id="feedLabel"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="efektler.js"></script>
+  <script src="ortak.js"></script>
+  <script src="rekor-takip.js"></script>
+  <script src="futbol-sorulari.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var GAME_ID = "futbol_halkasi";
+      var BEST_KEY = "bb_best_" + GAME_ID;
+      var SEEN_KEY = "bb_seen_" + GAME_ID;
+      var LETTERS = ["A", "B", "C", "Ç", "D", "E", "F", "G", "H", "İ", "K", "L", "M", "N", "O", "Ö", "P", "R", "S", "Ş", "T", "U", "Ü", "V", "Y", "Z"];
+
+      var BASE_BANK = {
+        "A": [
+          { kat: "Futbolcu", s: "Milli takımımızın genç yıldızı olarak Real Madrid'e transfer olan sol ayaklı orta saha?", c: "Arda Güler" },
+          { kat: "Kulüp", s: "Hollanda'nın Amsterdam kentinin kırmızı-beyazlı köklü kulübü?", c: "Ajax" }
+        ],
+        "B": [
+          { kat: "Kulüp", s: "Siyah-beyaz renkleriyle Dolmabahçe'de oynayan İstanbul temsilcisi?", c: "Beşiktaş" },
+          { kat: "Stadyum", s: "İspanya'da Barcelona'nın yıllarca iç saha maçlarına ev sahipliği yapan bölge/kulüp adı?", c: "Barcelona" }
+        ],
+        "C": [
+          { kat: "Futbolcu", s: "Portekizli golcü Ronaldo'nun ilk adı?", c: "Cristiano" },
+          { kat: "Kulüp", s: "İskoçya'nın Glasgow kentinin yeşil-beyazlı kulübü?", c: "Celtic" }
+        ],
+        "Ç": [
+          { kat: "Kural", s: "Topun kale çizgisini tamamen geçip geçmediğini belirleyen çizginin adı?", c: "Çizgi" },
+          { kat: "Turnuva", s: "İki maçlı eleme sisteminde ilk dört takımın kaldığı aşama?", c: "Çeyrek Final" }
+        ],
+        "D": [
+          { kat: "Mevki", s: "Kendi kalesini savunan oyuncuların genel adı?", c: "Defans" },
+          { kat: "Kulüp", s: "Sarı Duvar tribünüyle ünlü Alman kulübünün şehir adı?", c: "Dortmund" }
+        ],
+        "E": [
+          { kat: "Stadyum", s: "Arsenal'in Londra'daki modern stadyumunun adı?", c: "Emirates" },
+          { kat: "Kulüp", s: "İngiltere'nin Liverpool kentinde yer alan mavi formalı kulüp?", c: "Everton" }
+        ],
+        "F": [
+          { kat: "Kulüp", s: "Sarı-lacivert renkleriyle Kadıköy'de mücadele eden Türk kulübü?", c: "Fenerbahçe" },
+          { kat: "Kural", s: "Oyuncunun rakibine kural dışı müdahalesi sonucu çalınan düdük?", c: "Faul" }
+        ],
+        "G": [
+          { kat: "Kulüp", s: "Sarı-kırmızı renkleriyle Süper Lig'de en çok şampiyon olan kulüp?", c: "Galatasaray" },
+          { kat: "Kulüp", s: "İzmir'in sarı-kırmızılı köklü kulübü?", c: "Göztepe" }
+        ],
+        "H": [
+          { kat: "Başarı", s: "Bir futbolcunun tek maçta üç gol atmasına verilen ad?", c: "Hat-Trick" },
+          { kat: "Görevli", s: "Karşılaşmayı kurallara göre yöneten kişi?", c: "Hakem" }
+        ],
+        "İ": [
+          { kat: "Kulüp", s: "İtalya'nın Milano kentinin mavi-siyahlı kulübü?", c: "İnter" },
+          { kat: "Stadyum", s: "Beşiktaş'ın eski tarihi stadyumunun adı?", c: "İnönü" }
+        ],
+        "K": [
+          { kat: "Kulüp", s: "İzmir'in yeşil-kırmızılı köklü spor kulübü?", c: "Karşıyaka" },
+          { kat: "Kural", s: "Topun savunma oyuncusundan kale çizgisini geçmesiyle kazanılan atış?", c: "Korner" }
+        ],
+        "L": [
+          { kat: "Kulüp", s: "Anfield Stadyumu'nda maçlarını oynayan İngiliz kulübü?", c: "Liverpool" },
+          { kat: "Turnuva", s: "Takımların sezon boyu puan topladığı uzun maraton organizasyonu?", c: "Lig" }
+        ],
+        "M": [
+          { kat: "Futbolcu", s: "Arjantin ile 2022 Dünya Kupası'nı kazanan kaptanın soyadı?", c: "Messi" },
+          { kat: "Kulüp", s: "İtalya'nın kırmızı-siyahlı Milano temsilcisi?", c: "Milan" }
+        ],
+        "N": [
+          { kat: "Kulüp", s: "Maradona'nın efsaneleştiği İtalya'nın güney kenti kulübü?", c: "Napoli" },
+          { kat: "Futbolcu", s: "Brezilya milli takımının en golcü isimlerinden biri olan hücum oyuncusu?", c: "Neymar" }
+        ],
+        "O": [
+          { kat: "Kural", s: "Pas atıldığı anda hücum oyuncusunun sondan ikinci rakipten ileride olması?", c: "Ofsayt" },
+          { kat: "Mevki", s: "Savunma ile hücum arasındaki bağlantıyı kuran saha bölgesi?", c: "Orta Saha" }
+        ],
+        "Ö": [
+          { kat: "Mevki", s: "Savunmanın hemen önünde oynayan kesici orta saha rolü?", c: "Ön Libero" },
+          { kat: "Karşılaşma", s: "Puan etkisi olmayan hazırlık amaçlı maç türü?", c: "Özel Maç" }
+        ],
+        "P": [
+          { kat: "Kural", s: "Ceza sahası içi faul sonrası 11 metreden kullanılan vuruş?", c: "Penaltı" },
+          { kat: "Kulüp", s: "Fransa'nın başkentini temsil eden lacivert-kırmızılı kulüp?", c: "PSG" }
+        ],
+        "R": [
+          { kat: "Kulüp", s: "Şampiyonlar Ligi'ni en fazla kazanan İspanyol kulübü?", c: "Real Madrid" },
+          { kat: "Kulüp", s: "İtalya'nın başkentinin sarı-kırmızılı kulübü?", c: "Roma" }
+        ],
+        "S": [
+          { kat: "Mevki", s: "Takımın en uç noktasında gol arayan oyuncu?", c: "Santrafor" },
+          { kat: "Yapı", s: "Futbol maçlarının oynandığı tribünlü spor tesisi?", c: "Stadyum" }
+        ],
+        "Ş": [
+          { kat: "Turnuva", s: "Avrupa kulüp futbolunun bir numaralı kupasının kısa adı?", c: "Şampiyonlar Ligi" },
+          { kat: "Başarı", s: "Bir ligi veya turnuvayı birinci sırada bitirme unvanı?", c: "Şampiyonluk" }
+        ],
+        "T": [
+          { kat: "Kulüp", s: "Bordo-mavi renkleriyle Karadeniz'in Süper Lig şampiyonu kulübü?", c: "Trabzonspor" },
+          { kat: "Görevli", s: "Takımın taktik ve kadro tercihlerini yöneten çalıştırıcı?", c: "Teknik Direktör" }
+        ],
+        "U": [
+          { kat: "Kural", s: "Berabere biten eleme maçlarında oynanan ek devreler?", c: "Uzatma" },
+          { kat: "Kurum", s: "Avrupa futbolunu yöneten çatı kuruluşun kısaltması?", c: "UEFA" }
+        ],
+        "Ü": [
+          { kat: "Taktik", s: "Savunma hattında üç stoperle kurulan diziliş türü?", c: "Üçlü Savunma" },
+          { kat: "Vuruş", s: "Kaleye doğrudan gönderilen sert ve etkili vuruş biçimi?", c: "Üst Köşe" }
+        ],
+        "V": [
+          { kat: "Sistem", s: "Kritik pozisyonları kamera kaydıyla inceleyen hakem sistemi?", c: "VAR" },
+          { kat: "Teknik", s: "Top yere değmeden havada yapılan vuruş?", c: "Vole" }
+        ],
+        "Y": [
+          { kat: "Turnuva", s: "Finalden hemen önceki son eleme turu?", c: "Yarı Final" },
+          { kat: "Oyuncu", s: "Maça kulübede başlayıp sonradan oyuna girebilen futbolcu?", c: "Yedek" }
+        ],
+        "Z": [
+          { kat: "Futbolcu", s: "Fransa ile 1998 Dünya Kupası'nı kazanan efsane oyun kurucunun soyadı?", c: "Zidane" },
+          { kat: "Kulüp", s: "Hırvatistan'ın Dinamo takımıyla tanınan başkenti?", c: "Zagreb" }
+        ]
+      };
+      var ring = document.getElementById("ring");
+      var startBox = document.getElementById("startBox");
+      var gameArea = document.getElementById("gameArea");
+      var catLabel = document.getElementById("catLabel");
+      var qLabel = document.getElementById("qLabel");
+      var hintLabel = document.getElementById("hintLabel");
+      var feedLabel = document.getElementById("feedLabel");
+      var timerPill = document.getElementById("timerPill");
+      var scorePill = document.getElementById("scorePill");
+      var bestPill = document.getElementById("bestPill");
+      var streakPill = document.getElementById("streakPill");
+      var answerInput = document.getElementById("answerInput");
+      var btnStart = document.getElementById("btnStart");
+      var btnSubmit = document.getElementById("btnSubmit");
+      var btnPass = document.getElementById("btnPass");
+      var btnVar = document.getElementById("btnVar");
+      var btnReport = document.getElementById("btnReport");
+      var btnRestart = document.getElementById("btnRestart");
+      var dur90 = document.getElementById("dur90");
+      var dur120 = document.getElementById("dur120");
+
+      var selectedDuration = 90;
+      var timeLeft = 90;
+      var timerId = null;
+      var score = 0;
+      var bestScore = Number(localStorage.getItem(BEST_KEY) || 0);
+      var streak = 0;
+      var varLeft = 2;
+      var states = {};
+      var activeQuestions = {};
+      var queue = [];
+      var currentLetter = null;
+      var running = false;
+
+      function trUpper(text) {
+        return String(text || "").trim().toLocaleUpperCase("tr-TR");
+      }
+
+      function fx(name) {
+        try {
+          if (window.OyunEfekt && typeof window.OyunEfekt[name] === "function") {
+            window.OyunEfekt[name]();
+          }
+        } catch (e) {}
+      }
+
+      function addPoints(delta) {
+        score += delta;
+        scorePill.textContent = "Puan: " + score;
+        if (score > bestScore) {
+          bestScore = score;
+          try {
+            localStorage.setItem(BEST_KEY, String(bestScore));
+          } catch (e) {}
+          bestPill.textContent = "Rekor: " + bestScore;
+        }
+        try {
+          if (window.ZekaSistemi && typeof window.ZekaSistemi.puanEkle === "function") {
+            window.ZekaSistemi.puanEkle(delta);
+          }
+        } catch (e) {}
+        try {
+          if (typeof window.bbSaveGameHighscore === "function") {
+            window.bbSaveGameHighscore(GAME_ID, score);
+          }
+        } catch (e) {}
+      }
+
+      function getMergedPool(letter) {
+        var base = (BASE_BANK[letter] || []).slice();
+        var ext = window.FUTBOL_HALKA_SORULARI && window.FUTBOL_HALKA_SORULARI[letter];
+        if (Array.isArray(ext)) {
+          return base.concat(ext);
+        }
+        return base;
+      }
+
+      function pickQuestion(letter) {
+        var pool = getMergedPool(letter);
+        if (pool.length === 0) {
+          return { kat: "Futbol", s: letter + " harfiyle başlayan bir futbol terimi yaz.", c: letter };
+        }
+        var seenMap = {};
+        try {
+          seenMap = JSON.parse(localStorage.getItem(SEEN_KEY) || "{}");
+        } catch (e) {
+          seenMap = {};
+        }
+        var used = Array.isArray(seenMap[letter]) ? seenMap[letter] : [];
+        var fresh = [];
+        for (var i = 0; i < pool.length; i++) {
+          if (used.indexOf(i) === -1) {
+            fresh.push(i);
+          }
+        }
+        if (fresh.length === 0) {
+          used = [];
+          for (var j = 0; j < pool.length; j++) {
+            fresh.push(j);
+          }
+        }
+        var idx = fresh[Math.floor(Math.random() * fresh.length)];
+        used.push(idx);
+        seenMap[letter] = used;
+        try {
+          localStorage.setItem(SEEN_KEY, JSON.stringify(seenMap));
+        } catch (e) {}
+        return pool[idx];
+      }
+
+      function renderRing() {
+        ring.querySelectorAll(".fh-letter").forEach(function (el) {
+          el.remove();
+        });
+        var size = ring.clientWidth || 340;
+        var cx = size / 2;
+        var cy = size / 2;
+        var radius = size * 0.44;
+        for (var i = 0; i < LETTERS.length; i++) {
+          var ch = LETTERS[i];
+          var angle = -Math.PI / 2 + (Math.PI * 2 * i) / LETTERS.length;
+          var el = document.createElement("div");
+          el.className = "fh-letter";
+          if (states[ch] === "ok") el.classList.add("is-ok");
+          if (states[ch] === "bad") el.classList.add("is-bad");
+          if (states[ch] === "pass") el.classList.add("is-pass");
+          if (ch === currentLetter && running) el.classList.add("is-current");
+          el.textContent = ch;
+          el.style.left = (cx + Math.cos(angle) * radius).toFixed(1) + "px";
+          el.style.top = (cy + Math.sin(angle) * radius).toFixed(1) + "px";
+          ring.appendChild(el);
+        }
+      }
+      function finishMatch(reason) {
+        running = false;
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+        currentLetter = null;
+        renderRing();
+        catLabel.textContent = "Maç Bitti";
+        qLabel.textContent = reason + " Toplam puanın: " + score + ".";
+        hintLabel.textContent = "";
+        feedLabel.textContent = "Yeni maç için aşağıdaki tuşa basabilirsin.";
+      }
+
+      function showCurrent() {
+        if (queue.length === 0) {
+          var passed = LETTERS.filter(function (ch) {
+            return states[ch] === "pass";
+          });
+          if (passed.length > 0) {
+            queue = passed;
+            feedLabel.textContent = "Pas turu başladı! Sarı harfler sırayla geri geldi.";
+          } else {
+            finishMatch("Tüm harfler tamamlandı!");
+            return;
+          }
+        }
+        currentLetter = queue[0];
+        var item = activeQuestions[currentLetter];
+        catLabel.textContent = currentLetter + " • " + (item.kat || "Futbol");
+        qLabel.textContent = item.s;
+        hintLabel.textContent = "";
+        answerInput.value = "";
+        answerInput.focus();
+        renderRing();
+      }
+
+      function startMatch() {
+        if (timerId) clearInterval(timerId);
+        score = 0;
+        streak = 0;
+        varLeft = 2;
+        timeLeft = selectedDuration;
+        states = {};
+        activeQuestions = {};
+        queue = LETTERS.slice();
+        for (var i = 0; i < LETTERS.length; i++) {
+          activeQuestions[LETTERS[i]] = pickQuestion(LETTERS[i]);
+        }
+        running = true;
+        startBox.classList.add("is-hidden");
+        gameArea.classList.remove("is-hidden");
+        scorePill.textContent = "Puan: 0";
+        bestPill.textContent = "Rekor: " + bestScore;
+        streakPill.textContent = "Seri: 0";
+        timerPill.textContent = "Süre: " + timeLeft + " sn";
+        btnVar.textContent = "VAR İpucu (" + varLeft + ")";
+        btnVar.disabled = false;
+        feedLabel.textContent = "";
+        showCurrent();
+
+        timerId = setInterval(function () {
+          timeLeft -= 1;
+          timerPill.textContent = "Süre: " + timeLeft + " sn";
+          if (timeLeft <= 0) {
+            finishMatch("Süre doldu!");
+          }
+        }, 1000);
+      }
+
+      function submitAnswer() {
+        if (!running || !currentLetter) return;
+        var guess = trUpper(answerInput.value);
+        if (!guess) return;
+        var item = activeQuestions[currentLetter];
+        var correct = trUpper(item.c);
+        queue.shift();
+
+        if (guess === correct) {
+          states[currentLetter] = "ok";
+          streak += 1;
+          var gain = 20;
+          if (streak % 3 === 0) {
+            gain += 25;
+            feedLabel.textContent = "Doğru! Hat-Trick serisi! +" + gain + " Puan";
+          } else {
+            feedLabel.textContent = "Doğru! (" + item.c + ") +" + gain + " Puan";
+          }
+          streakPill.textContent = "Seri: " + streak;
+          fx("basari");
+          addPoints(gain);
+        } else {
+          states[currentLetter] = "bad";
+          streak = 0;
+          streakPill.textContent = "Seri: 0";
+          fx("hata");
+          feedLabel.textContent = "Yanlış! Doğru cevap: " + item.c;
+        }
+        showCurrent();
+      }
+
+      btnPass.addEventListener("click", function () {
+        if (!running || !currentLetter) return;
+        states[currentLetter] = "pass";
+        queue.shift();
+        fx("tikla");
+        feedLabel.textContent = currentLetter + " harfi pas geçildi (sarı). Tur sonunda tekrar gelecek.";
+        showCurrent();
+      });
+
+      btnVar.addEventListener("click", function () {
+        if (!running || !currentLetter || varLeft <= 0) return;
+        var ans = String(activeQuestions[currentLetter].c || "");
+        varLeft -= 1;
+        btnVar.textContent = "VAR İpucu (" + varLeft + ")";
+        if (varLeft <= 0) btnVar.disabled = true;
+        hintLabel.textContent = "VAR: " + ans.length + " karakter • 2. harf: " + trUpper(ans.charAt(1) || "-");
+        fx("tikla");
+      });
+
+      btnReport.addEventListener("click", function () {
+        if (!currentLetter || !activeQuestions[currentLetter]) return;
+        var item = activeQuestions[currentLetter];
+        try {
+          if (window.ZekaSistemi && typeof window.ZekaSistemi.soruHatasiBildir === "function") {
+            window.ZekaSistemi.soruHatasiBildir({ oyun: GAME_ID, harf: currentLetter, soru: item.s, cevap: item.c });
+          }
+        } catch (e) {}
+        feedLabel.textContent = "Soru hata bildirimi kaydedildi.";
+      });
+
+      dur90.addEventListener("click", function () {
+        selectedDuration = 90;
+        timerPill.textContent = "Süre: 90 sn";
+        dur90.classList.add("primary");
+        dur120.classList.remove("primary");
+      });
+
+      dur120.addEventListener("click", function () {
+        selectedDuration = 120;
+        timerPill.textContent = "Süre: 120 sn";
+        dur120.classList.add("primary");
+        dur90.classList.remove("primary");
+      });
+
+      btnStart.addEventListener("click", startMatch);
+      btnRestart.addEventListener("click", startMatch);
+      btnSubmit.addEventListener("click", submitAnswer);
+      answerInput.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter") submitAnswer();
+      });
+      window.addEventListener("resize", renderRing);
+      bestPill.textContent = "Rekor: " + bestScore;
+    })();
+  </script>
+</body>
+</html>
