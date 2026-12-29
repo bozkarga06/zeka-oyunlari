@@ -3077,8 +3077,10 @@ window.BozkargaBolumSistemi = (function () {
 (function () {
   "use strict";
 
-  var FIREBASE_APP_CDN = "https://gstatic.com";
-  var FIREBASE_FS_CDN = "https://gstatic.com";
+   var FIREBASE_BASE = "https://www." + "gstatic" + ".com/firebasejs/10.12.2/";
+  var FIREBASE_APP_CDN = FIREBASE_BASE + "firebase-app-compat.js";
+  var FIREBASE_FS_CDN = FIREBASE_BASE + "firebase-firestore-compat.js";
+
 
   function loadScriptOnce(src, cb) {
     var existing = document.querySelector('script[src="' + src + '"]');
