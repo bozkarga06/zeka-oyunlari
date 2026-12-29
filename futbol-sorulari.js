@@ -57,7 +57,6 @@ window.FUTBOL_HALKA_SORULARI = {
     { kat: "Futbolcu", s: "Arjantinli golcü Carlos'un Boca Juniors, Manchester United ve Juventus'ta oynarken bilinen soyadı?", c: "Carlos Tevez", alt: ["Tevez"] },
     { kat: "Futbolcu", s: "Beşiktaş ve A Milli Takım'da forma giyen forvet Cenk'in soyadıyla tam adı?", c: "Cenk Tosun", alt: ["Tosun"] },
     { kat: "Futbolcu", s: "Roma ve Marsilya formaları da giyen milli sağ kanat oyuncusunun tam adı?", c: "Cengiz Ünder", alt: ["Ünder"] },
-    { kat: "Futbolcu", s: "Leicester City ve Atletico Madrid'de oynayan milli stoperin tam adı?", c: "Çağlar Söyüncü", alt: ["Caglar Soyuncu", "Söyüncü"] },
     { kat: "Futbolcu", s: "İspanyol orta saha oyuncusu Cesc'in Arsenal, Barcelona ve Chelsea'de bilinen tam adı?", c: "Cesc Fàbregas", alt: ["Fabregas", "Cesc Fabregas"] },
     { kat: "Futbolcu", s: "Brezilyalı ön libero Carlos Henrique'nin Real Madrid ve Manchester United'da bilinen futbolcu adı?", c: "Casemiro", alt: ["Kazemiro"] },
     { kat: "Futbolcu", s: "Fildişi Sahilli stoper Kolo'nun ardından Manchester City'de oynayan kardeşinden farklı olarak Chelsea'de efsaneleşen Fransız orta saha Claude'un soyadı?", c: "Claude Makélélé", alt: ["Makelele", "Makélélé"] },
@@ -98,7 +97,8 @@ window.FUTBOL_HALKA_SORULARI = {
   ],
   "Ç": [
     { kat: "Başarı", s: "Bir takımın aynı sezonda hem Süper Lig'i hem Türkiye Kupası'nı kazanmasına verilen ad?", c: "Çifte Kupa", alt: ["Duble", "Double"] },
-    { kat: "Turnuva", s: "İki maçlı eleme sisteminde ilk dört takımın kaldığı aşama?", c: "Çeyrek Final" }
+    { kat: "Turnuva", s: "İki maçlı eleme sisteminde ilk dört takımın kaldığı aşama?", c: "Çeyrek Final" },
+    { kat: "Futbolcu", s: "Leicester City ve Atletico Madrid'de oynayan milli stoperin tam adı?", c: "Çağlar Söyüncü", alt: ["Caglar Soyuncu", "Söyüncü"] }
   ],
   "D": [
     { kat: "Terim", s: "Aynı şehrin veya bölgenin iki büyük rakip takımı arasındaki maçlara verilen ad?", c: "Derbi", alt: ["Derby"] },
