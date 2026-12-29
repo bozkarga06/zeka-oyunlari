@@ -475,14 +475,41 @@ function getRankBadgeText(pts) {
         'bilgicarki', 'futbol-halkasi', 'futbol_halkasi', 'milyonyolu',
         'plaka', 'harita', 'haritalar'
       ];
-      let source = 'game';
+            let source = 'game';
       if (klasikListe.indexOf(token) !== -1 || file === 'klasik') {
         source = 'klasik';
       } else if (kelimeMantikListe.indexOf(token) !== -1 || file === 'kelime') {
         source = 'kelime';
       }
       addPoints(pts, source);
+
+      if (source === 'klasik' || source === 'kelime') {
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i) || '';
+            if (!/(quest|gorev|zeka|daily)/i.test(k)) continue;
+            const raw = localStorage.getItem(k);
+            if (!raw || raw.charAt(0) !== '{') continue;
+            const obj = JSON.parse(raw);
+            let changed = false;
+            Object.keys(obj).forEach(function (prop) {
+              if (source === 'klasik' && /klasik|classic/i.test(prop) && typeof obj[prop] === 'number' && obj[prop] < 1) {
+                obj[prop] = 1;
+                changed = true;
+              }
+              if (source === 'kelime' && /kelime|word|mantik|logic/i.test(prop) && typeof obj[prop] === 'number' && obj[prop] < 1) {
+                obj[prop] = 1;
+                changed = true;
+              }
+            });
+            if (changed) {
+              localStorage.setItem(k, JSON.stringify(obj));
+            }
+          }
+        } catch (e) {}
+      }
     },
+
 
     gorevTopla: claimQuest,
     sesCal: function () {
