@@ -19,6 +19,8 @@ const OFFLINE_ASSETS = [
   './dama.js',
   './dino.js',
   './efektler.js',
+  './futbol-halkasi.html',
+  './futbol-sorulari.js',
   './gizlilik.html',
   './hafiza.html',
   './harfcarki.html',
