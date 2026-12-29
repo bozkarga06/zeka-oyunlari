@@ -882,42 +882,26 @@
         fx("tikla");
       });
 
-            btnReport.addEventListener("click", function () {
+                  btnReport.addEventListener("click", function () {
         if (!currentLetter || !activeQuestions[currentLetter]) return;
         var item = activeQuestions[currentLetter];
-         var kayit = {
+        var kayit = {
           oyun: GAME_ID,
-          harf: currentLetter,
           soru: String(item.s || "Hatalı soru").slice(0, 500),
-          cevap: String(item.c || ""),
-          sebep: "Hatalı soru bildirimi",
-          tarih: new Date().toLocaleString("tr-TR"),
-          createdAt: Date.now()
+          sebep: "Hatalı soru bildirimi"
         };
-
-        var gonderildi = false;
-        try {
-          if (window.ZekaSistemi && typeof window.ZekaSistemi.soruHatasiBildir === "function") {
-            window.ZekaSistemi.soruHatasiBildir(kayit);
-            gonderildi = true;
-          }
-        } catch (e) {}
-        try {
-          var fs = window.db || window.firestore || (window.firebase && typeof window.firebase.firestore === "function" ? window.firebase.firestore() : null);
-          if (fs && typeof fs.collection === "function") {
-            fs.collection("soru_hatalari").add(kayit);
-            gonderildi = true;
-          }
-        } catch (e) {}
-        try {
-          var yedek = JSON.parse(localStorage.getItem("bb_soru_hatalari_yedek") || "[]");
-          yedek.push(kayit);
-          localStorage.setItem("bb_soru_hatalari_yedek", JSON.stringify(yedek));
-        } catch (e) {}
-        feedLabel.textContent = gonderildi
-          ? "Soru hata bildirimi Firestore'a (soru_hatalari) gönderildi."
-          : "Firestore bağlantısı bulunamadı; bildirim tarayıcıya yedeklendi.";
+        feedLabel.textContent = "Bildirim gönderiliyor...";
+        if (window.ZekaSistemi && typeof window.ZekaSistemi.soruHatasiBildir === "function") {
+          window.ZekaSistemi.soruHatasiBildir(kayit, function (ok) {
+            feedLabel.textContent = ok
+              ? "Soru hata bildirimi Firestore'a (soru_hatalari) gönderildi."
+              : "Firestore bağlantısı başlatılamadı (firebaseConfig eksik).";
+          });
+        } else {
+          feedLabel.textContent = "ortak.js hata bildirici yüklenemedi.";
+        }
       });
+
 
 
         dur90.addEventListener("click", function () {
