@@ -5187,42 +5187,54 @@ function pauseAllKlasikLoops() {
     (function () {
       "use strict";
 
-            function findKeyElement(label) {
+                  function getVisibleNodesByText(root, label) {
         var target = String(label || "").trim().toLocaleLowerCase("tr-TR");
-        var nodes = document.querySelectorAll("button, [role='button'], div, span");
-        for (var i = 0; i < nodes.length; i++) {
-          var el = nodes[i];
-          if (el.children.length > 0) continue;
-          var rect = el.getBoundingClientRect();
-          if (rect.width === 0 || rect.height === 0) continue;
+        var out = [];
+        var list = root.querySelectorAll("button, [role='button'], a, div, span");
+        for (var i = 0; i < list.length; i++) {
+          var el = list[i];
           var txt = String(el.textContent || "").trim().toLocaleLowerCase("tr-TR");
-          if (txt === target) {
-            return el;
+          if (txt !== target) continue;
+          var r = el.getBoundingClientRect();
+          if (r.width >= 20 && r.height >= 20) {
+            out.push(el);
+          }
+        }
+        return out;
+      }
+
+      function findKeypadContainer() {
+        var silList = getVisibleNodesByText(document, "Sil");
+        for (var i = silList.length - 1; i >= 0; i--) {
+          var p = silList[i].parentElement;
+          for (var depth = 0; depth < 4 && p; depth++) {
+            if (getVisibleNodesByText(p, "Dene").length > 0 && getVisibleNodesByText(p, "0").length > 0) {
+              return p;
+            }
+            p = p.parentElement;
           }
         }
         return null;
       }
 
-      function isSayiTahminActive() {
-        return !!(findKeyElement("Sil") && findKeyElement("Dene"));
-      }
+      function pressPadKey(label) {
+        var pad = findKeypadContainer();
+        if (!pad) return false;
+        var matches = getVisibleNodesByText(pad, label);
+        if (matches.length === 0) return false;
+        var el = matches[matches.length - 1];
+        var clickable = el.closest("button, [role='button'], [onclick]") || el;
 
-      function triggerKeyElement(label) {
-        var el = findKeyElement(label);
-        if (!el) return false;
-        try {
-          if (typeof PointerEvent === "function") {
-            el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true }));
-          }
-        } catch (e) {}
-        el.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
-        el.click();
+        if (typeof clickable.onclick === "function") {
+          clickable.onclick(new MouseEvent("click", { bubbles: true, cancelable: true }));
+          return true;
+        }
+        clickable.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window }));
         return true;
       }
 
       window.addEventListener("keydown", function (ev) {
-        if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
-        if (!isSayiTahminActive()) return;
+        if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.repeat) return;
         var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
         if (tag === "input" || tag === "textarea" || tag === "select") return;
 
@@ -5234,19 +5246,14 @@ function pauseAllKlasikLoops() {
         }
 
         if (digit !== null) {
-          if (triggerKeyElement(digit)) {
-            ev.preventDefault();
-          }
+          if (pressPadKey(digit)) ev.preventDefault();
         } else if (ev.key === "Backspace" || ev.key === "Delete") {
-          if (triggerKeyElement("Sil")) {
-            ev.preventDefault();
-          }
+          if (pressPadKey("Sil")) ev.preventDefault();
         } else if (ev.key === "Enter" || ev.key === "NumpadEnter") {
-          if (triggerKeyElement("Dene")) {
-            ev.preventDefault();
-          }
+          if (pressPadKey("Dene")) ev.preventDefault();
         }
       }, true);
+
 
 
       var lastSeenScore = 0;
