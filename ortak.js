@@ -2483,6 +2483,16 @@ window.BozkargaBolumSistemi = (function () {
       baslik: '❓ Maskeli Düello Nasıl Oynanır?',
       metin: 'Anonim rakibinle 3 set üzerinden yarış; her sette başkent, plaka ve hızlı genel kültür soruları gelir. 2 seti kazanan rakibin kimliğini görür ve 80 karakterlik kısa mesaj gönderebilir. Engelle düğmesi yalnızca oyun içi sohbeti kapatır, yeniden oynamanızı engellemez.'
     },
+  futbol_halkasi: {
+    baslik: 'Futbol Harf Halkası Nasıl Oynanır?',
+    maddeler: [
+      'Santra öncesi 90 veya 120 saniyeyi seçip Oyuna Başla tuşuna bas.',
+      'Halkada altın çerçeveyle büyüyen harfle başlayan futbol sorusunu cevapla.',
+      'Doğrular yeşil (+20 puan), yanlışlar kırmızı, pas geçtiklerin sarı olur.',
+      'İlk tur bittiğinde sarı (pas) harfler süre bitmeden sırayla geri gelir.',
+      'Arka arkaya 3 doğru Hat-Trick (+25 bonus) kazandırır; maçta 2 VAR ipucu hakkın vardır.'
+    ]
+  },
 
     naravcisi: {
       baslik: '❓ Nar Avcısı Nasıl Oynanır?',
