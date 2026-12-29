@@ -5233,18 +5233,16 @@ function pauseAllKlasikLoops() {
         return true;
       }
 
-           function isSayiTahminActive() {
-        return !!findKeypadContainer();
+                 function isSayiTahminActive() {
+        var panel = document.getElementById("panel-guess");
+        if (!panel) return false;
+        var r = panel.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
       }
 
       window.addEventListener("keydown", function (ev) {
         if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.repeat) return;
         if (!isSayiTahminActive()) return;
-
-        var targetEl = ev.target;
-        var tag = targetEl && targetEl.tagName ? targetEl.tagName.toLowerCase() : "";
-        if (tag === "textarea" || tag === "select") return;
-        if (tag === "input" && !targetEl.readOnly && targetEl.type !== "button") return;
 
         var digit = null;
         if (/^[0-9]$/.test(ev.key)) {
@@ -5253,14 +5251,18 @@ function pauseAllKlasikLoops() {
           digit = ev.code.slice(-1);
         }
 
-        if (digit !== null) {
-          if (pressPadKey(digit)) ev.preventDefault();
-        } else if (ev.key === "Backspace" || ev.key === "Delete") {
-          if (pressPadKey("Sil")) ev.preventDefault();
-        } else if (ev.key === "Enter" || ev.key === "NumpadEnter") {
-          if (pressPadKey("Dene")) ev.preventDefault();
+        if (digit !== null && typeof window.typeNum === "function") {
+          ev.preventDefault();
+          window.typeNum(digit);
+        } else if ((ev.key === "Backspace" || ev.key === "Delete") && typeof window.clearNum === "function") {
+          ev.preventDefault();
+          window.clearNum();
+        } else if ((ev.key === "Enter" || ev.key === "NumpadEnter") && typeof window.submitGuess === "function") {
+          ev.preventDefault();
+          window.submitGuess();
         }
       }, true);
+
 
 
 
