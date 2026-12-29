@@ -3187,3 +3187,91 @@ window.BozkargaBolumSistemi = (function () {
     mountGlobalReportButton();
   }
 })();
+(function () {
+  "use strict";
+
+  var AD_STATE_KEY = "bb_ad_state_v1";
+  var ONLINE_GAMES = ["maskeliduello", "hizliduel"];
+  var ONLINE_EVERY_N_MATCHES = 4;
+  var DAILY_INTERSTITIAL_LIMIT = 3;
+  var MIN_COOLDOWN_MS = 3 * 60 * 1000;
+
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function detectGameKey() {
+    return (location.pathname.split("/").pop() || "genel").replace(/\.html?$/i, "").toLowerCase();
+  }
+
+  function readAdState() {
+    var today = todayKey();
+    try {
+      var parsed = JSON.parse(localStorage.getItem(AD_STATE_KEY) || "{}");
+      if (parsed.day !== today) {
+        return { day: today, dailyShown: 0, lastShownAt: 0, matchCounts: {} };
+      }
+      parsed.matchCounts = parsed.matchCounts || {};
+      return parsed;
+    } catch (e) {
+      return { day: today, dailyShown: 0, lastShownAt: 0, matchCounts: {} };
+    }
+  }
+
+  function writeAdState(st) {
+    try {
+      localStorage.setItem(AD_STATE_KEY, JSON.stringify(st));
+    } catch (e) {}
+  }
+
+  function triggerInterstitial(gameKey, done) {
+    if (typeof window.bbShowInterstitial === "function") {
+      try {
+        window.bbShowInterstitial(gameKey, done);
+        return;
+      } catch (e) {}
+    }
+    if (typeof done === "function") done(false);
+  }
+
+  function triggerRewarded(gameKey, reason, onReward) {
+    if (typeof window.bbShowRewarded === "function") {
+      try {
+        window.bbShowRewarded(gameKey, reason, onReward);
+        return;
+      } catch (e) {}
+    }
+    if (typeof onReward === "function") onReward(true);
+  }
+
+  window.ReklamKancasi = {
+    oyunBitti: function (customGameKey, done) {
+      var key = String(customGameKey || detectGameKey()).toLowerCase();
+      var st = readAdState();
+      var now = Date.now();
+      st.matchCounts[key] = (st.matchCounts[key] || 0) + 1;
+
+      var isOnline = ONLINE_GAMES.indexOf(key) !== -1;
+      var shouldShow = isOnline
+        ? (st.matchCounts[key] % ONLINE_EVERY_N_MATCHES === 0)
+        : (st.dailyShown < DAILY_INTERSTITIAL_LIMIT && (now - (st.lastShownAt || 0)) >= MIN_COOLDOWN_MS);
+
+      if (shouldShow) {
+        st.dailyShown += 1;
+        st.lastShownAt = now;
+        writeAdState(st);
+        triggerInterstitial(key, done);
+        return;
+      }
+
+      writeAdState(st);
+      if (typeof done === "function") done(false);
+    },
+
+    ipucuIste: function (reason, onReward, customGameKey) {
+      var key = String(customGameKey || detectGameKey()).toLowerCase();
+      triggerRewarded(key, String(reason || "ipucu"), onReward);
+    }
+  };
+})();
