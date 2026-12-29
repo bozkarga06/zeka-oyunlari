@@ -5183,6 +5183,69 @@ function pauseAllKlasikLoops() {
     }
   });
 </script>
+  <script>
+    (function () {
+      "use strict";
+
+      function isSayiTahminActive() {
+        var text = String(document.body.textContent || "");
+        return /1 ile 100 arasında bir sayı tuttum/i.test(text);
+      }
+
+      function clickButtonByLabel(label) {
+        var target = String(label || "").trim().toLocaleLowerCase("tr-TR");
+        var buttons = document.querySelectorAll("button");
+        for (var i = 0; i < buttons.length; i++) {
+          var b = buttons[i];
+          if (b.offsetParent === null) continue;
+          var txt = String(b.textContent || "").trim().toLocaleLowerCase("tr-TR");
+          if (txt === target) {
+            b.click();
+            return true;
+          }
+        }
+        return false;
+      }
+
+      document.addEventListener("keydown", function (ev) {
+        if (!isSayiTahminActive()) return;
+        var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+
+        if (/^[0-9]$/.test(ev.key)) {
+          if (clickButtonByLabel(ev.key)) {
+            ev.preventDefault();
+          }
+        } else if (ev.key === "Backspace" || ev.key === "Delete") {
+          if (clickButtonByLabel("Sil")) {
+            ev.preventDefault();
+          }
+        } else if (ev.key === "Enter" || ev.key === "NumpadEnter") {
+          if (clickButtonByLabel("Dene")) {
+            ev.preventDefault();
+          }
+        }
+      });
+
+      var lastSeenScore = 0;
+      function syncSayiTahminScore() {
+        if (!isSayiTahminActive()) return;
+        var m = String(document.body.textContent || "").match(/Senin:\s*([\d.]+)/i);
+        if (!m) return;
+        var val = parseInt(m[1].replace(/\./g, ""), 10) || 0;
+        if (val > lastSeenScore) {
+          var delta = val - lastSeenScore;
+          lastSeenScore = val;
+          if (window.ZekaSistemi && typeof window.ZekaSistemi.puanEkle === "function") {
+            window.ZekaSistemi.puanEkle(delta);
+          }
+        }
+      }
+
+      var obs = new MutationObserver(syncSayiTahminScore);
+      obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+    })();
+  </script>
  
 </body>
 </html>
