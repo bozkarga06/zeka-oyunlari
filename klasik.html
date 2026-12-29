@@ -993,7 +993,7 @@ window.BBLevels = (function () {
     </div>
     <div class="guess-box">
       <p id="guess-hint" style="margin-bottom:10px; font-weight:700; color:#38bdf8;">Gizli sayıyı tahmin et!</p>
-      <input type="text" id="guess-input" class="guess-input" readonly placeholder="?">
+       <input type="text" id="guess-input" class="guess-input" inputmode="numeric" maxlength="3" placeholder="?">
       <div class="numpad">
         <button onclick="typeNum('1')">1</button>
         <button onclick="typeNum('2')">2</button>
@@ -5264,15 +5264,26 @@ function pauseAllKlasikLoops() {
           targetLabel = "Dene";
         }
 
-        if (targetLabel !== null) {
+                var inp = document.getElementById("guess-input");
+        if (digit !== null && inp) {
+          ev.preventDefault();
+          var nextVal = (inp.value || "").replace(/\D/g, "") + digit;
+          if (nextVal.length <= 3 && Number(nextVal) <= 100) {
+            inp.value = nextVal;
+          }
+        } else if ((ev.key === "Backspace" || ev.key === "Delete") && inp) {
+          ev.preventDefault();
+          inp.value = (inp.value || "").slice(0, -1);
+        } else if (ev.key === "Enter" || ev.key === "NumpadEnter") {
+          ev.preventDefault();
           for (var i = 0; i < buttons.length; i++) {
-            if (buttons[i].textContent.trim() === targetLabel) {
-              ev.preventDefault();
+            if (buttons[i].textContent.trim() === "Dene") {
               buttons[i].click();
               break;
             }
           }
         }
+
 
       }, true);
 
