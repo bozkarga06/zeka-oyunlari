@@ -430,7 +430,7 @@ window.FUTBOL_HALKA_SORULARI = {
     { kat: "Görevli", s: "Taç çizgisi boyunca ofsayt ve aut kararlarında orta hakeme destek veren görevli?", c: "Yardımcı Hakem", alt: ["Yan Hakem"] },
     { kat: "Kulüp", s: "İsviçre'nin Bern kentinde Wankdorf Stadyumu'nda oynayan sarı-siyahlı kulüp?", c: "Young Boys", alt: ["BSC Young Boys"] },
     { kat: "Kulüp", s: "İç Anadolu'nun kırmızı-siyahlı futbol kulübü?", c: "Yozgatspor", alt: ["Yozgat"] },
-    { kat: "Saha", s: "Futbol sahasının orta çizgiyle ayrılan iki eşit bölümünden her biri?", c: "Yarı Saha", alt: ["Yarı Alan"] },
+    { kat: "Saha", s: "Futbol sahasının orta çizgiyle ayrılan iki eşit bölümünden her biri?", c: "Yarı Saha", alt: ["Yarı Alan"] }
 
   ],
   "Z": [
