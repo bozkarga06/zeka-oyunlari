@@ -871,16 +871,41 @@
         fx("tikla");
       });
 
-      btnReport.addEventListener("click", function () {
+            btnReport.addEventListener("click", function () {
         if (!currentLetter || !activeQuestions[currentLetter]) return;
         var item = activeQuestions[currentLetter];
+        var kayit = {
+          oyun: GAME_ID,
+          harf: currentLetter,
+          soru: item.s,
+          cevap: item.c,
+          tarih: new Date().toLocaleString("tr-TR"),
+          createdAt: Date.now()
+        };
+        var gonderildi = false;
         try {
           if (window.ZekaSistemi && typeof window.ZekaSistemi.soruHatasiBildir === "function") {
-            window.ZekaSistemi.soruHatasiBildir({ oyun: GAME_ID, harf: currentLetter, soru: item.s, cevap: item.c });
+            window.ZekaSistemi.soruHatasiBildir(kayit);
+            gonderildi = true;
           }
         } catch (e) {}
-        feedLabel.textContent = "Soru hata bildirimi kaydedildi.";
+        try {
+          var fs = window.db || window.firestore || (window.firebase && typeof window.firebase.firestore === "function" ? window.firebase.firestore() : null);
+          if (fs && typeof fs.collection === "function") {
+            fs.collection("soru_hatalari").add(kayit);
+            gonderildi = true;
+          }
+        } catch (e) {}
+        try {
+          var yedek = JSON.parse(localStorage.getItem("bb_soru_hatalari_yedek") || "[]");
+          yedek.push(kayit);
+          localStorage.setItem("bb_soru_hatalari_yedek", JSON.stringify(yedek));
+        } catch (e) {}
+        feedLabel.textContent = gonderildi
+          ? "Soru hata bildirimi Firestore'a (soru_hatalari) gönderildi."
+          : "Firestore bağlantısı bulunamadı; bildirim tarayıcıya yedeklendi.";
       });
+
 
         dur90.addEventListener("click", function () {
         selectedDuration = 180;
