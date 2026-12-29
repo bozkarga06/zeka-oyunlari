@@ -3240,10 +3240,11 @@ window.BozkargaBolumSistemi = (function () {
     btn.type = "button";
     btn.id = "bb-global-report-btn";
     btn.textContent = "⚑ Hata Bildir";
-    btn.style.cssText =
-      "position:fixed;right:12px;bottom:12px;z-index:9990;border:1px solid rgba(250,204,21,0.55);" +
+          btn.style.cssText =
+      "position:fixed;right:12px;bottom:54px;z-index:9990;border:1px solid rgba(250,204,21,0.55);" +
       "background:rgba(15,23,42,0.92);color:#facc15;font-size:12px;font-weight:800;" +
       "padding:7px 11px;border-radius:999px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.45);";
+
 
     btn.addEventListener("click", function () {
       var soruMetni = detectVisibleQuestion();
