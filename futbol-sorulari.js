@@ -257,7 +257,6 @@ window.FUTBOL_HALKA_SORULARI = {
     { kat: "Futbolcu", s: "Manchester City ve Belçika Milli Takımı'nın asistleriyle ünlü oyun kurucusu?", c: "Kevin De Bruyne", alt: ["De Bruyne"] },
     { kat: "Futbolcu", s: "Real Madrid ve Fransa ile 2022 Ballon d'Or kazanan golcü?", c: "Karim Benzema", alt: ["Benzema"] },
     { kat: "Futbolcu", s: "Juventus ve A Milli Takım'da 10 numaralı formayı giyen genç hücum oyuncusu?", c: "Kenan Yıldız", alt: ["Kenan"] },
-    { kat: "Futbolcu", s: "Benfica ve A Milli Takım'da forma giyen orta saha oyuncusu?", c: "Orkun Kökçü", alt: ["Kökçü"] },
     { kat: "Futbolcu", s: "Milan ve Brezilya ile 2007 Ballon d'Or ödülünü kazanan oyun kurucu?", c: "Kaká", alt: ["Kaka"] },
     { kat: "Futbolcu", s: "Napoli ve PSG formalarıyla parlayan Gürcü sol kanat yıldızı?", c: "Khvicha Kvaratskhelia", alt: ["Kvaratskhelia", "Kvara"] },
     { kat: "Mevki", s: "Ceza sahası içinde topa elle dokunabilen tek oyuncu?", c: "Kaleci", alt: ["File Bekçisi"] },
@@ -311,7 +310,7 @@ window.FUTBOL_HALKA_SORULARI = {
     { kat: "Futbolcu", s: "Borussia Dortmund ve Real Madrid formaları giyen eski milli orta saha ve teknik direktör?", c: "Nuri Şahin", alt: ["Şahin"] },
     { kat: "Futbolcu", s: "Manchester United'ın efsane Sırp stoper kaptanı?", c: "Nemanja Vidić", alt: ["Vidic", "Vidiç"] },
     { kat: "Futbolcu", s: "Fenerbahçe ve Arsenal formaları giyen Fransız golcü?", c: "Nicolas Anelka", alt: ["Anelka"] },
-    { kat: "Futbolcu", s: "Galatasaray'da forma giyen İtalyan hücum oyuncusu?", c: "Nicolò Zaniolo", alt: ["Zaniolo", "Nicolo Zaniolo"] },
+    { kat: "Futbolcu", s: "Galatasaray'da forma giymiş şu an kiralık olan İtalyan hücum oyuncusu?", c: "Nicolò Zaniolo", alt: ["Zaniolo", "Nicolo Zaniolo"] },
     { kat: "Kulüp", s: "İngiltere'nin kuzeyinde St James' Park'ta oynayan siyah-beyazlı kulüp?", c: "Newcastle United", alt: ["Newcastle"] },
     { kat: "Kulüp", s: "İngiltere'de Brian Clough yönetiminde üst üste iki Avrupa Şampiyon Kulüpler Kupası kazanan kulüp?", c: "Nottingham Forest", alt: ["Forest"] },
     { kat: "Kulüp", s: "Fransa'nın güney sahilinde Allianz Riviera'da oynayan kırmızı-siyahlı kulüp?", c: "Nice", alt: ["OGC Nice"] },
@@ -327,6 +326,7 @@ window.FUTBOL_HALKA_SORULARI = {
     { kat: "Mevki", s: "Savunma ile hücum arasındaki bağlantıyı kuran saha bölgesi?", c: "Orta Saha", alt: ["Orta Alan"] },
     { kat: "Futbolcu", s: "2025 Ballon d'Or (Altın Top) ödülünü PSG ve Fransa formasıyla kazanan yıldız futbolcu?", c: "Ousmane Dembélé", alt: ["Dembele", "Dembélé"] },
     { kat: "Futbolcu", s: "Trabzonspor'un 2010-2011 sezonunda 82 puan topladığı kadronun kalecisi?", c: "Onur Kıvrak", alt: ["Recep Onur Kıvrak", "Onur"] },
+    { kat: "Futbolcu", s: "Benfica ve A Milli Takım'da forma giyen orta saha oyuncusu?", c: "Orkun Kökçü", alt: ["Orkun"] },
     { kat: "Futbolcu", s: "Beşiktaş'ın 2002-2003 100. yıl şampiyonluğunda kalesini koruyan Kolombiyalı file bekçisi?", c: "Óscar Córdoba", alt: ["Oscar Cordoba", "Cordoba"] }
   ],
   "Ö": [
