@@ -874,14 +874,16 @@
             btnReport.addEventListener("click", function () {
         if (!currentLetter || !activeQuestions[currentLetter]) return;
         var item = activeQuestions[currentLetter];
-        var kayit = {
+         var kayit = {
           oyun: GAME_ID,
           harf: currentLetter,
-          soru: item.s,
-          cevap: item.c,
+          soru: String(item.s || "Hatalı soru").slice(0, 500),
+          cevap: String(item.c || ""),
+          sebep: "Hatalı soru bildirimi",
           tarih: new Date().toLocaleString("tr-TR"),
           createdAt: Date.now()
         };
+
         var gonderildi = false;
         try {
           if (window.ZekaSistemi && typeof window.ZekaSistemi.soruHatasiBildir === "function") {
