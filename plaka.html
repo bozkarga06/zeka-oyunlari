@@ -173,6 +173,8 @@
   </div>
   <script src="ortak.js?v=4"></script>
   <script src="efektler.js"></script>
+  <script src="rekor-takip.js"></script>
+
   <script>
     const iller = new Array(
       "Adana","Adıyaman","Afyonkarahisar","Ağrı","Amasya","Ankara","Antalya","Artvin","Aydın","Balıkesir",
@@ -374,6 +376,9 @@
         puan += ek;
         document.getElementById("puan-el").textContent = puan;
         if (window.puanEkle) window.puanEkle(ek);
+                if (typeof window.bbSaveGameHighscore === "function") {
+          window.bbSaveGameHighscore("plaka", puan);
+        }
         setTimeout(yeniSoru, 1000);
       } else {
         btn.classList.add("yanlis");
