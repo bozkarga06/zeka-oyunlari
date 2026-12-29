@@ -5233,10 +5233,18 @@ function pauseAllKlasikLoops() {
         return true;
       }
 
+           function isSayiTahminActive() {
+        return !!findKeypadContainer();
+      }
+
       window.addEventListener("keydown", function (ev) {
         if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.repeat) return;
-        var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
-        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (!isSayiTahminActive()) return;
+
+        var targetEl = ev.target;
+        var tag = targetEl && targetEl.tagName ? targetEl.tagName.toLowerCase() : "";
+        if (tag === "textarea" || tag === "select") return;
+        if (tag === "input" && !targetEl.readOnly && targetEl.type !== "button") return;
 
         var digit = null;
         if (/^[0-9]$/.test(ev.key)) {
@@ -5253,6 +5261,7 @@ function pauseAllKlasikLoops() {
           if (pressPadKey("Dene")) ev.preventDefault();
         }
       }, true);
+
 
 
 
