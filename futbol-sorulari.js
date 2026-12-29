@@ -113,7 +113,7 @@ window.FUTBOL_HALKA_SORULARI = {
     { kat: "Turnuva", s: "Eleme sisteminde son 8 takımın eşleştiği aşama?", c: "Çeyrek Final", alt: ["Çeyrek"] },
     { kat: "Futbolcu", s: "Leicester City ve Atletico Madrid'de oynayan milli stoper?", c: "Çağlar Söyüncü", alt: ["Caglar Soyuncu", "Söyüncü"] },
     { kat: "Kulüp", s: "Süper Lig'de mücadele eden Rize'nin yeşil-mavili futbol kulübü?", c: "Çaykur Rizespor", alt: ["Rizespor", "Rize"] },
-    { kat: "Kulüp", s: "Kırmızı-siyahlı renkleriyle bilinen Çorum temsilcisi futbol kulübü?", c: "Çorum FK", alt: ["Çorumspor", "Çorum"] },
+    { kat: "Kulüp", s: "Kırmızı-siyahlı renkleriyle bilinen iç Anadolu temsilcisi futbol kulübü?", c: "Çorum FK", alt: ["Çorumspor", "Çorum"] },
     { kat: "Kulüp", s: "1990'lar ve 2000'lerde altyapısından çıkardığı yıldızlarla tanınan Çanakkale kulübü?", c: "Çanakkale Dardanelspor", alt: ["Dardanelspor", "Dardanel"] },
     { kat: "Futbolcu", s: "Teknik direktörlük de yapan eski milli stoper Çağdaş'ın tam adı?", c: "Çağdaş Atan", alt: ["Atan"] },
     { kat: "Futbolcu", s: "Beşiktaş ve A Milli Takım'da görev yapmış eski sol bek ve orta saha oyuncusu Çetin'in tam adı?", c: "Çetin Güler", alt: ["Güler"] },
