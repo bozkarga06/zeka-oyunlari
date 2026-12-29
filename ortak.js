@@ -1193,6 +1193,22 @@ function getRankBadgeText(pts) {
       if (navigator.vibrate) navigator.vibrate(pattern);
     };
   }
+    if (document.head && !document.querySelector('link[rel*="icon"]')) {
+      const fav = document.createElement('link');
+      fav.rel = 'icon';
+      fav.type = 'image/svg+xml';
+      fav.href = 'data:image/svg+xml,' + encodeURIComponent(
+        '<svg xmlns="http://w3.org" viewBox="0 0 64 64">' +
+        '<rect width="64" height="64" rx="16" fill="#071120"/>' +
+        '<rect x="6" y="6" width="52" height="52" rx="13" fill="none" stroke="#38bdf8" stroke-width="4"/>' +
+        '<rect x="15" y="15" width="14" height="14" rx="4" fill="#38bdf8"/>' +
+        '<rect x="35" y="15" width="14" height="14" rx="4" fill="#facc15"/>' +
+        '<rect x="15" y="35" width="14" height="14" rx="4" fill="#22c55e"/>' +
+        '<circle cx="42" cy="42" r="7" fill="#f8fafc"/>' +
+        '</svg>'
+      );
+      document.head.appendChild(fav);
+    }
 
   function setupNetworkBanner() {
     if (document.getElementById('hub-network-banner')) return;
