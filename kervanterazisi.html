@@ -105,39 +105,13 @@
   <script src="online.js"></script>
   <script src="efektler.js"></script>
      <script>
-    (function initRuzgarGulu() {
-      const canvas = document.getElementById('rg-canvas');
-      const ctx = canvas.getContext('2d');
-      const W = canvas.width;
-      const STORAGE_KEY = 'bozkarga_rg_level';
+     <script>
+    (function initKervanTerazisi() {
+      const STORAGE_KEY = 'bozkarga_kt_level';
       const MAX_KEY = STORAGE_KEY + '_max';
-
-      const DIRS = Array.of(
-        { label: '↑ Kuzey', dx: 0, dy: -1 },
-        { label: '↗ KD', dx: 1, dy: -1 },
-        { label: '→ Doğu', dx: 1, dy: 0 },
-        { label: '↘ GD', dx: 1, dy: 1 },
-        { label: '↓ Güney', dx: 0, dy: 1 },
-        { label: '↙ GB', dx: -1, dy: 1 },
-        { label: '← Batı', dx: -1, dy: 0 },
-        { label: '↖ KB', dx: -1, dy: -1 }
-      );
-
-      const savedCur = parseInt(localStorage.getItem(STORAGE_KEY) || '1', 10) || 1;
-      const savedMax = parseInt(localStorage.getItem(MAX_KEY) || '1', 10) || 1;
-      let level = Math.max(1, savedCur, savedMax);
-
-      let fans = Array.of();
-      let rocks = Array.of();
-      let buoys = Array.of();
-      let startPt = { x: 80, y: 340 };
-      let boat = { x: 80, y: 340 };
-      let goal = { x: 330, y: 90, r: 28 };
-      let tick = 0;
-      let starsGot = 0;
-      let sailing = false;
-      let won = false;
-      let botTimer = null;
+      let level = Math.max(1, parseInt(localStorage.getItem(STORAGE_KEY) || '1', 10) || 1);
+      let stones = [];
+      let targetDiff = 0;
 
       function createRng(seed) {
         let s = (seed * 2654435761) >>> 0;
@@ -147,302 +121,89 @@
         };
       }
 
-      function getNetWind() {
-        let sx = 0;
-        let sy = 0;
-        fans.forEach(function (f) {
-          sx += DIRS[f.dirIdx].dx;
-          sy += DIRS[f.dirIdx].dy;
-        });
-        return { dx: sx, dy: sy };
-      }
-
       function buildLevel(lvl) {
-        if (botTimer) { clearInterval(botTimer); botTimer = null; }
         level = Math.max(1, lvl);
         localStorage.setItem(STORAGE_KEY, String(level));
         const prevMax = parseInt(localStorage.getItem(MAX_KEY) || '1', 10) || 1;
         if (level > prevMax) localStorage.setItem(MAX_KEY, String(level));
 
-        const rng = createRng(level * 433 + 29);
-        const fanCount = level <= 10 ? 2 : 3;
-
-        startPt = { x: 70 + Math.floor(rng() * 70), y: 320 + Math.floor(rng() * 45) };
-        boat = { x: startPt.x, y: startPt.y };
-
-        fans = Array.of();
-        let gx = 0;
-        let gy = 0;
-        for (let attempt = 0; attempt < 20; attempt++) {
-          fans = Array.of();
-          gx = 0;
-          gy = 0;
-          for (let i = 0; i < fanCount; i++) {
-            const goalIdx = Math.floor(rng() * DIRS.length);
-            gx += DIRS[goalIdx].dx;
-            gy += DIRS[goalIdx].dy;
-            const offset = 1 + Math.floor(rng() * (DIRS.length - 1));
-            fans.push({ id: i, dirIdx: (goalIdx + offset) % DIRS.length, goalIdx: goalIdx });
-          }
-          if (gx !== 0 || gy !== 0) break;
+        const rng = createRng(level * 317 + 19);
+        const count = Math.min(8, 4 + Math.floor(level / 6));
+        stones = [];
+        for (let i = 0; i < count; i++) {
+          stones.push({ id: i, w: 1 + Math.floor(rng() * 9), pos: 0 });
         }
-
-        const len = Math.hypot(gx, gy) || 1;
-        const travel = 190 + Math.floor(rng() * 70);
-        goal = {
-          x: Math.max(58, Math.min(W - 58, startPt.x + (gx / len) * travel)),
-          y: Math.max(58, Math.min(W - 58, startPt.y + (gy / len) * travel)),
-          r: 28
-        };
-
-        const vx = goal.x - startPt.x;
-        const vy = goal.y - startPt.y;
-        const nx = -vy / (Math.hypot(vx, vy) || 1);
-        const ny = vx / (Math.hypot(vx, vy) || 1);
-
-        buoys = Array.of(
-          { x: startPt.x + vx * 0.36, y: startPt.y + vy * 0.36, taken: false },
-          { x: startPt.x + vx * 0.68, y: startPt.y + vy * 0.68, taken: false }
-        );
-        starsGot = 0;
-
-        rocks = Array.of({
-          bx: startPt.x + vx * 0.52,
-          by: startPt.y + vy * 0.52,
-          x: startPt.x + vx * 0.52,
-          y: startPt.y + vy * 0.52,
-          nx: nx,
-          ny: ny,
-          amp: 58,
-          speed: 0.032 + Math.min(0.03, level * 0.0008),
-          r: 16,
-          moving: true
+        let sol = 0;
+        let sag = 0;
+        stones.forEach(function (st, i) {
+          if (i % 3 === 0) sol += st.w;
+          else if (i % 3 === 1) sag += st.w;
         });
-
-        const rockCount = Math.min(5, 2 + Math.floor(level / 10));
-        for (let k = 0; k < rockCount * 6 && rocks.length < rockCount + 1; k++) {
-          const rx = 56 + rng() * (W - 112);
-          const ry = 56 + rng() * (W - 112);
-          if (Math.hypot(rx - startPt.x, ry - startPt.y) < 58) continue;
-          if (Math.hypot(rx - goal.x, ry - goal.y) < 58) continue;
-          const t = Math.max(0, Math.min(1, ((rx - startPt.x) * vx + (ry - startPt.y) * vy) / (vx * vx + vy * vy || 1)));
-          const px = startPt.x + t * vx;
-          const py = startPt.y + t * vy;
-          if (Math.hypot(rx - px, ry - py) < 42) continue;
-          rocks.push({ x: rx, y: ry, r: 17, moving: false });
-        }
-
-        sailing = false;
-        won = false;
-        renderFans();
-        updateHud();
-      }
-      function renderFans() {
-        const wrap = document.getElementById('rg-fans');
-        wrap.innerHTML = '';
-        fans.forEach(function (f, idx) {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'rg-fan-btn';
-          b.innerHTML = '🌬️ Körük ' + (idx + 1) + '<br><span style="color:#facc15;">' + DIRS[f.dirIdx].label + '</span>';
-          b.onclick = function () {
-            if (sailing || won || botTimer) return;
-            f.dirIdx = (f.dirIdx + 1) % DIRS.length;
-            if (window.OyunEfekt) window.OyunEfekt.tikla();
-            renderFans();
-            updateHud();
-          };
-          wrap.appendChild(b);
-        });
-      }
-
-      function updateHud() {
-        if (window.BozkargaBolumSistemi) {
-          window.BozkargaBolumSistemi.guncelle({
-            storageKey: STORAGE_KEY,
-            currentLevel: level,
-            maxLevel: Math.max(200, level + 50),
-            levelElId: 'rg-level-txt',
-            wrapSelector: '.rg-wrap',
-            onSelectLevel: function (secilen) { buildLevel(secilen); }
-          });
-        }
-        const lvlEl = document.getElementById('rg-level-txt');
-        if (lvlEl) lvlEl.textContent = 'Bölüm: ' + level + ' / ∞ ▾';
-        document.getElementById('rg-wind-txt').textContent = '⭐ ' + starsGot + '/' + buoys.length;
-      }
-
-      function resetBoat() {
-        sailing = false;
-        boat.x = startPt.x;
-        boat.y = startPt.y;
-        buoys.forEach(function (b) { b.taken = false; });
-        starsGot = 0;
-        updateHud();
-      }
-
-      function stepBoat() {
-        tick++;
-        rocks.forEach(function (rk) {
-          if (!rk.moving) return;
-          const shift = Math.sin(tick * rk.speed) * rk.amp;
-          rk.x = rk.bx + rk.nx * shift;
-          rk.y = rk.by + rk.ny * shift;
-        });
-
-        if (!sailing || won) return;
-        const w = getNetWind();
-        const len = Math.hypot(w.dx, w.dy);
-        if (len < 0.01) {
-          resetBoat();
-          if (window.OyunEfekt) window.OyunEfekt.hata();
-          return;
-        }
-        boat.x += (w.dx / len) * 5.2;
-        boat.y += (w.dy / len) * 5.2;
-
-        buoys.forEach(function (b) {
-          if (!b.taken && Math.hypot(boat.x - b.x, boat.y - b.y) < 22) {
-            b.taken = true;
-            starsGot++;
-            if (window.OyunEfekt) window.OyunEfekt.tikla();
-            updateHud();
-          }
-        });
-
-        if (Math.hypot(boat.x - goal.x, boat.y - goal.y) <= goal.r) {
-          sailing = false;
-          won = true;
-          if (botTimer) { clearInterval(botTimer); botTimer = null; }
-          const nextLevel = level + 1;
-          const earned = 90 + starsGot * 25;
-          localStorage.setItem(STORAGE_KEY, String(nextLevel));
-
-          setTimeout(function () {
-            if (window.BozkargaBolumSistemi) {
-              window.BozkargaBolumSistemi.bolumBitti({
-                title: 'Rüzgâr Gülü',
-                storageKey: STORAGE_KEY,
-                currentLevel: level,
-                maxLevel: Math.max(200, nextLevel + 50),
-                points: earned,
-                onNextLevel: function (next) { buildLevel(next); }
-              });
-            } else {
-              if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(earned);
-              if (window.OyunEfekt) window.OyunEfekt.basari();
-              buildLevel(nextLevel);
-            }
-          }, 200);
-          return;
-        }
-
-        const hitRock = rocks.some(function (rk) {
-          return Math.hypot(boat.x - rk.x, boat.y - rk.y) < rk.r + 12;
-        });
-        const outOfBounds = boat.x < 14 || boat.x > W - 14 || boat.y < 14 || boat.y > W - 14;
-        if (hitRock || outOfBounds) {
-          resetBoat();
-          if (window.OyunEfekt) window.OyunEfekt.hata();
-        }
+        targetDiff = sol - sag;
+        if (targetDiff === 0) targetDiff = stones[0].w;
+        render();
       }
 
       function render() {
-        const sea = ctx.createLinearGradient(0, 0, 0, W);
-        sea.addColorStop(0, '#0c4a6e');
-        sea.addColorStop(1, '#082f49');
-        ctx.fillStyle = sea;
-        ctx.fillRect(0, 0, W, W);
-
-        ctx.fillStyle = 'rgba(34, 197, 94, 0.24)';
-        ctx.strokeStyle = '#4ade80';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(goal.x, goal.y, goal.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.font = '20px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('🏁', goal.x, goal.y);
-
-        buoys.forEach(function (b) {
-          if (!b.taken) ctx.fillText('⭐', b.x, b.y);
+        let sol = 0;
+        let sag = 0;
+        stones.forEach(function (st) {
+          if (st.pos === 1) sol += st.w;
+          else if (st.pos === 2) sag += st.w;
+        });
+        const diff = sol - sag;
+        const allText = document.querySelectorAll('div, span');
+        allText.forEach(function (el) {
+          if (el.children.length > 0) return;
+          const t = el.textContent || '';
+          if (t.indexOf('Bölüm:') === 0) el.textContent = 'Bölüm: ' + level + ' / ∞';
+          else if (t.indexOf('Fark:') === 0) el.textContent = 'Fark: ' + Math.abs(diff);
+          else if (t.indexOf('Hedef:') === 0) {
+            el.textContent = targetDiff > 0
+              ? 'Hedef: Sol kefe ' + targetDiff + ' kg ağır'
+              : 'Hedef: Sağ kefe ' + Math.abs(targetDiff) + ' kg ağır';
+          }
         });
 
-        rocks.forEach(function (rk) {
-          ctx.fillStyle = rk.moving ? '#f97316' : '#475569';
-          ctx.strokeStyle = rk.moving ? '#fed7aa' : '#94a3b8';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(rk.x, rk.y, rk.r, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-        });
-
-        const w = getNetWind();
-        const len = Math.hypot(w.dx, w.dy);
-        if (!sailing && len > 0.01) {
-          ctx.save();
-          ctx.strokeStyle = 'rgba(250, 204, 21, 0.65)';
-          ctx.lineWidth = 2.5;
-          ctx.setLineDash(Array.of(6, 6));
-          ctx.beginPath();
-          ctx.moveTo(boat.x, boat.y);
-          ctx.lineTo(boat.x + (w.dx / len) * 260, boat.y + (w.dy / len) * 260);
-          ctx.stroke();
-          ctx.restore();
+        let box = document.getElementById('kt-stones-wrap');
+        if (!box) {
+          const anchor = document.querySelector('.kisa-rehber');
+          if (!anchor || !anchor.parentElement) return;
+          box = document.createElement('div');
+          box.id = 'kt-stones-wrap';
+          box.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0;';
+          anchor.parentElement.insertBefore(box, anchor);
         }
-
-        ctx.font = '26px sans-serif';
-        ctx.fillText('⛵', boat.x, boat.y);
-      }
-
-      function solveOneFan() {
-        for (let i = 0; i < fans.length; i++) {
-          if (fans[i].dirIdx !== fans[i].goalIdx) {
-            fans[i].dirIdx = fans[i].goalIdx;
+        box.innerHTML = '';
+        stones.forEach(function (st) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          const yer = st.pos === 1 ? 'Sol' : (st.pos === 2 ? 'Sağ' : 'Dışarı');
+          b.textContent = st.w + ' kg (' + yer + ')';
+          b.style.cssText = 'padding:8px 12px;border-radius:10px;border:1px solid #38bdf8;background:#0f172a;color:#f8fafc;font-weight:800;cursor:pointer;';
+          b.onclick = function () {
+            st.pos = (st.pos + 1) % 3;
             if (window.OyunEfekt) window.OyunEfekt.tikla();
-            renderFans();
-            updateHud();
-            return true;
-          }
-        }
-        return false;
+            render();
+            let s1 = 0;
+            let s2 = 0;
+            stones.forEach(function (x) {
+              if (x.pos === 1) s1 += x.w;
+              else if (x.pos === 2) s2 += x.w;
+            });
+            if (s1 - s2 === targetDiff) {
+              if (window.OyunEfekt) window.OyunEfekt.basari();
+              if (window.puanEkle) window.puanEkle(30);
+              setTimeout(function () { buildLevel(level + 1); }, 500);
+            }
+          };
+          box.appendChild(b);
+        });
       }
-
-      document.getElementById('rg-sail-btn').onclick = function () {
-        if (sailing || won) return;
-        resetBoat();
-        sailing = true;
-        if (window.OyunEfekt) window.OyunEfekt.tikla();
-      };
-
-      document.getElementById('rg-hint-btn').onclick = solveOneFan;
-      document.getElementById('rg-bot-btn').onclick = function () {
-        if (won || botTimer) return;
-        botTimer = setInterval(function () {
-          if (!solveOneFan()) {
-            const mover = rocks.find(function (rk) { return rk.moving; });
-            if (mover && Math.hypot(mover.x - mover.bx, mover.y - mover.by) < 34) return;
-            clearInterval(botTimer);
-            botTimer = null;
-            resetBoat();
-            sailing = true;
-          }
-        }, 120);
-      };
-      document.getElementById('rg-restart-btn').onclick = function () { buildLevel(level); };
 
       buildLevel(level);
-      (function loop() {
-        stepBoat();
-        render();
-        requestAnimationFrame(loop);
-      })();
     })();
   </script>
-
 
 </body>
 </html>
