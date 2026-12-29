@@ -1173,14 +1173,21 @@ function getRankBadgeText(pts) {
       });
     }
 
-    if (navigator.vibrate && !navigator._vibPatched) {
+        if (navigator.vibrate && !navigator._vibPatched) {
       navigator._vibPatched = true;
       const origVibrate = navigator.vibrate.bind(navigator);
+      let userInteracted = false;
+      const unlockVib = function () { userInteracted = true; };
+      window.addEventListener('pointerdown', unlockVib, { once: true, passive: true });
+      window.addEventListener('keydown', unlockVib, { once: true, passive: true });
       navigator.vibrate = function (pattern) {
         if (localStorage.getItem('hub_vib_enabled') === 'false') return false;
+        const active = navigator.userActivation ? navigator.userActivation.hasBeenActive : userInteracted;
+        if (!active && !userInteracted) return false;
         try { return origVibrate(pattern); } catch (e) { return false; }
       };
     }
+
 
     window.hubTitresim = function (pattern = 40) {
       if (navigator.vibrate) navigator.vibrate(pattern);
