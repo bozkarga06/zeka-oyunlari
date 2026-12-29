@@ -22,14 +22,41 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
+        html, body {
       margin: 0;
       padding: 0;
       min-height: 100%;
-      background: radial-gradient(circle at 50% 12%, #0d2b2a 0%, var(--bg-deep) 58%, #040914 100%);
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 18% 8%, rgba(250, 204, 21, 0.14) 0%, transparent 34%),
+        radial-gradient(circle at 82% 8%, rgba(56, 189, 248, 0.16) 0%, transparent 36%),
+        radial-gradient(circle at 50% 52%, rgba(22, 163, 74, 0.22) 0%, rgba(7, 17, 32, 0.92) 64%, #040914 100%),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.028) 0px, rgba(255, 255, 255, 0.028) 44px, transparent 44px, transparent 88px);
       color: var(--text);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      position: relative;
+      overflow-x: hidden;
     }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at 50% 50%, transparent 0 118px, rgba(255, 255, 255, 0.055) 118px 120px, transparent 120px),
+        linear-gradient(90deg, transparent calc(50% - 1px), rgba(255, 255, 255, 0.05) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .fh-wrap,
+    #zeka-profil-bar {
+      position: relative;
+      z-index: 1;
+    }
+
 
     .hub-nav {
       display: flex;
@@ -335,7 +362,7 @@
     <section class="fh-top">
       <h1 class="fh-title">⚽ Futbol Harf Halkası</h1>
       <div class="fh-pills">
-        <span class="fh-pill gold" id="timerPill">Süre: 90 sn</span>
+        <span class="fh-pill gold" id="timerPill">Süre: 180 sn</span>
         <span class="fh-pill green" id="scorePill">Puan: 0</span>
         <span class="fh-pill" id="bestPill">Rekor: 0</span>
         <span class="fh-pill" id="streakPill">Seri: 0</span>
@@ -346,9 +373,9 @@
       <div class="fh-start-box" id="startBox">
         <h2>Santra Öncesi Ayarlar</h2>
         <p>Her harf için o harfle başlayan futbol sorusunu bil. Pas geçtiklerin ilk tur bitince sarı halkadan tekrar gelir. 3 doğru üst üste Hat-Trick (+25 Puan) verir.</p>
-        <div class="fh-btn-row" style="margin-bottom:12px;">
-          <button type="button" class="fh-btn primary" id="dur90">90 Saniye</button>
-          <button type="button" class="fh-btn" id="dur120">120 Saniye</button>
+           <div class="fh-btn-row" style="margin-bottom:12px;">
+          <button type="button" class="fh-btn primary" id="dur90">180 Saniye</button>
+          <button type="button" class="fh-btn" id="dur120">240 Saniye</button>
         </div>
         <button type="button" class="fh-btn primary" id="btnStart">Oyuna Başla</button>
       </div>
@@ -519,8 +546,8 @@
       var dur90 = document.getElementById("dur90");
       var dur120 = document.getElementById("dur120");
 
-      var selectedDuration = 90;
-      var timeLeft = 90;
+      var selectedDuration = 180;
+      var timeLeft = 180;
       var timerId = null;
       var score = 0;
       var bestScore = Number(localStorage.getItem(BEST_KEY) || 0);
@@ -534,6 +561,56 @@
 
       function trUpper(text) {
         return String(text || "").trim().toLocaleUpperCase("tr-TR");
+      }
+      function foldAnswer(text) {
+        return trUpper(text)
+          .replace(/Ç/g, "C")
+          .replace(/Ğ/g, "G")
+          .replace(/İ/g, "I")
+          .replace(/Ö/g, "O")
+          .replace(/Ş/g, "S")
+          .replace(/Ü/g, "U")
+          .replace(/[^A-Z0-9]/g, "");
+      }
+
+      function editDistance(a, b) {
+        var m = a.length;
+        var n = b.length;
+        var dp = [];
+        for (var i = 0; i <= m; i++) {
+          dp[i] = [i];
+        }
+        for (var j = 0; j <= n; j++) {
+          dp[0][j] = j;
+        }
+        for (var r = 1; r <= m; r++) {
+          for (var c = 1; c <= n; c++) {
+            var cost = a.charAt(r - 1) === b.charAt(c - 1) ? 0 : 1;
+            dp[r][c] = Math.min(
+              dp[r - 1][c] + 1,
+              dp[r][c - 1] + 1,
+              dp[r - 1][c - 1] + cost
+            );
+          }
+        }
+        return dp[m][n];
+      }
+
+      function isAnswerMatch(guessRaw, item) {
+        var g = foldAnswer(guessRaw);
+        if (!g) return false;
+        var candidates = [item.c];
+        if (Array.isArray(item.alt)) {
+          candidates = candidates.concat(item.alt);
+        }
+        for (var i = 0; i < candidates.length; i++) {
+          var target = foldAnswer(candidates[i]);
+          if (!target) continue;
+          if (g === target) return true;
+          var maxDist = target.length <= 4 ? 1 : (target.length <= 8 ? 2 : 3);
+          if (editDistance(g, target) <= maxDist) return true;
+        }
+        return false;
       }
 
       function fx(name) {
@@ -709,7 +786,7 @@
         var correct = trUpper(item.c);
         queue.shift();
 
-        if (guess === correct) {
+           if (isAnswerMatch(answerInput.value, item)) {
           states[currentLetter] = "ok";
           streak += 1;
           var gain = 20;
@@ -762,19 +839,20 @@
         feedLabel.textContent = "Soru hata bildirimi kaydedildi.";
       });
 
-      dur90.addEventListener("click", function () {
-        selectedDuration = 90;
-        timerPill.textContent = "Süre: 90 sn";
+        dur90.addEventListener("click", function () {
+        selectedDuration = 180;
+        timerPill.textContent = "Süre: 180 sn";
         dur90.classList.add("primary");
         dur120.classList.remove("primary");
       });
 
       dur120.addEventListener("click", function () {
-        selectedDuration = 120;
-        timerPill.textContent = "Süre: 120 sn";
+        selectedDuration = 240;
+        timerPill.textContent = "Süre: 240 sn";
         dur120.classList.add("primary");
         dur90.classList.remove("primary");
       });
+
 
       btnStart.addEventListener("click", startMatch);
       btnRestart.addEventListener("click", startMatch);
