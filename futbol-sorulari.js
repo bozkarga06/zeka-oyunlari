@@ -60,9 +60,9 @@ window.FUTBOL_HALKA_SORULARI = {
   "C": [
     { kat: "Futbolcu", s: "Hem futbol hem basketbol milli takımlarında forma giymiş efsane sporcumuz?", c: "Can Bartu", alt: ["Bartu"] },
     { kat: "Futbolcu", s: "UEFA Avrupa Şampiyonası (EURO) ve Şampiyonlar Ligi tarihinin en golcü futbolcusu?", c: "Cristiano Ronaldo", alt: ["Ronaldo", "CR7"] },
-    { kat: "Futbolcu", s: "Trabzonspor'un 'Dozer' lakaplı efsane kaptanı (2022-2023 sezonuna adı verildi)?", c: "Cemil Usta", alt: ["Dozer Cemil"] },
+    { kat: "Futbolcu", s: "Trabzonspor'un 'Dozer' lakaplı efsane kaptanı (2022-2023 sezonuna adı verildi)?", c: "Cemil Usta", alt: ["Dozer Cemil","Cemil"] },
     { kat: "Kulüp", s: "Fenerbahçe'nin 2007-2008 Şampiyonlar Ligi çeyrek final ilk maçında Kadıköy'de 2-1 yendiği İngiliz devi?", c: "Chelsea", alt: ["Çelsi"] },
-    { kat: "Kulüp", s: "İskoçya'nın Glasgow kentinin yeşil-beyazlı kulübü?", c: "Celtic", alt: ["Seltik"] },
+    { kat: "Kulüp", s: "İskoçya'nın Glasgow kentinin yeşil-beyazlı kulübü?", c: "Celtic", alt: ["Seltik","Celtik"] },
     { kat: "Teknik Direktör", s: "UEFA Şampiyonlar Ligi kupasını teknik direktör olarak en fazla kazanan İtalyan çalıştırıcı?", c: "Carlo Ancelotti", alt: ["Ancelotti"] },
     { kat: "Futbolcu", s: "İspanya Milli Takımı ve Real Madrid'in uzun yıllar kalesini koruyan 'San Iker' lakaplı kalecinin soyadı?", c: "Casillas", alt: ["Iker Casillas"] },
     { kat: "Futbolcu", s: "İtalya Milli Takımı ve Juventus'un 2006 Dünya Kupası şampiyonu stoper kaptanının soyadı?", c: "Cannavaro", alt: ["Fabio Cannavaro"] },
