@@ -28,18 +28,22 @@
       order: 2 !important; width: 100% !important; max-width: 560px !important; margin: 0 auto 12px auto !important;
     }
 
-    .controls-bar {
+    .mod-sekmeler {
       order: 3 !important; width: 100%; max-width: 560px;
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
-      background: var(--panel); padding: 10px 12px; border-radius: 14px;
-      border: 1px solid #334155; margin-bottom: 12px;
+      display: flex; gap: 6px; background: rgba(15, 23, 42, 0.92);
+      padding: 6px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 12px;
     }
-    select, button.ctrl-btn {
-      background: var(--bg); color: var(--text); border: 1px solid #475569;
-      padding: 7px 10px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; outline: none; cursor: pointer;
+    .mod-sekme {
+      flex: 1; background: transparent; color: #cbd5e1; border: none;
+      padding: 10px 6px; border-radius: 12px; font-size: 0.78rem; font-weight: 800;
+      cursor: pointer; transition: 0.15s; text-align: center;
     }
-    select:focus { border-color: var(--accent); }
-    button.ctrl-btn.primary { background: var(--accent); color: #0f172a; border: none; }
+    .mod-sekme.aktif {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45);
+    }
 
     .arena-kart {
       order: 4 !important; width: 100%; max-width: 560px;
@@ -70,6 +74,26 @@
     }
     .sure-ic { height: 100%; width: 100%; background: linear-gradient(90deg, #22c55e, #84cc16); transition: width 0.25s linear; }
     .sure-txt { position: absolute; inset: 0; text-align: center; font-size: 0.68rem; font-weight: 900; color: #0f172a; line-height: 14px; }
+
+    .basla-panel {
+      width: 100%; text-align: center; padding: 24px 14px;
+      background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px; margin: 6px 0;
+    }
+    .basla-panel h2 { font-size: 1.15rem; color: #facc15; margin-bottom: 8px; }
+    .basla-panel p { font-size: 0.85rem; color: #cbd5e1; margin-bottom: 16px; }
+    .basla-btn {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #ffffff; border: none; border-radius: 12px;
+      padding: 12px 28px; font-size: 1rem; font-weight: 900; cursor: pointer;
+      box-shadow: 0 5px 0 #15803d;
+    }
+    .basla-btn:active { transform: translateY(2px); }
+
+    .oyun-icerik {
+      width: 100%; display: flex; flex-direction: column; align-items: center;
+    }
+    .gizli { display: none !important; }
 
     .plaka-kutu {
       display: flex; background: #ffffff; color: #0f172a;
@@ -109,21 +133,18 @@
     <a href="satranc.html" class="hub-link"><span class="nav-icon">♟️</span><span>Satranç</span></a>
   </nav>
 
-  <div class="controls-bar">
-    <select id="plaka-mod-sec" aria-label="Oyun Modu" onchange="modDegistir(this.value)">
-      <option value="plaka-il">🚘 Plaka → İl (81 İl)</option>
-      <option value="il-plaka">🔢 İl → Plaka (Ters Mod)</option>
-      <option value="ilce-il">📍 İlçe → İl (120 İlçe)</option>
-    </select>
-    <button type="button" class="ctrl-btn primary" onclick="oyunuSifirla()">🔄 Yeni Tur</button>
+  <div class="mod-sekmeler" role="tablist" aria-label="Oyun Modları">
+    <button type="button" class="mod-sekme aktif" data-mod="plaka-il" onclick="modDegistir('plaka-il')">🚘 Plaka → İl</button>
+    <button type="button" class="mod-sekme" data-mod="il-plaka" onclick="modDegistir('il-plaka')">🔢 İl → Plaka</button>
+    <button type="button" class="mod-sekme" data-mod="ilce-il" onclick="modDegistir('ilce-il')">📍 İlçe → İl</button>
   </div>
 
   <div class="arena-kart">
     <div class="ust-bilgi">
-      <div class="rozet" id="soru-no">Soru 1/20</div>
+      <div class="rozet" id="soru-no">Soru 0/20</div>
       <div class="jokerler">
-        <button type="button" class="joker-btn" id="j50" onclick="joker50()">%50</button>
-        <button type="button" class="joker-btn" id="jcift" onclick="jokerCift()">Çift Cevap</button>
+        <button type="button" class="joker-btn" id="j50" onclick="joker50()" disabled>%50</button>
+        <button type="button" class="joker-btn" id="jcift" onclick="jokerCift()" disabled>Çift Cevap</button>
       </div>
       <div class="rozet">🏆 <span id="puan-el">0</span></div>
     </div>
@@ -133,14 +154,22 @@
       <div class="sure-txt" id="sure-txt">10</div>
     </div>
 
-    <div id="soru-baslik" style="font-weight:800;font-size:1.1rem;color:#e2e8f0;text-align:center;">Bu plaka hangi ilin?</div>
-
-    <div class="plaka-kutu">
-      <div class="plaka-tr" id="plaka-tr">TR</div>
-      <div class="plaka-no" id="plaka-no">06</div>
+    <div class="basla-panel" id="basla-panel">
+      <h2 id="basla-baslik">🚘 Plaka → İl (81 İl)</h2>
+      <p>Hazır olduğunda Başla tuşuna bas; 20 soruluk tur ve 10 saniyelik süre başlar.</p>
+      <button type="button" class="basla-btn" onclick="oyunuBaslat()">▶ Başla</button>
     </div>
 
-    <div class="siklar" id="siklar"></div>
+    <div class="oyun-icerik gizli" id="oyun-icerik">
+      <div id="soru-baslik" style="font-weight:800;font-size:1.1rem;color:#e2e8f0;text-align:center;">Bu plaka hangi ilin?</div>
+
+      <div class="plaka-kutu">
+        <div class="plaka-tr" id="plaka-tr">TR</div>
+        <div class="plaka-no" id="plaka-no">06</div>
+      </div>
+
+      <div class="siklar" id="siklar"></div>
+    </div>
   </div>
   <script src="ortak.js?v=4"></script>
   <script src="efektler.js"></script>
@@ -188,6 +217,12 @@
       { ad: "Develi", il: "Kayseri" }, { ad: "Yahyalı", il: "Kayseri" }, { ad: "Talas", il: "Kayseri" }, { ad: "Elbistan", il: "Kahramanmaraş" },
       { ad: "Afşin", il: "Kahramanmaraş" }, { ad: "İskenderun", il: "Hatay" }, { ad: "Dörtyol", il: "Hatay" }, { ad: "Samandağ", il: "Hatay" }
     );
+    const modEtiketleri = {
+      "plaka-il": "🚘 Plaka → İl (81 İl)",
+      "il-plaka": "🔢 İl → Plaka (Ters Mod)",
+      "ilce-il": "📍 İlçe → İl (120 İlçe)"
+    };
+
     let aktifMod = "plaka-il";
     let sNo = 0;
     let puan = 0;
@@ -195,31 +230,58 @@
     let sure = 10;
     let timer = null;
     let cift = false;
-    let kilit = false;
+    let kilit = true;
 
     function modDegistir(yeniMod) {
       aktifMod = yeniMod;
+      document.querySelectorAll(".mod-sekme").forEach(function (btn) {
+        btn.classList.toggle("aktif", btn.dataset.mod === yeniMod);
+      });
       if (window.OyunEfekt) window.OyunEfekt.tikla();
-      oyunuSifirla();
+      beklemeEkraninaAl();
     }
 
-    function oyunuSifirla() {
+    function beklemeEkraninaAl() {
+      clearInterval(timer);
+      timer = null;
+      sNo = 0;
+      puan = 0;
+      kilit = true;
+      cift = false;
+      sure = 10;
+      sureCiz();
+      document.getElementById("soru-no").textContent = "Soru 0/20";
+      document.getElementById("puan-el").textContent = "0";
+      document.getElementById("basla-baslik").textContent = modEtiketleri[aktifMod] || "Plaka & İlçe";
+      document.getElementById("basla-panel").classList.remove("gizli");
+      document.getElementById("oyun-icerik").classList.add("gizli");
+      const j50 = document.getElementById("j50");
+      const jcift = document.getElementById("jcift");
+      j50.disabled = true;
+      jcift.disabled = true;
+      jcift.classList.remove("aktif");
+    }
+
+    function oyunuBaslat() {
       clearInterval(timer);
       sNo = 0;
       puan = 0;
       document.getElementById("puan-el").textContent = "0";
+      document.getElementById("basla-panel").classList.add("gizli");
+      document.getElementById("oyun-icerik").classList.remove("gizli");
       const j50 = document.getElementById("j50");
       const jcift = document.getElementById("jcift");
       j50.disabled = false;
       jcift.disabled = false;
       jcift.classList.remove("aktif");
+      if (window.OyunEfekt) window.OyunEfekt.tikla();
       yeniSoru();
     }
 
     function yeniSoru() {
       if (sNo >= 20) {
         alert("🎉 Yarışma Tamamlandı! Toplam Kazancın: " + puan + " Zeka Puanı");
-        oyunuSifirla();
+        beklemeEkraninaAl();
         return;
       }
       sNo++;
@@ -269,21 +331,21 @@
         }
       }
 
-      const karisik = Array.from(secenekSet).sort(function() { return Math.random() - 0.5; });
+      const karisik = Array.from(secenekSet).sort(function () { return Math.random() - 0.5; });
       const kap = document.getElementById("siklar");
       kap.innerHTML = "";
-      karisik.forEach(function(secenek) {
+      karisik.forEach(function (secenek) {
         const b = document.createElement("button");
         b.className = "sik-btn";
         b.textContent = secenek;
-        b.onclick = function() { kontrol(b, secenek); };
+        b.onclick = function () { kontrol(b, secenek); };
         kap.appendChild(b);
       });
 
       clearInterval(timer);
       sure = 10;
       sureCiz();
-      timer = setInterval(function() {
+      timer = setInterval(function () {
         sure--;
         sureCiz();
         if (sure <= 0) {
@@ -330,7 +392,7 @@
     }
 
     function dogruGoster() {
-      document.querySelectorAll(".sik-btn").forEach(function(b) {
+      document.querySelectorAll(".sik-btn").forEach(function (b) {
         if (b.textContent === dogru) b.classList.add("dogru");
       });
     }
@@ -341,10 +403,10 @@
       b.disabled = true;
       if (window.OyunEfekt) window.OyunEfekt.tikla();
       Array.from(document.querySelectorAll(".sik-btn"))
-        .filter(function(x) { return x.textContent !== dogru; })
-        .sort(function() { return Math.random() - 0.5; })
+        .filter(function (x) { return x.textContent !== dogru; })
+        .sort(function () { return Math.random() - 0.5; })
         .slice(0, 2)
-        .forEach(function(x) { x.classList.add("elendi"); });
+        .forEach(function (x) { x.classList.add("elendi"); });
     }
 
     function jokerCift() {
@@ -356,7 +418,7 @@
       if (window.OyunEfekt) window.OyunEfekt.tikla();
     }
 
-    window.addEventListener("DOMContentLoaded", yeniSoru);
+    window.addEventListener("DOMContentLoaded", beklemeEkraninaAl);
   </script>
 </body>
 </html>
