@@ -104,14 +104,24 @@
   <script src="ortak.js?v=5"></script>
   <script src="online.js"></script>
   <script src="efektler.js"></script>
-     <script>
-     <script>
+      <script>
     (function initKervanTerazisi() {
+      const canvas = document.getElementById('kt-canvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
       const STORAGE_KEY = 'bozkarga_kt_level';
       const MAX_KEY = STORAGE_KEY + '_max';
-      let level = Math.max(1, parseInt(localStorage.getItem(STORAGE_KEY) || '1', 10) || 1);
+
+      const savedCur = parseInt(localStorage.getItem(STORAGE_KEY) || '1', 10) || 1;
+      const savedMax = parseInt(localStorage.getItem(MAX_KEY) || '1', 10) || 1;
+      let level = Math.max(1, savedCur, savedMax);
+
       let stones = [];
       let targetDiff = 0;
+      let tilt = 0;
+      let won = false;
+      let botTimer = null;
 
       function createRng(seed) {
         let s = (seed * 2654435761) >>> 0;
@@ -121,89 +131,235 @@
         };
       }
 
-      function buildLevel(lvl) {
-        level = Math.max(1, lvl);
-        localStorage.setItem(STORAGE_KEY, String(level));
-        const prevMax = parseInt(localStorage.getItem(MAX_KEY) || '1', 10) || 1;
-        if (level > prevMax) localStorage.setItem(MAX_KEY, String(level));
-
-        const rng = createRng(level * 317 + 19);
-        const count = Math.min(8, 4 + Math.floor(level / 6));
-        stones = [];
-        for (let i = 0; i < count; i++) {
-          stones.push({ id: i, w: 1 + Math.floor(rng() * 9), pos: 0 });
-        }
-        let sol = 0;
-        let sag = 0;
-        stones.forEach(function (st, i) {
-          if (i % 3 === 0) sol += st.w;
-          else if (i % 3 === 1) sag += st.w;
-        });
-        targetDiff = sol - sag;
-        if (targetDiff === 0) targetDiff = stones[0].w;
-        render();
-      }
-
-      function render() {
+      function getWeights() {
         let sol = 0;
         let sag = 0;
         stones.forEach(function (st) {
           if (st.pos === 1) sol += st.w;
           else if (st.pos === 2) sag += st.w;
         });
-        const diff = sol - sag;
-        const allText = document.querySelectorAll('div, span');
-        allText.forEach(function (el) {
-          if (el.children.length > 0) return;
-          const t = el.textContent || '';
-          if (t.indexOf('Bölüm:') === 0) el.textContent = 'Bölüm: ' + level + ' / ∞';
-          else if (t.indexOf('Fark:') === 0) el.textContent = 'Fark: ' + Math.abs(diff);
-          else if (t.indexOf('Hedef:') === 0) {
-            el.textContent = targetDiff > 0
-              ? 'Hedef: Sol kefe ' + targetDiff + ' kg ağır'
-              : 'Hedef: Sağ kefe ' + Math.abs(targetDiff) + ' kg ağır';
-          }
-        });
+        return { sol: sol, sag: sag, diff: sol - sag };
+      }
 
-        let box = document.getElementById('kt-stones-wrap');
-        if (!box) {
-          const anchor = document.querySelector('.kisa-rehber');
-          if (!anchor || !anchor.parentElement) return;
-          box = document.createElement('div');
-          box.id = 'kt-stones-wrap';
-          box.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0;';
-          anchor.parentElement.insertBefore(box, anchor);
+      function buildLevel(lvl) {
+        if (botTimer) { clearInterval(botTimer); botTimer = null; }
+        level = Math.max(1, lvl);
+        localStorage.setItem(STORAGE_KEY, String(level));
+        const prevMax = parseInt(localStorage.getItem(MAX_KEY) || '1', 10) || 1;
+        if (level > prevMax) localStorage.setItem(MAX_KEY, String(level));
+
+        const rng = createRng(level * 317 + 19);
+        const count = Math.min(7, 4 + Math.floor(level / 8));
+        stones = [];
+        for (let i = 0; i < count; i++) {
+          stones.push({
+            id: i,
+            w: 1 + Math.floor(rng() * 9),
+            pos: 0,
+            goalPos: 0
+          });
         }
-        box.innerHTML = '';
+
+        let solGoal = 0;
+        let sagGoal = 0;
+        for (let attempt = 0; attempt < 20; attempt++) {
+          solGoal = 0;
+          sagGoal = 0;
+          stones.forEach(function (st) {
+            const pick = Math.floor(rng() * 3);
+            st.goalPos = pick;
+            if (pick === 1) solGoal += st.w;
+            else if (pick === 2) sagGoal += st.w;
+          });
+          if (solGoal - sagGoal !== 0) break;
+        }
+        if (solGoal - sagGoal === 0) {
+          stones[0].goalPos = 1;
+          solGoal = stones[0].w;
+          sagGoal = 0;
+        }
+
+        targetDiff = solGoal - sagGoal;
+        won = false;
+        renderStones();
+        updateHud();
+      }
+
+      function renderStones() {
+        const wrap = document.getElementById('kt-stones');
+        wrap.innerHTML = '';
         stones.forEach(function (st) {
           const b = document.createElement('button');
           b.type = 'button';
+          b.className = 'kt-stone-btn';
           const yer = st.pos === 1 ? 'Sol' : (st.pos === 2 ? 'Sağ' : 'Dışarı');
-          b.textContent = st.w + ' kg (' + yer + ')';
-          b.style.cssText = 'padding:8px 12px;border-radius:10px;border:1px solid #38bdf8;background:#0f172a;color:#f8fafc;font-weight:800;cursor:pointer;';
+          const bg = st.pos === 1 ? '#0284c7' : (st.pos === 2 ? '#d97706' : '#0f172a');
+          b.textContent = st.w + ' kg · ' + yer;
+          b.style.cssText =
+            'padding:8px 11px;border-radius:10px;border:1px solid #38bdf8;' +
+            'background:' + bg + ';color:#f8fafc;font-weight:800;font-size:0.82rem;cursor:pointer;';
           b.onclick = function () {
+            if (won || botTimer) return;
             st.pos = (st.pos + 1) % 3;
             if (window.OyunEfekt) window.OyunEfekt.tikla();
-            render();
-            let s1 = 0;
-            let s2 = 0;
-            stones.forEach(function (x) {
-              if (x.pos === 1) s1 += x.w;
-              else if (x.pos === 2) s2 += x.w;
-            });
-            if (s1 - s2 === targetDiff) {
-              if (window.OyunEfekt) window.OyunEfekt.basari();
-              if (window.puanEkle) window.puanEkle(30);
-              setTimeout(function () { buildLevel(level + 1); }, 500);
-            }
+            renderStones();
+            updateHud();
+            checkWin();
           };
-          box.appendChild(b);
+          wrap.appendChild(b);
         });
       }
 
+      function updateHud() {
+        const wt = getWeights();
+        const targetLine = document.getElementById('kt-target-line');
+        if (targetLine) {
+          targetLine.textContent = targetDiff > 0
+            ? 'Hedef: Sol kefe ' + targetDiff + ' kg ağır'
+            : 'Hedef: Sağ kefe ' + Math.abs(targetDiff) + ' kg ağır';
+        }
+        document.querySelectorAll('div, span').forEach(function (el) {
+          if (el.children.length > 0) return;
+          const t = el.textContent || '';
+          if (t.indexOf('Bölüm:') === 0) el.textContent = 'Bölüm: ' + level + ' / ∞';
+          else if (t.indexOf('Fark:') === 0) el.textContent = 'Fark: ' + Math.abs(wt.diff);
+        });
+      }
+
+      function checkWin() {
+        const wt = getWeights();
+        if (wt.diff !== targetDiff || won) return;
+        won = true;
+        if (botTimer) { clearInterval(botTimer); botTimer = null; }
+        const nextLevel = level + 1;
+        const earned = 80 + stones.length * 10;
+        localStorage.setItem(STORAGE_KEY, String(nextLevel));
+
+        setTimeout(function () {
+          if (window.BozkargaBolumSistemi) {
+            window.BozkargaBolumSistemi.bolumBitti({
+              title: 'Kervan Terazisi',
+              storageKey: STORAGE_KEY,
+              currentLevel: level,
+              maxLevel: Math.max(200, nextLevel + 50),
+              points: earned,
+              onNextLevel: function (next) { buildLevel(next); }
+            });
+          } else {
+            if (window.ZekaSistemi) window.ZekaSistemi.puanEkle(earned);
+            if (window.OyunEfekt) window.OyunEfekt.basari();
+            buildLevel(nextLevel);
+          }
+        }, 280);
+      }
+
+      function solveOneStone() {
+        for (let i = 0; i < stones.length; i++) {
+          if (stones[i].pos !== stones[i].goalPos) {
+            stones[i].pos = stones[i].goalPos;
+            if (window.OyunEfekt) window.OyunEfekt.tikla();
+            renderStones();
+            updateHud();
+            checkWin();
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function drawPan(cx, cy, label, total, color, list) {
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 42);
+        ctx.lineTo(cx - 46, cy);
+        ctx.moveTo(cx, cy - 42);
+        ctx.lineTo(cx + 46, cy);
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        ctx.fillRect(cx - 52, cy, 104, 12);
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label + ': ' + total + ' kg', cx, cy + 28);
+
+        list.forEach(function (st, idx) {
+          const sx = cx - 32 + (idx % 3) * 32;
+          const sy = cy - 18 - Math.floor(idx / 3) * 20;
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(sx - 13, sy - 9, 26, 18);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.fillText(String(st.w), sx, sy + 4);
+        });
+      }
+
+      function draw() {
+        const wt = getWeights();
+        const desiredTilt = Math.max(-0.26, Math.min(0.26, -wt.diff * 0.025));
+        tilt += (desiredTilt - tilt) * 0.14;
+
+        ctx.fillStyle = '#071120';
+        ctx.fillRect(0, 0, W, H);
+
+        const pivotX = W / 2;
+        const pivotY = 86;
+
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(pivotX - 8, pivotY, 16, 134);
+        ctx.fillRect(pivotX - 72, 220, 144, 14);
+
+        const arm = 122;
+        const lx = pivotX - Math.cos(tilt) * arm;
+        const ly = pivotY - Math.sin(tilt) * arm;
+        const rx = pivotX + Math.cos(tilt) * arm;
+        const ry = pivotY + Math.sin(tilt) * arm;
+
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(lx, ly);
+        ctx.lineTo(rx, ry);
+        ctx.stroke();
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(pivotX, pivotY, 9, 0, Math.PI * 2);
+        ctx.fill();
+
+        const leftStones = stones.filter(function (s) { return s.pos === 1; });
+        const rightStones = stones.filter(function (s) { return s.pos === 2; });
+        drawPan(lx, ly + 42, 'Sol', wt.sol, '#0284c7', leftStones);
+        drawPan(rx, ry + 42, 'Sağ', wt.sag, '#d97706', rightStones);
+      }
+
+      document.getElementById('kt-hint-btn').onclick = function () {
+        if (won || botTimer) return;
+        solveOneStone();
+      };
+      document.getElementById('kt-bot-btn').onclick = function () {
+        if (won || botTimer) return;
+        botTimer = setInterval(function () {
+          if (!solveOneStone() && botTimer) {
+            clearInterval(botTimer);
+            botTimer = null;
+          }
+        }, 260);
+      };
+      document.getElementById('kt-restart-btn').onclick = function () {
+        buildLevel(level);
+      };
+
       buildLevel(level);
+      (function loop() {
+        draw();
+        requestAnimationFrame(loop);
+      })();
     })();
   </script>
+
 
 </body>
 </html>
