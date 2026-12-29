@@ -3074,3 +3074,138 @@ window.BozkargaBolumSistemi = (function () {
     );
   }, true);
 })();
+(function () {
+  "use strict";
+
+  var FIREBASE_APP_CDN = "https://gstatic.com";
+  var FIREBASE_FS_CDN = "https://gstatic.com";
+
+  function loadScriptOnce(src, cb) {
+    var existing = document.querySelector('script[src="' + src + '"]');
+    if (existing) {
+      if (existing.dataset.loaded === "1") {
+        cb();
+      } else {
+        existing.addEventListener("load", cb, { once: true });
+      }
+      return;
+    }
+    var s = document.createElement("script");
+    s.src = src;
+    s.async = true;
+    s.addEventListener("load", function () {
+      s.dataset.loaded = "1";
+      cb();
+    }, { once: true });
+    document.head.appendChild(s);
+  }
+
+  function ensureFirestore(cb) {
+    var ready = window.db || window.firestore || (window.firebase && typeof window.firebase.firestore === "function" ? window.firebase.firestore() : null);
+    if (ready && typeof ready.collection === "function") {
+      cb(ready);
+      return;
+    }
+    loadScriptOnce(FIREBASE_APP_CDN, function () {
+      loadScriptOnce(FIREBASE_FS_CDN, function () {
+        try {
+          if (window.firebase && window.firebase.apps && window.firebase.apps.length === 0 && window.firebaseConfig) {
+            window.firebase.initializeApp(window.firebaseConfig);
+          }
+          var fs = window.db || window.firestore || (window.firebase && typeof window.firebase.firestore === "function" ? window.firebase.firestore() : null);
+          cb(fs && typeof fs.collection === "function" ? fs : null);
+        } catch (e) {
+          cb(null);
+        }
+      });
+    });
+  }
+
+  function detectGameId() {
+    var file = (location.pathname.split("/").pop() || "genel").replace(/\.html?$/i, "");
+    return file.slice(0, 40) || "genel";
+  }
+
+  function detectVisibleQuestion() {
+    var selectors = ["#qLabel", "#soru-metni", "#soruMetni", "#question", ".soru-metni", ".question-text", "#geri-bildirim", "h2"];
+    for (var i = 0; i < selectors.length; i++) {
+      var el = document.querySelector(selectors[i]);
+      var txt = el ? String(el.textContent || "").trim() : "";
+      if (txt.length >= 5) {
+        return txt.slice(0, 500);
+      }
+    }
+    return (document.title || "Soru bildirimi").slice(0, 500);
+  }
+
+  function sendGlobalReport(payload, done) {
+    var kayit = {
+      oyun: String((payload && payload.oyun) || detectGameId()).slice(0, 40),
+      soru: String((payload && payload.soru) || detectVisibleQuestion()).slice(0, 500),
+      sebep: String((payload && payload.sebep) || "Hatalı soru bildirimi").slice(0, 60),
+      createdAt: Date.now()
+    };
+    if (kayit.soru.length < 5) {
+      kayit.soru = "Soru: " + kayit.soru;
+    }
+    if (kayit.sebep.length < 2) {
+      kayit.sebep = "Diğer";
+    }
+
+    ensureFirestore(function (fs) {
+      if (fs) {
+        fs.collection("soru_hatalari")
+          .add(kayit)
+          .then(function () { done(true); })
+          .catch(function () { done(false); });
+      } else {
+        done(false);
+      }
+    });
+  }
+
+  window.ZekaSistemi = window.ZekaSistemi || {};
+  window.ZekaSistemi.soruHatasiBildir = function (payload, cb) {
+    sendGlobalReport(payload, function (ok) {
+      if (typeof cb === "function") cb(ok);
+    });
+  };
+
+  function mountGlobalReportButton() {
+    if (document.getElementById("bb-global-report-btn")) return;
+    var path = location.pathname.split("/").pop() || "";
+    if (!path || path === "index.html") return;
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "bb-global-report-btn";
+    btn.textContent = "⚑ Hata Bildir";
+    btn.style.cssText =
+      "position:fixed;right:12px;bottom:12px;z-index:9990;border:1px solid rgba(250,204,21,0.55);" +
+      "background:rgba(15,23,42,0.92);color:#facc15;font-size:12px;font-weight:800;" +
+      "padding:7px 11px;border-radius:999px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.45);";
+
+    btn.addEventListener("click", function () {
+      var soruMetni = detectVisibleQuestion();
+      var sebep = window.prompt("Hata sebebini kısaca yaz (ör. Yanlış cevap, Yazım hatası):", "Yanlış cevap");
+      if (sebep === null) return;
+      btn.disabled = true;
+      btn.textContent = "Gönderiliyor...";
+      sendGlobalReport({ soru: soruMetni, sebep: sebep }, function (ok) {
+        btn.disabled = false;
+        btn.textContent = ok ? "✓ İletildi" : "⚑ Tekrar Dene";
+        setTimeout(function () {
+          btn.textContent = "⚑ Hata Bildir";
+        }, 2200);
+      });
+    });
+
+    document.body.appendChild(btn);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountGlobalReportButton);
+  } else {
+    mountGlobalReportButton();
+  }
+})();
