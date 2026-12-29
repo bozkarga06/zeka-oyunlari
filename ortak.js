@@ -3077,51 +3077,21 @@ window.BozkargaBolumSistemi = (function () {
 (function () {
   "use strict";
 
-   var FIREBASE_BASE = "https://www." + "gstatic" + ".com/firebasejs/10.12.2/";
-  var FIREBASE_APP_CDN = FIREBASE_BASE + "firebase-app-compat.js";
-  var FIREBASE_FS_CDN = FIREBASE_BASE + "firebase-firestore-compat.js";
-
-
-  function loadScriptOnce(src, cb) {
-    var existing = document.querySelector('script[src="' + src + '"]');
-    if (existing) {
-      if (existing.dataset.loaded === "1") {
-        cb();
-      } else {
-        existing.addEventListener("load", cb, { once: true });
-      }
+     function waitForWindowDb(cb, tries) {
+    var left = typeof tries === "number" ? tries : 12;
+    if (window.db) {
+      cb(window.db);
       return;
     }
-    var s = document.createElement("script");
-    s.src = src;
-    s.async = true;
-    s.addEventListener("load", function () {
-      s.dataset.loaded = "1";
-      cb();
-    }, { once: true });
-    document.head.appendChild(s);
-  }
-
-  function ensureFirestore(cb) {
-    var ready = window.db || window.firestore || (window.firebase && typeof window.firebase.firestore === "function" ? window.firebase.firestore() : null);
-    if (ready && typeof ready.collection === "function") {
-      cb(ready);
+    if (left <= 0) {
+      cb(null);
       return;
     }
-    loadScriptOnce(FIREBASE_APP_CDN, function () {
-      loadScriptOnce(FIREBASE_FS_CDN, function () {
-        try {
-          if (window.firebase && window.firebase.apps && window.firebase.apps.length === 0 && window.firebaseConfig) {
-            window.firebase.initializeApp(window.firebaseConfig);
-          }
-          var fs = window.db || window.firestore || (window.firebase && typeof window.firebase.firestore === "function" ? window.firebase.firestore() : null);
-          cb(fs && typeof fs.collection === "function" ? fs : null);
-        } catch (e) {
-          cb(null);
-        }
-      });
-    });
+    setTimeout(function () {
+      waitForWindowDb(cb, left - 1);
+    }, 250);
   }
+
 
   function detectGameId() {
     var file = (location.pathname.split("/").pop() || "genel").replace(/\.html?$/i, "");
@@ -3154,16 +3124,22 @@ window.BozkargaBolumSistemi = (function () {
       kayit.sebep = "Diğer";
     }
 
-    ensureFirestore(function (fs) {
-      if (fs) {
-        fs.collection("soru_hatalari")
-          .add(kayit)
-          .then(function () { done(true); })
-          .catch(function () { done(false); });
-      } else {
+       waitForWindowDb(async function (db) {
+      if (!db) {
+        done(false);
+        return;
+      }
+      try {
+        var host = ["www", "gstatic", "com"].join(".");
+        var modUrl = ["https:/", host, "firebasejs", "10.12.2", "firebase-firestore.js"].join("/");
+        var fs = await import(modUrl);
+        await fs.addDoc(fs.collection(db, "soru_hatalari"), kayit);
+        done(true);
+      } catch (e) {
         done(false);
       }
-    });
+    }, 12);
+
   }
 
   window.ZekaSistemi = window.ZekaSistemi || {};
