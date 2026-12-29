@@ -47,6 +47,7 @@
     queens: 'Queens',
     renkkoprusu: 'Renk Köprüsü',
     naravcisi: 'Nar Avcısı',
+    futbol_halkasi: 'Futbol Harf Halkası',
     bilgicarki: 'Bilgi Çarkı',
     ruzgargulu: 'Rüzgâr Gülü',
     sayiesles: 'Sayı Eşleştirme',
