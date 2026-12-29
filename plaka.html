@@ -233,6 +233,21 @@
     let timer = null;
     let cift = false;
     let kilit = true;
+    let turHavuzu = [];
+
+    function havuzuHazirla() {
+      const toplam = aktifMod === "ilce-il" ? ilceler.length : iller.length;
+      turHavuzu = [];
+      for (let i = 0; i < toplam; i++) {
+        turHavuzu.push(i);
+      }
+      for (let i = turHavuzu.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const gecici = turHavuzu[i];
+        turHavuzu[i] = turHavuzu[j];
+        turHavuzu[j] = gecici;
+      }
+    }
 
     function modDegistir(yeniMod) {
       aktifMod = yeniMod;
@@ -277,6 +292,7 @@
       jcift.disabled = false;
       jcift.classList.remove("aktif");
       if (window.OyunEfekt) window.OyunEfekt.tikla();
+       havuzuHazirla();
       yeniSoru();
     }
 
@@ -297,13 +313,17 @@
       const noEl = document.getElementById("plaka-no");
       const secenekSet = new Set();
 
+            if (turHavuzu.length === 0) {
+        havuzuHazirla();
+      }
+      const secilenIdx = turHavuzu.pop();
+
       if (aktifMod === "plaka-il") {
         baslikEl.textContent = "Bu plaka hangi ilin?";
         trEl.textContent = "TR";
         noEl.classList.remove("metin-mod");
-        const idx = Math.floor(Math.random() * iller.length);
-        dogru = iller[idx];
-        noEl.textContent = String(idx + 1).padStart(2, "0");
+        dogru = iller[secilenIdx];
+        noEl.textContent = String(secilenIdx + 1).padStart(2, "0");
         secenekSet.add(dogru);
         while (secenekSet.size < 4) {
           secenekSet.add(iller[Math.floor(Math.random() * iller.length)]);
@@ -312,9 +332,8 @@
         baslikEl.textContent = "Bu ilin plaka kodu kaçtır?";
         trEl.textContent = "İL";
         noEl.classList.add("metin-mod");
-        const idx = Math.floor(Math.random() * iller.length);
-        dogru = String(idx + 1).padStart(2, "0");
-        noEl.textContent = iller[idx];
+        dogru = String(secilenIdx + 1).padStart(2, "0");
+        noEl.textContent = iller[secilenIdx];
         secenekSet.add(dogru);
         while (secenekSet.size < 4) {
           const rNo = String(Math.floor(Math.random() * iller.length) + 1).padStart(2, "0");
@@ -324,7 +343,7 @@
         baslikEl.textContent = "Bu ilçe hangi ilimize bağlıdır?";
         trEl.textContent = "İLÇE";
         noEl.classList.add("metin-mod");
-        const sec = ilceler[Math.floor(Math.random() * ilceler.length)];
+        const sec = ilceler[secilenIdx];
         dogru = sec.il;
         noEl.textContent = sec.ad;
         secenekSet.add(dogru);
@@ -332,6 +351,7 @@
           secenekSet.add(iller[Math.floor(Math.random() * iller.length)]);
         }
       }
+
 
       const karisik = Array.from(secenekSet).sort(function () { return Math.random() - 0.5; });
       const kap = document.getElementById("siklar");
