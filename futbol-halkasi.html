@@ -157,6 +157,45 @@
       padding: 14px;
       box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
     }
+        .fh-stage {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .fh-bg-deco {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .fh-bg-deco span {
+      position: absolute;
+      font-size: 38px;
+      opacity: 0.08;
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.35));
+      user-select: none;
+      animation: fhFloat 11s ease-in-out infinite;
+    }
+
+    .fh-bg-deco span:nth-child(1) { top: 8%; left: 5%; animation-delay: 0s; }
+    .fh-bg-deco span:nth-child(2) { top: 14%; right: 6%; font-size: 34px; animation-delay: -2.5s; }
+    .fh-bg-deco span:nth-child(3) { top: 48%; left: 3%; font-size: 32px; animation-delay: -5s; }
+    .fh-bg-deco span:nth-child(4) { top: 52%; right: 4%; font-size: 40px; animation-delay: -7s; }
+    .fh-bg-deco span:nth-child(5) { bottom: 10%; left: 9%; font-size: 34px; animation-delay: -3.5s; }
+    .fh-bg-deco span:nth-child(6) { bottom: 12%; right: 8%; font-size: 36px; animation-delay: -8.5s; }
+
+    @keyframes fhFloat {
+      0%, 100% { transform: translateY(0px) rotate(-5deg); }
+      50% { transform: translateY(-9px) rotate(6deg); }
+    }
+
+    .fh-stage > :not(.fh-bg-deco) {
+      position: relative;
+      z-index: 1;
+    }
+
 
     .fh-ring {
       position: relative;
@@ -370,6 +409,15 @@
     </section>
 
     <section class="fh-stage">
+            <div class="fh-bg-deco" aria-hidden="true">
+        <span>⚽</span>
+        <span>🏆</span>
+        <span>🥅</span>
+        <span>⚽</span>
+        <span>👟</span>
+        <span>🏟️</span>
+      </div>
+
       <div class="fh-start-box" id="startBox">
         <h2>Santra Öncesi Ayarlar</h2>
         <p>Her harf için o harfle başlayan futbol sorusunu bil. Pas geçtiklerin ilk tur bitince sarı halkadan tekrar gelir. 3 doğru üst üste Hat-Trick (+25 Puan) verir.</p>
@@ -391,7 +439,7 @@
 
         <div class="fh-controls">
           <div class="fh-input-row">
-            <input type="text" class="fh-input" id="answerInput" placeholder="Cevabını yaz ve Enter'a bas..." autocomplete="off" />
+         <input type="text" class="fh-input" id="answerInput" enterkeyhint="send" placeholder="Cevabını yaz ve Enter'a bas..." autocomplete="off" />
             <button type="button" class="fh-btn primary" id="btnSubmit">Gönder</button>
           </div>
           <div class="fh-btn-row">
@@ -753,9 +801,13 @@
       btnStart.addEventListener("click", startMatch);
       btnRestart.addEventListener("click", startMatch);
       btnSubmit.addEventListener("click", submitAnswer);
-      answerInput.addEventListener("keydown", function (ev) {
-        if (ev.key === "Enter") submitAnswer();
+       answerInput.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === "NumpadEnter" || ev.keyCode === 13) {
+          ev.preventDefault();
+          submitAnswer();
+        }
       });
+
       window.addEventListener("resize", renderRing);
       bestPill.textContent = "Rekor: " + bestScore;
     })();
