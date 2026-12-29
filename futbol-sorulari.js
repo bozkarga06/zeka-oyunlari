@@ -418,7 +418,7 @@ window.FUTBOL_HALKA_SORULARI = {
     { kat: "Turnuva", s: "Finalden hemen önceki son eleme turu?", c: "Yarı Final", alt: ["Yarı"] },
     { kat: "Oyuncu", s: "Maça kulübede başlayıp sonradan oyuna girebilen futbolcu?", c: "Yedek", alt: ["Yedek Oyuncu"] },
     { kat: "Turnuva", s: "EURO 2004'te Otto Rehhagel yönetiminde sürpriz biçimde Avrupa Şampiyonu olan ülke?", c: "Yunanistan", alt: ["Greece"] },
-    { kat: "Yer", s: "Fenerbahçe'nin efsane kaptanı Alex de Souza'nın Kadıköy'de heykelinin dikildiği park?", c: "Yoğurtçu Parkı", alt: ["Yoğurtçu"] }
+    { kat: "Yer", s: "Fenerbahçe'nin efsane kaptanı Alex de Souza'nın Kadıköy'de heykelinin dikildiği park?", c: "Yoğurtçu Parkı", alt: ["Yoğurtçu"] },
     { kat: "Futbolcu", s: "Lille ile Fransa Ligue 1 şampiyonluğu yaşayan ve A Milli Takım'da oynayan sol ayaklı orta saha?", c: "Yusuf Yazıcı", alt: ["Yazıcı"] },
     { kat: "Futbolcu", s: "Galatasaray altyapısından yetişip A Milli Takım'a yükselen kanat oyuncusu?", c: "Yunus Akgün", alt: ["Akgün"] },
     { kat: "Futbolcu", s: "Fenerbahçe'de forma giyen Faslı santrafor?", c: "Youssef En-Nesyri", alt: ["En-Nesyri", "Nesyri"] },
