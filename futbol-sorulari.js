@@ -48,7 +48,7 @@ window.FUTBOL_HALKA_SORULARI = {
     { kat: "Futbolcu", s: "Portekizli golcü Ronaldo'nun ilk adı?", c: "Cristiano" },
     { kat: "Kulüp", s: "İskoçya'nın Glasgow kentinin yeşil-beyazlı kulübü?", c: "Celtic" },
     { kat: "Teknik Direktör", s: "UEFA Şampiyonlar Ligi kupasını teknik direktör olarak en fazla kazanan İtalyan çalıştırıcı?", c: "Carlo Ancelotti", alt: ["Ancelotti"] },
-        { kat: "Futbolcu", s: "İspanya Milli Takımı ve Real Madrid'in uzun yıllar kalesini koruyan 'San Iker' lakaplı kalecinin soyadı?", c: "Casillas", alt: ["Iker Casillas"] },
+    { kat: "Futbolcu", s: "İspanya Milli Takımı ve Real Madrid'in uzun yıllar kalesini koruyan 'San Iker' lakaplı kalecinin soyadı?", c: "Casillas", alt: ["Iker Casillas"] },
     { kat: "Futbolcu", s: "İtalya Milli Takımı ve Juventus'un 2006 Dünya Kupası şampiyonu stoper kaptanının soyadı?", c: "Cannavaro", alt: ["Fabio Cannavaro"] },
     { kat: "Futbolcu", s: "Manchester United'ın yakası kalkık formasıyla ünlenen Fransız efsane forvetinin soyadı?", c: "Cantona", alt: ["Eric Cantona"] },
     { kat: "Futbolcu", s: "Uruguay Milli Takımı'nın 'El Matador' lakaplı golcüsü Edinson'un soyadı?", c: "Cavani", alt: ["Edinson Cavani"] },
@@ -102,12 +102,31 @@ window.FUTBOL_HALKA_SORULARI = {
   ],
   "D": [
     { kat: "Terim", s: "Aynı şehrin veya bölgenin iki büyük rakip takımı arasındaki maçlara verilen ad?", c: "Derbi", alt: ["Derby"] },
-    { kat: "Mevki", s: "Kendi kalesini savunan oyuncuların genel adı?", c: "Defans" },
-    { kat: "Kulüp", s: "Sarı Duvar tribünüyle ünlü Alman kulübünün şehir adı?", c: "Dortmund" },
     { kat: "Futbolcu", s: "1986 Dünya Kupası'nda İngiltere'ye karşı 'Tanrı'nın Eli' ve 'Yüzyılın Golü'nü atan Arjantinli efsane?", c: "Diego Armando Maradona", alt: ["Maradona", "Diego Maradona"] },
     { kat: "Futbolcu", s: "Galatasaray'ın 2012-2013 sezonunda kadrosuna kattığı Fildişi Sahilli efsane golcü?", c: "Didier Drogba", alt: ["Drogba"] },
     { kat: "Turnuva", s: "EURO 1992'de turnuvaya sonradan davet edilip finalde Almanya'yı 2-0 yenerek şampiyon olan ülke?", c: "Danimarka", alt: ["Denmark"] },
-    { kat: "Kulüp", s: "Trabzonspor'un 1991-1992 Kupa Galipleri Kupası'nda Atletico Madrid öncesi elediği Hırvat kulübü?", c: "Dinamo Zagreb", alt: ["Zagreb"] }
+    { kat: "Kulüp", s: "Trabzonspor'un 1991-1992 Kupa Galipleri Kupası'nda Atletico Madrid öncesi elediği Hırvat kulübü?", c: "Dinamo Zagreb", alt: ["Zagreb"] },
+    { kat: "Mevki", s: "Kendi kalesini savunan oyuncuların genel adı?", c: "Defans", alt: ["Savunma"] },
+    { kat: "Kulüp", s: "Sarı Duvar tribünüyle ünlü Alman kulübünün şehir adı?", c: "Dortmund", alt: ["Borussia Dortmund"] },
+    { kat: "Futbolcu", s: "İngiliz milli takımının serbest vuruşlarıyla ünlü eski sağ kanat yıldızı?", c: "David Beckham", alt: ["Beckham"] },
+    { kat: "Futbolcu", s: "İspanya'nın 2010 Dünya Kupası şampiyonu golcüsü David'in tam adı?", c: "David Villa", alt: ["Villa"] },
+    { kat: "Futbolcu", s: "Manchester City'de yıllarca 21 numarayı giyen İspanyol oyun kurucu?", c: "David Silva", alt: ["Silva"] },
+    { kat: "Futbolcu", s: "Arsenal ve Fransa'nın efsane golcüsü Thierry Henry'nin 1998 Dünya Kupası şampiyonu vatandaşı forvet?", c: "David Trezeguet", alt: ["Trezeguet"] },
+    { kat: "Futbolcu", s: "Hırvatistan'ın 1998 Dünya Kupası gol kralı forveti?", c: "Davor Šuker", alt: ["Suker", "Şuker"] },
+    { kat: "Futbolcu", s: "Hollanda ve Arsenal'in tek vuruş ustası efsane forveti?", c: "Dennis Bergkamp", alt: ["Bergkamp"] },
+    { kat: "Futbolcu", s: "İtalya ve Roma'nın uzun yıllar orta sahasında oynayan kaptanı?", c: "Daniele De Rossi", alt: ["De Rossi"] },
+    { kat: "Futbolcu", s: "Galatasaray ve A Milli Takım'da oynayan eski stoper ve sol kanat oyuncusu?", c: "Dries Mertens", alt: ["Mertens"] },
+    { kat: "Futbolcu", s: "Beşiktaş'ta forma giyen Senegalli forvet?", c: "Demba Ba", alt: ["Ba"] },
+    { kat: "Futbolcu", s: "Uruguaylı forvet Diego'nun 2010 Dünya Kupası'nda Altın Top kazanan tam adı?", c: "Diego Forlán", alt: ["Forlan", "Forlán"] },
+    { kat: "Futbolcu", s: "Atletico Madrid ve Uruguay'ın uzun yıllar kaptanlığını yapan stoper?", c: "Diego Godín", alt: ["Godin", "Godín"] },
+    { kat: "Futbolcu", s: "İngiltere ve Arsenal'in orta sahasında oynayan Declan'ın tam adı?", c: "Declan Rice", alt: ["Rice"] },
+    { kat: "Teknik Direktör", s: "Atletico Madrid'i 2011'den beri çalıştıran Arjantinli teknik direktör?", c: "Diego Simeone", alt: ["Simeone"] },
+    { kat: "Teknik Direktör", s: "Fransa Milli Takımı ile 2018 Dünya Kupası'nı kazanan teknik direktör?", c: "Didier Deschamps", alt: ["Deschamps"] },
+    { kat: "Kulüp", s: "İspanya'nın Galiçya bölgesinde 1999-2000 La Liga şampiyonu olan mavi-beyazlı kulüp?", c: "Deportivo", alt: ["Deportivo La Coruna"] },
+    { kat: "Kulüp", s: "Ukrayna'nın başkentini temsil eden mavi-beyazlı köklü kulüp?", c: "Dinamo Kiev", alt: ["Dynamo Kyiv"] },
+    { kat: "Kulüp", s: "Denizli'nin yeşil-siyahlı köklü futbol kulübü?", c: "Denizlispor", alt: ["Denizli"] },
+    { kat: "Turnuva", s: "FIFA tarafından dört yılda bir düzenlenen en büyük milli takımlar turnuvası?", c: "Dünya Kupası", alt: ["FIFA Dünya Kupası"] }
+
 
   ],
   "E": [
