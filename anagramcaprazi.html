@@ -260,5 +260,188 @@
   <script src="efektler.js"></script>
   <script src="sozluk.js"></script>
   <script src="anagram-caprazi.js"></script>
+    <script>
+    (function initAnagramCapraziBolumSecici() {
+      "use strict";
+
+      var DONE_KEY = "bozkarga_anagramcaprazi_done";
+      var PICKED_SESSION_KEY = "bozkarga_anagramcaprazi_picked";
+
+      function readDone() {
+        try {
+          var arr = JSON.parse(localStorage.getItem(DONE_KEY) || "[]");
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveDone(num) {
+        var n = parseInt(num, 10);
+        if (!n || n < 1) return;
+        var list = readDone();
+        if (list.indexOf(n) === -1) {
+          list.push(n);
+          list.sort(function (a, b) { return a - b; });
+          try {
+            localStorage.setItem(DONE_KEY, JSON.stringify(list));
+          } catch (e) {}
+        }
+      }
+
+      function detectTotalLevels() {
+        var sel = document.querySelector("select");
+        if (sel && sel.options.length > 1) return sel.options.length;
+        var txt = String(document.body.textContent || "");
+        var m = txt.match(/Bölüm\s*[:\-]?\s*\d+\s*\/\s*(\d+)/i);
+        if (m) return Math.max(1, parseInt(m[1], 10) || 1);
+        return 20;
+      }
+
+      function detectCurrentLevel() {
+        var txt = String(document.body.textContent || "");
+        var m = txt.match(/Bölüm\s*[:\-]?\s*(\d+)/i);
+        if (m) return Math.max(1, parseInt(m[1], 10) || 1);
+        var sel = document.querySelector("select");
+        if (sel) {
+          var v = parseInt(sel.value, 10);
+          if (v >= 1) return v;
+          return Math.max(1, sel.selectedIndex + 1);
+        }
+        return 1;
+      }
+
+      function applyLevelChoice(num) {
+        var sel = document.querySelector("select");
+        if (sel && sel.options.length >= num) {
+          sel.selectedIndex = num - 1;
+          sel.dispatchEvent(new Event("change", { bubbles: true }));
+          return true;
+        }
+        var btns = document.querySelectorAll("button");
+        for (var i = 0; i < btns.length; i++) {
+          var b = btns[i];
+          if (b.closest("#ac-level-bar")) continue;
+          var clean = String(b.textContent || "").replace(/[✓✔]/g, "").trim();
+          if (clean === String(num) || clean === "Bölüm " + num) {
+            b.click();
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function renderLevelBar() {
+        var bar = document.getElementById("ac-level-bar");
+        if (!bar) {
+          bar = document.createElement("div");
+          bar.id = "ac-level-bar";
+          bar.style.cssText =
+            "width:100%;max-width:560px;margin:8px auto;padding:8px 10px;" +
+            "border-radius:14px;border:1px solid rgba(56,189,248,0.35);" +
+            "background:rgba(15,23,42,0.92);display:flex;align-items:center;" +
+            "justify-content:space-between;gap:8px;flex-wrap:wrap;color:#f8fafc;font-size:13px;";
+          var nav = document.querySelector(".hub-nav");
+          if (nav && nav.parentElement) {
+            nav.parentElement.insertBefore(bar, nav.nextSibling);
+          } else {
+            document.body.insertBefore(bar, document.body.firstChild);
+          }
+        }
+
+        var total = detectTotalLevels();
+        var doneList = readDone();
+        var current = detectCurrentLevel();
+
+        bar.innerHTML = "";
+
+        var lbl = document.createElement("span");
+        lbl.style.fontWeight = "800";
+        lbl.textContent = "Bölüm Seç (" + doneList.length + "/" + total + " tamamlandı):";
+        bar.appendChild(lbl);
+
+        var picker = document.createElement("select");
+        picker.id = "ac-level-picker";
+        picker.style.cssText =
+          "background:#0f172a;color:#f8fafc;border:1px solid #475569;" +
+          "border-radius:9px;padding:6px 10px;font-weight:700;cursor:pointer;";
+
+        for (var i = 1; i <= total; i++) {
+          var opt = document.createElement("option");
+          var isDone = doneList.indexOf(i) !== -1;
+          opt.value = String(i);
+          opt.textContent = "Bölüm " + i + (isDone ? " ✓" : "");
+          if (i === current) opt.selected = true;
+          picker.appendChild(opt);
+        }
+
+        picker.addEventListener("change", function () {
+          var chosen = parseInt(picker.value, 10) || 1;
+          try {
+            sessionStorage.setItem(PICKED_SESSION_KEY, String(chosen));
+          } catch (e) {}
+          applyLevelChoice(chosen);
+        });
+        bar.appendChild(picker);
+
+        var rndBtn = document.createElement("button");
+        rndBtn.type = "button";
+        rndBtn.textContent = "🔀 Karışık";
+        rndBtn.style.cssText =
+          "background:#2563eb;color:#fff;border:none;border-radius:9px;" +
+          "padding:6px 11px;font-weight:800;cursor:pointer;";
+        rndBtn.addEventListener("click", function () {
+          var undone = [];
+          for (var k = 1; k <= total; k++) {
+            if (doneList.indexOf(k) === -1) undone.push(k);
+          }
+          var pool = undone.length > 0 ? undone : Array.from({ length: total }, function (_, idx) { return idx + 1; });
+          var pick = pool[Math.floor(Math.random() * pool.length)];
+          try {
+            sessionStorage.setItem(PICKED_SESSION_KEY, String(pick));
+          } catch (e) {}
+          applyLevelChoice(pick);
+          renderLevelBar();
+        });
+        bar.appendChild(rndBtn);
+      }
+
+      if (window.ZekaSistemi && typeof window.ZekaSistemi.puanEkle === "function" && !window.ZekaSistemi.puanEkle._acTracked) {
+        var origPuan = window.ZekaSistemi.puanEkle;
+        var wrapped = function () {
+          saveDone(detectCurrentLevel());
+          var r = origPuan.apply(this, arguments);
+          setTimeout(renderLevelBar, 120);
+          return r;
+        };
+        wrapped._acTracked = true;
+        window.ZekaSistemi.puanEkle = wrapped;
+      }
+
+      window.addEventListener("DOMContentLoaded", function () {
+        renderLevelBar();
+        var manualPick = "";
+        try {
+          manualPick = sessionStorage.getItem(PICKED_SESSION_KEY) || "";
+        } catch (e) {}
+
+        if (!manualPick) {
+          var total = detectTotalLevels();
+          var doneList = readDone();
+          var undone = [];
+          for (var i = 1; i <= total; i++) {
+            if (doneList.indexOf(i) === -1) undone.push(i);
+          }
+          var pool = undone.length > 0 ? undone : Array.from({ length: total }, function (_, idx) { return idx + 1; });
+          var randomLvl = pool[Math.floor(Math.random() * pool.length)];
+          setTimeout(function () {
+            applyLevelChoice(randomLvl);
+            renderLevelBar();
+          }, 180);
+        }
+      });
+    })();
+  </script>
+
 </body>
 </html>
