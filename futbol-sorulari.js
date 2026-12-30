@@ -320,7 +320,7 @@ window.FUTBOL_HALKA_SORULARI = {
   ],
   "O": [
     { kat: "Futbolcu", s: "1990'larda Trabzonspor ve A Milli Takım'da oynayan sert savunmacı stoper?", c: "Ogün Temizkanoğlu", alt: ["Ogün"] },
-    { kat: "Teknik Direktör", s: "Başakşehir'in 2019-2020 ve Galatasaray'ın 2023-2025 Süper Lig şampiyonluklarındaki teknik direktörü?", c: "Okan Buruk", alt: ["Buruk"] },
+    { kat: "Teknik Direktör", s: "Başakşehir'in 2019-2020 ve Galatasaray'ın 2023-2025 Süper Lig şampiyonluklarındaki teknik direktörü?", c: "Okan Buruk", alt: ["Buruk","Okan"] },
     { kat: "Kulüp", s: "Trabzonspor'un 1991-1992 UEFA Kupası'nda ve Beşiktaş'ın 2016-2017'de karşılaştığı Fransız kulübü?", c: "Olympique Lyon", alt: ["Lyon"] },
     { kat: "Kural", s: "Pas atıldığı anda hücum oyuncusunun sondan ikinci rakipten ileride olması?", c: "Ofsayt", alt: ["Offside"] },
     { kat: "Mevki", s: "Savunma ile hücum arasındaki bağlantıyı kuran saha bölgesi?", c: "Orta Saha", alt: ["Orta Alan"] },
@@ -330,17 +330,17 @@ window.FUTBOL_HALKA_SORULARI = {
     { kat: "Futbolcu", s: "Beşiktaş'ın 2002-2003 100. yıl şampiyonluğunda kalesini koruyan Kolombiyalı file bekçisi?", c: "Óscar Córdoba", alt: ["Oscar Cordoba", "Cordoba"] }
   ],
   "Ö": [
-    { kat: "Teknik Direktör", s: "Trabzonspor tarihinde futbolculuk, teknik direktörlük ve başkanlık yapan, 'futbolun bilge kişisi' olarak anılan efsane kimdir?", c: "Özkan Sümer", alt: ["Sümer"] },
+    { kat: "Teknik Direktör", s: "Trabzonspor tarihinde futbolculuk, teknik direktörlük ve başkanlık yapan, 'futbolun bilge kişisi' olarak anılan efsane kimdir?", c: "Özkan Sümer", alt: ["Sümer","Özkan"] },
     { kat: "Mevki", s: "Savunmanın hemen önünde oynayan kesici orta saha rolü?", c: "Ön Libero", alt: ["Defansif Orta Saha"] },
     { kat: "Karşılaşma", s: "Puan etkisi olmayan hazırlık amaçlı maç türü?", c: "Özel Maç", alt: ["Hazırlık Maçı"] },
     { kat: "Futbolcu", s: "Fenerbahçe ve A Milli Takım'da oynayan eski stoper Önder'in tam adı?", c: "Önder Turacı", alt: ["Turacı"] },
-    { kat: "Futbolcu", s: "Fenerbahçe ve A Milli Takım'da forma giymiş orta saha oyuncusu Özer'in tam adı?", c: "Özer Hurmacı", alt: ["Hurmacı"] },
+    { kat: "Futbolcu", s: "Fenerbahçe, Trabzonspor ve A Milli Takım'da forma giymiş orta saha oyuncusu Özer'in tam adı?", c: "Özer Hurmacı", alt: ["Hurmacı","Özer"] },
     { kat: "Futbolcu", s: "Beşiktaş ve A Milli Takım'da görev yapan eski kaleci Ömer'in tam adı?", c: "Ömer Çatkıç", alt: ["Çatkıç"] },
-    { kat: "Futbolcu", s: "Borussia Dortmund ve Bayer Leverkusen formaları giyen eski milli stoper?", c: "Ömer Toprak", alt: ["Toprak"] },
-    { kat: "Futbolcu", s: "Galatasaray'da sol bek ve orta sahada görev yapan eski milli futbolcu?", c: "Ömer Bayram", alt: ["Bayram"] },
-    { kat: "Futbolcu", s: "Trabzonspor ve A Milli Takım'da oynamış eski golcü Ömer Rıza'nın tam adı?", c: "Ömer Rıza", alt: ["Rıza"] },
-    { kat: "Futbolcu", s: "Beşiktaş altyapısından yetişip A Milli Takım'a yükselen hücum oyuncusu?", c: "Ömer Ali Şahiner", alt: ["Şahiner"] },
-    { kat: "Hakem", s: "Süper Lig'de uzun yıllar maç yöneten eski FIFA kokartlı hakem?", c: "Özgür Yankaya", alt: ["Yankaya"] }
+    { kat: "Futbolcu", s: "Borussia Dortmund ve Bayer Leverkusen formaları giyen eski milli stoper?", c: "Ömer Toprak", alt: ["Toprak","Ömer"] },
+    { kat: "Futbolcu", s: "Galatasaray'da sol bek ve orta sahada görev yapan eski milli futbolcu?", c: "Ömer Bayram", alt: ["Bayram","Ömer"] },
+    { kat: "Futbolcu", s: "Trabzonspor ve A Milli Takım'da oynamış eski golcü Rıza soyisimli oyuncunun adı nedir?", c: "Ömer", alt: ["Omer"] },
+    { kat: "Futbolcu", s: "Beşiktaş altyapısından yetişip A Milli Takım'a yükselen hücum oyuncusu?", c: "Ömer Ali Şahiner", alt: ["Şahiner","Ömer Ali"] },
+    { kat: "Hakem", s: "Süper Lig'de uzun yıllar maç yöneten eski FIFA kokartlı hakem?", c: "Özgür Yankaya", alt: ["Yankaya","Özgür"] }
 
   ],
   "P": [
@@ -382,7 +382,7 @@ window.FUTBOL_HALKA_SORULARI = {
   ],
   "T": [
     { kat: "Kulüp", s: "Süper Lig tarihinde İstanbul dışından şampiyonluk yaşayan ilk Anadolu kulübü?", c: "Trabzonspor", alt: ["TS", "Fırtına"] },
-    { kat: "Kural", s: "Ofsayt kuralının uygulanmadığı duran top başlangıçlarından biri?", c: "Taç Atışı", alt: ["Taç", "Korner", "Aut"] },
+    { kat: "Kural", s: "Ofsayt kuralının uygulanmadığı duran top başlangıçlarından biri?", c: "Taç Atışı", alt: ["Taç", "Korner",] },
     { kat: "Futbolcu", s: "Fenerbahçe'nin 2004-2005'te Manchester United'ı 3-0 yendiği maçta hat-trick yapan Türk oyuncu?", c: "Tuncay Şanlı", alt: ["Tuncay"] },
     { kat: "Görevli", s: "Takımın taktik ve kadro tercihlerini yöneten çalıştırıcı?", c: "Teknik Direktör", alt: ["Hoca", "Antrenör"] },
     { kat: "Turnuva", s: "Beşiktaş'ın 2009'da Atatürk Olimpiyat Stadyumu'nda Fenerbahçe'yi 2-0 yenerek kazandığı kupa?", c: "TFF Süper Kupa", alt: ["Süper Kupa"] }
@@ -397,10 +397,10 @@ window.FUTBOL_HALKA_SORULARI = {
     { kat: "Başarı", s: "Aynı sezonda yerel lig, yerel kupa ve UEFA Şampiyonlar Ligi'ni birlikte kazanmaya verilen ad?", c: "Üçleme", alt: ["Treble"] },
     { kat: "Futbolcu", s: "1990'larda Trabzonspor'un 'Büyük Kaptan' lakaplı orta saha oyuncusu?", c: "Ünal Karaman", alt: ["Ünal"] },
     { kat: "Taktik", s: "Savunma hattında üç stoperle kurulan diziliş türü?", c: "Üçlü Savunma", alt: ["Üçlü Stoper"] },
-    { kat: "Futbolcu", s: "Galatasaray'ın 2000 UEFA Kupası zaferinde kadroda yer alan sağ bek ve kanat oyuncusu?", c: "Ümit Davala", alt: ["Davala"] },
-    { kat: "Futbolcu", s: "Galatasaray ve Gençlerbirliği formalarıyla gol krallığına oynayan eski milli forvet?", c: "Ümit Karan", alt: ["Karan"] },
-    { kat: "Futbolcu", s: "Fenerbahçe'de uzun yıllar kaptanlık yapan eski milli sol bek ve teknik direktör?", c: "Ümit Özat", alt: ["Özat"] },
-    { kat: "Futbolcu", s: "Beşiktaş'ta 1990'larda forma giyen ve teknik direktörlük de yapan eski milli stoper?", c: "Ümit Kayıhan", alt: ["Kayıhan"] },
+    { kat: "Futbolcu", s: "Galatasaray'ın 2000 UEFA Kupası zaferinde kadroda yer alan sağ bek ve kanat oyuncusu?", c: "Ümit Davala", alt: ["Davala","Ünal"] },
+    { kat: "Futbolcu", s: "Galatasaray ve Gençlerbirliği formalarıyla gol krallığına oynayan eski milli forvet?", c: "Ümit Karan", alt: ["Karan","Ümit"] },
+    { kat: "Futbolcu", s: "Fenerbahçe'de uzun yıllar kaptanlık yapan eski milli sol bek ve teknik direktör?", c: "Ümit Özat", alt: ["Özat","Ümit"] },
+    { kat: "Futbolcu", s: "Beşiktaş'ta 1990'larda forma giyen ve teknik direktörlük de yapan eski milli stoper?", c: "Ümit Kayıhan", alt: ["Kayıhan","Ümit"] },
     { kat: "Kulüp", s: "İstanbul Anadolu yakasının kırmızı-beyazlı 1. Lig ve Süper Lig ekiplerinden biri?", c: "Ümraniyespor", alt: ["Ümraniye"] },
     { kat: "Kulüp", s: "1990'lı ve 2000'li yıllarda Türkiye Basketbol ve Spor tarihinde adıyla bilinen İstanbul kulübü?", c: "Ülkerspor", alt: ["Ülker"] }
 
@@ -410,9 +410,9 @@ window.FUTBOL_HALKA_SORULARI = {
     { kat: "Futbolcu", s: "Fenerbahçe'nin 2012-2013 UEFA Avrupa Ligi yarı final sezonundaki kaptan kalecisi?", c: "Volkan Demirel", alt: ["Volkan"] },
     { kat: "Teknik", s: "Top yere değmeden havada yapılan vuruş?", c: "Vole", alt: ["Vole Vuruşu"] },
     { kat: "Futbolcu", s: "Galatasaray'ın 2024-2025 şampiyonluğunda gol yükünü çeken Nijeryalı dünya yıldızı forveti?", c: "Victor Osimhen", alt: ["Osimhen"] },
-    { kat: "Futbolcu", s: "Beşiktaş'ın 2016-2017 Şampiyonlar Ligi'nde Napoli'ye 2 gol atan ve 2017'de Porto filelerini havalandıran Kamerunlu forveti?", c: "Vincent Aboubakar", alt: ["Aboubakar"] },
+    { kat: "Futbolcu", s: "Beşiktaş'ın 2016-2017 Şampiyonlar Ligi'nde Napoli'ye 2 gol atan ve 2017'de Porto filelerini havalandıran Kamerunlu forveti?", c: "Vincent Aboubakar", alt: ["Aboubakar","Abubakar"] },
     { kat: "Futbolcu", s: "Fenerbahçe'nin 1998'de UEFA Kupası'nda Parma'yı Kadıköy'de 1-0 yendiği maçta golü atan Rumen futbolcu?", c: "Viorel Moldovan", alt: ["Moldovan"] },
-    { kat: "Futbolcu", s: "Trabzonspor'un 2021-2022 şampiyonluğunda 'Büyük Şef' lakabıyla anılan Brezilyalı stoperi?", c: "Vitor Hugo", alt: ["Hugo"] }
+    { kat: "Futbolcu", s: "Trabzonspor'un 2021-2022 şampiyonluğunda 'Büyük Şef' lakabıyla anılan Brezilyalı stoperi?", c: "Vitor Hugo", alt: ["Hugo","Vitor"] }
   ],
   "Y": [
     { kat: "Teknoloji", s: "Ofsayt çizgilerini milimetrik belirleyen ve ilk kez 2022 Katar'da kullanılan sistem?", c: "Yarı Otomatik Ofsayt", alt: ["Yarı Otomatik"] },
@@ -420,14 +420,14 @@ window.FUTBOL_HALKA_SORULARI = {
     { kat: "Oyuncu", s: "Maça kulübede başlayıp sonradan oyuna girebilen futbolcu?", c: "Yedek", alt: ["Yedek Oyuncu"] },
     { kat: "Turnuva", s: "EURO 2004'te Otto Rehhagel yönetiminde sürpriz biçimde Avrupa Şampiyonu olan ülke?", c: "Yunanistan", alt: ["Greece"] },
     { kat: "Yer", s: "Fenerbahçe'nin efsane kaptanı Alex de Souza'nın Kadıköy'de heykelinin dikildiği park?", c: "Yoğurtçu Parkı", alt: ["Yoğurtçu"] },
-    { kat: "Futbolcu", s: "Lille ile Fransa Ligue 1 şampiyonluğu yaşayan ve A Milli Takım'da oynayan sol ayaklı orta saha?", c: "Yusuf Yazıcı", alt: ["Yazıcı"] },
-    { kat: "Futbolcu", s: "Galatasaray altyapısından yetişip A Milli Takım'a yükselen kanat oyuncusu?", c: "Yunus Akgün", alt: ["Akgün"] },
+    { kat: "Futbolcu", s: "Lille ile Fransa Ligue 1 şampiyonluğu yaşayan ve A Milli Takım'da oynayan sol ayaklı orta saha?", c: "Yusuf Yazıcı", alt: ["Yazıcı","Yusuf"] },
+    { kat: "Futbolcu", s: "Galatasaray altyapısından yetişip A Milli Takım'a yükselen kanat oyuncusu?", c: "Yunus Akgün", alt: ["Akgün","Yunus"] },
     { kat: "Futbolcu", s: "Fenerbahçe'de forma giyen Faslı santrafor?", c: "Youssef En-Nesyri", alt: ["En-Nesyri", "Nesyri"] },
-    { kat: "Futbolcu", s: "Manchester City ve Barcelona ile büyük kupalar kazanan Fildişi Sahilli orta saha?", c: "Yaya Touré", alt: ["Yaya Toure", "Toure"] },
-    { kat: "Futbolcu", s: "Inter ve İsviçre Milli Takımı'nın kalecisi?", c: "Yann Sommer", alt: ["Sommer"] },
-    { kat: "Futbolcu", s: "Fenerbahçe ve A Milli Takım'ın eski stoperi?", c: "Yasin Çakmak", alt: ["Çakmak"] },
-    { kat: "Futbolcu", s: "Galatasaray'da Süper Lig şampiyonlukları yaşayan eski kanat oyuncusu?", c: "Yasin Öztekin", alt: ["Öztekin"] },
-    { kat: "Teknik Direktör", s: "Süper Lig'de en çok farklı takımı çalıştıran tecrübeli Türk teknik direktör?", c: "Yılmaz Vural", alt: ["Vural"] },
+    { kat: "Futbolcu", s: "Manchester City ve Barcelona ile büyük kupalar kazanan Fildişi Sahilli orta saha?", c: "Yaya Touré", alt: ["Yaya Toure", "Toure","Yaya"] },
+    { kat: "Futbolcu", s: "Inter ve İsviçre Milli Takımı'nın kalecisi?", c: "Yann Sommer", alt: ["Sommer","Yann"] },
+    { kat: "Futbolcu", s: "Fenerbahçe ve A Milli Takım'ın eski stoperi?", c: "Yasin Çakmak", alt: ["Çakmak","Yasin"] },
+    { kat: "Futbolcu", s: "Galatasaray'da Süper Lig şampiyonlukları yaşayan eski kanat oyuncusu?", c: "Yasin Öztekin", alt: ["Öztekin","Yasin"] },
+    { kat: "Teknik Direktör", s: "Süper Lig'de en çok farklı takımı çalıştıran tecrübeli Türk teknik direktör?", c: "Yılmaz Vural", alt: ["Vural","Yılmaz"] },
     { kat: "Görevli", s: "Taç çizgisi boyunca ofsayt ve aut kararlarında orta hakeme destek veren görevli?", c: "Yardımcı Hakem", alt: ["Yan Hakem"] },
     { kat: "Kulüp", s: "İsviçre'nin Bern kentinde Wankdorf Stadyumu'nda oynayan sarı-siyahlı kulüp?", c: "Young Boys", alt: ["BSC Young Boys"] },
     { kat: "Kulüp", s: "İç Anadolu'nun kırmızı-siyahlı futbol kulübü?", c: "Yozgatspor", alt: ["Yozgat"] },
@@ -441,8 +441,8 @@ window.FUTBOL_HALKA_SORULARI = {
     { kat: "Kulüp", s: "Hırvatistan'ın Dinamo takımıyla tanınan başkenti?", c: "Zagreb", alt: ["Dinamo Zagreb"] },
     { kat: "Futbolcu", s: "Milan ve İsveç Milli Takımı'nın akrobatik golleriyle ünlü efsane santraforu?", c: "Zlatan Ibrahimović", alt: ["Ibrahimovic", "İbrahimoviç", "Zlatan"] },
     { kat: "Futbolcu", s: "Fenerbahçe'de forma giymiş ve Brezilya Milli Takımı'nda sol bek oynamış yıldız oyuncu?", c: "Zé Roberto", alt: ["Ze Roberto"] },
-    { kat: "Futbolcu", s: "Lille ve A Milli Takım'da görev yapan sağ bek oyuncusu?", c: "Zeki Çelik", alt: ["Çelik", "Mehmet Zeki Çelik"] },
-    { kat: "Futbolcu", s: "Fenerbahçe ve Beşiktaş formaları giymiş eski milli savunma oyuncusu?", c: "Ziya Doğan", alt: ["Doğan"] },
+    { kat: "Futbolcu", s: "Lille ve A Milli Takım'da görev yapan sağ bek oyuncusu?", c: "Zeki Çelik", alt: ["Çelik", "Mehmet Zeki Çelik","Zeki"] },
+    { kat: "Futbolcu", s: "Fenerbahçe ve Beşiktaş formaları giymiş eski milli savunma oyuncusu?", c: "Ziya Doğan", alt: ["Doğan","Ziya"] },
     { kat: "Futbolcu", s: "Real Madrid ve Brezilya'nın efsane sol beki Roberto Carlos'un ardından Milan'da parlayan Hırvat orta saha?", c: "Zvonimir Boban", alt: ["Boban"] },
     { kat: "Futbolcu", s: "Brezilya ile 1970 Dünya Kupası'nı kazanan ve 1982 kadrosunda da yer alan efsane oyuncu?", c: "Zizinho", alt: ["Thomaz Soares da Silva"] },
     { kat: "Kulüp", s: "Rusya'nın Sankt-Peterburg kentini temsil eden mavi-beyazlı köklü kulüp?", c: "Zenit", alt: ["Zenit St Petersburg"] },
