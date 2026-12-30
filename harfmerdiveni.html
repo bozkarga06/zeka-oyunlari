@@ -376,7 +376,11 @@
           BATİ: 'Yavaş, ağır hareket eden',
           KATİ: 'Kesin, tartışmasız, şüphesiz',
           KAFİ: 'Yeterli, elverişli ölçüde olan',
-          KUFİ: 'Köşeli ve düz çizgili eski Arap yazı türü'
+          KUFİ: 'Köşeli ve düz çizgili eski Arap yazı türü',
+          OTLU: 'Üzerinde veya içinde ot bulunan',
+          ONLU: 'On birimden veya on parçadan oluşan',
+          AKOR: 'Birden çok sesin aynı anda uyumlu tınlaması'
+
 
         },
         5: {
@@ -840,6 +844,14 @@
         }, 700);
       })();
             (function mergeExternalDictionary() {
+                const BLOCKED_WORDS = new Set(['ONLY', 'UTLU']);
+        function isAllowedTurkishWord(w) {
+          if (!w || w.length < 4 || w.length > 6) return false;
+          if (!/^[A-PR-VYZÇĞİÖŞÜ]+$/.test(w)) return false;
+          if (BLOCKED_WORDS.has(w)) return false;
+          return true;
+        }
+      
         const sources = Array.of(
           window.HARICI_TDK_SOZLUK,
           window.SOZLUK,
@@ -854,7 +866,7 @@
           if (src instanceof Set) {
             src.forEach(function (raw) {
               const w = upTR(raw);
-              if (!w || w.length < 4 || w.length > 6 || !/^[A-ZÇĞİÖŞÜ]+$/.test(w)) return;
+                 if (!isAllowedTurkishWord(w)) return;
               if (DICT[w.length] && !DICT[w.length][w]) {
                 DICT[w.length][w] = 'TDK sözlük kelimesi';
               }
@@ -864,7 +876,7 @@
                                   src.forEach(function (entry) {
               const raw = typeof entry === 'string' ? entry : (entry && (entry.kelime || entry.word || entry.k));
               const w = upTR(raw);
-              if (!w || w.length < 4 || w.length > 6 || !/^[A-ZÇĞİÖŞÜ]+$/.test(w)) return;
+               if (!isAllowedTurkishWord(w)) return;
               const def = (entry && typeof entry === 'object' && (entry.anlam || entry.meaning || entry.tanim))
                 ? String(entry.anlam || entry.meaning || entry.tanim).trim()
                 : 'Sözlükte varolan bir kelime';
@@ -878,7 +890,7 @@
           } else if (typeof src === 'object') {
             Object.keys(src).forEach(function (k) {
               const w = upTR(k);
-              if (!w || w.length < 4 || w.length > 6 || !/^[A-ZÇĞİÖŞÜ]+$/.test(w)) return;
+               if (!isAllowedTurkishWord(w)) return;
               const val = src[k];
               const def = typeof val === 'string' && val.trim() ? val.trim() : 'Sözlükte varolan bir kelime';
               if (
@@ -894,6 +906,19 @@
       function isGenericDef(def) {
         return !def || def === 'TDK sözlük kelimesi' || def === 'Sözlükte varolan bir kelime';
       }
+      const LOCAL_FALLBACK_DEFS = {
+        OTLU: 'Üzerinde veya içinde ot bulunan',
+        ONLU: 'On birimden veya on parçadan oluşan',
+        AKOR: 'Birden çok sesin aynı anda uyumlu tınlaması'
+      };
+      Object.keys(DICT).forEach(function (lenKey) {
+        Object.keys(DICT[lenKey] || {}).forEach(function (wordKey) {
+          const d = DICT[lenKey][wordKey];
+          if (!isGenericDef(d)) {
+            LOCAL_FALLBACK_DEFS[wordKey] = d;
+          }
+        });
+      });
 
       async function resolveLiveMeaning(word, prefixText) {
         const w = upTR(word);
@@ -917,8 +942,14 @@
             if (DICT[wordLen]) DICT[wordLen][w] = clean;
             if (box) box.textContent = (prefixText || (w + ': ')) + clean;
           }
-        } catch (e) {}
+               } catch (e) {}
+        if (LOCAL_FALLBACK_DEFS[w]) {
+          meaningCache[w] = LOCAL_FALLBACK_DEFS[w];
+          if (DICT[wordLen]) DICT[wordLen][w] = LOCAL_FALLBACK_DEFS[w];
+          if (box) box.textContent = (prefixText || (w + ': ')) + LOCAL_FALLBACK_DEFS[w];
+        }
       }
+
 
       const origMeaningEl = document.getElementById('hm-meaning');
       if (origMeaningEl) {
