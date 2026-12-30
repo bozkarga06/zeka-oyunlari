@@ -342,13 +342,22 @@
     window.ZekaSistemi.puanEkle = wrap;
   }
 
-  if (document.readyState === "loading") {
+    if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", mount);
   } else {
     mount();
   }
   setTimeout(mount, 250);
+
+  var keepTimer = null;
+  var keepObs = new MutationObserver(function () {
+    if (document.getElementById("ac-inline-select")) return;
+    clearTimeout(keepTimer);
+    keepTimer = setTimeout(mount, 40);
+  });
+  keepObs.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
 })();
+
 
 
   function upTR(str) {
