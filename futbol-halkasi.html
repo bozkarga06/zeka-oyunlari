@@ -459,7 +459,7 @@
     <section class="fh-top">
       <h1 class="fh-title">⚽ Futbol Harf Halkası</h1>
       <div class="fh-pills">
-        <span class="fh-pill gold" id="timerPill">Süre: 180 sn</span>
+        <span class="fh-pill gold" id="timerPill">Süre: 260 sn</span>
         <span class="fh-pill green" id="scorePill">Puan: 0</span>
         <span class="fh-pill" id="bestPill">Rekor: 0</span>
         <span class="fh-pill" id="streakPill">Seri: 0</span>
@@ -480,8 +480,8 @@
         <h2>Santra Öncesi Ayarlar</h2>
         <p>Her harf için o harfle başlayan futbol sorusunu bil. Pas geçtiklerin ilk tur bitince sarı halkadan tekrar gelir. 3 doğru üst üste Hat-Trick (+25 Puan) verir.</p>
            <div class="fh-btn-row" style="margin-bottom:12px;">
-          <button type="button" class="fh-btn primary" id="dur90">180 Saniye</button>
-          <button type="button" class="fh-btn" id="dur120">240 Saniye</button>
+          <button type="button" class="fh-btn primary" id="dur90">260 Saniye</button>
+          <button type="button" class="fh-btn" id="dur120">300 Saniye</button>
         </div>
         <button type="button" class="fh-btn primary" id="btnStart">Oyuna Başla</button>
       </div>
@@ -568,8 +568,8 @@
       var dur90 = document.getElementById("dur90");
       var dur120 = document.getElementById("dur120");
 
-      var selectedDuration = 180;
-      var timeLeft = 180;
+      var selectedDuration = 260;
+      var timeLeft = 260;
       var timerId = null;
       var score = 0;
       var bestScore = Number(localStorage.getItem(BEST_KEY) || 0);
@@ -898,15 +898,15 @@
 
 
         dur90.addEventListener("click", function () {
-        selectedDuration = 180;
-        timerPill.textContent = "Süre: 180 sn";
+        selectedDuration = 260;
+        timerPill.textContent = "Süre: 260 sn";
         dur90.classList.add("primary");
         dur120.classList.remove("primary");
       });
 
       dur120.addEventListener("click", function () {
-        selectedDuration = 240;
-        timerPill.textContent = "Süre: 240 sn";
+        selectedDuration = 300;
+        timerPill.textContent = "Süre: 300 sn";
         dur120.classList.add("primary");
         dur90.classList.remove("primary");
       });
