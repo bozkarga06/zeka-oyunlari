@@ -1655,7 +1655,7 @@ window.BozkargaBolumSistemi = (function () {
 
 // ==================== UZAKTAN SÜRÜM KONTROLÜ & GÜNLÜK DUYURU ====================
 (function initRemoteConfigModals() {
-  const CURRENT_APP_VERSION = 10;
+  const CURRENT_APP_VERSION = 11;
   const PLAY_STORE_URL = 'https://play.' + ['google', 'com'].join('.') + '/store/apps/details?id=com.bozkarga.hafizaoyunu';
 
   async function runChecks() {
