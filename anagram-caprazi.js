@@ -67,7 +67,283 @@
     { root: 'HARİTA', words: Array.of('HARİTA', 'TARİH', 'HATIR', 'RAHAT', 'HATA', 'HAT', 'TAR') },
     { root: 'SAHİFE', words: Array.of('SAHİFE', 'SAHİ', 'SEFA', 'FES', 'HAS', 'SAF', 'HİS') }
   );
+  (function expandUniqueAnagramSets() {
+    function sigOf(word) {
+      return String(word || '').toLocaleUpperCase('tr-TR').split('').sort().join('');
+    }
+    function canBuild(word, poolCounts) {
+      const need = {};
+      for (let i = 0; i < word.length; i++) {
+        const ch = word.charAt(i);
+        need[ch] = (need[ch] || 0) + 1;
+        if (need[ch] > (poolCounts[ch] || 0)) return false;
+      }
+      return true;
+    }
 
+    const usedSigs = new Set();
+    const deduped = [];
+    BUILTIN_SETS.forEach(function (item) {
+      const root = String(item.root || '').toLocaleUpperCase('tr-TR');
+      const sig = sigOf(root);
+      if (!root || usedSigs.has(sig)) return;
+      usedSigs.add(sig);
+      const uniqueWords = Array.from(new Set(item.words.map(function (w) {
+        return String(w).toLocaleUpperCase('tr-TR');
+      })));
+      deduped.push({ root: root, words: uniqueWords });
+    });
+    BUILTIN_SETS.length = 0;
+    deduped.forEach(function (x) { BUILTIN_SETS.push(x); });
+
+    const wordBag = new Set();
+    BUILTIN_SETS.forEach(function (s) {
+      wordBag.add(s.root);
+      s.words.forEach(function (w) { wordBag.add(w); });
+    });
+
+    const extSources = [
+      window.HARICI_TDK_SOZLUK, window.SOZLUK, window.sozluk,
+      window.KELIMELER, window.kelimeler, window.TDK_SOZLUK, window.WORDS
+    ];
+    extSources.forEach(function (src) {
+      if (!src) return;
+      const list = src instanceof Set ? Array.from(src) : (Array.isArray(src) ? src : Object.keys(src));
+      list.forEach(function (entry) {
+        const raw = typeof entry === 'string' ? entry : (entry && (entry.kelime || entry.word || entry.k));
+        const w = String(raw || '').trim().toLocaleUpperCase('tr-TR');
+        if (w.length >= 3 && w.length <= 7 && /^[A-PR-VYZÇĞİÖŞÜ]+$/.test(w)) {
+          wordBag.add(w);
+        }
+      });
+    });
+
+    const extraRoots = [
+      'AKBABA','AKVARYUM','ALACAK','ALBAY','ALTIN','ANADOLU','ANAHTAR','ANLAM',
+      'ARABA','ARALIK','ARAZİ','ARMUT','ARŞİV','ASANSÖR','ASKER','ATÖLYE','AVUKAT',
+      'AYDIN','AYNA','BADEM','BAGAJ','BAHÇE','BAKIR','BAKLAVA','BALIK','BALİNA',
+      'BANYO','BARDAK','BARIŞ','BASINÇ','BAŞKAN','BAVUL','BAYRAK','BELGE','BENZİN',
+      'BERBER','BEYAZ','BIÇAK','BİBER','BİLGİ','BİNA','BİTKİ','BLUZ','BOĞAZ',
+      'BOMBA','BONCUK','BOSTAN','BOYUT','BÖCEK','BÖLGE','BÖREK','BRANŞ','BUĞDAY','BULUT',
+      'BURUN','BÜTÇE','CADDE','CAMİ','CANLI','CEVAP','CEVİZ','CİHAZ',
+      'CÜMLE','ÇADIR','ÇAĞRI','ÇAKIL','ÇAKMAK','ÇAMUR','ÇANTA','ÇARŞAF',
+      'ÇARŞI','ÇATAL','ÇEKİÇ','ÇELİK','ÇEMBER','ÇENE','ÇERÇEVE','ÇEŞME','ÇİÇEK',
+      'ÇİMEN','ÇİNKO','ÇİZGİ','ÇOBAN','ÇORAP','ÇORBA','ÇÖREK','ÇUBUK',
+      'ÇUKUR','DAĞCI','DAİRE','DAKİKA','DALGA','DAMAR','DAMLA','DAVET','DAVUL',
+      'DEFTER','DEĞER','DEKOR','DEMİR','DENEY','DENİZ','DEPREM','DERECE','DERGİ',
+      'DERYA','DESEN','DESTEK','DEVLET','DİKEN','DİLEK','DİLİM','DİREK','DİZGİN','DOĞAL',
+      'DOKTOR','DOLAP','DOLMUŞ','DOMATES','DOSYA','DÖKÜM','DÖNEM','DÖŞEME','DURAK','DURUM',
+      'DUVAR','DUYGU','DÜĞME','DÜĞÜN','DÜNYA','DÜRBÜN','DÜZEN','ECZANE','EĞİTİM',
+      'EKMEK','EKRAN','ELBİSE','ELMAS','EMEKLİ','EMLAK','ENERJİ','ENGEL','ENKAZ','ESNAF',
+      'EŞARP','ETİKET','EVRAK','EYLÜL','FATURA','FENER','FERAH','FIÇI','FINDIK',
+      'FIRÇA','FIRIN','FIRTINA','FİDAN','FİKİR','FİLM','FİYAT','FLÜT','FORMA','FREN',
+      'FUAR','FUTBOL','GARSON','GAZETE','GECE','GEÇİT','GELİN','GEMİ','GERÇEK','GEZEGEN',
+      'GİTAR','GÖLGE','GÖMLEK','GÖREV','GÖRSEL','GÖZLÜK','GRAFİK','GURUR','GÜBRE','GÜMÜŞ',
+      'GÜNEŞ','GÜNLÜK','GÜVEN','HABER','HAFIZA','HAFTA','HAKEM','HALAT','HALKA','HAMUR',
+      'HANÇER','HARF','HASAT','HASTA','HATIRA','HAVLU','HAVUÇ','HAVUZ','HAYAL','HAYVAN',
+      'HAZİNE','HEDEF','HEDİYE','HEKİM','HELYUM','HESAP','HEYKEL','HİZMET','HOROZ','HUKUK',
+      'HURMA','IHLAMUR','IRMAK','ISPANAK','IŞIK','IZGARA','İÇECEK','İFADE','İĞNE','İKLİM',
+      'İLAÇ','İLHAM','İMZA','İNANÇ','İNCİR','İNSAN','İPLİK','İRADE','İSKELE','İŞARET',
+      'İŞLEM','JAPON','JETON','JİLET','KABAK','KABLO','KABUK','KADİFE','KADRO','KAFES',
+      'KAĞIT','KAHVE','KAİDE','KALKAN','KALP','KAMERA','KAMYON','KANAL','KANAT','KANEPE',
+      'KANUN','KAPAK','KAPI','KAPLAN','KAPTAN','KARAR','KARDEŞ','KARGA','KARNE','KASABA',
+      'KASET','KAŞIK','KATKI','KAVAK','KAVUN','KAYAK','KAYIK','KAYISI','KAYNAK','KAZAK',
+      'KAZAN','KEÇİ','KEDİ','KEKİK','KELEBEK','KEMER','KEMAN','KENAR','KENT','KERPİÇ',
+      'KESER','KETEN','KILIÇ','KILIF','KIMIZ','KİBRİT','KİLİM','KİLİT','KİMYA','KİRAZ',
+      'KİRİŞ','KLAVYE','KLİMA','KOLTUK','KOMŞU','KONAK','KONSER','KOPYA','KORKU','KORNA',
+      'KOŞUL','KOVAN','KOYUN','KÖFTE','KÖMÜR','KÖPEK','KÖPRÜ','KÖRFEZ','KÖŞE','KÖYLÜ',
+      'KRAL','KREDİ','KRİSTAL','KROKİ','KULAK','KULE','KULÜP','KUMAŞ','KUMRAL','KUNDUZ',
+      'KURAL','KURBAN','KURŞUN','KURU','KUSUR','KUTU','KUYRUK','KUZEY','KUZU','KÜPE',
+      'KÜREK','KÜRSÜ','KÜTÜK','LAHANA','LAMBA','LAVAŞ','LEĞEN','LEVHA','LEZZET','LİMAN',
+      'LİMON','LİSTE','LOKANTA','LOKMA','MADDE','MADEN','MAĞARA','MAĞAZA','MAKAS','MAKİNE',
+      'MANDA','MANZARA','MARKET','MARUL','MASA','MASKE','MATBAA','MAVİ','MECLİS','MEDYA',
+      'MELEK','MEMUR','MENDİL','MERCAN','MERKEZ','MERMER','MESAJ','MESLEK','METAL','METRE',
+      'MEVSİM','MEYDAN','MEYVE','MİDE','MİLYON','MİMAR','MİNDER','MİRAS','MİSAFİR','MİZAH',
+      'MODEL','MOTOR','MUHABİR','MUMYA','MUSLUK','MUTFAK','MÜDÜR','MÜHÜR','MÜZİK','NAKIŞ',
+      'NALBUR','NAMAZ','NANE','NASİHAT','NAZAR','NEFES','NEHİR','NESİL','NEŞE','NİSAN',
+      'NİŞAN','NOHUT','NOKTA','NOTA','NUMARA','OCAK','ODUN','OFİS','OĞLAK','OKUL',
+      'OKYANUS','OLAY','OLGUN','OLUK','OMUZ','ONARIM','ORMAN','ORTAK','OTEL','OTOBÜS',
+      'OYUNCAK','ÖDÜL','ÖĞLEN','ÖĞRENCİ','ÖLÇÜ','ÖMÜR','ÖRDEK','ÖRNEK','ÖRTÜ','ÖYKÜ',
+      'ÖZET','ÖZLEM','PAKET','PALTO','PAMUK','PANCAR','PANO','PAPATYA','PARA','PARFÜM',
+      'PARK','PARMAK','PASTA','PATATES','PAZAR','PEÇETE','PELİKAN','PENCERE','PERDE','PERGEL',
+      'PERİ','PERVANE','PEYNİR','PİJAMA','PİLAV','PİLOT','PİPET','PİYANO','PİZZA','PLAJ',
+      'PLAKA','PLAN','POĞAÇA','POLİS','POMPA','POSTA','POŞET','PRATİK','PRİZ','PROJE',
+      'PUDRA','PUSULA','RADYO','RAKET','RAMAZAN','RANZA','RAPOR','REÇEL','REHBER','REKLAM',
+      'RENDE','RESİM','RESSAM','RİTİM','ROBOT','ROKET','ROMAN','ROTA','RUHSAT','RÜYA',
+      'RÜZGAR','SAAT','SABAH','SABUN','SAÇMA','SADECE','SAĞLIK','SAHİL','SAHNE','SAKIZ',
+      'SALATA','SALÇA','SALON','SAMAN','SANAT','SANDIK','SANİYE','SANKİ','SAPAK','SARAY',
+      'SARGI','SATIR','SATRANÇ','SAVAŞ','SAYFA','SEBZE','SEÇİM','SEDEF','SEFER','SEHPA',
+      'SEKİZ','SELAM','SEMER','SENET','SEPET','SERAMİK','SERÇE','SERGİ','SERVET','SEVDA',
+      'SEYAHAT','SEZON','SICAK','SIĞIR','SINAV','SINIR','SIRADAĞ','SİGORTA','SİLAH','SİLGİ',
+      'SİMİT','SİNEMA','SİNYAL','SİRK','SİVRİ','SOFRA','SOĞAN','SOĞUK','SOKAK','SOLUK',
+      'SOMUN','SORGU','SORUN','SOYAD','SÖZLÜK','SPORCU','STADYUM','SUBAY','SUCUK','SUNUM',
+      'SURAT','SUSAM','SÜPÜRGE','SÜRAHİ','SÜREÇ','SÜRÜCÜ','SÜTLAÇ','SÜTUN','ŞAFAK','ŞAHİN',
+      'ŞAİR','ŞAKA','ŞALGAM','ŞANS','ŞAPKA','ŞARKI','ŞARJ','ŞEBEKE','ŞEHİR','ŞEKER',
+      'ŞELALE','ŞEMSİYE','ŞERİT','ŞİFRE','ŞİİR','ŞİKAYET','ŞİMŞEK','ŞİŞE','ŞOFÖR','ŞÖMİNE',
+      'ŞÖVALYE','ŞUBAT','ŞURUP','TABAK','TABELA','TABLO','TABURE','TAHTA','TAKVİM','TALEP',
+      'TAMİR','TANIK','TARAK','TARİF','TARİH','TARLA','TASARIM','TAŞIT','TATİL','TATLI',
+      'TAVAN','TAVLA','TAVŞAN','TAVUK','TAYFA','TAZE','TEBEŞİR','TEDAVİ','TEHLİKE','TEKNE',
+      'TEKRAR','TELEFON','TEMEL','TENCERE','TENİS','TEPSİ','TERLİK','TERMOS','TESİS','TESTERE',
+      'TEZGAH','TIĞ','TIRNAK','TİYATRO','TOHUM','TOKA','TOMRUK','TOPRAK','TORBA','TORUN',
+      'TOZLU','TÖREN','TRAFİK','TRAMVAY','TREN','TUĞLA','TULUM','TURİST','TURP','TURŞU',
+      'TURUNCU','TUTKAL','TUVAL','TUZAK','TÜNEL','TÜRKÜ','TÜTÜN','UÇAK','UÇURTMA','UFUK',
+      'ULAŞIM','ULUS','UMUT','UNVAN','USTA','UYDU','UYGAR','UYKU','UYUM','UZAK',
+      'UZAY','UZMAN','ÜÇGEN','ÜLKE','ÜRETİM','ÜRÜN','ÜSTÜN','ÜŞÜME','ÜZÜM','VADİ',
+      'VAGON','VAKİT','VALİZ','VAPUR','VARİL','VASITA','VATAN','VAZO','VEDA','VERGİ',
+      'VEZİR','VİDA','VİDEO','VİLLA','VİRAJ','VİŞNE','VİTAMİN','VOLKAN','VURGU','YABAN',
+      'YAĞMUR','YAKA','YAKIT','YALAN','YALÇIN','YAMAÇ','YANGIN','YANIT','YAPRAK','YARGI',
+      'YARIM','YARIŞ','YASTIK','YAŞAM','YATAK','YATIRIM','YAVAŞ','YAYLA','YAZAR','YAZLIK',
+      'YEDEK','YELEK','YELKEN','YEMEK','YEMİN','YENGEÇ','YENİLİK','YEREL','YEŞİL','YETENEK',
+      'YILAN','YILDIZ','YILKI','YİĞİT','YOĞURT','YOLCU','YORGAN','YORUM','YÖNTEM','YUMURTA',
+      'YUNUS','YURT','YUVA','YÜKLÜK','YÜKSEK','YÜREK','YÜZÜK','ZAFER','ZAMAN','ZAMBAK',
+      'ZARF','ZEBRA','ZEKA','ZEMİN','ZENGİN','ZİNCİR','ZİRVE','ZİYARET','ZORLUK','ZÜMRÜT','ZÜRAFA'
+    ];
+    extraRoots.forEach(function (w) { wordBag.add(w); });
+
+    const allWords = Array.from(wordBag);
+    const TARGET_LEVELS = 650;
+    for (let i = 0; i < extraRoots.length && BUILTIN_SETS.length < TARGET_LEVELS; i++) {
+      const root = extraRoots[i];
+      if (root.length < 4 || root.length > 8) continue;
+      const sig = sigOf(root);
+      if (usedSigs.has(sig)) continue;
+      const counts = {};
+      for (let c = 0; c < root.length; c++) {
+        const ch = root.charAt(c);
+        counts[ch] = (counts[ch] || 0) + 1;
+      }
+      const subs = [root];
+      for (let j = 0; j < allWords.length && subs.length < 7; j++) {
+        const cand = allWords[j];
+        if (cand === root || cand.length < 3 || cand.length > root.length) continue;
+        if (canBuild(cand, counts)) subs.push(cand);
+      }
+      if (subs.length < 3) {
+        if (root.length >= 4) subs.push(root.slice(0, 3));
+        if (root.length >= 5) subs.push(root.slice(1, 4));
+      }
+      usedSigs.add(sig);
+      BUILTIN_SETS.push({ root: root, words: subs });
+    }
+    window.AC_TOTAL_LEVELS = BUILTIN_SETS.length;
+  })();
+(function initAnagramCapraziLevelDropdown() {
+  "use strict";
+
+  var LEVEL_KEY = "bozkarga_anagramcaprazi_level";
+  var DONE_KEY = "bozkarga_anagramcaprazi_done";
+  var PICKED_PARAM = "ac_lvl";
+
+  function readDone() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(DONE_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveDone(num) {
+    var n = parseInt(num, 10);
+    if (!n || n < 1) return;
+    var list = readDone();
+    if (list.indexOf(n) === -1) {
+      list.push(n);
+      list.sort(function (a, b) { return a - b; });
+      try {
+        localStorage.setItem(DONE_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+  }
+
+  function getTotalCount() {
+    var count = parseInt(window.AC_TOTAL_LEVELS || "0", 10);
+    return count > 0 ? count : 600;
+  }
+
+  function findBadge() {
+    var list = document.querySelectorAll("div, span, button");
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      if (el.id === "ac-inline-select" || el.closest("#ac-inline-select")) continue;
+      if (el.children.length > 0) continue;
+      if (/^Bölüm\s+\d+$/i.test(String(el.textContent || "").trim())) {
+        return el;
+      }
+    }
+    return null;
+  }
+
+  function mount() {
+    var badge = findBadge();
+    if (!badge || document.getElementById("ac-inline-select")) return;
+    var total = getTotalCount();
+    var doneList = readDone();
+    var current = parseInt(localStorage.getItem(LEVEL_KEY) || "1", 10) || 1;
+    if (current < 1) current = 1;
+    if (current > total) current = total;
+
+    var sel = document.createElement("select");
+    sel.id = "ac-inline-select";
+    sel.setAttribute("aria-label", "Bölüm seç");
+    sel.style.cssText =
+      "background:rgba(15,23,42,0.92);color:#facc15;border:1px solid rgba(250,204,21,0.45);" +
+      "border-radius:10px;padding:3px 8px;font-size:inherit;font-weight:800;cursor:pointer;outline:none;";
+
+    for (var i = 1; i <= total; i++) {
+      var opt = document.createElement("option");
+      opt.value = String(i);
+      opt.textContent = "Bölüm " + i + (doneList.indexOf(i) !== -1 ? " ✓" : "");
+      if (i === current) opt.selected = true;
+      sel.appendChild(opt);
+    }
+
+    sel.addEventListener("change", function () {
+      var chosen = parseInt(sel.value, 10) || 1;
+      localStorage.setItem(LEVEL_KEY, String(chosen));
+      var url = new URL(location.href);
+      url.searchParams.set(PICKED_PARAM, String(chosen));
+      location.replace(url.toString());
+    });
+
+    badge.textContent = "";
+    badge.appendChild(sel);
+  }
+
+  var params = new URLSearchParams(location.search || "");
+  if (!params.get(PICKED_PARAM)) {
+    var totalInit = getTotalCount();
+    var doneInit = readDone();
+    var undone = [];
+    for (var k = 1; k <= totalInit; k++) {
+      if (doneInit.indexOf(k) === -1) undone.push(k);
+    }
+    var pool = undone.length > 0 ? undone :;
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+    localStorage.setItem(LEVEL_KEY, String(pick));
+    var u = new URL(location.href);
+    u.searchParams.set(PICKED_PARAM, String(pick));
+    history.replaceState(null, "", u.toString());
+  }
+
+  if (window.ZekaSistemi && typeof window.ZekaSistemi.puanEkle === "function" && !window.ZekaSistemi.puanEkle._acDoneV2) {
+    var orig = window.ZekaSistemi.puanEkle;
+    var wrap = function () {
+      var cur = parseInt(localStorage.getItem(LEVEL_KEY) || "1", 10) || 1;
+      saveDone(cur);
+      return orig.apply(this, arguments);
+    };
+    wrap._acDoneV2 = true;
+    window.ZekaSistemi.puanEkle = wrap;
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mount);
+  } else {
+    mount();
+  }
+  setTimeout(mount, 250);
+})();
 
 
   function upTR(str) {
