@@ -538,7 +538,63 @@
             { id: "tr_icanadolu", name: "İç Anadolu Bölgesi", d: "M128 38 L212 38 L208 82 L126 80 Z", items: ["Ankara", "Konya", "Kayseri", "Eskişehir"] },
             { id: "tr_karadeniz", name: "Karadeniz Bölgesi", d: "M134 14 L296 14 L292 36 L132 36 Z", items: ["Trabzon", "Samsun", "Rize", "Artvin"] }
           ]
+        },
+                ,{
+          continent: "Avrupa 2",
+          countries: [
+            { id: "fr", name: "Fransa", d: "M126 42 L168 42 L166 76 L124 74 Z", items: ["Paris", "Lyon", "Marsilya", "Nice"] },
+            { id: "es", name: "İspanya", d: "M82 74 L132 74 L128 104 L78 102 Z", items: ["Madrid", "Barselona", "Sevilla", "Valensiya"] },
+            { id: "pl", name: "Polonya", d: "M216 32 L258 32 L256 62 L214 62 Z", items: ["Varşova", "Krakow", "Gdansk", "Wroclaw"] },
+            { id: "gr", name: "Yunanistan", d: "M228 76 L262 76 L256 106 L224 104 Z", items: ["Atina", "Selanik", "Patras", "Kandiye"] }
+          ]
         }
+        ,{
+          continent: "Avrupa 3",
+          countries: [
+            { id: "pt", name: "Portekiz", d: "M64 74 L84 74 L82 104 L62 102 Z", items: ["Lizbon", "Porto", "Braga", "Coimbra"] },
+            { id: "ch", name: "İsviçre", d: "M168 62 L198 62 L196 76 L166 76 Z", items: ["Bern", "Zürih", "Cenevre", "Basel"] },
+            { id: "at", name: "Avusturya", d: "M198 60 L236 60 L234 74 L196 74 Z", items: ["Viyana", "Salzburg", "Graz", "Innsbruck"] },
+            { id: "se", name: "İsveç", d: "M186 12 L216 12 L212 42 L184 42 Z", items: ["Stokholm", "Göteborg", "Malmö", "Uppsala"] }
+          ]
+        }
+        ,{
+          continent: "Asya 2",
+          countries: [
+            { id: "cn", name: "Çin", d: "M154 24 L236 24 L232 62 L152 60 Z", items: ["Pekin", "Şanghay", "Kanton", "Çengdu"] },
+            { id: "th", name: "Tayland", d: "M206 64 L232 64 L228 96 L204 94 Z", items: ["Bangkok", "Chiang Mai", "Phuket", "Pattaya"] },
+            { id: "vn", name: "Vietnam", d: "M234 62 L254 64 L250 98 L232 96 Z", items: ["Hanoi", "Ho Chi Minh", "Da Nang", "Hue"] },
+            { id: "my", name: "Malezya", d: "M204 96 L252 96 L250 108 L202 108 Z", items: ["Kuala Lumpur", "Penang", "Johor Bahru", "Malakka"] }
+          ]
+        }
+        ,{
+          continent: "Amerika 2",
+          countries: [
+            { id: "mx", name: "Meksika", d: "M96 46 L154 48 L146 72 L102 68 Z", items: ["Meksiko", "Guadalajara", "Monterrey", "Puebla"] },
+            { id: "co", name: "Kolombiya", d: "M158 64 L188 64 L186 84 L156 84 Z", items: ["Bogota", "Medellin", "Cali", "Cartagena"] },
+            { id: "pe", name: "Peru", d: "M154 84 L182 84 L178 104 L152 102 Z", items: ["Lima", "Cusco", "Arequipa", "Trujillo"] },
+            { id: "cl", name: "Şili", d: "M182 86 L194 86 L190 110 L180 110 Z", items: ["Santiago", "Valparaiso", "Concepcion", "La Serena"] }
+          ]
+        }
+        ,{
+          continent: "Afrika 2",
+          countries: [
+            { id: "tn", name: "Tunus", d: "M158 14 L174 14 L172 34 L156 34 Z", items: ["Tunus", "Sfax", "Sousse", "Kayrevan"] },
+            { id: "ng", name: "Nijerya", d: "M138 46 L176 46 L174 70 L136 70 Z", items: ["Abuja", "Lagos", "Kano", "Ibadan"] },
+            { id: "gh", name: "Gana", d: "M112 48 L134 48 L132 70 L110 70 Z", items: ["Akra", "Kumasi", "Tamale", "Takoradi"] },
+            { id: "tz", name: "Tanzanya", d: "M212 72 L248 72 L244 96 L210 96 Z", items: ["Dodoma", "Darüsselam", "Arusha", "Mwanza"] }
+          ]
+        }
+        ,{
+          continent: "Türkiye 2",
+          isTurkey: true,
+          countries: [
+            { id: "tr_akdeniz", name: "Akdeniz Bölgesi", d: "M88 82 L206 82 L202 104 L92 104 Z", items: ["Antalya", "Adana", "Mersin", "Isparta"] },
+            { id: "tr_dogu", name: "Doğu Anadolu Bölgesi", d: "M214 34 L302 34 L298 76 L212 76 Z", items: ["Erzurum", "Van", "Kars", "Malatya"] },
+            { id: "tr_guneydogu", name: "Güneydoğu Anadolu", d: "M208 78 L296 78 L292 102 L206 102 Z", items: ["Gaziantep", "Şanlıurfa", "Diyarbakır", "Mardin"] },
+            { id: "tr_trakya", name: "Trakya Kesimi", d: "M48 14 L92 14 L90 36 L48 36 Z", items: ["Edirne", "Tekirdağ", "Kırklareli", "Lüleburgaz"] }
+          ]
+        }
+
 
       ];
 
@@ -633,6 +689,97 @@
             { id: "gezegen", name: "Gezegenler", items: ["Merkür", "Venüs", "Mars", "Satürn"] }
           ]
         },
+                {
+          title: "Çorba, Meze, Ekmek & Zeytinyağlı",
+          groups: [
+            { id: "corba", name: "Çorbalar", items: ["Tarhana", "Ezogelin", "Yayla", "İşkembe"] },
+            { id: "meze", name: "Mezeler", items: ["Humus", "Haydari", "Şakşuka", "Acılı Ezme"] },
+            { id: "ekmek", name: "Ekmek Çeşitleri", items: ["Bazlama", "Lavaş", "Pide", "Somun"] },
+            { id: "zeytinyagli", name: "Zeytinyağlılar", items: ["İmam Bayıldı", "Enginar", "Fava", "Yaprak Sarma"] }
+          ]
+        },
+        {
+          title: "Marmara, Akdeniz, İç & Doğu Anadolu",
+          groups: [
+            { id: "marmara_il", name: "Marmara İlleri", items: ["Bursa", "Edirne", "Balıkesir", "Tekirdağ"] },
+            { id: "akdeniz_il", name: "Akdeniz İlleri", items: ["Antalya", "Mersin", "Adana", "Isparta"] },
+            { id: "icanadolu_il", name: "İç Anadolu İlleri", items: ["Konya", "Kayseri", "Sivas", "Eskişehir"] },
+            { id: "dogu_il", name: "Doğu Anadolu İlleri", items: ["Erzurum", "Van", "Kars", "Malatya"] }
+          ]
+        },
+        {
+          title: "Madenler, Elementler, Ölçü & Optik",
+          groups: [
+            { id: "maden", name: "Madenler", items: ["Bor", "Linyit", "Krom", "Boksit"] },
+            { id: "element", name: "Kimyasal Elementler", items: ["Helyum", "Oksijen", "Karbon", "Azot"] },
+            { id: "olcu", name: "Ölçü Birimleri", items: ["Metre", "Litre", "Kilogram", "Saniye"] },
+            { id: "optik", name: "Optik Araçlar", items: ["Mercek", "Prizma", "Dürbün", "Mikroskop"] }
+          ]
+        },
+        {
+          title: "Ayakkabı, Şapka, Takı & Çanta",
+          groups: [
+            { id: "ayakkabi", name: "Ayakkabı Türleri", items: ["Makosen", "Sandalet", "Çizme", "Babet"] },
+            { id: "sapka", name: "Başlık & Şapka", items: ["Kasket", "Bere", "Fötr", "Siperlik"] },
+            { id: "taki", name: "Takılar", items: ["Kolye", "Bilezik", "Küpe", "Broş"] },
+            { id: "canta", name: "Çanta Türleri", items: ["Heybe", "Valiz", "Evrak Çantası", "Bel Çantası"] }
+          ]
+        },
+        {
+          title: "Vurmalı Çalgılar, Dans, Makam & Nota",
+          groups: [
+            { id: "vurmali", name: "Vurmalı Çalgılar", items: ["Darbuka", "Davul", "Bendir", "Timpani"] },
+            { id: "dans", name: "Halk Oyunları", items: ["Zeybek", "Horon", "Halay", "Bar"] },
+            { id: "makam", name: "Türk Müziği Makamları", items: ["Rast", "Hicaz", "Uşşak", "Nihavend"] },
+            { id: "nota", name: "Müzik Terimleri", items: ["Oktav", "Tempo", "Akor", "Krema"] }
+          ]
+        },
+        {
+          title: "Orman, Çiftlik, Kutup & Çöl Hayvanları",
+          groups: [
+            { id: "orman_hayvan", name: "Orman Hayvanları", items: ["Geyik", "Tilki", "Porsuk", "Sincap"] },
+            { id: "ciftlik_hayvan", name: "Çiftlik Hayvanları", items: ["İnek", "Koyun", "Keçi", "Kaz"] },
+            { id: "kutup_hayvan", name: "Kutup Canlıları", items: ["Penguen", "Mors", "Ren Geyiği", "Kutup Ayısı"] },
+            { id: "col_hayvan", name: "Çöl Canlıları", items: ["Deve", "Çöl Tilkisi", "Akrep", "Kertenkele"] }
+          ]
+        },
+        {
+          title: "Elektrik, İnşaat, Bahçe & Dikiş",
+          groups: [
+            { id: "elektrik", name: "Elektrik Malzemeleri", items: ["Sigorta", "Duy", "Priz", "Şalter"] },
+            { id: "insaat", name: "İnşaat Malzemeleri", items: ["Çimento", "Tuğla", "Harç", "Kiremit"] },
+            { id: "bahce", name: "Bahçe Aletleri", items: ["Kürek", "Tırmık", "Budama Makası", "Çapa"] },
+            { id: "dikis", name: "Dikiş Gereçleri", items: ["Yüksük", "Makara", "Mezura", "Toplu İğne"] }
+          ]
+        },
+        {
+          title: "Antik Kentler, Müzeler, Köprüler & Göller",
+          groups: [
+            { id: "antik", name: "Antik Kentler", items: ["Efes", "Bergama", "Aspendos", "Troya"] },
+            { id: "muze", name: "Ünlü Müzeler", items: ["Louvre", "Prado", "Uffizi", "Ermitaj"] },
+            { id: "kopru", name: "Tarihi Köprüler", items: ["Malabadi", "Taşköprü", "Uzunköprü", "Mostar"] },
+            { id: "gol", name: "Türkiye Gölleri", items: ["Eğirdir", "Beyşehir", "Sapanca", "Salda"] }
+          ]
+        },
+        {
+          title: "Otomobil, Havacılık, Demiryolu & Uzay",
+          groups: [
+            { id: "otomobil", name: "Otomobil Parçaları", items: ["Debriyaj", "Radyatör", "Amortisör", "Şanzıman"] },
+            { id: "havacilik", name: "Havacılık Terimleri", items: ["Kokpit", "Türbülans", "Pist", "İrtifa"] },
+            { id: "demiryolu", name: "Demiryolu Terimleri", items: ["Lokomotif", "Vagon", "Makas", "Peron"] },
+            { id: "uzay_arac", name: "Uzay Araçları", items: ["Uydu", "Kapsül", "Sonda", "İstasyon"] }
+          ]
+        },
+        {
+          title: "Yazım İşaretleri, Hukuk, Ekonomi & Sağlık",
+          groups: [
+            { id: "noktalama", name: "Noktalama İşaretleri", items: ["Virgül", "Noktalı Virgül", "Ünlem", "Kesme"] },
+            { id: "hukuk", name: "Hukuk Terimleri", items: ["Dava", "Tebligat", "İstinaf", "Vekalet"] },
+            { id: "ekonomi", name: "Ekonomi Terimleri", items: ["Enflasyon", "Faiz", "Bütçe", "İhracat"] },
+            { id: "saglik", name: "Tıbbi Branşlar", items: ["Kardiyoloji", "Nöroloji", "Ortopedi", "Dahiliye"] }
+          ]
+        },
+
         {
           title: "Mimari, Meslek, Giysi & Aletler",
           groups: [
