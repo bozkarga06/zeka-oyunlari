@@ -279,7 +279,8 @@
     if (!badge || document.getElementById("ac-inline-select")) return;
     var total = getTotalCount();
     var doneList = readDone();
-    var current = parseInt(localStorage.getItem(LEVEL_KEY) || "1", 10) || 1;
+        var savedIdx = parseInt(localStorage.getItem(LEVEL_KEY) || "0", 10);
+    var current = isNaN(savedIdx) ? 1 : savedIdx + 1;
     if (current < 1) current = 1;
     if (current > total) current = total;
 
@@ -300,7 +301,7 @@
 
     sel.addEventListener("change", function () {
       var chosen = parseInt(sel.value, 10) || 1;
-      localStorage.setItem(LEVEL_KEY, String(chosen));
+      localStorage.setItem(LEVEL_KEY, String(Math.max(0, chosen - 1)));
       var url = new URL(location.href);
       url.searchParams.set(PICKED_PARAM, String(chosen));
       location.replace(url.toString());
@@ -325,7 +326,7 @@
       pick = 1 + Math.floor(Math.random() * totalInit);
     }
 
-    localStorage.setItem(LEVEL_KEY, String(pick));
+  localStorage.setItem(LEVEL_KEY, String(Math.max(0, pick - 1)));
     var u = new URL(location.href);
     u.searchParams.set(PICKED_PARAM, String(pick));
     history.replaceState(null, "", u.toString());
@@ -334,7 +335,8 @@
   if (window.ZekaSistemi && typeof window.ZekaSistemi.puanEkle === "function" && !window.ZekaSistemi.puanEkle._acDoneV2) {
     var orig = window.ZekaSistemi.puanEkle;
     var wrap = function () {
-      var cur = parseInt(localStorage.getItem(LEVEL_KEY) || "1", 10) || 1;
+           var curIdx = parseInt(localStorage.getItem(LEVEL_KEY) || "0", 10);
+      var cur = isNaN(curIdx) ? 1 : curIdx + 1;
       saveDone(cur);
       return orig.apply(this, arguments);
     };
