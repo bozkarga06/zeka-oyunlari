@@ -287,7 +287,7 @@ window.FUTBOL_HALKA_SORULARI = {
     { kat: "Futbolcu", s: "Galatasaray'ın 2000 UEFA Süper Kupa finalinde Real Madrid'e iki golünü de atan Brezilyalı golcüsü?", c: "Mário Jardel", alt: ["Jardel", "Mario Jardel"] },
     { kat: "Teknik Direktör", s: "Galatasaray'ın 1988-1989 Şampiyon Kulüpler Kupası yarı finalindeki teknik direktörü?", c: "Mustafa Denizli", alt: ["Denizli"] },
     { kat: "Kulüp", s: "İtalya'nın kırmızı-siyahlı Milano temsilcisi?", c: "Milan", alt: ["AC Milan"] },
-    { kat: "Kulüp", s: "2023 İstanbul Şampiyonlar Ligi finalinde Inter'i 1-0 yenerek ilk kupasını kazanan İngiliz kulübü?", c: "Manchester City", alt: ["Man City", "City"] },
+    { kat: "Kulüp", s: "2023 İstanbul Şampiyonlar Ligi finalinde Inter'i 1-0 yenerek ilk kupasını kazanan İngiliz kulübü?", c: "Manchester City", alt: ["Man City", "City","M.City"] },
     { kat: "Futbolcu", s: "Beşiktaş'ın 2015-2016 şampiyonluğunda 26 golle Süper Lig gol kralı olan Alman forveti?", c: "Mario Gómez", alt: ["Mario Gomez", "Gomez"] },
     { kat: "Kulüp", s: "Galatasaray'ın 2023-2024 Şampiyonlar Ligi'nde Old Trafford'da 3-2 yendiği İngiliz kulübü?", c: "Manchester United", alt: ["Man United", "Man Utd"] },
     { kat: "Futbolcu", s: "1990-1991 şampiyonu Beşiktaş'ın 'Şifo' lakaplı efsane kaptanı?", c: "Mehmet Özdilek", alt: ["Şifo Mehmet", "Şifo"] },
