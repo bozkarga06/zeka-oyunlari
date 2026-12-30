@@ -2560,7 +2560,7 @@ window.BozkargaBolumSistemi = (function () {
   futbol_halkasi: {
     baslik: 'Futbol Harf Halkası Nasıl Oynanır?',
     maddeler: [
-      'Santra öncesi 180 veya 240 saniyeyi seçip Oyuna Başla tuşuna bas.',
+      'Santra öncesi 260 veya 300 saniyeyi seçip Oyuna Başla tuşuna bas.',
       'Halkada altın çerçeveyle büyüyen harfle başlayan futbol sorusunu cevapla.',
       'Doğrular yeşil (+20 puan), yanlışlar kırmızı, pas geçtiklerin sarı olur.',
       'İlk tur bittiğinde sarı (pas) harfler süre bitmeden sırayla geri gelir.',
