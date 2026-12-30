@@ -2,7 +2,7 @@ window.FUTBOL_HALKA_SORULARI = {
   "A": [
     { kat: "Turnuva", s: "2022 FIFA Dünya Kupası'nı finalde Fransa'yı penaltılarla yenerek kazanan ülke?", c: "Arjantin", alt: ["Argentina"] },
     { kat: "Teknik Direktör", s: "Trabzonspor'un 1975-1976 ve 1976-1977 Süper Lig şampiyonluklarındaki teknik direktörü?", c: "Ahmet Suat Özyazıcı", alt: ["Suat Özyazıcı", "Özyazıcı"] },
-    { kat: "Teknik Direktör", s: "Trabzonspor'un 2021-2022 sezonunda 38 yıl sonra kazandığı Süper Lig şampiyonluğundaki teknik direktörü?", c: "Abdullah Avcı", alt: ["Avcı"] },
+    { kat: "Teknik Direktör", s: "Trabzonspor'un 2021-2022 sezonunda 38 yıl sonra kazandığı Süper Lig şampiyonluğundaki teknik direktörü?", c: "Abdullah Avcı", alt: ["Avcı","Abdullah"] },
     { kat: "Stadyum", s: "Trabzonspor'un maçlarını oynadığı modern stadyumun bulunduğu bölge ve kompleksin adı?", c: "Akyazı", alt: ["Papara Park", "Şenol Güneş Spor Kompleksi"] },
     { kat: "Futbolcu", s: "Trabzonspor'un 2019-2020 sezonunda 24 golle Süper Lig gol kralı olan Norveçli forveti?", c: "Alexander Sørloth", alt: ["Sørloth", "Sorloth", "Sörlot"] },
     { kat: "Futbolcu", s: "Trabzonspor tarihinde 'Rüzgarın Oğlu' lakabıyla tanınan 1970'lerin yıldız sağ açığı?", c: "Ali Kemal Denizci", alt: ["Ali Kemal", "Denizci"] },
