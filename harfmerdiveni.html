@@ -371,6 +371,13 @@
           KİLO: 'Bin gramlık kütle ölçüsü birimi',
           FİLO: 'Aynı amaçla kullanılan gemi veya uçak topluluğu',
           BALO: 'Danslı ve özel giysili gece toplantısı'
+          ÇİTİ: 'Çamaşır yıkama ve çitileme işi',
+          BİTİ: 'Yazılı belge, mektup, ferman',
+          BATİ: 'Yavaş, ağır hareket eden',
+          KATİ: 'Kesin, tartışmasız, şüphesiz',
+          KAFİ: 'Yeterli, elverişli ölçüde olan',
+          KUFİ: 'Köşeli ve düz çizgili eski Arap yazı türü',
+
         },
         5: {
           KALEM: 'Yazı yazmaya ve çizim yapmaya yarayan araç',
@@ -879,6 +886,48 @@
             });
           }
         });
+      const meaningCache = {};
+      function isGenericDef(def) {
+        return !def || def === 'TDK sözlük kelimesi' || def === 'Sözlükte varolan bir kelime';
+      }
+
+      async function resolveLiveMeaning(word, prefixText) {
+        const w = upTR(word);
+        const curDef = (DICT[wordLen] && DICT[wordLen][w]) || '';
+        if (!isGenericDef(curDef)) return;
+        const box = document.getElementById('hm-meaning');
+        if (meaningCache[w]) {
+          DICT[wordLen][w] = meaningCache[w];
+          if (box) box.textContent = (prefixText || (w + ': ')) + meaningCache[w];
+          return;
+        }
+        try {
+          const url = 'https://' + ['sozluk', 'gov', 'tr'].join('.') + '/gts?ara=' + encodeURIComponent(w.toLocaleLowerCase('tr-TR'));
+          const res = await fetch(url);
+          if (!res.ok) return;
+          const data = await res.json();
+          const anlam = data && data[0] && data[0].anlamlarListe && data[0].anlamlarListe[0] && data[0].anlamlarListe[0].anlam;
+          if (anlam && String(anlam).trim()) {
+            const clean = String(anlam).trim();
+            meaningCache[w] = clean;
+            if (DICT[wordLen]) DICT[wordLen][w] = clean;
+            if (box) box.textContent = (prefixText || (w + ': ')) + clean;
+          }
+        } catch (e) {}
+      }
+
+      const origMeaningEl = document.getElementById('hm-meaning');
+      if (origMeaningEl) {
+        const meaningObs = new MutationObserver(function () {
+          const txt = origMeaningEl.textContent || '';
+          if (txt.indexOf('TDK sözlük kelimesi') === -1 && txt.indexOf('Sözlükte varolan bir kelime') === -1) return;
+          const activeWord = path[path.length - 1];
+          if (activeWord) {
+            resolveLiveMeaning(activeWord, activeWord + ': ');
+          }
+        });
+        meaningObs.observe(origMeaningEl, { childList: true, characterData: true, subtree: true });
+      }
 
         delete patternCache[4];
         delete patternCache[5];
