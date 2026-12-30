@@ -1675,5 +1675,91 @@
       }
     })();
   </script>
+    <script>
+    (function enhanceContinentMap() {
+      const svgNs = "http://" + ["www", "w3", "org"].join(".") + "/2000/svg";
+
+      const BG_SHAPES = {
+        "Avrupa": "M68 106 Q72 82 96 70 Q104 34 128 18 Q166 8 206 10 Q254 14 278 44 Q274 86 248 108 Q194 96 144 106 Z",
+        "Asya": "M72 52 Q112 20 186 14 Q264 14 312 34 Q316 86 276 108 Q208 112 162 104 Q112 84 72 52 Z",
+        "Amerika": "M88 12 Q168 6 238 18 Q226 52 174 68 Q254 70 262 96 Q226 112 184 110 Q168 84 146 72 Q96 64 88 12 Z",
+        "Afrika": "M112 22 Q168 8 228 18 Q242 46 258 64 Q238 96 206 110 Q174 110 160 80 Q114 68 112 22 Z",
+        "Okyanusya": "M108 26 Q182 10 248 18 Q286 36 282 98 Q232 108 206 90 Q118 96 108 26 Z",
+        "Türkiye": "M44 18 Q98 10 156 12 Q238 10 306 24 Q310 78 298 104 Q192 108 86 102 Q48 92 44 18 Z"
+      };
+
+      function smoothPolygonPath(d) {
+        if (!d || d.indexOf("Q") !== -1 || d.indexOf("C") !== -1) return d;
+        return d.split("Z").map(function (part) {
+          const pts = [];
+          const re = /[ML]\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/g;
+          let m;
+          while ((m = re.exec(part)) !== null) {
+            pts.push({ x: parseFloat(m[1]), y: parseFloat(m[2]) });
+          }
+          if (pts.length < 3) return "";
+          let out = "";
+          for (let i = 0; i < pts.length; i++) {
+            const p0 = pts[i];
+            const p1 = pts[(i + 1) % pts.length];
+            const mx = ((p0.x + p1.x) / 2).toFixed(1);
+            const my = ((p0.y + p1.y) / 2).toFixed(1);
+            if (i === 0) {
+              const last = pts[pts.length - 1];
+              const smx = ((last.x + p0.x) / 2).toFixed(1);
+              const smy = ((last.y + p0.y) / 2).toFixed(1);
+              out += "M" + smx + " " + smy + " ";
+            }
+            out += "Q" + p0.x + " " + p0.y + " " + mx + " " + my + " ";
+          }
+          return out + "Z";
+        }).filter(Boolean).join(" ");
+      }
+
+      if (typeof CONTINENT_LEVELS !== "undefined" && Array.isArray(CONTINENT_LEVELS)) {
+        CONTINENT_LEVELS.forEach(function (lvl) {
+          (lvl.countries || []).forEach(function (ct) {
+            ct.d = smoothPolygonPath(ct.d);
+          });
+        });
+      }
+
+      function applyContinentBackdrop() {
+        const paths = document.querySelectorAll("svg path");
+        if (paths.length === 0) return;
+        const svg = paths[0].ownerSVGElement;
+        if (!svg) return;
+
+        paths.forEach(function (p) {
+          if (p.id === "bb-continent-backdrop") return;
+          p.setAttribute("stroke-linejoin", "round");
+          p.setAttribute("stroke-linecap", "round");
+        });
+
+        const titleText = String(document.body.textContent || "");
+        let baseKey = "Avrupa";
+        Object.keys(BG_SHAPES).forEach(function (k) {
+          if (titleText.indexOf("(" + k) !== -1) baseKey = k;
+        });
+
+        let bgPath = svg.querySelector("#bb-continent-backdrop");
+        if (!bgPath) {
+          bgPath = document.createElementNS(svgNs, "path");
+          bgPath.id = "bb-continent-backdrop";
+          bgPath.setAttribute("fill", "rgba(30, 58, 95, 0.42)");
+          bgPath.setAttribute("stroke", "rgba(56, 189, 248, 0.30)");
+          bgPath.setAttribute("stroke-width", "1.4");
+          bgPath.setAttribute("stroke-linejoin", "round");
+          svg.insertBefore(bgPath, svg.firstChild);
+        }
+        bgPath.setAttribute("d", BG_SHAPES[baseKey]);
+      }
+
+      const obs = new MutationObserver(applyContinentBackdrop);
+      obs.observe(document.body, { childList: true, subtree: true });
+      applyContinentBackdrop();
+    })();
+  </script>
+
 </body>
 </html>
