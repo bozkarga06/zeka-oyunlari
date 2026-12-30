@@ -6,7 +6,7 @@ window.FUTBOL_HALKA_SORULARI = {
     { kat: "Stadyum", s: "Trabzonspor'un maçlarını oynadığı modern stadyumun bulunduğu bölge ve kompleksin adı?", c: "Akyazı", alt: ["Papara Park", "Şenol Güneş Spor Kompleksi"] },
     { kat: "Futbolcu", s: "Trabzonspor'un 2019-2020 sezonunda 24 golle Süper Lig gol kralı olan Norveçli forveti?", c: "Alexander Sørloth", alt: ["Sørloth", "Sorloth", "Sörlot"] },
     { kat: "Futbolcu", s: "Trabzonspor tarihinde 'Rüzgarın Oğlu' lakabıyla tanınan 1970'lerin yıldız sağ açığı?", c: "Ali Kemal Denizci", alt: ["Ali Kemal", "Denizci"] },
-    { kat: "Futbolcu", s: "Trabzonspor'un 2021-2022 şampiyonluğunda 'Kuzeyin Kralı' lakabıyla anılan Danimarkalı forveti?", c: "Andreas Cornelius", alt: ["Cornelius"] },
+    { kat: "Futbolcu", s: "Trabzonspor'un 2021-2022 şampiyonluğunda rol oynayan Danimarkalı forveti?", c: "Andreas Cornelius", alt: ["Cornelius"] },
     { kat: "Futbolcu", s: "Trabzonspor'da 2018-2022 arası oynayan ve 'Büyücü' lakabı takılan Nijeryalı sol kanat?", c: "Anthony Nwakaeme", alt: ["Nwakaeme", "Nwakame"] },
     { kat: "Kulüp", s: "Trabzonspor'un 1994-1995 UEFA Kupası'nda Hüseyin Avni Aker'de 1-0 yenerek elediği İngiliz kulübü?", c: "Aston Villa", alt: ["Astonvila", "Villa"] },
     { kat: "Stadyum", s: "Trabzonspor'un 2010 Süper Kupa ve 2020 Türkiye Kupası finallerini kazandığı İstanbul stadyumu?", c: "Atatürk Olimpiyat Stadyumu", alt: ["Atatürk Olimpiyat", "Olimpiyat Stadyumu"] },
