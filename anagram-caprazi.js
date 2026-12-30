@@ -318,8 +318,13 @@
     for (var k = 1; k <= totalInit; k++) {
       if (doneInit.indexOf(k) === -1) undone.push(k);
     }
-    var pool = undone.length > 0 ? undone :;
-    var pick = pool[Math.floor(Math.random() * pool.length)];
+        var pick;
+    if (undone.length > 0) {
+      pick = undone[Math.floor(Math.random() * undone.length)];
+    } else {
+      pick = 1 + Math.floor(Math.random() * totalInit);
+    }
+
     localStorage.setItem(LEVEL_KEY, String(pick));
     var u = new URL(location.href);
     u.searchParams.set(PICKED_PARAM, String(pick));
