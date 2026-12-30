@@ -762,7 +762,7 @@
         b.onclick = function () { loadPuzzle(Number(b.dataset.len)); };
       });
 
-      document.getElementById('hm-hint-btn').onclick = function () {
+            document.getElementById('hm-hint-btn').onclick = function () {
         if (solved) return;
         requestRewardedAction(false, function () {
           hintCount += 1;
@@ -770,10 +770,14 @@
           const route = findShortestPath(wordLen, cur, currentPuzzle.goal);
           const nextW = route[1] || currentPuzzle.goal;
           const nextDef = (DICT[wordLen] && DICT[wordLen][nextW]) || '';
-          document.getElementById('hm-meaning').textContent = 'İpucu anlamı: ' + nextDef;
+          document.getElementById('hm-meaning').textContent = isGenericDef(nextDef)
+            ? 'İpucu anlamı aranıyor...'
+            : 'İpucu anlamı: ' + nextDef;
+          resolveLiveMeaning(nextW, 'İpucu anlamı: ');
           render();
         });
       };
+
 
       document.getElementById('hm-step-btn').onclick = function () {
         if (solved) return;
@@ -920,6 +924,7 @@
       if (origMeaningEl) {
         const meaningObs = new MutationObserver(function () {
           const txt = origMeaningEl.textContent || '';
+           if (txt.indexOf('İpucu anlamı') === 0) return;
           if (txt.indexOf('TDK sözlük kelimesi') === -1 && txt.indexOf('Sözlükte varolan bir kelime') === -1) return;
           const activeWord = path[path.length - 1];
           if (activeWord) {
