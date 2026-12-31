@@ -267,6 +267,41 @@
       text-align: center;
       box-sizing: border-box;
     }
+    div:has(> #answerInput),
+    form:has(> #answerInput) {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      gap: 8px !important;
+      width: 100% !important;
+    }
+
+    div:has(> #answerInput) > div:first-child:not(:has(#answerInput)),
+    form:has(> #answerInput) > div:first-child:not(:has(#answerInput)) {
+      order: 10 !important;
+      flex: 0 0 100% !important;
+      width: 100% !important;
+      height: auto !important;
+      margin-top: 4px !important;
+    }
+
+    #answerInput,
+    .fh-input {
+      flex: 1 1 220px !important;
+      height: 46px !important;
+      min-height: 46px !important;
+      max-height: 46px !important;
+      box-sizing: border-box !important;
+    }
+
+    div:has(> #answerInput) > button,
+    form:has(> #answerInput) > button {
+      flex: 0 0 auto !important;
+      height: 46px !important;
+      min-height: 46px !important;
+      max-height: 46px !important;
+      padding: 0 20px !important;
+    }
 
     @media (max-width: 820px) {
       html, body {
