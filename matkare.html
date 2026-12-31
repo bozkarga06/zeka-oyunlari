@@ -455,6 +455,31 @@
 
       var SCORE_KEY = "bozkarga_matkare_score";
       var totalScore = parseInt(localStorage.getItem(SCORE_KEY) || "0", 10) || 0;
+            var DONE2_KEY = "bozkarga_matkare_done_2";
+      var DONE3_KEY = "bozkarga_matkare_done_3";
+
+      function readDoneSet(key) {
+        try {
+          var arr = JSON.parse(localStorage.getItem(key) || "[]");
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function markLevelDone(key, lvlNum) {
+        var n = parseInt(lvlNum, 10);
+        if (!n || n < 1) return;
+        var list = readDoneSet(key);
+        if (list.indexOf(n) === -1) {
+          list.push(n);
+          list.sort(function (a, b) { return a - b; });
+          try {
+            localStorage.setItem(key, JSON.stringify(list));
+          } catch (e) {}
+        }
+      }
+
 
       function saveMatkareScore(addPts) {
         var pts = Math.max(0, Math.floor(Number(addPts || 0)));
@@ -576,10 +601,13 @@
 
       function render3() {
         if (!puzzle3) buildPuzzle3();
-                var optsHtml = '';
+                        var done3 = readDoneSet(DONE3_KEY);
+        var optsHtml = '';
         for (var lv = 1; lv <= TOTAL_3X3_LEVELS; lv++) {
-          optsHtml += '<option value="' + lv + '"' + (lv === lvl3 ? ' selected' : '') + '>Bölüm ' + lv + ' / ' + TOTAL_3X3_LEVELS + '</option>';
+          var mark3 = done3.indexOf(lv) !== -1 ? ' ✓' : '';
+          optsHtml += '<option value="' + lv + '"' + (lv === lvl3 ? ' selected' : '') + '>Bölüm ' + lv + ' / ' + TOTAL_3X3_LEVELS + mark3 + '</option>';
         }
+
                 var html = '<div style="display:flex;justify-content:flex-start;align-items:center;gap:8px;font-size:0.82rem;font-weight:800;color:#facc15;">' +
           '<select id="mk3LevelSelect" aria-label="3x3 bölüm seç" style="background:#0f172a;color:#facc15;border:1px solid rgba(250,204,21,0.45);border-radius:8px;padding:3px 7px;font-weight:800;cursor:pointer;">' +
           optsHtml + '</select></div>';
@@ -739,6 +767,7 @@
           });
           if (okRow && okCol) {
             saveMatkareScore(110);
+             markLevelDone(DONE3_KEY, lvl3);
             msg.textContent = "Doğru! +110 puan eklendi.";
             lvl3 += 1;
             setTimeout(function () {
@@ -773,6 +802,73 @@
       }
 
       panel.addEventListener("change", function (ev) {
+              function runHint3Delegated() {
+        if (!puzzle3) return;
+        var targetIdx = -1;
+        for (var k = 0; k < 9; k++) {
+          if (!puzzle3.fixed[k] && Number(placed3[k]) !== Number(puzzle3.nums[k])) {
+            targetIdx = k;
+            break;
+          }
+        }
+        if (targetIdx === -1) return;
+        var rightVal = Number(puzzle3.nums[targetIdx]);
+        if (placed3[targetIdx] !== null) {
+          puzzle3.bank.push(Number(placed3[targetIdx]));
+        }
+        var bPos = -1;
+        for (var bi = 0; bi < puzzle3.bank.length; bi++) {
+          if (Number(puzzle3.bank[bi]) === rightVal) {
+            bPos = bi;
+            break;
+          }
+        }
+        if (bPos !== -1) {
+          puzzle3.bank.splice(bPos, 1);
+        } else {
+          for (var m = 0; m < 9; m++) {
+            if (!puzzle3.fixed[m] && m !== targetIdx && Number(placed3[m]) === rightVal && Number(placed3[m]) !== Number(puzzle3.nums[m])) {
+              placed3[m] = null;
+              break;
+            }
+          }
+        }
+        placed3[targetIdx] = rightVal;
+        puzzle3.fixed[targetIdx] = true;
+        selectedIdx3 = -1;
+        render3();
+        var hm = panel.querySelector("#mk3Msg");
+        if (hm) hm.textContent = "İpucu: Bir kutuya doğru sayı (" + rightVal + ") yerleştirildi.";
+      }
+
+      panel.addEventListener("click", function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest("#mk3Hint") : null;
+        if (!btn) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (window.ReklamKancasi && typeof window.ReklamKancasi.ipucuIste === "function") {
+          var done = false;
+          try {
+            window.ReklamKancasi.ipucuIste("matkare_3x3_ipucu", function (ok) {
+              if (done) return;
+              done = true;
+              if (ok !== false) runHint3Delegated();
+            }, "matkare");
+          } catch (e) {
+            done = true;
+            runHint3Delegated();
+          }
+          setTimeout(function () {
+            if (!done) {
+              done = true;
+              runHint3Delegated();
+            }
+          }, 120);
+        } else {
+          runHint3Delegated();
+        }
+      }, true);
+
         if (ev.target && ev.target.id === "mk3LevelSelect") {
           var chosen = parseInt(ev.target.value, 10) || 1;
           buildPuzzle3(chosen);
@@ -839,10 +935,13 @@
 
       function render2() {
         if (!puzzle2) buildPuzzle2();
+                var done2 = readDoneSet(DONE2_KEY);
         var opts2 = "";
         for (var lv = 1; lv <= TOTAL_2X2_LEVELS; lv++) {
-          opts2 += '<option value="' + lv + '"' + (lv === lvl2 ? " selected" : "") + ">Bölüm " + lv + " / " + TOTAL_2X2_LEVELS + "</option>";
+          var mark2 = done2.indexOf(lv) !== -1 ? " ✓" : "";
+          opts2 += '<option value="' + lv + '"' + (lv === lvl2 ? " selected" : "") + ">Bölüm " + lv + " / " + TOTAL_2X2_LEVELS + mark2 + "</option>";
         }
+
         var html = '<div style="display:flex;justify-content:flex-start;align-items:center;margin-bottom:8px;">' +
           '<select id="mk2LevelSelect" aria-label="2x2 bölüm seç" style="background:#0f172a;color:#facc15;border:1px solid rgba(250,204,21,0.45);border-radius:8px;padding:3px 7px;font-weight:800;cursor:pointer;">' +
           opts2 + "</select></div>";
@@ -930,6 +1029,7 @@
             applyBin(placed2[1], puzzle2.cOps[1], placed2[3]) === puzzle2.cRes[1];
           if (okR && okC) {
             saveMatkareScore(60);
+             markLevelDone(DONE2_KEY, lvl2);
             msg.textContent = "Doğru! +60 puan eklendi.";
             lvl2 = lvl2 < TOTAL_2X2_LEVELS ? lvl2 + 1 : 1;
             setTimeout(function () {
