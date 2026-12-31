@@ -122,6 +122,9 @@
       let tilt = 0;
       let won = false;
       let botTimer = null;
+      const SCORE_KEY = 'bozkarga_kt_score';
+      let totalScore = parseInt(localStorage.getItem(SCORE_KEY) || '0', 10) || 0;
+
 
       function createRng(seed) {
         let s = (seed * 2654435761) >>> 0;
@@ -218,12 +221,47 @@
             ? 'Hedef: Sol kefe ' + targetDiff + ' kg ağır'
             : 'Hedef: Sağ kefe ' + Math.abs(targetDiff) + ' kg ağır';
         }
+                let picker = document.getElementById('kt-level-picker');
+        if (!picker) {
+          document.querySelectorAll('div, span').forEach(function (el) {
+            if (picker || el.children.length > 0) return;
+            if ((el.textContent || '').indexOf('Bölüm:') === 0) {
+              picker = document.createElement('select');
+              picker.id = 'kt-level-picker';
+              picker.setAttribute('aria-label', 'Bölüm seç');
+              picker.style.cssText =
+                'background:rgba(15,23,42,0.92);color:#facc15;border:1px solid rgba(250,204,21,0.45);' +
+                'border-radius:8px;padding:2px 6px;font-size:inherit;font-weight:800;cursor:pointer;outline:none;';
+              picker.addEventListener('change', function () {
+                const chosen = parseInt(picker.value, 10) || 1;
+                buildLevel(chosen);
+              });
+              el.textContent = '';
+              el.appendChild(picker);
+            }
+          });
+        }
+        if (picker) {
+          const maxSaved = parseInt(localStorage.getItem(MAX_KEY) || '1', 10) || 1;
+          const totalOpt = Math.max(200, level + 20, maxSaved + 20);
+          if (picker.options.length !== totalOpt) {
+            picker.innerHTML = '';
+            for (let i = 1; i <= totalOpt; i++) {
+              const opt = document.createElement('option');
+              opt.value = String(i);
+              opt.textContent = 'Bölüm: ' + i + ' / ∞';
+              picker.appendChild(opt);
+            }
+          }
+          picker.value = String(level);
+        }
+
         document.querySelectorAll('div, span').forEach(function (el) {
-          if (el.children.length > 0) return;
+          if (el.children.length > 0 || el.id === 'kt-level-picker') return;
           const t = el.textContent || '';
-          if (t.indexOf('Bölüm:') === 0) el.textContent = 'Bölüm: ' + level + ' / ∞';
-          else if (t.indexOf('Fark:') === 0) el.textContent = 'Fark: ' + Math.abs(wt.diff);
+          if (t.indexOf('Fark:') === 0) el.textContent = 'Fark: ' + Math.abs(wt.diff);
         });
+
       }
 
       function checkWin() {
@@ -234,6 +272,12 @@
         const nextLevel = level + 1;
         const earned = 80 + stones.length * 10;
         localStorage.setItem(STORAGE_KEY, String(nextLevel));
+        totalScore += earned;
+        localStorage.setItem(SCORE_KEY, String(totalScore));
+        localStorage.setItem('bb_my_best_score_kervanterazisi', String(totalScore));
+        if (typeof window.bbSaveGameHighscore === 'function') {
+          window.bbSaveGameHighscore('kervanterazisi', totalScore);
+        }
 
         setTimeout(function () {
           if (window.BozkargaBolumSistemi) {
