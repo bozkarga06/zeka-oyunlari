@@ -422,7 +422,7 @@ window.FUTBOL_HALKA_SORULARI = {
     { kat: "Yer", s: "Fenerbahçe'nin efsane kaptanı Alex de Souza'nın Kadıköy'de heykelinin dikildiği park?", c: "Yoğurtçu Parkı", alt: ["Yoğurtçu"] },
     { kat: "Futbolcu", s: "Lille ile Fransa Ligue 1 şampiyonluğu yaşayan ve A Milli Takım'da oynayan sol ayaklı orta saha?", c: "Yusuf Yazıcı", alt: ["Yazıcı","Yusuf"] },
     { kat: "Futbolcu", s: "Galatasaray altyapısından yetişip A Milli Takım'a yükselen kanat oyuncusu?", c: "Yunus Akgün", alt: ["Akgün","Yunus"] },
-    { kat: "Futbolcu", s: "Fenerbahçe'de forma giyen Faslı santrafor?", c: "Youssef En-Nesyri", alt: ["En-Nesyri", "Nesyri"] },
+    { kat: "Futbolcu", s: "Fenerbahçe'de forma giyen Faslı santrafor?", c: "Youssef En-Nesyri", alt: ["En-Nesyri","Nesri","El Nesri","Yusuf En Nesri","yusuf el Nesri", "Nesyri"] },
     { kat: "Futbolcu", s: "Manchester City ve Barcelona ile büyük kupalar kazanan Fildişi Sahilli orta saha?", c: "Yaya Touré", alt: ["Yaya Toure", "Toure","Yaya"] },
     { kat: "Futbolcu", s: "Inter ve İsviçre Milli Takımı'nın kalecisi?", c: "Yann Sommer", alt: ["Sommer","Yann"] },
     { kat: "Futbolcu", s: "Fenerbahçe ve A Milli Takım'ın eski stoperi?", c: "Yasin Çakmak", alt: ["Çakmak","Yasin"] },
