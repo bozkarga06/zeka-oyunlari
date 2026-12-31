@@ -481,37 +481,51 @@
         }
         lastTitle = m[1];
       }, 600);
+            // Gerçek matematik işlem önceliği: önce çarpma (×), sonra toplama/çıkarma (+, −) soldan sağa
       function evalSeq(a, op1, b, op2, c) {
-        function step(x, op, y) {
-          if (op === "+") return x + y;
-          if (op === "−") return x - y;
-          return x * y;
+        if (op2 === "×" && op1 !== "×") {
+          var prod = b * c;
+          return op1 === "+" ? a + prod : a - prod;
         }
-        return step(step(a, op1, b), op2, c);
+        var first = op1 === "×" ? a * b : (op1 === "+" ? a + b : a - b);
+        return op2 === "×" ? first * c : (op2 === "+" ? first + c : first - c);
+      }
+
+      function createSeededRng(seed) {
+        var s = (seed * 2654435761) >>> 0;
+        return function () {
+          s = (s * 1664525 + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
       }
 
       var OPS_POOL = ["+", "−", "×"];
+      var TOTAL_3X3_LEVELS = 800;
       var lvl3 = 1;
       var puzzle3 = null;
       var placed3 = [];
       var selectedIdx3 = -1;
 
-      function buildPuzzle3() {
-        for (var tries = 0; tries < 200; tries++) {
+      function buildPuzzle3(customLvl) {
+        if (typeof customLvl === "number" && customLvl >= 1) {
+          lvl3 = Math.min(TOTAL_3X3_LEVELS, Math.floor(customLvl));
+        }
+        var rng = createSeededRng(lvl3 * 733 + 41);
+        for (var tries = 0; tries < 300; tries++) {
           var nums = [];
           for (var i = 0; i < 9; i++) {
-            nums.push(1 + Math.floor(Math.random() * 6));
+            nums.push(1 + Math.floor(rng() * 6));
           }
           var rowOps = [];
           var colOps = [];
           for (var r = 0; r < 3; r++) {
-            var o1 = OPS_POOL[Math.floor(Math.random() * OPS_POOL.length)];
-            var o2 = o1 === "×" ? OPS_POOL[Math.floor(Math.random() * 2)] : OPS_POOL[Math.floor(Math.random() * OPS_POOL.length)];
+            var o1 = OPS_POOL[Math.floor(rng() * OPS_POOL.length)];
+            var o2 = o1 === "×" ? OPS_POOL[Math.floor(rng() * 2)] : OPS_POOL[Math.floor(rng() * OPS_POOL.length)];
             rowOps.push([o1, o2]);
           }
           for (var c = 0; c < 3; c++) {
-            var c1 = OPS_POOL[Math.floor(Math.random() * OPS_POOL.length)];
-            var c2 = c1 === "×" ? OPS_POOL[Math.floor(Math.random() * 2)] : OPS_POOL[Math.floor(Math.random() * OPS_POOL.length)];
+            var c1 = OPS_POOL[Math.floor(rng() * OPS_POOL.length)];
+            var c2 = c1 === "×" ? OPS_POOL[Math.floor(rng() * 2)] : OPS_POOL[Math.floor(rng() * OPS_POOL.length)];
             colOps.push([c1, c2]);
           }
           var rowRes = [
@@ -524,17 +538,18 @@
             evalSeq(nums[1], colOps[1][0], nums[4], colOps[1][1], nums[7]),
             evalSeq(nums[2], colOps[2][0], nums[5], colOps[2][1], nums[8])
           ];
-          var allOk = rowRes.concat(colRes).every(function (v) { return v >= 0 && v <= 45; });
+          var allOk = rowRes.concat(colRes).every(function (v) { return v >= 0 && v <= 42; });
           if (allOk) {
             var fixed = { 0: true, 4: true, 8: true };
             placed3 = nums.map(function (v, idx) { return fixed[idx] ? v : null; });
-            var bank = nums.filter(function (_, idx) { return !fixed[idx]; }).sort(function () { return Math.random() - 0.5; });
+            var bank = nums.filter(function (_, idx) { return !fixed[idx]; }).sort(function () { return rng() - 0.5; });
             puzzle3 = { nums: nums, rowOps: rowOps, colOps: colOps, rowRes: rowRes, colRes: colRes, fixed: fixed, bank: bank };
             selectedIdx3 = 1;
             return;
           }
         }
       }
+
 
       var bar = document.createElement("div");
       bar.className = "mk-mode-bar";
@@ -547,8 +562,14 @@
 
       function render3() {
         if (!puzzle3) buildPuzzle3();
-        var html = '<div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:800;color:#facc15;">' +
-          '<span>3×3 İşlem • Bölüm ' + lvl3 + '</span><span>Soldan sağa / Yukarıdan aşağı</span></div>';
+                var optsHtml = '';
+        for (var lv = 1; lv <= TOTAL_3X3_LEVELS; lv++) {
+          optsHtml += '<option value="' + lv + '"' + (lv === lvl3 ? ' selected' : '') + '>Bölüm ' + lv + ' / ' + TOTAL_3X3_LEVELS + '</option>';
+        }
+        var html = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.82rem;font-weight:800;color:#facc15;">' +
+          '<select id="mk3LevelSelect" aria-label="3x3 bölüm seç" style="background:#0f172a;color:#facc15;border:1px solid rgba(250,204,21,0.45);border-radius:8px;padding:3px 7px;font-weight:800;cursor:pointer;">' +
+          optsHtml + '</select><span>Önce ×, sonra + / −</span></div>';
+
         html += '<div class="mk3-grid">';
         for (var r = 0; r < 3; r++) {
           for (var c = 0; c < 3; c++) {
@@ -651,20 +672,49 @@
         };
       }
 
-      document.body.insertBefore(panel, document.body.firstChild);
-      document.body.insertBefore(bar, panel);
+            function findCard2x2() {
+        var nodes = document.querySelectorAll("section, main, div");
+        for (var i = 0; i < nodes.length; i++) {
+          var el = nodes[i];
+          if (el === panel || el === bar || el.contains(bar) || el.contains(panel)) continue;
+          if (el.children.length >= 2 && /MATKARE/i.test(el.textContent || "") && /Kontrol/i.test(el.textContent || "")) {
+            return el;
+          }
+        }
+        return null;
+      }
+
+      var card2x2 = findCard2x2();
+      if (card2x2 && card2x2.parentElement) {
+        card2x2.parentElement.insertBefore(bar, card2x2);
+        card2x2.parentElement.insertBefore(panel, card2x2);
+      } else {
+        document.body.appendChild(bar);
+        document.body.appendChild(panel);
+      }
+
+      panel.addEventListener("change", function (ev) {
+        if (ev.target && ev.target.id === "mk3LevelSelect") {
+          var chosen = parseInt(ev.target.value, 10) || 1;
+          buildPuzzle3(chosen);
+          render3();
+        }
+      });
 
       bar.querySelector("#mkBtn2").onclick = function () {
         bar.querySelector("#mkBtn2").classList.add("is-active");
         bar.querySelector("#mkBtn3").classList.remove("is-active");
         panel.classList.remove("is-open");
+        if (card2x2) card2x2.style.display = "";
       };
       bar.querySelector("#mkBtn3").onclick = function () {
         bar.querySelector("#mkBtn3").classList.add("is-active");
         bar.querySelector("#mkBtn2").classList.remove("is-active");
+        if (card2x2) card2x2.style.display = "none";
         panel.classList.add("is-open");
         render3();
       };
+
     })();
   </script>
 
