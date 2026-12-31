@@ -658,47 +658,68 @@
         });
 
         panel.querySelector("#mk3Reset").onclick = function () {
-                  panel.querySelector("#mk3Hint").onclick = function () {
-          function applyHint3() {
-            var targetIdx = -1;
-            for (var k = 0; k < 9; k++) {
-              if (!puzzle3.fixed[k] && placed3[k] !== puzzle3.nums[k]) {
-                targetIdx = k;
+                          function applyHint3() {
+          if (!puzzle3) return;
+          var targetIdx = -1;
+          for (var k = 0; k < 9; k++) {
+            if (!puzzle3.fixed[k] && Number(placed3[k]) !== Number(puzzle3.nums[k])) {
+              targetIdx = k;
+              break;
+            }
+          }
+          if (targetIdx === -1) return;
+          var rightVal = Number(puzzle3.nums[targetIdx]);
+          if (placed3[targetIdx] !== null) {
+            puzzle3.bank.push(Number(placed3[targetIdx]));
+          }
+          var bankPos = -1;
+          for (var bi = 0; bi < puzzle3.bank.length; bi++) {
+            if (Number(puzzle3.bank[bi]) === rightVal) {
+              bankPos = bi;
+              break;
+            }
+          }
+          if (bankPos !== -1) {
+            puzzle3.bank.splice(bankPos, 1);
+          } else {
+            for (var m = 0; m < 9; m++) {
+              if (!puzzle3.fixed[m] && m !== targetIdx && Number(placed3[m]) === rightVal && Number(placed3[m]) !== Number(puzzle3.nums[m])) {
+                placed3[m] = null;
                 break;
               }
             }
-            if (targetIdx === -1) return;
-            var rightVal = puzzle3.nums[targetIdx];
-            if (placed3[targetIdx] !== null) {
-              puzzle3.bank.push(placed3[targetIdx]);
-            }
-            var bankPos = puzzle3.bank.indexOf(rightVal);
-            if (bankPos !== -1) {
-              puzzle3.bank.splice(bankPos, 1);
-            } else {
-              for (var m = 0; m < 9; m++) {
-                if (!puzzle3.fixed[m] && m !== targetIdx && placed3[m] === rightVal && placed3[m] !== puzzle3.nums[m]) {
-                  placed3[m] = null;
-                  break;
-                }
-              }
-            }
-            placed3[targetIdx] = rightVal;
-            puzzle3.fixed[targetIdx] = true;
-            selectedIdx3 = -1;
-            render3();
-            var hintMsg = panel.querySelector("#mk3Msg");
-            if (hintMsg) hintMsg.textContent = "İpucu: Bir kutuya doğru sayı (" + rightVal + ") yerleştirildi.";
           }
+          placed3[targetIdx] = rightVal;
+          puzzle3.fixed[targetIdx] = true;
+          selectedIdx3 = -1;
+          render3();
+          var hintMsg = panel.querySelector("#mk3Msg");
+          if (hintMsg) hintMsg.textContent = "İpucu: Bir kutuya doğru sayı (" + rightVal + ") yerleştirildi.";
+        }
 
-          if (window.ReklamKancasi && typeof window.ReklamKancasi.ipucuIste === "function") {
-            window.ReklamKancasi.ipucuIste("matkare_3x3_ipucu", function (ok) {
-              if (ok) applyHint3();
-            }, "matkare");
-          } else {
-            applyHint3();
-          }
-        };
+        var hintBtn3 = panel.querySelector("#mk3Hint");
+        if (hintBtn3) {
+          hintBtn3.onclick = function (ev) {
+            if (ev) ev.preventDefault();
+            if (window.ReklamKancasi && typeof window.ReklamKancasi.ipucuIste === "function") {
+              var called = false;
+              try {
+                window.ReklamKancasi.ipucuIste("matkare_3x3_ipucu", function (ok) {
+                  called = true;
+                  if (ok !== false) applyHint3();
+                }, "matkare");
+              } catch (e) {
+                applyHint3();
+              }
+              setTimeout(function () {
+                if (!called) applyHint3();
+              }, 120);
+            } else {
+              applyHint3();
+            }
+          };
+        }
+
 
           buildPuzzle3();
           render3();
@@ -759,19 +780,192 @@
         }
       });
 
+            var panel2 = document.createElement("div");
+      panel2.id = "mk-2x2-panel";
+      panel2.style.cssText =
+        "width:100%;max-width:460px;margin:6px auto 10px;padding:12px;" +
+        "border-radius:16px;border:1px solid rgba(56,189,248,0.42);" +
+        "background:rgba(7,17,32,0.92);color:#f8fafc;display:block;";
+      panel.parentElement.insertBefore(panel2, panel);
+      if (card2x2) card2x2.style.display = "none";
+
+      var TOTAL_2X2_LEVELS = 800;
+      var lvl2 = 1;
+      var puzzle2 = null;
+      var placed2 = [];
+      var selectedIdx2 = -1;
+
+      function buildPuzzle2(customLvl) {
+        if (typeof customLvl === "number" && customLvl >= 1) {
+          lvl2 = Math.min(TOTAL_2X2_LEVELS, Math.floor(customLvl));
+        }
+        var rng = createSeededRng(lvl2 * 521 + 17);
+        for (var tries = 0; tries < 600; tries++) {
+          var nums = [
+            1 + Math.floor(rng() * 8),
+            1 + Math.floor(rng() * 8),
+            1 + Math.floor(rng() * 8),
+            1 + Math.floor(rng() * 8)
+          ];
+          var rOps = [
+            OPS_POOL[Math.floor(rng() * OPS_POOL.length)],
+            OPS_POOL[Math.floor(rng() * OPS_POOL.length)]
+          ];
+          var cOps = [
+            OPS_POOL[Math.floor(rng() * OPS_POOL.length)],
+            OPS_POOL[Math.floor(rng() * OPS_POOL.length)]
+          ];
+          var rRes = [
+            applyBin(nums[0], rOps[0], nums[1]),
+            applyBin(nums[2], rOps[1], nums[3])
+          ];
+          var cRes = [
+            applyBin(nums[0], cOps[0], nums[2]),
+            applyBin(nums[1], cOps[1], nums[3])
+          ];
+          var valid = rRes.concat(cRes).every(function (v) {
+            return typeof v === "number" && !isNaN(v) && isFinite(v) && v >= 0 && v <= 48;
+          });
+          if (valid) {
+            var fixed2 = { 0: true };
+            placed2 = nums.map(function (v, idx) { return fixed2[idx] ? v : null; });
+            var bank2 = nums.filter(function (_, idx) { return !fixed2[idx]; }).sort(function () { return rng() - 0.5; });
+            puzzle2 = { nums: nums, rOps: rOps, cOps: cOps, rRes: rRes, cRes: cRes, fixed: fixed2, bank: bank2 };
+            selectedIdx2 = 1;
+            return;
+          }
+        }
+      }
+
+      function render2() {
+        if (!puzzle2) buildPuzzle2();
+        var opts2 = "";
+        for (var lv = 1; lv <= TOTAL_2X2_LEVELS; lv++) {
+          opts2 += '<option value="' + lv + '"' + (lv === lvl2 ? " selected" : "") + ">Bölüm " + lv + " / " + TOTAL_2X2_LEVELS + "</option>";
+        }
+        var html = '<div style="display:flex;justify-content:flex-start;align-items:center;margin-bottom:8px;">' +
+          '<select id="mk2LevelSelect" aria-label="2x2 bölüm seç" style="background:#0f172a;color:#facc15;border:1px solid rgba(250,204,21,0.45);border-radius:8px;padding:3px 7px;font-weight:800;cursor:pointer;">' +
+          opts2 + "</select></div>";
+        html += '<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:center;margin:8px 0 12px;">';
+        for (var r = 0; r < 2; r++) {
+          for (var c = 0; c < 2; c++) {
+            var idx = r * 2 + c;
+            var isFixed = !!puzzle2.fixed[idx];
+            var cls = "mk3-box" + (isFixed ? " is-fixed" : "") + (selectedIdx2 === idx ? " is-sel" : "");
+            html += '<div class="' + cls + '" data-idx2="' + idx + '">' + (placed2[idx] !== null ? placed2[idx] : "") + "</div>";
+            if (c === 0) {
+              html += '<div class="mk3-op">' + puzzle2.rOps[r] + "</div>";
+            } else {
+              html += '<div class="mk3-res">=' + puzzle2.rRes[r] + "</div>";
+            }
+          }
+          if (r === 0) {
+            html += '<div class="mk3-op">' + puzzle2.cOps[0] + "</div><div></div>" +
+              '<div class="mk3-op">' + puzzle2.cOps[1] + "</div><div></div>";
+          } else {
+            html += '<div class="mk3-res">=' + puzzle2.cRes[0] + "</div><div></div>" +
+              '<div class="mk3-res">=' + puzzle2.cRes[1] + "</div><div></div>";
+          }
+        }
+        html += "</div>";
+        html += '<div class="mk3-bank">';
+        puzzle2.bank.forEach(function (val, bIdx) {
+          html += '<button type="button" class="mk3-chip" data-bank2="' + bIdx + '">' + val + "</button>";
+        });
+        html += "</div>";
+        html += '<div class="mk3-actions">' +
+          '<button type="button" id="mk2Check" style="background:#16a34a;color:#fff;">✓ Kontrol</button>' +
+          '<button type="button" id="mk2Reset" style="background:#0284c7;color:#fff;">↻ Yenile</button>' +
+          '</div><div class="mk3-msg" id="mk2Msg"></div>';
+        panel2.innerHTML = html;
+
+        panel2.querySelectorAll("[data-idx2]:not(.is-fixed)").forEach(function (box) {
+          box.onclick = function () {
+            var idx = Number(box.dataset.idx2);
+            if (placed2[idx] !== null) {
+              puzzle2.bank.push(placed2[idx]);
+              placed2[idx] = null;
+            }
+            selectedIdx2 = idx;
+            render2();
+          };
+        });
+
+        panel2.querySelectorAll("[data-bank2]").forEach(function (chip) {
+          chip.onclick = function () {
+            if (selectedIdx2 < 0 || puzzle2.fixed[selectedIdx2]) {
+              for (var k = 0; k < 4; k++) {
+                if (!puzzle2.fixed[k] && placed2[k] === null) {
+                  selectedIdx2 = k;
+                  break;
+                }
+              }
+            }
+            if (selectedIdx2 < 0 || puzzle2.fixed[selectedIdx2]) return;
+            var bIdx = Number(chip.dataset.bank2);
+            var val = puzzle2.bank.splice(bIdx, 1)[0];
+            if (placed2[selectedIdx2] !== null) {
+              puzzle2.bank.push(placed2[selectedIdx2]);
+            }
+            placed2[selectedIdx2] = val;
+            selectedIdx2 = -1;
+            render2();
+          };
+        });
+
+        panel2.querySelector("#mk2Reset").onclick = function () {
+          buildPuzzle2();
+          render2();
+        };
+
+        panel2.querySelector("#mk2Check").onclick = function () {
+          var msg = panel2.querySelector("#mk2Msg");
+          if (placed2.some(function (v) { return v === null; })) {
+            msg.textContent = "Tüm boş kutuları doldur.";
+            return;
+          }
+          var okR = applyBin(placed2[0], puzzle2.rOps[0], placed2[1]) === puzzle2.rRes[0] &&
+            applyBin(placed2[2], puzzle2.rOps[1], placed2[3]) === puzzle2.rRes[1];
+          var okC = applyBin(placed2[0], puzzle2.cOps[0], placed2[2]) === puzzle2.cRes[0] &&
+            applyBin(placed2[1], puzzle2.cOps[1], placed2[3]) === puzzle2.cRes[1];
+          if (okR && okC) {
+            saveMatkareScore(60);
+            msg.textContent = "Doğru! +60 puan eklendi.";
+            lvl2 = lvl2 < TOTAL_2X2_LEVELS ? lvl2 + 1 : 1;
+            setTimeout(function () {
+              buildPuzzle2(lvl2);
+              render2();
+            }, 850);
+          } else {
+            msg.textContent = "Bazı satır veya sütun sonuçları tutmadı.";
+          }
+        };
+      }
+
+      panel2.addEventListener("change", function (ev) {
+        if (ev.target && ev.target.id === "mk2LevelSelect") {
+          buildPuzzle2(parseInt(ev.target.value, 10) || 1);
+          render2();
+        }
+      });
+
       bar.querySelector("#mkBtn2").onclick = function () {
         bar.querySelector("#mkBtn2").classList.add("is-active");
         bar.querySelector("#mkBtn3").classList.remove("is-active");
         panel.classList.remove("is-open");
-        if (card2x2) card2x2.style.display = "";
+        panel2.style.display = "block";
+        render2();
       };
       bar.querySelector("#mkBtn3").onclick = function () {
         bar.querySelector("#mkBtn3").classList.add("is-active");
         bar.querySelector("#mkBtn2").classList.remove("is-active");
-        if (card2x2) card2x2.style.display = "none";
+        panel2.style.display = "none";
         panel.classList.add("is-open");
         render3();
       };
+
+      render2();
+
 
     })();
   </script>
