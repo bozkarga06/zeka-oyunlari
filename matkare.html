@@ -482,13 +482,24 @@
         lastTitle = m[1];
       }, 600);
             // Gerçek matematik işlem önceliği: önce çarpma (×), sonra toplama/çıkarma (+, −) soldan sağa
+            // İşlem önceliği: × ve ÷ soldan sağa, ardından + ve − soldan sağa; tam bölünmezse NaN döner
+      function applyBin(x, op, y) {
+        if (op === "+") return x + y;
+        if (op === "−") return x - y;
+        if (op === "×") return x * y;
+        if (y === 0 || x % y !== 0) return NaN;
+        return x / y;
+      }
+
       function evalSeq(a, op1, b, op2, c) {
-        if (op2 === "×" && op1 !== "×") {
-          var prod = b * c;
-          return op1 === "+" ? a + prod : a - prod;
+        var high1 = op1 === "×" || op1 === "÷";
+        var high2 = op2 === "×" || op2 === "÷";
+        if (high2 && !high1) {
+          var rhs = applyBin(b, op2, c);
+          return isNaN(rhs) ? NaN : applyBin(a, op1, rhs);
         }
-        var first = op1 === "×" ? a * b : (op1 === "+" ? a + b : a - b);
-        return op2 === "×" ? first * c : (op2 === "+" ? first + c : first - c);
+        var lhs = applyBin(a, op1, b);
+        return isNaN(lhs) ? NaN : applyBin(lhs, op2, c);
       }
 
       function createSeededRng(seed) {
@@ -499,7 +510,7 @@
         };
       }
 
-      var OPS_POOL = ["+", "−", "×"];
+      var OPS_POOL = ["+", "−", "×", "÷"];
       var TOTAL_3X3_LEVELS = 800;
       var lvl3 = 1;
       var puzzle3 = null;
@@ -511,7 +522,7 @@
           lvl3 = Math.min(TOTAL_3X3_LEVELS, Math.floor(customLvl));
         }
         var rng = createSeededRng(lvl3 * 733 + 41);
-        for (var tries = 0; tries < 300; tries++) {
+        for (var tries = 0; tries < 900; tries++) {
           var nums = [];
           for (var i = 0; i < 9; i++) {
             nums.push(1 + Math.floor(rng() * 6));
@@ -520,12 +531,12 @@
           var colOps = [];
           for (var r = 0; r < 3; r++) {
             var o1 = OPS_POOL[Math.floor(rng() * OPS_POOL.length)];
-            var o2 = o1 === "×" ? OPS_POOL[Math.floor(rng() * 2)] : OPS_POOL[Math.floor(rng() * OPS_POOL.length)];
+            var o2 = (o1 === "×" || o1 === "÷") ? OPS_POOL[Math.floor(rng() * 2)] : OPS_POOL[Math.floor(rng() * OPS_POOL.length)];
             rowOps.push([o1, o2]);
           }
           for (var c = 0; c < 3; c++) {
             var c1 = OPS_POOL[Math.floor(rng() * OPS_POOL.length)];
-            var c2 = c1 === "×" ? OPS_POOL[Math.floor(rng() * 2)] : OPS_POOL[Math.floor(rng() * OPS_POOL.length)];
+            var c2 = (c1 === "×" || c1 === "÷") ? OPS_POOL[Math.floor(rng() * 2)] : OPS_POOL[Math.floor(rng() * OPS_POOL.length)];
             colOps.push([c1, c2]);
           }
           var rowRes = [
@@ -538,7 +549,9 @@
             evalSeq(nums[1], colOps[1][0], nums[4], colOps[1][1], nums[7]),
             evalSeq(nums[2], colOps[2][0], nums[5], colOps[2][1], nums[8])
           ];
-          var allOk = rowRes.concat(colRes).every(function (v) { return v >= 0 && v <= 42; });
+          var allOk = rowRes.concat(colRes).every(function (v) {
+            return typeof v === "number" && !isNaN(v) && isFinite(v) && v >= 0 && v <= 42;
+          });
           if (allOk) {
             var fixed = { 0: true, 4: true, 8: true };
             placed3 = nums.map(function (v, idx) { return fixed[idx] ? v : null; });
@@ -549,6 +562,7 @@
           }
         }
       }
+
 
 
       var bar = document.createElement("div");
@@ -566,9 +580,10 @@
         for (var lv = 1; lv <= TOTAL_3X3_LEVELS; lv++) {
           optsHtml += '<option value="' + lv + '"' + (lv === lvl3 ? ' selected' : '') + '>Bölüm ' + lv + ' / ' + TOTAL_3X3_LEVELS + '</option>';
         }
-        var html = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.82rem;font-weight:800;color:#facc15;">' +
+                var html = '<div style="display:flex;justify-content:flex-start;align-items:center;gap:8px;font-size:0.82rem;font-weight:800;color:#facc15;">' +
           '<select id="mk3LevelSelect" aria-label="3x3 bölüm seç" style="background:#0f172a;color:#facc15;border:1px solid rgba(250,204,21,0.45);border-radius:8px;padding:3px 7px;font-weight:800;cursor:pointer;">' +
-          optsHtml + '</select><span>Önce ×, sonra + / −</span></div>';
+          optsHtml + '</select></div>';
+
 
         html += '<div class="mk3-grid">';
         for (var r = 0; r < 3; r++) {
@@ -601,8 +616,9 @@
           html += '<button type="button" class="mk3-chip" data-bank="' + bIdx + '">' + val + '</button>';
         });
         html += '</div>';
-        html += '<div class="mk3-actions">' +
+                html += '<div class="mk3-actions">' +
           '<button type="button" id="mk3Check" style="background:#16a34a;color:#fff;">✓ Kontrol</button>' +
+          '<button type="button" id="mk3Hint" style="background:#d97706;color:#fff;">💡 İpucu</button>' +
           '<button type="button" id="mk3Reset" style="background:#0284c7;color:#fff;">↻ Yenile</button>' +
           '</div><div class="mk3-msg" id="mk3Msg"></div>';
         panel.innerHTML = html;
@@ -642,6 +658,48 @@
         });
 
         panel.querySelector("#mk3Reset").onclick = function () {
+                  panel.querySelector("#mk3Hint").onclick = function () {
+          function applyHint3() {
+            var targetIdx = -1;
+            for (var k = 0; k < 9; k++) {
+              if (!puzzle3.fixed[k] && placed3[k] !== puzzle3.nums[k]) {
+                targetIdx = k;
+                break;
+              }
+            }
+            if (targetIdx === -1) return;
+            var rightVal = puzzle3.nums[targetIdx];
+            if (placed3[targetIdx] !== null) {
+              puzzle3.bank.push(placed3[targetIdx]);
+            }
+            var bankPos = puzzle3.bank.indexOf(rightVal);
+            if (bankPos !== -1) {
+              puzzle3.bank.splice(bankPos, 1);
+            } else {
+              for (var m = 0; m < 9; m++) {
+                if (!puzzle3.fixed[m] && m !== targetIdx && placed3[m] === rightVal && placed3[m] !== puzzle3.nums[m]) {
+                  placed3[m] = null;
+                  break;
+                }
+              }
+            }
+            placed3[targetIdx] = rightVal;
+            puzzle3.fixed[targetIdx] = true;
+            selectedIdx3 = -1;
+            render3();
+            var hintMsg = panel.querySelector("#mk3Msg");
+            if (hintMsg) hintMsg.textContent = "İpucu: Bir kutuya doğru sayı (" + rightVal + ") yerleştirildi.";
+          }
+
+          if (window.ReklamKancasi && typeof window.ReklamKancasi.ipucuIste === "function") {
+            window.ReklamKancasi.ipucuIste("matkare_3x3_ipucu", function (ok) {
+              if (ok) applyHint3();
+            }, "matkare");
+          } else {
+            applyHint3();
+          }
+        };
+
           buildPuzzle3();
           render3();
         };
