@@ -541,6 +541,8 @@
       var puzzle3 = null;
       var placed3 = [];
       var selectedIdx3 = -1;
+       var usedHints3 = 0;
+
 
       function buildPuzzle3(customLvl) {
         if (typeof customLvl === "number" && customLvl >= 1) {
@@ -583,6 +585,8 @@
             var bank = nums.filter(function (_, idx) { return !fixed[idx]; }).sort(function () { return rng() - 0.5; });
             puzzle3 = { nums: nums, rowOps: rowOps, colOps: colOps, rowRes: rowRes, colRes: colRes, fixed: fixed, bank: bank };
             selectedIdx3 = 1;
+           usedHints3 = 0;
+
             return;
           }
         }
@@ -725,30 +729,6 @@
           if (hintMsg) hintMsg.textContent = "İpucu: Bir kutuya doğru sayı (" + rightVal + ") yerleştirildi.";
         }
 
-        var hintBtn3 = panel.querySelector("#mk3Hint");
-        if (hintBtn3) {
-          hintBtn3.onclick = function (ev) {
-            if (ev) ev.preventDefault();
-            if (window.ReklamKancasi && typeof window.ReklamKancasi.ipucuIste === "function") {
-              var called = false;
-              try {
-                window.ReklamKancasi.ipucuIste("matkare_3x3_ipucu", function (ok) {
-                  called = true;
-                  if (ok !== false) applyHint3();
-                }, "matkare");
-              } catch (e) {
-                applyHint3();
-              }
-              setTimeout(function () {
-                if (!called) applyHint3();
-              }, 120);
-            } else {
-              applyHint3();
-            }
-          };
-        }
-
-
           buildPuzzle3();
           render3();
         };
@@ -841,33 +821,34 @@
         if (hm) hm.textContent = "İpucu: Bir kutuya doğru sayı (" + rightVal + ") yerleştirildi.";
       }
 
-      panel.addEventListener("click", function (ev) {
+            panel.addEventListener("click", function (ev) {
         var btn = ev.target && ev.target.closest ? ev.target.closest("#mk3Hint") : null;
         if (!btn) return;
         ev.preventDefault();
         ev.stopPropagation();
-        if (window.ReklamKancasi && typeof window.ReklamKancasi.ipucuIste === "function") {
-          var done = false;
-          try {
-            window.ReklamKancasi.ipucuIste("matkare_3x3_ipucu", function (ok) {
-              if (done) return;
-              done = true;
-              if (ok !== false) runHint3Delegated();
-            }, "matkare");
-          } catch (e) {
-            done = true;
-            runHint3Delegated();
-          }
-          setTimeout(function () {
-            if (!done) {
-              done = true;
-              runHint3Delegated();
-            }
-          }, 120);
-        } else {
+
+        if (usedHints3 < 1) {
+          usedHints3 += 1;
           runHint3Delegated();
+          return;
+        }
+
+        if (window.ReklamKancasi && typeof window.ReklamKancasi.ipucuIste === "function") {
+          window.ReklamKancasi.ipucuIste("matkare_3x3_ipucu", function (ok) {
+            if (ok === true) {
+              usedHints3 += 1;
+              runHint3Delegated();
+            } else {
+              var msgEl = panel.querySelector("#mk3Msg");
+              if (msgEl) msgEl.textContent = "Ek ipucu için reklam tamamlanmalı.";
+            }
+          }, "matkare");
+        } else {
+          var msgNoAd = panel.querySelector("#mk3Msg");
+          if (msgNoAd) msgNoAd.textContent = "Ücretsiz ipucu kullanıldı; reklam bağlantısı henüz aktif değil.";
         }
       }, true);
+
 
         if (ev.target && ev.target.id === "mk3LevelSelect") {
           var chosen = parseInt(ev.target.value, 10) || 1;
